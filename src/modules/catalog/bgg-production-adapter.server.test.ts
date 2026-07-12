@@ -1,0 +1,58 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+
+import { BggProductionAdapter } from "./bgg-production-adapter.server";
+
+const searchXml = `<?xml version="1.0"?><items><item type="boardgame" id="230802"><name type="primary" value="Azul"/><yearpublished value="2017"/></item></items>`;
+
+describe("BggProductionAdapter", () => {
+  it("keeps the token in the Authorization header and retries 202 with a bound", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 202 }))
+      .mockResolvedValueOnce(
+        new Response(searchXml, {
+          status: 200,
+          headers: { "content-type": "application/xml" },
+        }),
+      );
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const adapter = new BggProductionAdapter({
+      applicationToken: "server-secret-token",
+      fetchImpl,
+      sleep,
+      random: () => 0,
+      maxAttempts: 2,
+    });
+
+    const result = await adapter.search({ query: "Azul", exact: false });
+    expect(result.games[0]?.primaryName).toBe("Azul");
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
+    expect(url.toString()).not.toContain("server-secret-token");
+    expect(new Headers(init.headers).get("authorization")).toBe(
+      "Bearer server-secret-token",
+    );
+    expect(sleep).toHaveBeenCalledTimes(1);
+  });
+
+  it("coalesces concurrent identical requests", async () => {
+    let resolveResponse: ((value: Response) => void) | undefined;
+    const fetchImpl = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveResponse = resolve;
+        }),
+    );
+    const adapter = new BggProductionAdapter({
+      applicationToken: "secret",
+      fetchImpl,
+      maxAttempts: 1,
+    });
+    const first = adapter.search({ query: "Azul", exact: false });
+    const second = adapter.search({ query: "Azul", exact: false });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+    resolveResponse?.(new Response(searchXml, { status: 200 }));
+    await expect(Promise.all([first, second])).resolves.toHaveLength(2);
+  });
+});

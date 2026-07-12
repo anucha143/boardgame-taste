@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<items><item id="1" type="boardgame"><name type="primary" value="&xxe;" /></item></items>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+  <item id="266192" rank="1">
+    <thumbnail value="https://cf.geekdo-images.com/wingspan-thumb.jpg" />
+    <name value="Wingspan" />
+    <yearpublished value="2019" />
+  </item>
+  <item id="295947" rank="2">
+    <thumbnail value="https://cf.geekdo-images.com/cascadia-thumb.jpg" />
+    <name value="Cascadia" />
+    <yearpublished value="2021" />
+  </item>
+</items>

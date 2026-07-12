@@ -1,0 +1,264 @@
+"use client";
+
+import { CheckCircle2, RotateCcw, Save } from "lucide-react";
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
+
+import { GameCover } from "@/components/game-cover";
+import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { DEMO_GAMES, getDemoGame } from "@/modules/demo/data";
+import { useDemoStore } from "@/modules/demo/store";
+
+interface PlayDraft {
+  gameId: string;
+  playedOn: string;
+  duration: string;
+  playerCount: string;
+  result: string;
+  note: string;
+}
+
+type Errors = Partial<Record<keyof PlayDraft, string>>;
+
+function todayInBangkok() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function draftKey(locale: Locale) {
+  return `meeplemate-play-draft-${locale}`;
+}
+
+export function PlayForm({
+  locale,
+  initialGameId,
+}: {
+  locale: Locale;
+  initialGameId?: number;
+}) {
+  const m = getMessages(locale);
+  const { addPlay } = useDemoStore();
+  const [draft, setDraft] = useState<PlayDraft>({
+    gameId: initialGameId ? String(initialGameId) : "",
+    playedOn: todayInBangkok(),
+    duration: "",
+    playerCount: "",
+    result: "",
+    note: "",
+  });
+  const [errors, setErrors] = useState<Errors>({});
+  const [restored, setRestored] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(draftKey(locale));
+    if (!stored || initialGameId) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const parsed = JSON.parse(stored) as PlayDraft;
+        if (parsed.gameId || parsed.duration || parsed.result || parsed.note) {
+          setDraft(parsed);
+          setRestored(true);
+        }
+      } catch {
+        window.localStorage.removeItem(draftKey(locale));
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialGameId, locale]);
+
+  useEffect(() => {
+    if (!savedId) {
+      window.localStorage.setItem(draftKey(locale), JSON.stringify(draft));
+    }
+  }, [draft, locale, savedId]);
+
+  function update<Key extends keyof PlayDraft>(key: Key, value: PlayDraft[Key]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!draft.gameId) next.gameId = m.common.validation.required;
+    if (!draft.playedOn) next.playedOn = m.common.validation.required;
+    if (draft.playedOn > todayInBangkok()) next.playedOn = m.play.futureDateError;
+    if (draft.duration && Number(draft.duration) <= 0)
+      next.duration = m.play.positiveNumberError;
+    if (draft.playerCount && Number(draft.playerCount) <= 0)
+      next.playerCount = m.play.positiveNumberError;
+    return next;
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    const nextErrors = validate();
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      window.setTimeout(() => errorSummaryRef.current?.focus(), 0);
+      return;
+    }
+
+    setSubmitting(true);
+    const play = addPlay({
+      gameId: Number(draft.gameId),
+      playedOn: draft.playedOn,
+      durationMinutes: draft.duration ? Number(draft.duration) : undefined,
+      playerCount: draft.playerCount ? Number(draft.playerCount) : undefined,
+      result: draft.result.trim() || undefined,
+      note: draft.note.trim() || undefined,
+    });
+    window.localStorage.removeItem(draftKey(locale));
+    setSavedId(play.id);
+    setSubmitting(false);
+  }
+
+  function discardDraft() {
+    window.localStorage.removeItem(draftKey(locale));
+    setDraft({
+      gameId: initialGameId ? String(initialGameId) : "",
+      playedOn: todayInBangkok(),
+      duration: "",
+      playerCount: "",
+      result: "",
+      note: "",
+    });
+    setRestored(false);
+  }
+
+  if (savedId) {
+    const game = getDemoGame(Number(draft.gameId));
+    return (
+      <section className="mt-8 rounded-3xl border border-brand/20 bg-surface p-6 text-center shadow-card sm:p-10" aria-live="polite">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-brand">
+          <CheckCircle2 aria-hidden="true" className="size-7" />
+        </span>
+        <h2 className="mt-5 text-3xl font-black tracking-[-0.04em]">{m.play.successTitle}</h2>
+        <p className="mx-auto mt-2 max-w-lg leading-7 text-muted">{m.play.successDescription}</p>
+        {game && (
+          <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-surface-strong p-3 text-left">
+            <GameCover game={game} className="w-14 shrink-0 rounded-xl" />
+            <div>
+              <p className="font-black">{game.title}</p>
+              <p className="text-sm text-muted">{draft.playedOn}</p>
+            </div>
+          </div>
+        )}
+        <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
+          <Link href={localizedPath(locale, "/plays")} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            {m.play.viewPlay}
+          </Link>
+          <button type="button" onClick={() => { setSavedId(null); setDraft((current) => ({ ...current, playedOn: todayInBangkok(), duration: "", result: "", note: "" })); }} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-4 font-bold hover:bg-surface-strong focus-visible:outline-3 focus-visible:outline-brand">
+            {m.play.logAnother}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+      <div className="grid gap-5">
+        {restored && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-warning-strong/40 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="status">
+            <p className="text-sm font-semibold text-warning-ink">{m.play.draftRecovered}</p>
+            <button type="button" onClick={discardDraft} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-warning-ink hover:bg-white/50 focus-visible:outline-3 focus-visible:outline-brand">
+              <RotateCcw aria-hidden="true" className="size-4" />
+              {m.play.discardDraft}
+            </button>
+          </div>
+        )}
+
+        {Object.keys(errors).length > 0 && (
+          <div ref={errorSummaryRef} tabIndex={-1} role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger outline-none focus:ring-3 focus:ring-danger/20">
+            {m.common.validation.fixErrors}
+          </div>
+        )}
+
+        <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+          <h2 className="text-xl font-black tracking-[-0.025em]">{m.play.gameLabel}</h2>
+          <label htmlFor="play-game" className="mt-5 block text-sm font-bold">
+            {m.play.gameLabel} <span className="text-danger">*</span>
+          </label>
+          <select
+            id="play-game"
+            value={draft.gameId}
+            onChange={(event) => update("gameId", event.target.value)}
+            aria-invalid={Boolean(errors.gameId)}
+            aria-describedby={errors.gameId ? "play-game-error" : undefined}
+            className="mt-2 min-h-12 w-full rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+          >
+            <option value="">{m.play.gamePlaceholder}</option>
+            {DEMO_GAMES.map((game) => (
+              <option value={game.bggId} key={game.bggId}>
+                {game.title} ({game.year})
+              </option>
+            ))}
+          </select>
+          {errors.gameId && <p id="play-game-error" className="mt-2 text-sm font-semibold text-danger">{errors.gameId}</p>}
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <label className="grid gap-2 text-sm font-bold">
+              {m.play.dateLabel} <span className="text-danger">*</span>
+              <input type="date" value={draft.playedOn} max={todayInBangkok()} onChange={(event) => update("playedOn", event.target.value)} aria-invalid={Boolean(errors.playedOn)} aria-describedby={errors.playedOn ? "played-on-error" : undefined} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+              {errors.playedOn && <span id="played-on-error" className="font-semibold text-danger">{errors.playedOn}</span>}
+            </label>
+            <label className="grid gap-2 text-sm font-bold">
+              {m.play.durationLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+              <span className="relative">
+                <input type="number" inputMode="numeric" min="1" max="1440" value={draft.duration} onChange={(event) => update("duration", event.target.value)} aria-invalid={Boolean(errors.duration)} aria-describedby={errors.duration ? "duration-error" : undefined} className="min-h-12 w-full rounded-xl border border-strong bg-canvas px-3 pr-16 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">{m.play.durationMinutes}</span>
+              </span>
+              {errors.duration && <span id="duration-error" className="font-semibold text-danger">{errors.duration}</span>}
+            </label>
+            <label className="grid gap-2 text-sm font-bold">
+              {m.play.playerCountLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+              <input type="number" inputMode="numeric" min="1" max="99" value={draft.playerCount} onChange={(event) => update("playerCount", event.target.value)} aria-invalid={Boolean(errors.playerCount)} aria-describedby={errors.playerCount ? "players-error" : undefined} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+              {errors.playerCount && <span id="players-error" className="font-semibold text-danger">{errors.playerCount}</span>}
+            </label>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+          <h2 className="text-xl font-black tracking-[-0.025em]">{m.play.playersSection}</h2>
+          <p className="mt-1 text-sm leading-6 text-muted">{m.play.playersHint}</p>
+          <label className="mt-5 grid gap-2 text-sm font-bold">
+            {m.play.resultLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+            <input type="text" maxLength={120} value={draft.result} onChange={(event) => update("result", event.target.value)} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+          </label>
+          <label className="mt-5 grid gap-2 text-sm font-bold">
+            {m.play.noteLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+            <textarea rows={4} maxLength={1000} value={draft.note} onChange={(event) => update("note", event.target.value)} className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+          </label>
+        </section>
+      </div>
+
+      <aside className="rounded-3xl border border-line bg-surface p-5 shadow-xs lg:sticky lg:top-24">
+        <h2 className="text-lg font-black">{m.play.reviewTitle}</h2>
+        {draft.gameId && getDemoGame(Number(draft.gameId)) ? (
+          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-surface-strong p-3">
+            <GameCover game={getDemoGame(Number(draft.gameId))!} className="w-14 shrink-0 rounded-xl" />
+            <div className="min-w-0">
+              <p className="truncate font-black">{getDemoGame(Number(draft.gameId))!.title}</p>
+              <p className="text-sm text-muted">{draft.playedOn}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm leading-6 text-muted">{m.play.emptyDescription}</p>
+        )}
+        <button type="submit" disabled={submitting} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60">
+          <Save aria-hidden="true" className="size-5" />
+          {submitting ? m.play.saving : m.play.save}
+        </button>
+        <p className="mt-3 text-center text-xs leading-5 text-muted">{m.game.personalNoteHint}</p>
+      </aside>
+    </form>
+  );
+}

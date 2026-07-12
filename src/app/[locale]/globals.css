@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Noto Sans Thai Variable", "Leelawadee UI", Tahoma, ui-sans-serif,
+    system-ui, sans-serif;
+  --color-canvas: #f7f5ef;
+  --color-surface: #fffefa;
+  --color-surface-strong: #eeece4;
+  --color-ink: #17231e;
+  --color-muted: #5f6c65;
+  --color-subtle: #87928c;
+  --color-line: #dcded7;
+  --color-strong: #a8aea8;
+  --color-brand: #14745f;
+  --color-brand-hover: #0e5f4e;
+  --color-brand-soft: #dceee8;
+  --color-brand-ink: #0b493d;
+  --color-accent: #d66f3c;
+  --color-accent-soft: #f7e4d8;
+  --color-warning-soft: #fff1cc;
+  --color-warning-strong: #d79a22;
+  --color-warning-ink: #5d4108;
+  --color-danger: #b4443c;
+  --color-danger-soft: #fae5e2;
+  --shadow-xs: 0 1px 2px rgb(23 35 30 / 0.06);
+  --shadow-card: 0 10px 30px rgb(23 35 30 / 0.08);
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  background: var(--color-canvas);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-ink);
+}
+
+.app-root {
+  isolation: isolate;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.75rem;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  transition: transform 150ms ease-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+.text-display {
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,38 @@
+import { Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { MemberShell } from "@/components/member-shell";
+import { PageHeader } from "@/components/page-header";
+import { getMessages, isLocale, localizedPath } from "@/i18n";
+
+import { HistoryClient } from "./history-client";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? { title: getMessages(locale).play.historyTitle } : {};
+}
+
+export default async function PlaysPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const m = getMessages(locale);
+  return (
+    <MemberShell locale={locale}>
+      <main id="main-content" className="mx-auto max-w-5xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <PageHeader
+          title={m.play.historyTitle}
+          description={m.play.historyDescription}
+          action={
+            <Link href={localizedPath(locale, "/plays/new")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <Plus aria-hidden="true" className="size-4" />
+              {m.play.newTitle}
+            </Link>
+          }
+        />
+        <HistoryClient locale={locale} />
+      </main>
+    </MemberShell>
+  );
+}
