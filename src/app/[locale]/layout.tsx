@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 
 import { OfflineStatus } from "@/components/offline-status";
 import { Providers } from "@/components/providers";
+import { SkipLink } from "@/components/skip-link";
+import { env } from "@/lib/env";
 import {
   getMessages,
   getTextDirection,
@@ -42,7 +44,8 @@ export async function generateMetadata({
     description: messages.landing.metaDescription,
     applicationName: messages.brand.productName,
     alternates: {
-      languages: { th: "/th", en: "/en" },
+      canonical: "/en",
+      languages: { en: "/en" },
     },
     robots: { index: true, follow: true },
   };
@@ -60,13 +63,15 @@ export default async function LocaleLayout({
   const messages = getMessages(locale);
 
   return (
-    <html lang={locale} dir={getTextDirection(locale)}>
+    <html
+      lang={locale}
+      dir={getTextDirection(locale)}
+      data-scroll-behavior="smooth"
+    >
       <body>
-        <a className="skip-link" href="#main-content">
-          {messages.common.accessibility.skipToContent}
-        </a>
+        <SkipLink label={messages.common.accessibility.skipToContent} />
         <div className="app-root">
-          <Providers>{children}</Providers>
+          <Providers dataMode={env.APP_DATA_MODE}>{children}</Providers>
         </div>
         <OfflineStatus message={messages.common.states.offline} />
       </body>

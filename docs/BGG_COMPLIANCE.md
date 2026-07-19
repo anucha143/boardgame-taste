@@ -8,37 +8,42 @@
 - [BGG XML API2](https://boardgamegeek.com/wiki/page/BGG_XML_API2)
 - [XML API Terms of Use](https://boardgamegeek.com/wiki/page/XML_API_Terms_of_Use)
 - [BGG Terms of Service](https://boardgamegeek.com/terms)
+- [Powered by BGG logos](https://drive.google.com/drive/folders/1k3VgEIpNEY59iTVnpTibt31JcO0rEaSw)
 
-บันทึกวันที่ตรวจล่าสุด: 11 กรกฎาคม 2026
+บันทึกวันที่ตรวจล่าสุด: 15 กรกฎาคม 2026
+
+หน้า Using the XML API ระบุ version date: 2025-07-02
+
+ผลการตรวจครั้งนี้ยืนยันว่า application เกือบทุกประเภทต้องลงทะเบียนและได้รับอนุมัติ, token ต้องส่งเป็น Bearer token ไปยัง `boardgamegeek.com` ฝั่ง server, ควร cache และลดจำนวน request, และ public-facing app ต้องแสดงโลโก้ Powered by BGG ที่ลิงก์กลับไปยัง BoardGameGeek นโยบายเปลี่ยนได้ จึงยังต้องตรวจซ้ำก่อนเปิด beta
 
 ## ก่อนเริ่ม integration
 
 - [ ] ลงทะเบียน application กับ BGG และได้รับอนุมัติ
-- [ ] ระบุวัตถุประสงค์ว่าเป็น community project แบบ non-commercial ตามความเป็นจริง
+- [x] ระบุวัตถุประสงค์ว่าเป็น community project แบบ non-commercial ตามความเป็นจริง
 - [ ] เก็บหลักฐาน approval และ policy version ไว้ใน private project records
-- [ ] เก็บ Application Token ใน secret manager/environment ฝั่ง server
-- [ ] ยืนยันว่า token ไม่ปรากฏใน client bundle, browser network request, source map หรือ log
+- [x] บังคับให้ Application Token มาจาก secret environment ฝั่ง server และ production build ขาด token ไม่ได้
+- [x] adapter ไม่ส่ง token ใน URL/client response และมี regression test ตรวจ Authorization header ฝั่ง server
 
 ## ระหว่างพัฒนา
 
-- [ ] เรียก `https://boardgamegeek.com/xmlapi2/` ผ่าน BGG adapter กลางเท่านั้น
-- [ ] กำหนด timeout และจำนวน retry สูงสุด
-- [ ] เคารพ `202 Accepted` ด้วย delayed retry ไม่วน request ทันที
-- [ ] ทำ cache และ request coalescing เพื่อลดคำขอซ้ำ
-- [ ] จำกัด concurrency และ rate ที่ application level
-- [ ] เก็บ sanitized XML fixtures สำหรับ tests แทนการยิง BGG ทุก test run
-- [ ] แยก BGG-derived data, source timestamp และ user-generated data
-- [ ] ไม่ดัดแปลงข้อมูลต้นทางจนทำให้สาระหรือที่มาคลาดเคลื่อน
-- [ ] ไม่ใช้ข้อมูล BGG เพื่อ train หรือ fine-tune AI/LLM
+- [x] เรียก `https://boardgamegeek.com/xmlapi2/` ผ่าน BGG adapter กลางเท่านั้น
+- [x] กำหนด timeout และจำนวน retry สูงสุด
+- [x] เคารพ `202 Accepted` ด้วย delayed retry ไม่วน request ทันที
+- [x] ทำ cache และ request coalescing เพื่อลดคำขอซ้ำ
+- [x] จำกัด concurrency ของ upstream และ rate ของ public catalog routes ที่ application level
+- [x] เก็บ sanitized XML fixtures สำหรับ tests แทนการยิง BGG ทุก test run
+- [x] แยก BGG-derived data, source timestamp และ user-generated data
+- [x] map ข้อมูลเป็น typed fields โดยไม่เปลี่ยนสาระหรืออ้างว่าเป็นข้อมูลที่ผู้ใช้สร้าง
+- [x] ไม่ใช้ข้อมูล BGG เพื่อ train หรือ fine-tune AI/LLM; recommendation เป็น deterministic rules
 
 ## Public-facing UI
 
-- [ ] แสดงโลโก้ “Powered by BGG” ในขนาดอ่านได้และลิงก์กลับ BGG
-- [ ] แสดง source attribution ใกล้ข้อมูลเกมหรือในองค์ประกอบที่เข้าถึงได้ชัดเจน
-- [ ] ลิงก์แต่ละเกมกลับไปยังหน้าที่สอดคล้องบน BGG เมื่อเหมาะสม
-- [ ] แยก BGG rating ออกจาก personal/community rating ด้วย label ชัดเจน
-- [ ] ไม่ทำให้ผู้ใช้เข้าใจว่าเว็บไซต์เป็นบริการอย่างเป็นทางการของ BGG
-- [ ] ระบุใน About/Terms ว่า BoardGameGeek เป็นแหล่งข้อมูลภายนอกและอาจไม่พร้อมใช้งาน
+- [x] ใช้ SVG “Powered by BGG” จากชุดไฟล์ทางการ ในขนาดอ่านได้และลิงก์กลับ BGG
+- [x] แสดง source attribution ใกล้ข้อมูลเกมหรือในองค์ประกอบที่เข้าถึงได้ชัดเจน
+- [x] ลิงก์แต่ละเกมกลับไปยังหน้าที่สอดคล้องบน BGG เมื่อเหมาะสม
+- [x] แยก BGG rating ออกจาก personal rating ด้วย label ชัดเจน
+- [x] ระบุชัดว่า MeepleMate ไม่ได้เป็นบริการในเครือ ได้รับการรับรอง หรือสนับสนุนโดย BGG
+- [x] ระบุในหน้า Data sources/Terms ว่า BoardGameGeek เป็นแหล่งข้อมูลภายนอก
 
 ## Guardrails ด้าน non-commercial
 
@@ -69,10 +74,12 @@
 
 ## Production gate
 
-- [ ] ผู้ดูแลโครงการตรวจ policy จาก URL ต้นทางภายใน 30 วันก่อนเปิด beta
+- [x] ตรวจ policy จาก URL ต้นทางเมื่อ 15 กรกฎาคม 2026; ต้องตรวจซ้ำหากเปิด beta หลัง 14 สิงหาคม 2026
 - [ ] BGG application ยังอยู่ในสถานะอนุมัติ
-- [ ] attribution ผ่านการตรวจบน mobile และ desktop
-- [ ] secret scan ไม่พบ Application Token
+- [ ] attribution ผ่านการตรวจบน mobile และ desktop จาก release commit เดียวกับ production
+- [ ] secret scan ของ production artifact ไม่พบ Application Token
 - [ ] load test ใช้ mock/fixture ไม่สร้างภาระแก่ BGG
-- [ ] fallback UI ทำงานเมื่อ BGG timeout, ตอบ `202`, `429` หรือ `5xx`
+- [x] automated tests ครอบคลุม timeout, `202`, `401`, `429`, `5xx`, malformed/unsafe XML และ stale-cache fallback
 - [ ] มีช่องทางติดต่อสำหรับคำขอลบข้อมูลและรายงานปัญหา
+
+รายการที่ยังไม่ผ่านในหัวข้อนี้เป็น owner/release gates ห้ามตีความว่าเอกสารหรือ automated test สามารถแทน BGG approval, production artifact scan, ช่องทางติดต่อจริง หรือการตรวจ release candidate ได้

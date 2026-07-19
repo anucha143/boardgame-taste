@@ -12,8 +12,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
+import { Avatar } from "@/components/avatar";
+import { AvatarUploader } from "@/components/avatar-uploader";
+import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { trackProductEvent } from "@/lib/product-events.client";
+import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { DEMO_GAMES } from "@/modules/demo/data";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
@@ -37,7 +42,24 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [resumed, setResumed] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const hydratedDraft = useRef(false);
+
+  useEffect(() => {
+    if (store.hydrated && !hydratedDraft.current) {
+      hydratedDraft.current = true;
+      setDraft({ ...store.profile, visibility: "private" });
+      setSelectedGames(
+        store.library
+          .filter((entry) => entry.statuses.includes("favorite"))
+          .map((entry) => entry.gameId),
+      );
+      setDraftReady(true);
+    }
+  }, [store.hydrated, store.library, store.profile]);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("meeplemate-onboarding-step");
@@ -90,11 +112,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     }
 
     if (step === 2 && selectedGames.length < 3) {
-      setError(
-        locale === "th"
-          ? "เลือกอย่างน้อย 3 เกม หรือข้ามขั้นตอนนี้เพื่อทำต่อ"
-          : "Choose at least 3 games, or skip this step to continue.",
-      );
+      setError("Choose at least 3 games, or skip this step to continue.");
       window.setTimeout(() => errorRef.current?.focus(), 0);
       return;
     }
@@ -113,15 +131,22 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     setError(null);
   }
 
-  function finish() {
-    store.updateProfile(draft);
-    for (const gameId of selectedGames) {
-      const existing = store.library.find((entry) => entry.gameId === gameId);
-      if (!existing?.statuses.includes("favorite")) {
-        store.toggleStatus(gameId, "favorite");
-      }
+  async function finish() {
+    setFinishing(true);
+    setError(null);
+    const completed = await store.completeOnboarding(draft, selectedGames);
+    if (!completed) {
+      setFinishing(false);
+      setError(m.common.states.error);
+      window.setTimeout(() => errorRef.current?.focus(), 0);
+      return;
     }
     window.localStorage.removeItem("meeplemate-onboarding-step");
+    if (store.dataMode === "supabase" && store.authenticated) {
+      trackProductEvent("onboarding_completed", {
+        starterGames: selectedGames.length,
+      });
+    }
     router.push(localizedPath(locale, "/home"));
   }
 
@@ -137,6 +162,28 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     m.onboarding.starterGamesDescription,
     m.onboarding.privacyPreviewDescription,
   ];
+
+  if (!draftReady) {
+    return (
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12"
+      >
+        <div
+          role="status"
+          aria-busy="true"
+          className="rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-8"
+        >
+          <p className="font-bold text-muted">{m.common.states.loading}</p>
+          <div className="mt-5 grid animate-pulse gap-4 motion-reduce:animate-none">
+            <span className="h-10 w-2/3 rounded-xl bg-surface-strong" />
+            <span className="h-12 rounded-xl bg-surface-strong" />
+            <span className="h-12 rounded-xl bg-surface-strong" />
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
@@ -192,6 +239,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
 
         {step === 0 && (
           <div className="mt-7 grid gap-5">
+            <AvatarUploader
+              locale={locale}
+              displayName={draft.displayName}
+              onAvatarUrlChange={setAvatarUrl}
+            />
             <label className="grid gap-2 text-sm font-bold">
               {m.onboarding.displayNameLabel} <span className="text-danger">*</span>
               <input
@@ -245,6 +297,38 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
               />
             </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-bold">
+                {m.onboarding.areaLabel}
+                <input
+                  value={draft.area}
+                  onChange={(event) => update("area", event.target.value)}
+                  maxLength={80}
+                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                />
+                <span className="font-normal leading-5 text-muted">
+                  {m.onboarding.areaHint}
+                </span>
+              </label>
+              <label className="grid gap-2 text-sm font-bold">
+                {m.onboarding.timeZoneLabel}
+                <input
+                  list="onboarding-time-zones"
+                  value={draft.timeZone}
+                  onChange={(event) => update("timeZone", event.target.value)}
+                  required
+                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                />
+                <datalist id="onboarding-time-zones">
+                  {COMMON_TIME_ZONES.map((zone) => (
+                    <option key={zone} value={zone} />
+                  ))}
+                </datalist>
+                <span className="font-normal leading-5 text-muted">
+                  {m.onboarding.timeZoneHint}
+                </span>
+              </label>
+            </div>
           </div>
         )}
 
@@ -252,9 +336,10 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
           <div className="mt-7 grid gap-7">
             <fieldset>
               <legend className="font-black">{m.onboarding.experienceLabel}</legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
+                    ["unspecified", m.onboarding.experienceUnspecified],
                     ["beginner", m.onboarding.experienceBeginner],
                     ["intermediate", m.onboarding.experienceIntermediate],
                     ["experienced", m.onboarding.experienceExperienced],
@@ -274,6 +359,39 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       name="experience"
                       checked={draft.experience === value}
                       onChange={() => update("experience", value)}
+                      className="size-4 accent-brand"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="font-black">{m.onboarding.playStyleLabel}</legend>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                {(
+                  [
+                    ["unspecified", m.onboarding.playStyleUnspecified],
+                    ["casual", m.onboarding.playStyleCasual],
+                    ["competitive", m.onboarding.playStyleCompetitive],
+                    ["cooperative", m.onboarding.playStyleCooperative],
+                    ["mixed", m.onboarding.playStyleMixed],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className={cn(
+                      "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                      draft.playStyle === value
+                        ? "border-brand bg-brand-soft text-brand-ink"
+                        : "border-line bg-canvas",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="play-style"
+                      checked={draft.playStyle === value}
+                      onChange={() => update("playStyle", value)}
                       className="size-4 accent-brand"
                     />
                     {label}
@@ -315,6 +433,57 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 </select>
               </label>
             </div>
+            <fieldset>
+              <legend className="font-black">
+                {m.onboarding.complexityLabel}
+              </legend>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    [[1, 2], m.onboarding.complexityLight],
+                    [[1.5, 3], m.onboarding.complexityMedium],
+                    [[2.5, 5], m.onboarding.complexityHeavy],
+                  ] as const
+                ).map(([range, label]) => {
+                  const checked =
+                    draft.preferredComplexity[0] === range[0] &&
+                    draft.preferredComplexity[1] === range[1];
+                  return (
+                    <label
+                      key={label}
+                      className={cn(
+                        "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                        checked
+                          ? "border-brand bg-brand-soft text-brand-ink"
+                          : "border-line bg-canvas",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="preferred-complexity"
+                        checked={checked}
+                        onChange={() =>
+                          update("preferredComplexity", [range[0], range[1]])
+                        }
+                        className="size-4 accent-brand"
+                      />
+                      {label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <TaxonomyPreferencePicker
+              locale={locale}
+              mechanics={draft.favoriteMechanics}
+              categories={draft.favoriteCategories}
+              onMechanicsChange={(values) =>
+                update("favoriteMechanics", values)
+              }
+              onCategoriesChange={(values) =>
+                update("favoriteCategories", values)
+              }
+            />
           </div>
         )}
 
@@ -362,9 +531,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
           <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_17rem]">
             <div className="rounded-3xl border border-line bg-canvas p-5">
               <div className="flex items-center gap-3">
-                <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-lg font-black text-accent">
-                  {draft.displayName.slice(0, 2).toLocaleUpperCase()}
-                </span>
+                <Avatar
+                  displayName={draft.displayName}
+                  url={avatarUrl}
+                  className="size-14 text-lg"
+                />
                 <div>
                   <h2 className="text-xl font-black">{draft.displayName}</h2>
                   <p className="text-sm font-semibold text-muted">@{draft.username}</p>
@@ -452,11 +623,13 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
             ) : (
               <button
                 type="button"
-                onClick={finish}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                onClick={() => void finish()}
+                disabled={finishing}
+                aria-busy={finishing}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60"
               >
                 <Eye aria-hidden="true" className="size-4" />
-                {m.onboarding.complete}
+                {finishing ? m.common.states.saving : m.onboarding.complete}
               </button>
             )}
           </div>

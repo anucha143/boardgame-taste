@@ -5,35 +5,51 @@ import { useMemo, useState } from "react";
 
 import { GameCard } from "@/components/game-card";
 import { getMessages, type Locale } from "@/i18n";
+import { formatDate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
-import { getDemoGame } from "@/modules/demo/data";
+import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { GameStatus } from "@/modules/demo/types";
 
 type Filter = "all" | GameStatus;
-type Sort = "recent" | "name" | "rating";
+type Sort = "recent" | "played" | "name" | "rating";
 
 export function LibraryClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
-  const { library } = useDemoStore();
+  const { library, plays } = useDemoStore();
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("recent");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const catalog = useCatalogGames(library.map((entry) => entry.gameId));
+  const lastPlayed = useMemo(() => {
+    const dates = new Map<number, string>();
+    for (const play of plays) {
+      const current = dates.get(play.gameId);
+      if (!current || play.playedOn > current) dates.set(play.gameId, play.playedOn);
+    }
+    return dates;
+  }, [plays]);
 
   const items = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return library
       .filter((entry) => filter === "all" || entry.statuses.includes(filter))
-      .map((entry) => ({ entry, game: getDemoGame(entry.gameId) }))
+      .map((entry) => ({ entry, game: catalog.get(entry.gameId) }))
       .filter((item) => item.game)
       .filter((item) => !needle || item.game!.title.toLocaleLowerCase().includes(needle))
       .sort((a, b) => {
         if (sort === "name") return a.game!.title.localeCompare(b.game!.title);
         if (sort === "rating") return (b.entry.personalRating ?? 0) - (a.entry.personalRating ?? 0);
+        if (sort === "played")
+          return (lastPlayed.get(b.entry.gameId) ?? "").localeCompare(
+            lastPlayed.get(a.entry.gameId) ?? "",
+          );
         return b.entry.addedAt.localeCompare(a.entry.addedAt);
       });
-  }, [filter, library, query, sort]);
+  }, [catalog, filter, lastPlayed, library, query, sort]);
+  const visibleItems = items.slice(0, visibleCount);
 
   const filters: Array<{ key: Filter; label: string }> = [
     { key: "all", label: m.library.allGames },
@@ -41,6 +57,9 @@ export function LibraryClient({ locale }: { locale: Locale }) {
     { key: "wantToPlay", label: m.library.wantToPlay },
     { key: "played", label: m.library.played },
     { key: "owned", label: m.library.owned },
+    { key: "wantToBuy", label: m.game.statusWantToBuy },
+    { key: "learning", label: m.game.statusLearning },
+    { key: "disliked", label: m.game.statusNotInterested },
   ];
 
   return (
@@ -53,7 +72,10 @@ export function LibraryClient({ locale }: { locale: Locale }) {
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setVisibleCount(24);
+              }}
               placeholder={m.search.placeholder}
               className="min-h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
             />
@@ -64,7 +86,10 @@ export function LibraryClient({ locale }: { locale: Locale }) {
                 key={item.key}
                 type="button"
                 aria-pressed={filter === item.key}
-                onClick={() => setFilter(item.key)}
+                onClick={() => {
+                  setFilter(item.key);
+                  setVisibleCount(24);
+                }}
                 className={cn(
                   "min-h-11 shrink-0 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 focus-visible:outline-brand",
                   filter === item.key
@@ -79,8 +104,9 @@ export function LibraryClient({ locale }: { locale: Locale }) {
           <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-canvas px-3 text-sm font-bold text-muted">
             <SlidersHorizontal aria-hidden="true" className="size-4" />
             <span className="sr-only">{m.library.sortLabel}</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} className="bg-transparent text-ink outline-none">
+            <select value={sort} onChange={(event) => { setSort(event.target.value as Sort); setVisibleCount(24); }} className="bg-transparent text-ink outline-none">
               <option value="recent">{m.library.sortRecentlyAdded}</option>
+              <option value="played">{m.library.sortRecentlyPlayed}</option>
               <option value="name">{m.library.sortName}</option>
               <option value="rating">{m.library.sortPersonalRating}</option>
             </select>
@@ -97,13 +123,26 @@ export function LibraryClient({ locale }: { locale: Locale }) {
       </div>
 
       <p className="mt-5 text-sm font-bold text-muted" aria-live="polite">
-        {items.length} {locale === "th" ? "เกม" : items.length === 1 ? "game" : "games"}
+        {items.length} {items.length === 1 ? "game" : "games"}
       </p>
 
       {items.length > 0 ? (
         <div className={cn("mt-4 grid gap-4", view === "grid" ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1")}>
-          {items.map(({ game }) => (
-            <GameCard key={game!.bggId} locale={locale} game={game!} layout={view} />
+          {visibleItems.map(({ entry, game }) => (
+            <div key={game!.bggId} className="min-w-0">
+              <GameCard locale={locale} game={game!} layout={view} />
+              <p className="px-2 pt-2 text-xs font-semibold leading-5 text-muted">
+                {m.library.addedAt.replace(
+                  "{date}",
+                  formatDate(entry.addedAt, locale),
+                )}
+                {" · "}
+                {m.library.updatedAt.replace(
+                  "{date}",
+                  formatDate(entry.updatedAt, locale),
+                )}
+              </p>
+            </div>
           ))}
         </div>
       ) : (
@@ -117,6 +156,17 @@ export function LibraryClient({ locale }: { locale: Locale }) {
               {m.library.filteredEmptyCta}
             </button>
           )}
+        </div>
+      )}
+      {visibleCount < items.length && (
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((current) => current + 24)}
+            className="min-h-11 rounded-xl border border-line bg-surface px-5 font-bold hover:border-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand"
+          >
+            {m.common.actions.loadMore}
+          </button>
         </div>
       )}
     </>

@@ -1,12 +1,20 @@
 import { cn, getInitials } from "@/lib/utils";
-import type { DemoGame } from "@/modules/demo/types";
+interface CoverGame {
+  title: string;
+  year?: number | null;
+  players?: readonly [number, number];
+  cover?: {
+    background: string;
+    foreground: string;
+  };
+}
 
 export function GameCover({
   game,
   className,
   priorityTitle = false,
 }: {
-  game: DemoGame;
+  game: CoverGame;
   className?: string;
   priorityTitle?: boolean;
 }) {
@@ -17,22 +25,23 @@ export function GameCover({
         className,
       )}
       style={{
-        backgroundColor: game.cover.background,
-        color: game.cover.foreground,
+        backgroundColor: game.cover?.background ?? "#315b49",
+        color: game.cover?.foreground ?? "#f4d6a0",
       }}
       role="img"
       aria-label={priorityTitle ? game.title : undefined}
       aria-hidden={priorityTitle ? undefined : true}
     >
-      <span className="absolute -right-7 -top-7 size-24 rounded-full border-[14px] border-current opacity-15" />
+      <span className="absolute -top-7 -right-7 size-24 rounded-full border-[14px] border-current opacity-15" />
       <span className="absolute -bottom-8 -left-8 size-28 rotate-12 rounded-[1.6rem] border-[12px] border-current opacity-10" />
-      <span className="absolute inset-x-4 top-4 text-[0.62rem] font-bold uppercase opacity-75">
-        {game.year} · {game.players[0]}–{game.players[1]} players
+      <span className="absolute inset-x-4 top-4 truncate text-[0.58rem] font-bold uppercase sm:text-[0.62rem]">
+        {game.year ?? "BGG"}
+        {game.players ? ` · ${game.players[0]}–${game.players[1]} players` : ""}
       </span>
-      <span className="absolute inset-x-4 top-[32%] text-center text-4xl font-black tracking-[-0.07em] opacity-25 sm:text-5xl">
+      <span className="absolute inset-x-4 top-[32%] text-center text-4xl font-black tracking-[-0.07em] opacity-70 sm:text-5xl">
         {getInitials(game.title)}
       </span>
-      <span className="absolute inset-x-4 bottom-4 text-balance text-xl font-black leading-[1.05] tracking-[-0.04em] sm:text-2xl">
+      <span className="absolute inset-x-4 bottom-4 line-clamp-3 text-lg leading-[1.05] font-black tracking-[-0.04em] text-balance sm:text-2xl">
         {game.title}
       </span>
     </div>

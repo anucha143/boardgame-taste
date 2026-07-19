@@ -12,13 +12,21 @@ const EnvSchema = z
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
+    VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
+    APP_DATA_MODE: z.enum(["fixture", "supabase"]).default("fixture"),
     NEXT_PUBLIC_SITE_URL: optionalUrl.default("http://localhost:3000"),
+    NEXT_PUBLIC_SUPPORT_EMAIL: z.preprocess(
+      emptyToUndefined,
+      z.email().optional(),
+    ),
     NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString,
     SUPABASE_SERVICE_ROLE_KEY: optionalString,
+    RATE_LIMIT_SECRET: optionalString,
     BGG_APPLICATION_TOKEN: optionalString,
     BGG_ADAPTER_MODE: z.enum(["fixture", "live"]).default("fixture"),
     CRON_SECRET: optionalString,
+    HEALTHCHECK_SECRET: optionalString,
     LOG_LEVEL: z
       .enum(["silent", "error", "warn", "info", "debug"])
       .default("info"),
@@ -32,6 +40,50 @@ const EnvSchema = z
         path: ["NEXT_PUBLIC_SUPABASE_URL"],
         message: "Supabase URL and publishable key must be configured together.",
       });
+    }
+
+    if (
+      value.APP_DATA_MODE === "supabase" &&
+      (!hasUrl || !hasKey || !value.SUPABASE_SERVICE_ROLE_KEY)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["APP_DATA_MODE"],
+        message:
+          "Supabase data mode requires the URL, publishable key, and service-role key.",
+      });
+    }
+
+    if (value.VERCEL_ENV === "production" && value.APP_DATA_MODE !== "supabase") {
+      context.addIssue({
+        code: "custom",
+        path: ["APP_DATA_MODE"],
+        message: "Production deployments must use Supabase data mode.",
+      });
+    }
+
+    if (value.VERCEL_ENV === "production") {
+      for (const key of [
+        "CRON_SECRET",
+        "HEALTHCHECK_SECRET",
+        "RATE_LIMIT_SECRET",
+        "NEXT_PUBLIC_SUPPORT_EMAIL",
+      ] as const) {
+        if (!value[key]) {
+          context.addIssue({
+            code: "custom",
+            path: [key],
+            message: `${key} is required for production readiness.`,
+          });
+        }
+      }
+      if (value.BGG_ADAPTER_MODE !== "live") {
+        context.addIssue({
+          code: "custom",
+          path: ["BGG_ADAPTER_MODE"],
+          message: "Production requires the approved live BGG adapter.",
+        });
+      }
     }
 
     if (value.BGG_ADAPTER_MODE === "live" && !value.BGG_APPLICATION_TOKEN) {
@@ -50,5 +102,7 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isSupabaseConfigured = Boolean(
-  env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  env.APP_DATA_MODE === "supabase" &&
+    env.NEXT_PUBLIC_SUPABASE_URL &&
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );

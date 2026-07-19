@@ -9,6 +9,8 @@ out/
 coverage/
 playwright-report/
 test-results/
+.artifacts/
+.playwright-cli/
 
 # local environment and secrets
 .env

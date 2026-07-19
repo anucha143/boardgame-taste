@@ -5,6 +5,7 @@ import type {
   LibraryEntry,
   Recommendation,
 } from "./types";
+import { rankRecommendations } from "@/modules/recommendations/scoring";
 
 export const DEMO_GAMES: DemoGame[] = [
   {
@@ -135,25 +136,30 @@ export const INITIAL_LIBRARY: LibraryEntry[] = [
     statuses: ["favorite", "owned", "played"],
     personalRating: 9,
     pinned: true,
+    pinPosition: 1,
     addedAt: "2026-06-02T10:00:00.000Z",
+    updatedAt: "2026-07-10T08:00:00.000Z",
   },
   {
     gameId: 295947,
     statuses: ["favorite", "played"],
     personalRating: 8.5,
     pinned: true,
+    pinPosition: 2,
     addedAt: "2026-06-10T10:00:00.000Z",
+    updatedAt: "2026-07-08T08:00:00.000Z",
   },
   {
     gameId: 324856,
     statuses: ["wantToPlay"],
     addedAt: "2026-07-01T10:00:00.000Z",
+    updatedAt: "2026-07-01T10:00:00.000Z",
   },
 ];
 
 export const INITIAL_PLAYS: DemoPlay[] = [
   {
-    id: "play-cascadia-1",
+    id: "10000000-0000-4000-8000-000000000001",
     gameId: 295947,
     playedOn: "2026-07-08",
     durationMinutes: 42,
@@ -161,14 +167,14 @@ export const INITIAL_PLAYS: DemoPlay[] = [
     result: "Completed a mountain corridor",
   },
   {
-    id: "play-azul-1",
+    id: "10000000-0000-4000-8000-000000000002",
     gameId: 230802,
     playedOn: "2026-06-29",
     durationMinutes: 38,
     playerCount: 2,
   },
   {
-    id: "play-cascadia-2",
+    id: "10000000-0000-4000-8000-000000000003",
     gameId: 295947,
     playedOn: "2026-06-18",
     durationMinutes: 45,
@@ -181,11 +187,17 @@ export const INITIAL_PROFILE: DemoProfile = {
   username: "anya-plays",
   bio: "ชอบเกมวางแผนที่สอนง่าย เล่นสบาย และมีเรื่องให้คุยกันหลังจบเกม",
   area: "Bangkok, Thailand",
+  timeZone: "Asia/Bangkok",
   experience: "intermediate",
+  playStyle: "mixed",
   openToInvites: true,
   visibility: "public",
   showArea: true,
+  showInterests: true,
+  showLibrary: true,
   showRecentPlays: true,
+  showContactLinks: false,
+  contactLinks: [],
   preferredPlayers: [2, 4],
   preferredDuration: [30, 60],
   preferredComplexity: [1.5, 2.8],
@@ -193,34 +205,30 @@ export const INITIAL_PROFILE: DemoProfile = {
   favoriteCategories: ["Puzzle", "Animals"],
 };
 
-export const DEMO_RECOMMENDATIONS: Recommendation[] = [
+export const DEMO_RECOMMENDATIONS: Recommendation[] = rankRecommendations(
+  DEMO_GAMES.map((game) => ({
+    id: game.bggId,
+    players: game.players,
+    playtime: game.playtime,
+    complexity: game.complexity,
+    mechanics: game.mechanics,
+    categories: game.categories,
+  })),
   {
-    gameId: 266192,
-    score: 86,
-    reasons: [
-      { type: "category", value: "Animals" },
-      { type: "players", value: "2–4" },
-      { type: "complexity", value: "medium" },
-    ],
+    preferredPlayers: INITIAL_PROFILE.preferredPlayers,
+    preferredDuration: INITIAL_PROFILE.preferredDuration,
+    preferredComplexity: INITIAL_PROFILE.preferredComplexity,
+    favoriteMechanics: INITIAL_PROFILE.favoriteMechanics,
+    favoriteCategories: INITIAL_PROFILE.favoriteCategories,
+    excludedGameIds: new Set(INITIAL_LIBRARY.map((entry) => entry.gameId)),
+    playedGameIds: new Set(INITIAL_PLAYS.map((play) => play.gameId)),
   },
-  {
-    gameId: 163412,
-    score: 81,
-    reasons: [
-      { type: "mechanic", value: "Tile Placement" },
-      { type: "duration", value: "30 min" },
-      { type: "players", value: "2" },
-    ],
-  },
-  {
-    gameId: 366013,
-    score: 74,
-    reasons: [
-      { type: "duration", value: "30–60 min" },
-      { type: "complexity", value: "medium" },
-    ],
-  },
-];
+  3,
+).map((item) => ({
+  gameId: item.gameId,
+  score: item.score,
+  reasons: item.reasons,
+}));
 
 export function getDemoGame(bggId: number): DemoGame | undefined {
   return DEMO_GAMES.find((game) => game.bggId === bggId);

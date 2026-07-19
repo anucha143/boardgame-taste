@@ -1,6 +1,13 @@
 "use client";
 
-import { Bookmark, Check, Heart } from "lucide-react";
+import {
+  Bookmark,
+  Check,
+  EyeOff,
+  GraduationCap,
+  Heart,
+  ShoppingCart,
+} from "lucide-react";
 
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -12,6 +19,9 @@ const icons = {
   wantToPlay: Bookmark,
   played: Check,
   owned: Check,
+  wantToBuy: ShoppingCart,
+  learning: GraduationCap,
+  disliked: EyeOff,
 };
 
 export function StatusButton({
@@ -19,11 +29,13 @@ export function StatusButton({
   gameId,
   status = "wantToPlay",
   compact = false,
+  onToggle,
 }: {
   locale: Locale;
   gameId: number;
   status?: GameStatus;
   compact?: boolean;
+  onToggle?: (active: boolean) => void;
 }) {
   const m = getMessages(locale);
   const { library, toggleStatus } = useDemoStore();
@@ -35,13 +47,19 @@ export function StatusButton({
     wantToPlay: m.game.statusWantToPlay,
     played: m.game.statusPlayed,
     owned: m.game.statusOwned,
+    wantToBuy: m.game.statusWantToBuy,
+    learning: m.game.statusLearning,
+    disliked: m.game.statusNotInterested,
   };
 
   return (
     <button
       type="button"
       aria-pressed={active}
-      onClick={() => toggleStatus(gameId, status)}
+      onClick={() => {
+        toggleStatus(gameId, status);
+        onToggle?.(!active);
+      }}
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand",
         active

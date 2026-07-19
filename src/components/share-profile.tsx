@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 import { getMessages, type Locale } from "@/i18n";
+import { trackProductEvent } from "@/lib/product-events.client";
 
 export function ShareProfile({
   locale,
@@ -38,6 +39,7 @@ export function ShareProfile({
 
   async function copy() {
     await navigator.clipboard.writeText(url);
+    trackProductEvent("profile_shared", { method: "copy" });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2400);
   }
@@ -45,6 +47,7 @@ export function ShareProfile({
   async function nativeShare() {
     if (navigator.share) {
       await navigator.share({ title, url });
+      trackProductEvent("profile_shared", { method: "native" });
     } else {
       await copy();
     }

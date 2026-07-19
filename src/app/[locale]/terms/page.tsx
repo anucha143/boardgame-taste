@@ -6,6 +6,6 @@ import { isLocale } from "@/i18n";
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const document = getLegalDocuments(locale).terms;
+  const document = getLegalDocuments().terms;
   return <LegalPage locale={locale} {...document} />;
 }

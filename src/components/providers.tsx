@@ -2,8 +2,14 @@
 
 import type { ReactNode } from "react";
 
-import { DemoProvider } from "@/modules/demo/store";
+import { DemoProvider, type DataMode } from "@/modules/demo/store";
 
-export function Providers({ children }: { children: ReactNode }) {
-  return <DemoProvider>{children}</DemoProvider>;
+export function Providers({
+  children,
+  dataMode,
+}: {
+  children: ReactNode;
+  dataMode: DataMode;
+}) {
+  return <DemoProvider dataMode={dataMode}>{children}</DemoProvider>;
 }

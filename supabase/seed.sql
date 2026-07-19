@@ -1,0 +1,3 @@
+-- Intentionally empty.
+-- Local test users and catalog fixtures are created by integration tests so
+-- no credentials or production-derived personal data enter version control.

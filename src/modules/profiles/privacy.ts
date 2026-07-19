@@ -8,7 +8,7 @@ import type {
 export interface PublicGameSummary {
   bggId: number;
   title: string;
-  year: number;
+  year: number | null;
   pinned: boolean;
 }
 
@@ -19,17 +19,33 @@ export interface PublicPlaySummary {
   playedOn: string;
 }
 
+export interface PublicContactLink {
+  label: string;
+  url: string;
+}
+
+export interface PublicProfileStats {
+  totalSessions: number;
+  uniqueGames: number;
+  totalDurationMinutes: number;
+  durationRecordedSessions: number;
+}
+
 export interface PublicProfileProjection {
   username: string;
   displayName: string;
+  avatarUrl?: string;
   bio: string;
   visibility: "public" | "unlisted";
   area?: string;
   openToInvites: boolean;
-  preferredPlayers: [number, number];
-  preferredDuration: [number, number];
+  playStyle?: "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
+  preferredPlayers?: [number, number];
+  preferredDuration?: [number, number];
   favoriteMechanics: string[];
   favoriteCategories: string[];
+  contactLinks: PublicContactLink[];
+  publicStats?: PublicProfileStats;
   games: PublicGameSummary[];
   recentPlays: PublicPlaySummary[];
 }
@@ -46,14 +62,14 @@ export function projectPublicProfile(
 ): PublicProfileProjection | null {
   if (profile.visibility === "private") return null;
 
-  const games = library
+  const games = (profile.showLibrary ? library : [])
     .filter(
       (entry) =>
         entry.pinned ||
         entry.statuses.includes("favorite") ||
         entry.statuses.includes("wantToPlay"),
     )
-    .map((entry) => {
+    .map((entry): PublicGameSummary | null => {
       const game = getDemoGame(entry.gameId);
       return game
         ? {
@@ -84,6 +100,9 @@ export function projectPublicProfile(
         .filter((play): play is PublicPlaySummary => play !== null)
         .slice(0, 6)
     : [];
+  const durationRecordedPlays = plays.filter(
+    (play) => play.durationMinutes !== undefined,
+  );
 
   return {
     username: profile.username,
@@ -92,10 +111,37 @@ export function projectPublicProfile(
     visibility: profile.visibility,
     ...(profile.showArea && profile.area ? { area: profile.area } : {}),
     openToInvites: profile.openToInvites,
-    preferredPlayers: profile.preferredPlayers,
-    preferredDuration: profile.preferredDuration,
-    favoriteMechanics: [...profile.favoriteMechanics],
-    favoriteCategories: [...profile.favoriteCategories],
+    ...(profile.showInterests && profile.playStyle !== "unspecified"
+      ? { playStyle: profile.playStyle }
+      : {}),
+    ...(profile.showInterests
+      ? {
+          preferredPlayers: profile.preferredPlayers,
+          preferredDuration: profile.preferredDuration,
+        }
+      : {}),
+    favoriteMechanics: profile.showInterests
+      ? [...profile.favoriteMechanics]
+      : [],
+    favoriteCategories: profile.showInterests
+      ? [...profile.favoriteCategories]
+      : [],
+    contactLinks: profile.showContactLinks
+      ? profile.contactLinks.map(({ label, url }) => ({ label, url }))
+      : [],
+    ...(profile.showRecentPlays
+      ? {
+          publicStats: {
+            totalSessions: plays.length,
+            uniqueGames: new Set(plays.map((play) => play.gameId)).size,
+            totalDurationMinutes: durationRecordedPlays.reduce(
+              (total, play) => total + (play.durationMinutes ?? 0),
+              0,
+            ),
+            durationRecordedSessions: durationRecordedPlays.length,
+          },
+        }
+      : {}),
     games,
     recentPlays,
   };

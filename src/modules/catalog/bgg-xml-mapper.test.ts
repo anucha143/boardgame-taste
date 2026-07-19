@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,12 +10,7 @@ import {
 import { BggXmlMapper } from "./bgg-xml-mapper";
 
 const fixture = (name: string) =>
-  readFile(
-    fileURLToPath(
-      new URL(`../../../tests/fixtures/bgg/${name}`, import.meta.url),
-    ),
-    "utf8",
-  );
+  readFile(resolve(process.cwd(), "tests", "fixtures", "bgg", name), "utf8");
 
 describe("BggXmlMapper", () => {
   const mapper = new BggXmlMapper();
@@ -53,15 +48,13 @@ describe("BggXmlMapper", () => {
   });
 
   it("rejects DTD/entity declarations before parsing", async () => {
-    expect(() =>
-      mapper.parseSearch(await fixture("unsafe-doctype.xml")),
-    ).rejects.toBeInstanceOf(BggUnsafeXmlError);
+    const xml = await fixture("unsafe-doctype.xml");
+    expect(() => mapper.parseSearch(xml)).toThrow(BggUnsafeXmlError);
   });
 
   it("rejects malformed and oversized XML", async () => {
-    expect(() =>
-      mapper.parseSearch(await fixture("malformed.xml")),
-    ).rejects.toBeInstanceOf(BggMalformedXmlError);
+    const xml = await fixture("malformed.xml");
+    expect(() => mapper.parseSearch(xml)).toThrow(BggMalformedXmlError);
     expect(() =>
       new BggXmlMapper({ maxResponseBytes: 5 }).parseSearch("<items />"),
     ).toThrow(BggResponseTooLargeError);

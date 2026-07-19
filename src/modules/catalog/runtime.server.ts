@@ -1,12 +1,15 @@
 import { env } from "@/lib/env";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 
 import { BggProductionAdapter } from "./bgg-production-adapter.server";
 import { MemoryCatalogCache } from "./cache";
 import { DemoCatalogSource } from "./demo-source";
 import { CatalogService } from "./service";
+import { SupabaseCatalogCache } from "./supabase-cache.server";
+import type { CatalogCachePort } from "./ports";
 
 const globalCatalog = globalThis as typeof globalThis & {
-  __meepleMateCatalogCache?: MemoryCatalogCache;
+  __meepleMateCatalogCache?: CatalogCachePort;
   __meepleMateCatalogService?: CatalogService;
 };
 
@@ -15,8 +18,11 @@ export function getCatalogService(): CatalogService {
     return globalCatalog.__meepleMateCatalogService;
   }
 
-  const cache =
-    globalCatalog.__meepleMateCatalogCache ?? new MemoryCatalogCache();
+  let cache = globalCatalog.__meepleMateCatalogCache;
+  if (!cache) {
+    const admin = env.APP_DATA_MODE === "supabase" ? createAdminClient() : null;
+    cache = admin ? new SupabaseCatalogCache(admin) : new MemoryCatalogCache();
+  }
   globalCatalog.__meepleMateCatalogCache = cache;
   const source =
     env.BGG_ADAPTER_MODE === "live"

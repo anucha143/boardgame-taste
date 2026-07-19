@@ -36,7 +36,7 @@ export function Brand({
         </svg>
       </span>
       {!compact && (
-        <span className="text-[1.08rem] font-bold tracking-[-0.02em]">
+        <span className="hidden text-[1.08rem] font-bold tracking-[-0.02em] min-[400px]:inline">
           MeepleMate
         </span>
       )}

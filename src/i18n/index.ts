@@ -1,6 +1,5 @@
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./config";
 import { en } from "./messages/en";
-import { th } from "./messages/th";
 import type {
   InterpolationValue,
   MessageKey,
@@ -11,7 +10,7 @@ import type {
 export * from "./config";
 export type * from "./types";
 
-const catalogs: Record<Locale, Messages> = { th, en };
+const catalogs: Record<Locale, Messages> = { en };
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return SUPPORTED_LOCALES.includes(value as Locale);

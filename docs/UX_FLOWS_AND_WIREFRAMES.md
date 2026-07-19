@@ -4,6 +4,8 @@
 > สถานะเอกสาร: Draft สำหรับ MVP  
 > กลุ่มเป้าหมาย: Product, UX/UI, Frontend, Backend และ QA
 
+> **Language decision (July 2026):** Public UI is English-only and `/en` is the canonical route. Thai labels below document the original UX intent and must be implemented with the equivalent English copy from `src/i18n/messages/en.ts`; do not add a language selector unless the owner explicitly changes this decision.
+
 ## 1. เป้าหมายของประสบการณ์
 
 เว็บไซต์ช่วยให้ผู้เล่นบอร์ดเกมทำ 4 เรื่องหลักได้โดยใช้เวลาและความพยายามต่ำ:

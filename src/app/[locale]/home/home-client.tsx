@@ -18,28 +18,33 @@ import { SectionHeading } from "@/components/section-heading";
 import { StatCard } from "@/components/stat-card";
 import { formatDuration, formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
-import {
-  DEMO_RECOMMENDATIONS,
-  getDemoGame,
-} from "@/modules/demo/data";
+import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
+import { usePersonalizedRecommendations } from "@/modules/recommendations/use-personalized-recommendations";
 
 export function HomeClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
-  const { library, plays, profile, hiddenRecommendations } = useDemoStore();
+  const { library, plays, profile } = useDemoStore();
+  const catalog = useCatalogGames([
+    ...library.map((entry) => entry.gameId),
+    ...plays.map((play) => play.gameId),
+  ]);
   const uniqueGames = new Set(plays.map((play) => play.gameId)).size;
   const totalMinutes = plays.reduce(
     (total, play) => total + (play.durationMinutes ?? 0),
     0,
   );
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthParts = new Intl.DateTimeFormat("en", {
+    timeZone: profile.timeZone,
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const currentMonth = `${monthParts.find((part) => part.type === "year")?.value}-${monthParts.find((part) => part.type === "month")?.value}`;
   const thisMonth = plays.filter((play) => play.playedOn.startsWith(currentMonth)).length;
-  const recommendations = DEMO_RECOMMENDATIONS.filter(
-    (item) => !hiddenRecommendations.includes(item.gameId),
-  ).slice(0, 2);
+  const recommendations = usePersonalizedRecommendations(2);
   const wantToPlay = library
     .filter((entry) => entry.statuses.includes("wantToPlay"))
-    .map((entry) => getDemoGame(entry.gameId))
+    .map((entry) => catalog.get(entry.gameId))
     .filter((game) => game !== undefined)
     .slice(0, 3);
 
@@ -75,7 +80,7 @@ export function HomeClient({ locale }: { locale: Locale }) {
         <StatCard label={m.dashboard.totalTime} value={formatDuration(totalMinutes, locale)} icon={Clock3} hint={m.dashboard.durationCaveat} />
       </section>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1.15fr_.85fr]">
+      <div className="mt-12 grid gap-12 2xl:grid-cols-[1.15fr_.85fr]">
         <section>
           <SectionHeading
             title={m.dashboard.recommendationsTitle}

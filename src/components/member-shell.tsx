@@ -13,7 +13,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
@@ -26,7 +25,9 @@ interface NavItem {
 }
 
 function isActive(pathname: string, href: string, exact?: boolean) {
-  return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return exact
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function MemberShell({
@@ -38,7 +39,9 @@ export function MemberShell({
 }) {
   const pathname = usePathname();
   const m = getMessages(locale);
-  const { profile } = useDemoStore();
+  const { profile, dataMode, authenticated, hydrated, syncStatus, retrySync } =
+    useDemoStore();
+  const signedIn = dataMode === "fixture" || authenticated;
 
   const primaryNav: NavItem[] = [
     {
@@ -74,20 +77,22 @@ export function MemberShell({
     },
     primaryNav[2]!,
     {
-      href: localizedPath(locale, "/profile"),
-      label: m.navigation.profile,
+      href: signedIn
+        ? localizedPath(locale, "/profile")
+        : localizedPath(locale, "/auth/sign-in"),
+      label: signedIn ? m.navigation.profile : m.navigation.signIn,
       icon: CircleUserRound,
     },
   ];
 
   return (
-    <div className="min-h-dvh bg-canvas pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur-sm">
-        <div className="mx-auto flex min-h-17 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="bg-canvas min-h-dvh pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <header className="border-line bg-canvas/95 sticky top-0 z-30 border-b backdrop-blur-sm">
+        <div className="mx-auto flex min-h-17 max-w-7xl flex-wrap items-center gap-4 px-4 py-2 sm:px-6 lg:px-8">
           <Brand locale={locale} />
           <nav
             aria-label={m.navigation.mainMenu}
-            className="ml-5 hidden items-center gap-1 lg:flex"
+            className="ml-5 hidden shrink-0 items-center gap-1 lg:flex"
           >
             {primaryNav.map(({ href, label, icon: Icon, exact }) => {
               const active = isActive(pathname, href, exact);
@@ -97,7 +102,7 @@ export function MemberShell({
                   href={href as never}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-brand",
+                    "focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-bold whitespace-nowrap transition-colors focus-visible:outline-3",
                     active
                       ? "bg-brand-soft text-brand-ink"
                       : "text-muted hover:bg-surface hover:text-ink",
@@ -109,31 +114,63 @@ export function MemberShell({
               );
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Link
               href={localizedPath(locale, "/plays/new")}
-              className="hidden min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand sm:inline-flex"
+              className="bg-brand hover:bg-brand-hover focus-visible:outline-brand hidden min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 sm:inline-flex"
             >
               <Plus aria-hidden="true" className="size-4" />
               {m.navigation.logPlay}
             </Link>
-            <LanguageSwitcher locale={locale} />
-            <Link
-              href={localizedPath(locale, "/profile")}
-              className="grid size-11 place-items-center rounded-full border border-line bg-accent-soft text-sm font-black text-accent hover:border-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              aria-label={m.navigation.profile}
-            >
-              {profile.displayName.slice(0, 2).toLocaleUpperCase()}
-            </Link>
+            {dataMode === "supabase" && !hydrated ? (
+              <span
+                aria-hidden="true"
+                className="bg-surface-strong size-11 animate-pulse rounded-full motion-reduce:animate-none"
+              />
+            ) : signedIn ? (
+              <Link
+                href={localizedPath(locale, "/profile")}
+                className="border-line bg-accent-soft text-accent hover:border-accent focus-visible:outline-brand grid size-11 place-items-center rounded-full border text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                aria-label={m.navigation.profile}
+              >
+                {profile.displayName.slice(0, 2).toLocaleUpperCase()}
+              </Link>
+            ) : (
+              <Link
+                href={localizedPath(locale, "/auth/sign-in")}
+                className="text-ink hover:bg-surface focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-bold focus-visible:outline-3"
+              >
+                <CircleUserRound aria-hidden="true" className="size-5" />
+                <span className="hidden sm:inline">{m.navigation.signIn}</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
+
+      {dataMode === "supabase" && authenticated && syncStatus === "error" && (
+        <div
+          role="alert"
+          className="border-warning-strong/30 bg-warning-soft text-warning-ink border-b px-4 py-2.5"
+        >
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 text-sm font-semibold">
+            <span>{m.common.states.error}</span>
+            <button
+              type="button"
+              onClick={retrySync}
+              className="focus-visible:outline-brand min-h-10 rounded-xl px-3 font-bold hover:bg-white/50 focus-visible:outline-3"
+            >
+              {m.common.actions.retry}
+            </button>
+          </div>
+        </div>
+      )}
 
       {children}
 
       <nav
         aria-label={m.navigation.mobileMenu}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/98 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgb(23_35_30_/_0.08)] lg:hidden"
+        className="border-line bg-surface fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgb(23_35_30_/_0.08)] lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5 px-1.5 pt-1.5">
           {mobileNav.map(({ href, label, icon: Icon, exact }, index) => {
@@ -145,7 +182,7 @@ export function MemberShell({
                 href={href as never}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.68rem] font-bold focus-visible:outline-3 focus-visible:outline-brand",
+                  "focus-visible:outline-brand relative flex min-h-17 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-bold focus-visible:outline-3",
                   active ? "text-brand" : "text-muted",
                 )}
               >
@@ -154,7 +191,7 @@ export function MemberShell({
                     "grid size-8 place-items-center rounded-xl",
                     active && !central && "bg-brand-soft",
                     central &&
-                      "-mt-4 size-11 rounded-full bg-brand text-white shadow-md",
+                      "bg-brand -mt-4 size-11 rounded-full text-white shadow-md",
                   )}
                 >
                   <Icon
@@ -163,7 +200,9 @@ export function MemberShell({
                     strokeWidth={active ? 2.5 : 2}
                   />
                 </span>
-                <span className="max-w-full truncate">{label}</span>
+                <span className="line-clamp-2 min-h-6 max-w-full text-center leading-3">
+                  {label}
+                </span>
               </Link>
             );
           })}

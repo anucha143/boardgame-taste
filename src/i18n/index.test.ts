@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getMessages, isLocale, localizedPath, translate } from "./index";
 
 describe("i18n", () => {
-  it("keeps Thai and English catalogs on the same shape", () => {
-    expect(Object.keys(getMessages("th"))).toEqual(Object.keys(getMessages("en")));
+  it("loads the English catalog", () => {
+    expect(getMessages("en").brand.productName).toBe("MeepleMate");
   });
 
   it("interpolates typed parameters", () => {
@@ -14,7 +14,7 @@ describe("i18n", () => {
   });
 
   it("validates locales and creates locale-prefixed paths", () => {
-    expect(isLocale("th")).toBe(true);
+    expect(isLocale("th")).toBe(false);
     expect(isLocale("jp")).toBe(false);
     expect(localizedPath("en", "/discover")).toBe("/en/discover");
   });

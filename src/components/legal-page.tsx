@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { SiteHeader } from "@/components/site-header";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { env } from "@/lib/env";
 
 export interface LegalSection {
   title: string;
@@ -30,7 +31,7 @@ export function LegalPage({
           <h1 className="mt-3 text-balance text-4xl font-black tracking-[-0.055em] sm:text-6xl">{title}</h1>
           <p className="mt-5 max-w-3xl text-pretty text-lg leading-8 text-muted">{summary}</p>
           <p className="mt-4 text-sm font-semibold text-subtle">
-            {m.legal.lastUpdated.replace("{date}", locale === "th" ? "12 กรกฎาคม 2026" : "12 July 2026")}
+            {m.legal.lastUpdated.replace("{date}", "12 July 2026")}
           </p>
         </header>
         <div className="mt-10 grid gap-10">
@@ -55,6 +56,14 @@ export function LegalPage({
           <Link href={localizedPath(locale, "/privacy")} className="min-h-11 content-center hover:text-ink">{m.legal.privacy}</Link>
           <Link href={localizedPath(locale, "/community-guidelines")} className="min-h-11 content-center hover:text-ink">{m.legal.communityGuidelines}</Link>
           <Link href={localizedPath(locale, "/data-sources")} className="min-h-11 content-center hover:text-ink">{m.legal.dataSource}</Link>
+          {env.NEXT_PUBLIC_SUPPORT_EMAIL && (
+            <a
+              href={`mailto:${env.NEXT_PUBLIC_SUPPORT_EMAIL}?subject=${encodeURIComponent("MeepleMate moderation appeal")}`}
+              className="min-h-11 content-center hover:text-ink"
+            >
+              {m.moderation.appealLink}
+            </a>
+          )}
         </div>
       </footer>
     </>

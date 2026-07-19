@@ -2,14 +2,13 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 
 import { Brand } from "@/components/brand";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   return (
     <header className="relative z-20 border-b border-line/80 bg-canvas/95">
-      <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-18 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <Brand locale={locale} />
         <nav
           aria-label={messages.navigation.mainMenu}
@@ -30,7 +29,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher locale={locale} />
           <Link
             href={localizedPath(locale, "/auth/sign-in")}
             className="hidden min-h-11 items-center rounded-xl px-3.5 text-sm font-bold text-ink hover:bg-surface sm:inline-flex"
@@ -39,10 +37,10 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
           <Link
             href={localizedPath(locale, "/onboarding")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-canvas shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand motion-reduce:transform-none"
+            aria-label={messages.navigation.signUp}
+            className="inline-flex size-11 min-h-11 items-center justify-center gap-2 rounded-xl bg-ink p-0 text-sm font-bold text-canvas shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand motion-reduce:transform-none sm:h-auto sm:w-auto sm:px-4"
           >
             <span className="hidden sm:inline">{messages.navigation.signUp}</span>
-            <span className="sm:hidden">{messages.common.actions.continue}</span>
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>

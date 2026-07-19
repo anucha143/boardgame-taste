@@ -74,10 +74,14 @@ export class BggTimeoutError extends CatalogError {
 
 export class BggNetworkError extends CatalogError {
   constructor(cause?: unknown) {
-    super("BGG_NETWORK_ERROR", "BGG request failed before receiving a response.", {
-      cause,
-      retryable: true,
-    });
+    super(
+      "BGG_NETWORK_ERROR",
+      "BGG request failed before receiving a response.",
+      {
+        cause,
+        retryable: true,
+      },
+    );
   }
 }
 
@@ -147,3 +151,25 @@ export class BggInvalidResponseError extends CatalogError {
   }
 }
 
+export function getCatalogErrorTelemetry(error: unknown): {
+  code: CatalogErrorCode | "CATALOG_UNAVAILABLE";
+  retryable: boolean;
+  upstreamStatus?: number;
+} {
+  if (!(error instanceof CatalogError)) {
+    return { code: "CATALOG_UNAVAILABLE", retryable: false };
+  }
+
+  const upstreamStatus =
+    error instanceof BggAcceptedPendingError
+      ? 202
+      : error instanceof BggRateLimitedError || error instanceof BggHttpError
+        ? error.status
+        : undefined;
+
+  return {
+    code: error.code,
+    retryable: error.retryable,
+    ...(upstreamStatus === undefined ? {} : { upstreamStatus }),
+  };
+}

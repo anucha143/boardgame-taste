@@ -5,21 +5,29 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  LogOut,
+  Plus,
   RotateCcw,
   Save,
   ShieldCheck,
   Trash2,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { AvatarUploader } from "@/components/avatar-uploader";
+import { BlockedProfiles } from "@/components/blocked-profiles";
+import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
 import { cn } from "@/lib/utils";
+import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 
 type Section = "profile" | "preferences" | "privacy" | "account";
+const DELETE_CONFIRMATION = "DELETE";
 
 export function SettingsClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
@@ -28,6 +36,22 @@ export function SettingsClient({ locale }: { locale: Locale }) {
   const [draft, setDraft] = useState<DemoProfile>(store.profile);
   const [section, setSection] = useState<Section>("profile");
   const [savedSection, setSavedSection] = useState<Section | null>(null);
+  const [accountError, setAccountError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [draftReady, setDraftReady] = useState(false);
+  const hydratedDraft = useRef(false);
+  const hasUnsavedChanges =
+    draftReady && JSON.stringify(draft) !== JSON.stringify(store.profile);
+
+  useEffect(() => {
+    if (store.hydrated && !hydratedDraft.current) {
+      hydratedDraft.current = true;
+      setDraft(store.profile);
+      setDraftReady(true);
+    }
+  }, [store.hydrated, store.profile]);
 
   const sections: Array<{ key: Section; label: string }> = [
     { key: "profile", label: m.settings.profile },
@@ -51,6 +75,10 @@ export function SettingsClient({ locale }: { locale: Locale }) {
   }
 
   function exportData() {
+    if (store.dataMode === "supabase") {
+      window.location.assign("/api/me/export");
+      return;
+    }
     const data = JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
@@ -71,16 +99,51 @@ export function SettingsClient({ locale }: { locale: Locale }) {
     URL.revokeObjectURL(url);
   }
 
-  function deleteDemoAccount() {
-    store.resetDemo();
-    router.push(localizedPath(locale));
+  async function deleteAccount() {
+    if (store.dataMode === "fixture") {
+      store.resetDemo();
+      router.push(localizedPath(locale));
+      return;
+    }
+    setDeleting(true);
+    setAccountError("");
+    try {
+      const response = await fetch("/api/me/account", { method: "DELETE" });
+      if (!response.ok) throw new Error("delete failed");
+      router.replace(localizedPath(locale));
+      router.refresh();
+    } catch {
+      setAccountError(m.common.states.error);
+      setDeleting(false);
+    }
+  }
+
+  async function signOut() {
+    const response = await fetch("/api/auth/sign-out", { method: "POST" });
+    if (!response.ok) {
+      setAccountError(m.common.states.error);
+      return;
+    }
+    router.replace(localizedPath(locale));
+    router.refresh();
+  }
+
+  if (!draftReady) {
+    return (
+      <div
+        role="status"
+        className="border-line bg-surface text-muted mt-8 rounded-2xl border p-6 font-semibold"
+      >
+        {m.common.states.loading}
+      </div>
+    );
   }
 
   return (
     <div className="mt-8 grid gap-7 lg:grid-cols-[14rem_1fr] lg:items-start">
       <nav
         aria-label={m.settings.title}
-        className="flex gap-2 overflow-x-auto rounded-2xl border border-line bg-surface p-2 shadow-xs lg:sticky lg:top-24 lg:grid lg:overflow-visible"
+        className="border-line bg-surface grid grid-cols-2 gap-2 rounded-2xl border p-2 shadow-xs lg:sticky lg:top-24 lg:grid-cols-1"
       >
         {sections.map((item) => (
           <button
@@ -92,7 +155,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
             }}
             aria-current={section === item.key ? "page" : undefined}
             className={cn(
-              "min-h-11 shrink-0 rounded-xl px-3 text-left text-sm font-bold focus-visible:outline-3 focus-visible:outline-brand",
+              "focus-visible:outline-brand min-h-11 min-w-0 rounded-xl px-3 text-center text-sm leading-5 font-bold focus-visible:outline-3 lg:text-left",
               section === item.key
                 ? "bg-brand-soft text-brand-ink"
                 : "text-muted hover:bg-surface-strong hover:text-ink",
@@ -107,7 +170,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
         {savedSection === section && (
           <div
             role="status"
-            className="mb-4 flex items-center gap-2 rounded-2xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm font-bold text-brand-ink"
+            className="border-brand/20 bg-brand-soft text-brand-ink mb-4 flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold"
           >
             <CheckCircle2 aria-hidden="true" className="size-4" />
             {m.settings.saved}
@@ -115,25 +178,30 @@ export function SettingsClient({ locale }: { locale: Locale }) {
         )}
 
         {section === "profile" && (
-          <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
+          <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <h2 className="text-2xl font-black tracking-[-0.035em]">
               {m.settings.profile}
             </h2>
+            <div className="mt-6">
+              <AvatarUploader locale={locale} displayName={draft.displayName} />
+            </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-bold">
                 {m.onboarding.displayNameLabel}
                 <input
                   value={draft.displayName}
-                  onChange={(event) => update("displayName", event.target.value)}
+                  onChange={(event) =>
+                    update("displayName", event.target.value)
+                  }
                   required
                   maxLength={80}
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                  className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
                 />
               </label>
               <label className="grid gap-2 text-sm font-bold">
                 {m.onboarding.usernameLabel}
                 <span className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                  <span className="text-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">
                     @
                   </span>
                   <input
@@ -149,10 +217,10 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                     required
                     pattern="[a-z0-9_-]{3,30}"
                     maxLength={30}
-                    className="min-h-12 w-full rounded-xl border border-strong bg-canvas pl-8 pr-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                    className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border pr-3 pl-8 outline-none focus:ring-3"
                   />
                 </span>
-                <span className="font-normal leading-5 text-muted">
+                <span className="text-muted leading-5 font-normal">
                   {m.onboarding.usernameHint}
                 </span>
               </label>
@@ -164,9 +232,9 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                 onChange={(event) => update("bio", event.target.value)}
                 maxLength={300}
                 rows={4}
-                className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
               />
-              <span className="text-right font-normal tabular-nums text-muted">
+              <span className="text-muted text-right font-normal tabular-nums">
                 {draft.bio.length}/300
               </span>
             </label>
@@ -176,28 +244,150 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                 value={draft.area}
                 onChange={(event) => update("area", event.target.value)}
                 maxLength={80}
-                className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
               />
-              <span className="font-normal leading-5 text-muted">
+              <span className="text-muted leading-5 font-normal">
                 {m.onboarding.areaHint}
               </span>
             </label>
+            <label className="mt-5 grid gap-2 text-sm font-bold">
+              {m.onboarding.timeZoneLabel}
+              <input
+                list="settings-time-zones"
+                value={draft.timeZone}
+                onChange={(event) => update("timeZone", event.target.value)}
+                required
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+              />
+              <datalist id="settings-time-zones">
+                {COMMON_TIME_ZONES.map((zone) => (
+                  <option key={zone} value={zone} />
+                ))}
+              </datalist>
+              <span className="text-muted leading-5 font-normal">
+                {m.onboarding.timeZoneHint}
+              </span>
+            </label>
+            <div className="border-line mt-7 border-t pt-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-black">{m.settings.contactVisibility}</h3>
+                  <p className="text-muted mt-1 max-w-2xl text-sm leading-6">
+                    {m.settings.contactDescription}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={draft.contactLinks.length >= 5}
+                  onClick={() =>
+                    update("contactLinks", [
+                      ...draft.contactLinks,
+                      { label: "", url: "" },
+                    ])
+                  }
+                  className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Plus aria-hidden="true" className="size-4" />
+                  {m.settings.addContact}
+                </button>
+              </div>
+              {draft.contactLinks.length > 0 && (
+                <div className="mt-4 grid gap-3">
+                  {draft.contactLinks.map((contact, index) => (
+                    <div
+                      key={index}
+                      className="bg-canvas grid gap-3 rounded-2xl p-4 sm:grid-cols-[minmax(8rem,0.7fr)_minmax(12rem,1.3fr)_auto] sm:items-end"
+                    >
+                      <label className="grid gap-1.5 text-sm font-bold">
+                        {m.settings.contactLabel}
+                        <input
+                          value={contact.label}
+                          required
+                          maxLength={40}
+                          onChange={(event) =>
+                            update(
+                              "contactLinks",
+                              draft.contactLinks.map((item, itemIndex) =>
+                                itemIndex === index
+                                  ? { ...item, label: event.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                          className="border-strong bg-surface focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+                        />
+                      </label>
+                      <label className="grid gap-1.5 text-sm font-bold">
+                        {m.settings.contactUrl}
+                        <input
+                          type="url"
+                          value={contact.url}
+                          required
+                          maxLength={500}
+                          placeholder="https://"
+                          onChange={(event) =>
+                            update(
+                              "contactLinks",
+                              draft.contactLinks.map((item, itemIndex) =>
+                                itemIndex === index
+                                  ? { ...item, url: event.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                          className="border-strong bg-surface focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        aria-label={`${m.common.actions.remove} ${contact.label || index + 1}`}
+                        onClick={() =>
+                          update(
+                            "contactLinks",
+                            draft.contactLinks.filter(
+                              (_, itemIndex) => itemIndex !== index,
+                            ),
+                          )
+                        }
+                        className="text-muted hover:bg-danger-soft hover:text-danger focus-visible:outline-danger inline-flex size-12 items-center justify-center rounded-xl focus-visible:outline-3"
+                      >
+                        <X aria-hidden="true" className="size-5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <label className="bg-canvas mt-4 flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+                <input
+                  type="checkbox"
+                  checked={draft.openToInvites}
+                  onChange={(event) =>
+                    update("openToInvites", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4"
+                />
+                <span className="font-bold">{m.onboarding.openToInvites}</span>
+              </label>
+            </div>
           </section>
         )}
 
         {section === "preferences" && (
-          <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
+          <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <h2 className="text-2xl font-black tracking-[-0.035em]">
               {m.settings.preferences}
             </h2>
-            <p className="mt-2 leading-7 text-muted">
+            <p className="text-muted mt-2 leading-7">
               {m.onboarding.preferencesDescription}
             </p>
             <fieldset className="mt-6">
-              <legend className="font-black">{m.onboarding.experienceLabel}</legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <legend className="font-black">
+                {m.onboarding.experienceLabel}
+              </legend>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
+                    ["unspecified", m.onboarding.experienceUnspecified],
                     ["beginner", m.onboarding.experienceBeginner],
                     ["intermediate", m.onboarding.experienceIntermediate],
                     ["experienced", m.onboarding.experienceExperienced],
@@ -218,7 +408,43 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                       value={value}
                       checked={draft.experience === value}
                       onChange={() => update("experience", value)}
-                      className="size-4 accent-brand"
+                      className="accent-brand size-4"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="mt-6">
+              <legend className="font-black">
+                {m.onboarding.playStyleLabel}
+              </legend>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                {(
+                  [
+                    ["unspecified", m.onboarding.playStyleUnspecified],
+                    ["casual", m.onboarding.playStyleCasual],
+                    ["competitive", m.onboarding.playStyleCompetitive],
+                    ["cooperative", m.onboarding.playStyleCooperative],
+                    ["mixed", m.onboarding.playStyleMixed],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className={cn(
+                      "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                      draft.playStyle === value
+                        ? "border-brand bg-brand-soft text-brand-ink"
+                        : "border-line bg-canvas",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="play-style"
+                      value={value}
+                      checked={draft.playStyle === value}
+                      onChange={() => update("playStyle", value)}
+                      className="accent-brand size-4"
                     />
                     {label}
                   </label>
@@ -231,7 +457,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                   {m.onboarding.playerCountLabel}
                 </legend>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <label className="grid gap-1.5 text-sm font-bold text-muted">
+                  <label className="text-muted grid gap-1.5 text-sm font-bold">
                     Min
                     <input
                       type="number"
@@ -244,10 +470,10 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                           draft.preferredPlayers[1],
                         ])
                       }
-                      className="min-h-12 rounded-xl border border-strong bg-canvas px-3 text-ink outline-none focus:border-brand"
+                      className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                     />
                   </label>
-                  <label className="grid gap-1.5 text-sm font-bold text-muted">
+                  <label className="text-muted grid gap-1.5 text-sm font-bold">
                     Max
                     <input
                       type="number"
@@ -260,7 +486,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                           Number(event.target.value),
                         ])
                       }
-                      className="min-h-12 rounded-xl border border-strong bg-canvas px-3 text-ink outline-none focus:border-brand"
+                      className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                     />
                   </label>
                 </div>
@@ -270,7 +496,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                   {m.onboarding.durationLabel}
                 </legend>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <label className="grid gap-1.5 text-sm font-bold text-muted">
+                  <label className="text-muted grid gap-1.5 text-sm font-bold">
                     Min
                     <input
                       type="number"
@@ -283,10 +509,10 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                           draft.preferredDuration[1],
                         ])
                       }
-                      className="min-h-12 rounded-xl border border-strong bg-canvas px-3 text-ink outline-none focus:border-brand"
+                      className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                     />
                   </label>
-                  <label className="grid gap-1.5 text-sm font-bold text-muted">
+                  <label className="text-muted grid gap-1.5 text-sm font-bold">
                     Max
                     <input
                       type="number"
@@ -299,32 +525,88 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                           Number(event.target.value),
                         ])
                       }
-                      className="min-h-12 rounded-xl border border-strong bg-canvas px-3 text-ink outline-none focus:border-brand"
+                      className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                     />
                   </label>
                 </div>
               </fieldset>
             </div>
+            <fieldset className="mt-6">
+              <legend className="font-black">
+                {m.onboarding.complexityLabel}
+              </legend>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
+                <label className="text-muted grid gap-1.5 text-sm font-bold">
+                  Min
+                  <input
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={draft.preferredComplexity[0]}
+                    onChange={(event) =>
+                      update("preferredComplexity", [
+                        Number(event.target.value),
+                        draft.preferredComplexity[1],
+                      ])
+                    }
+                    className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                  />
+                </label>
+                <label className="text-muted grid gap-1.5 text-sm font-bold">
+                  Max
+                  <input
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={draft.preferredComplexity[1]}
+                    onChange={(event) =>
+                      update("preferredComplexity", [
+                        draft.preferredComplexity[0],
+                        Number(event.target.value),
+                      ])
+                    }
+                    className="border-strong bg-canvas text-ink focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                  />
+                </label>
+              </div>
+            </fieldset>
+            <div className="border-line mt-7 border-t pt-7">
+              <TaxonomyPreferencePicker
+                locale={locale}
+                mechanics={draft.favoriteMechanics}
+                categories={draft.favoriteCategories}
+                onMechanicsChange={(values) =>
+                  update("favoriteMechanics", values)
+                }
+                onCategoriesChange={(values) =>
+                  update("favoriteCategories", values)
+                }
+              />
+            </div>
           </section>
         )}
 
         {section === "privacy" && (
-          <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
+          <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+              <span className="bg-brand-soft text-brand grid size-11 shrink-0 place-items-center rounded-2xl">
                 <ShieldCheck aria-hidden="true" className="size-5" />
               </span>
               <div>
                 <h2 className="text-2xl font-black tracking-[-0.035em]">
                   {m.settings.privacy}
                 </h2>
-                <p className="mt-1 leading-7 text-muted">
+                <p className="text-muted mt-1 leading-7">
                   {m.landing.privacyDescription}
                 </p>
               </div>
             </div>
             <fieldset className="mt-7">
-              <legend className="font-black">{m.settings.profileVisibility}</legend>
+              <legend className="font-black">
+                {m.settings.profileVisibility}
+              </legend>
               <div className="mt-3 grid gap-3">
                 {(
                   [
@@ -360,11 +642,11 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                       value={value}
                       checked={draft.visibility === value}
                       onChange={() => update("visibility", value)}
-                      className="mt-1 size-4 accent-brand"
+                      className="accent-brand mt-1 size-4"
                     />
                     <span>
-                      <strong className="block text-ink">{label}</strong>
-                      <span className="mt-1 block text-sm leading-6 text-muted">
+                      <strong className="text-ink block">{label}</strong>
+                      <span className="text-muted mt-1 block text-sm leading-6">
                         {description}
                       </span>
                     </span>
@@ -372,41 +654,98 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </fieldset>
-            <div className="mt-7 grid gap-3 border-t border-line pt-6">
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-canvas p-4">
+            <div className="border-line mt-7 grid gap-3 border-t pt-6">
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
                 <input
                   type="checkbox"
                   checked={draft.showArea}
                   onChange={(event) => update("showArea", event.target.checked)}
-                  className="mt-1 size-4 accent-brand"
+                  className="accent-brand mt-1 size-4"
                 />
                 <span>
                   <strong className="block">{m.settings.areaVisibility}</strong>
-                  <span className="mt-1 block text-sm leading-6 text-muted">
+                  <span className="text-muted mt-1 block text-sm leading-6">
                     {m.onboarding.areaHint}
                   </span>
                 </span>
               </label>
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-canvas p-4">
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
                 <input
                   type="checkbox"
                   checked={draft.showRecentPlays}
                   onChange={(event) =>
                     update("showRecentPlays", event.target.checked)
                   }
-                  className="mt-1 size-4 accent-brand"
+                  className="accent-brand mt-1 size-4"
                 />
                 <span>
-                  <strong className="block">{m.settings.recentPlayVisibility}</strong>
-                  <span className="mt-1 block text-sm leading-6 text-muted">
+                  <strong className="block">
+                    {m.settings.recentPlayVisibility}
+                  </strong>
+                  <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}
+                  </span>
+                </span>
+              </label>
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+                <input
+                  type="checkbox"
+                  checked={draft.showInterests}
+                  onChange={(event) =>
+                    update("showInterests", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4"
+                />
+                <span>
+                  <strong className="block">
+                    {m.settings.interestsVisibility}
+                  </strong>
+                  <span className="text-muted mt-1 block text-sm leading-6">
+                    {m.legal.publicDataWarning}
+                  </span>
+                </span>
+              </label>
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+                <input
+                  type="checkbox"
+                  checked={draft.showLibrary}
+                  onChange={(event) =>
+                    update("showLibrary", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4"
+                />
+                <span>
+                  <strong className="block">
+                    {m.settings.libraryVisibility}
+                  </strong>
+                  <span className="text-muted mt-1 block text-sm leading-6">
+                    {m.legal.publicDataWarning}
+                  </span>
+                </span>
+              </label>
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+                <input
+                  type="checkbox"
+                  checked={draft.showContactLinks}
+                  disabled={draft.contactLinks.length === 0}
+                  onChange={(event) =>
+                    update("showContactLinks", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4 disabled:opacity-50"
+                />
+                <span>
+                  <strong className="block">
+                    {m.settings.contactVisibility}
+                  </strong>
+                  <span className="text-muted mt-1 block text-sm leading-6">
+                    {m.settings.contactWarning}
                   </span>
                 </span>
               </label>
             </div>
             <Link
               href={localizedPath(locale, "/profile")}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-bold text-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand"
+              className="text-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-bold focus-visible:outline-3"
             >
               <Eye aria-hidden="true" className="size-4" />
               {m.settings.privacyPreview}
@@ -416,70 +755,143 @@ export function SettingsClient({ locale }: { locale: Locale }) {
 
         {section === "account" && (
           <div className="grid gap-5">
-            <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
+            {store.dataMode === "supabase" && (
+              <>
+                <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
+                  <h2 className="text-2xl font-black tracking-[-0.035em]">
+                    {m.navigation.signOut}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
+                  >
+                    <LogOut aria-hidden="true" className="size-4" />
+                    {m.navigation.signOut}
+                  </button>
+                </section>
+                <BlockedProfiles locale={locale} />
+              </>
+            )}
+            <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
               <h2 className="text-2xl font-black tracking-[-0.035em]">
                 {m.settings.exportTitle}
               </h2>
-              <p className="mt-2 leading-7 text-muted">
+              <p className="text-muted mt-2 leading-7">
                 {m.settings.exportDescription}
               </p>
               <button
                 type="button"
                 onClick={exportData}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-bold hover:border-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand"
+                className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
               >
                 <Download aria-hidden="true" className="size-4" />
                 {m.settings.exportAction}
               </button>
             </section>
 
-            <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
-              <h2 className="text-xl font-black">Demo data</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                Restore the sample library, plays, recommendations, and profile on this device.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  store.resetDemo();
-                  setDraft(store.profile);
-                }}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-bold hover:bg-surface-strong focus-visible:outline-3 focus-visible:outline-brand"
-              >
-                <RotateCcw aria-hidden="true" className="size-4" />
-                Reset demo
-              </button>
-            </section>
+            {store.dataMode === "fixture" && (
+              <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
+                <h2 className="text-xl font-black">Demo data</h2>
+                <p className="text-muted mt-2 text-sm leading-6">
+                  Restore the sample library, plays, recommendations, and
+                  profile on this device.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    store.resetDemo();
+                    setDraft(store.profile);
+                  }}
+                  className="border-line hover:bg-surface-strong focus-visible:outline-brand mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
+                >
+                  <RotateCcw aria-hidden="true" className="size-4" />
+                  Reset demo
+                </button>
+              </section>
+            )}
 
-            <section className="rounded-3xl border border-danger/30 bg-danger-soft p-5 sm:p-7">
-              <h2 className="text-2xl font-black tracking-[-0.035em] text-danger">
+            <section className="border-danger/30 bg-danger-soft rounded-3xl border p-5 sm:p-7">
+              <h2 className="text-danger text-2xl font-black tracking-[-0.035em]">
                 {m.settings.deleteAccountTitle}
               </h2>
-              <p className="mt-2 leading-7 text-muted">
+              <p className="text-muted mt-2 leading-7">
                 {m.settings.deleteAccountDescription}
               </p>
-              <AlertDialog.Root>
-                <AlertDialog.Trigger className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 font-bold text-white hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-danger">
+              {accountError && (
+                <p
+                  role="alert"
+                  className="bg-surface text-danger mt-3 rounded-xl px-3 py-2 text-sm font-semibold"
+                >
+                  {accountError}
+                </p>
+              )}
+              <AlertDialog.Root
+                open={deleteDialogOpen}
+                onOpenChange={(open) => {
+                  setDeleteDialogOpen(open);
+                  if (!open) setDeleteConfirmation("");
+                }}
+              >
+                <AlertDialog.Trigger className="bg-danger focus-visible:outline-danger mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-bold text-white hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2">
                   <Trash2 aria-hidden="true" className="size-4" />
                   {m.settings.deleteAccountAction}
                 </AlertDialog.Trigger>
                 <AlertDialog.Portal>
-                  <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px]" />
+                  <AlertDialog.Backdrop className="bg-ink/45 fixed inset-0 z-50 backdrop-blur-[2px]" />
                   <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
-                    <AlertDialog.Popup className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-card outline-none">
+                    <AlertDialog.Popup className="bg-surface shadow-card w-full max-w-md rounded-3xl p-6 outline-none">
                       <AlertDialog.Title className="text-2xl font-black">
                         {m.settings.deleteAccountTitle}
                       </AlertDialog.Title>
-                      <AlertDialog.Description className="mt-2 leading-7 text-muted">
+                      <AlertDialog.Description className="text-muted mt-2 leading-7">
                         {m.settings.deleteAccountDescription}
                       </AlertDialog.Description>
+                      <label className="mt-5 grid gap-2 text-sm font-bold">
+                        {m.settings.deleteAccountConfirm.replace(
+                          "{confirmation}",
+                          DELETE_CONFIRMATION,
+                        )}
+                        <input
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          spellCheck={false}
+                          value={deleteConfirmation}
+                          onChange={(event) =>
+                            setDeleteConfirmation(event.target.value)
+                          }
+                          disabled={deleting}
+                          className="border-strong bg-canvas focus:border-danger focus:ring-danger/18 min-h-12 rounded-xl border px-3 font-mono outline-none focus:ring-3 disabled:opacity-60"
+                        />
+                      </label>
+                      {accountError && (
+                        <p
+                          role="alert"
+                          className="bg-danger-soft text-danger mt-3 rounded-xl px-3 py-2 text-sm font-semibold"
+                        >
+                          {accountError}
+                        </p>
+                      )}
                       <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                        <AlertDialog.Close autoFocus className="min-h-11 rounded-xl border border-line px-4 font-bold hover:bg-surface-strong focus-visible:outline-3 focus-visible:outline-brand">
+                        <AlertDialog.Close
+                          disabled={deleting}
+                          className="border-line hover:bg-surface-strong focus-visible:outline-brand min-h-11 rounded-xl border px-4 font-bold focus-visible:outline-3 disabled:opacity-60"
+                        >
                           {m.common.actions.cancel}
                         </AlertDialog.Close>
-                        <AlertDialog.Close onClick={deleteDemoAccount} className="min-h-11 rounded-xl bg-danger px-4 font-bold text-white focus-visible:outline-3 focus-visible:outline-danger">
-                          {m.settings.deleteAccountAction}
-                        </AlertDialog.Close>
+                        <button
+                          type="button"
+                          disabled={
+                            deleting ||
+                            deleteConfirmation !== DELETE_CONFIRMATION
+                          }
+                          onClick={() => void deleteAccount()}
+                          className="bg-danger focus-visible:outline-danger min-h-11 rounded-xl px-4 font-bold text-white focus-visible:outline-3 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {deleting
+                            ? m.common.states.saving
+                            : m.settings.deleteAccountAction}
+                        </button>
                       </div>
                     </AlertDialog.Popup>
                   </AlertDialog.Viewport>
@@ -489,11 +901,11 @@ export function SettingsClient({ locale }: { locale: Locale }) {
           </div>
         )}
 
-        {section !== "account" && (
-          <div className="sticky bottom-[calc(5.2rem+env(safe-area-inset-bottom))] mt-4 flex justify-end rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur-sm lg:bottom-4">
+        {section !== "account" && hasUnsavedChanges && (
+          <div className="border-line bg-surface/95 shadow-card sticky bottom-[calc(5.2rem+env(safe-area-inset-bottom))] mt-4 flex justify-end rounded-2xl border p-3 backdrop-blur-sm lg:bottom-4">
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
             >
               <Save aria-hidden="true" className="size-4" />
               {m.common.actions.save}

@@ -1,10 +1,10 @@
-# Boardgame Community Profile
+# MeepleMate — Boardgame Community Profile
 
 เว็บไซต์ชุมชนแบบ non-commercial สำหรับคนที่ชื่นชอบบอร์ดเกม ผู้ใช้สร้างโปรไฟล์ ค้นหาเกม บันทึกคลังและประวัติการเล่น ดูสถิติ รับคำแนะนำเกม และแชร์โปรไฟล์เพื่อหาเพื่อนเล่นได้ โดยใช้ BoardGameGeek (BGG) XML API2 เป็นแหล่งข้อมูลเกม
 
 ## สถานะ
 
-อยู่ในช่วง product discovery และออกแบบ MVP ยังไม่มี application code
+ตัว MVP ทำงานครบเส้นทางหลักแล้วด้วย public interface ภาษาอังกฤษ: magic-link auth, onboarding, discovery/cache, library, play history/statistics, explainable recommendations, public profile, privacy controls, report/moderation, export และ account deletion ขณะนี้ยังไม่ควรเปิด production จนกว่า owner gates ใน Operations Runbook โดยเฉพาะ BGG approval, backup/restore drill, monitoring และช่องทางอุทธรณ์จะครบ
 
 ## สมมติฐานของ MVP
 
@@ -22,7 +22,9 @@
 - [System architecture](docs/ARCHITECTURE.md)
 - [Data model](docs/DATA_MODEL.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Next development roadmap](docs/NEXT_DEVELOPMENT_ROADMAP.md)
 - [BGG compliance checklist](docs/BGG_COMPLIANCE.md)
+- [Operations and release runbook](docs/OPERATIONS_RUNBOOK.md)
 - [Architecture decisions](docs/architecture/)
 
 ## Technology direction
@@ -34,11 +36,11 @@
 - Zod สำหรับ input validation; `fast-xml-parser` สำหรับ XML จาก BGG
 - Vitest สำหรับ unit/integration tests และ Playwright สำหรับ critical user journeys
 
-Technology direction นี้ยังเป็นข้อเสนอสำหรับ MVP และสามารถเปลี่ยนได้ผ่าน Architecture Decision Record (ADR)
+สถาปัตยกรรมนี้เป็น implementation ปัจจุบัน การเปลี่ยนขอบเขตสำคัญต้องบันทึกผ่าน Architecture Decision Record (ADR)
 
 ## BGG compliance
 
-- ลงทะเบียน application และเก็บ Application Token ฝั่ง server เท่านั้น
+- ก่อน production ต้องให้ BGG อนุมัติ application และเก็บ Application Token ใน secret manager ฝั่ง server เท่านั้น
 - แสดง “Powered by BGG” พร้อมลิงก์กลับไปยัง BoardGameGeek ใน public-facing views ที่ใช้ข้อมูล BGG
 - ไม่ใช้ข้อมูล BGG เพื่อฝึก AI หรือ LLM
 - ไม่ใช้ API หรือข้อมูลเพื่อวัตถุประสงค์เชิงพาณิชย์

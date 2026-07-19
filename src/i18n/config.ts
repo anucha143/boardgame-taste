@@ -1,18 +1,12 @@
-/** Locales intentionally supported by the first public release. */
-export const SUPPORTED_LOCALES = ["th", "en"] as const;
+/** English is the only interface language supported by the public release. */
+export const SUPPORTED_LOCALES = ["en"] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "th";
+export const DEFAULT_LOCALE: Locale = "en";
 export const DEFAULT_TIME_ZONE = "Asia/Bangkok";
-export const LOCALE_COOKIE_NAME = "locale";
 
 export const LOCALE_CONFIG = {
-  th: {
-    tag: "th-TH",
-    languageName: "ไทย",
-    direction: "ltr",
-  },
   en: {
     tag: "en-US",
     languageName: "English",

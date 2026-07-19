@@ -1,0 +1,44 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import { isLocale } from "@/i18n";
+import { createClient } from "@/lib/supabase/server";
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ locale: string }> },
+) {
+  const { locale } = await params;
+  const safeLocale = isLocale(locale) ? locale : "en";
+  const code = request.nextUrl.searchParams.get("code");
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const safeNext =
+    requestedNext?.startsWith(`/${safeLocale}/`) && !requestedNext.startsWith("//")
+      ? requestedNext
+      : undefined;
+  const redirectUrl = new URL(`/${safeLocale}/home`, request.url);
+
+  if (!code) {
+    redirectUrl.pathname = `/${safeLocale}/auth/sign-in`;
+    redirectUrl.searchParams.set("error", "missing_code");
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  const supabase = await createClient();
+  if (!supabase) {
+    return NextResponse.redirect(redirectUrl);
+  }
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    redirectUrl.pathname = `/${safeLocale}/auth/sign-in`;
+    redirectUrl.searchParams.set("error", "expired_link");
+  } else {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarding_completed_at")
+      .single();
+    redirectUrl.pathname = profile?.onboarding_completed_at
+      ? (safeNext ?? `/${safeLocale}/home`)
+      : `/${safeLocale}/onboarding`;
+  }
+  return NextResponse.redirect(redirectUrl);
+}

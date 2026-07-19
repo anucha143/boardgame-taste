@@ -43,6 +43,7 @@ export interface BggProductionAdapterOptions {
   baseRetryDelayMs?: number;
   maxRetryDelayMs?: number;
   maxResponseBytes?: number;
+  maxConcurrentRequests?: number;
   fetchImpl?: FetchImplementation;
   sleep?: (delayMs: number) => Promise<void>;
   random?: () => number;
@@ -59,6 +60,7 @@ export class BggProductionAdapter implements CatalogSourcePort {
   private readonly baseRetryDelayMs: number;
   private readonly maxRetryDelayMs: number;
   private readonly maxResponseBytes: number;
+  private readonly requestGate: ConcurrencyGate;
   private readonly fetchImpl: FetchImplementation;
   private readonly sleep: (delayMs: number) => Promise<void>;
   private readonly random: () => number;
@@ -76,8 +78,20 @@ export class BggProductionAdapter implements CatalogSourcePort {
 
     this.authorizationHeader = `Bearer ${token}`;
     this.baseUrl = parseBaseUrl(options.baseUrl ?? DEFAULT_BASE_URL);
-    this.timeoutMs = boundedInteger("timeoutMs", options.timeoutMs, 5_000, 1, 60_000);
-    this.maxAttempts = boundedInteger("maxAttempts", options.maxAttempts, 3, 1, 5);
+    this.timeoutMs = boundedInteger(
+      "timeoutMs",
+      options.timeoutMs,
+      5_000,
+      1,
+      60_000,
+    );
+    this.maxAttempts = boundedInteger(
+      "maxAttempts",
+      options.maxAttempts,
+      3,
+      1,
+      5,
+    );
     this.baseRetryDelayMs = boundedInteger(
       "baseRetryDelayMs",
       options.baseRetryDelayMs,
@@ -124,6 +138,15 @@ export class BggProductionAdapter implements CatalogSourcePort {
       options.xmlMapper ??
       new BggXmlMapper({ maxResponseBytes: configuredMaxBytes });
     this.maxResponseBytes = this.xmlMapper.maxResponseBytes;
+    this.requestGate = new ConcurrencyGate(
+      boundedInteger(
+        "maxConcurrentRequests",
+        options.maxConcurrentRequests,
+        4,
+        1,
+        20,
+      ),
+    );
   }
 
   async search(request: CatalogSearchRequest): Promise<CatalogSearchResult> {
@@ -149,8 +172,12 @@ export class BggProductionAdapter implements CatalogSourcePort {
     return this.xmlMapper.parseThing(xml);
   }
 
-  async hot(request: CatalogHotRequest = { type: "boardgame" }): Promise<CatalogHotResult> {
-    const input = parseCatalogInput(() => CatalogHotRequestSchema.parse(request));
+  async hot(
+    request: CatalogHotRequest = { type: "boardgame" },
+  ): Promise<CatalogHotResult> {
+    const input = parseCatalogInput(() =>
+      CatalogHotRequestSchema.parse(request),
+    );
     const xml = await this.requestXml("hot", { type: input.type });
     return this.xmlMapper.parseHot(xml);
   }
@@ -166,7 +193,9 @@ export class BggProductionAdapter implements CatalogSourcePort {
 
     // The key contains no authorization material. It lives only for the
     // duration of an in-flight request in this Node.js process.
-    return this.singleFlight.run(url.toString(), () => this.fetchWithRetry(url));
+    return this.singleFlight.run(url.toString(), () =>
+      this.requestGate.run(() => this.fetchWithRetry(url)),
+    );
   }
 
   private async fetchWithRetry(url: URL): Promise<string> {
@@ -189,7 +218,10 @@ export class BggProductionAdapter implements CatalogSourcePort {
         if (attempt === this.maxAttempts) {
           throw new BggAcceptedPendingError();
         }
-        await this.waitBeforeRetry(attempt, response.headers.get("retry-after"));
+        await this.waitBeforeRetry(
+          attempt,
+          response.headers.get("retry-after"),
+        );
         continue;
       }
 
@@ -198,7 +230,10 @@ export class BggProductionAdapter implements CatalogSourcePort {
         if (attempt === this.maxAttempts) {
           throw new BggRateLimitedError();
         }
-        await this.waitBeforeRetry(attempt, response.headers.get("retry-after"));
+        await this.waitBeforeRetry(
+          attempt,
+          response.headers.get("retry-after"),
+        );
         continue;
       }
 
@@ -207,7 +242,10 @@ export class BggProductionAdapter implements CatalogSourcePort {
         if (attempt === this.maxAttempts) {
           throw new BggHttpError(response.status, true);
         }
-        await this.waitBeforeRetry(attempt, response.headers.get("retry-after"));
+        await this.waitBeforeRetry(
+          attempt,
+          response.headers.get("retry-after"),
+        );
         continue;
       }
 
@@ -267,12 +305,34 @@ export class BggProductionAdapter implements CatalogSourcePort {
       this.maxRetryDelayMs,
       this.baseRetryDelayMs * 2 ** (attempt - 1),
     );
-    const jitterMs = Math.floor(exponentialMs * 0.25 * normalizedRandom(this.random()));
+    const jitterMs = Math.floor(
+      exponentialMs * 0.25 * normalizedRandom(this.random()),
+    );
     const delayMs = Math.max(
       1,
       Math.min(this.maxRetryDelayMs, retryAfterMs ?? exponentialMs + jitterMs),
     );
     await this.sleep(delayMs);
+  }
+}
+
+class ConcurrencyGate {
+  private active = 0;
+  private readonly waiters: Array<() => void> = [];
+
+  constructor(private readonly limit: number) {}
+
+  async run<T>(operation: () => Promise<T>): Promise<T> {
+    if (this.active >= this.limit) {
+      await new Promise<void>((resolve) => this.waiters.push(resolve));
+    }
+    this.active += 1;
+    try {
+      return await operation();
+    } finally {
+      this.active -= 1;
+      this.waiters.shift()?.();
+    }
   }
 }
 
@@ -304,7 +364,11 @@ function boundedInteger(
   maximum: number,
 ): number {
   const resolved = value ?? fallback;
-  if (!Number.isSafeInteger(resolved) || resolved < minimum || resolved > maximum) {
+  if (
+    !Number.isSafeInteger(resolved) ||
+    resolved < minimum ||
+    resolved > maximum
+  ) {
     throw new BggConfigurationError(
       `${name} must be an integer between ${minimum} and ${maximum}.`,
     );
@@ -397,4 +461,3 @@ async function discardResponse(response: Response): Promise<void> {
 function defaultSleep(delayMs: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
-

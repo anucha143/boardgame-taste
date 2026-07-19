@@ -5,6 +5,12 @@ export const en = {
     tagline: "Play more. Remember every table.",
     nonCommercial: "A non-commercial community project",
   },
+  notFound: {
+    title: "Page not found",
+    description:
+      "The page may have moved, or the profile is not available to view.",
+    action: "Go home",
+  },
   common: {
     actions: {
       add: "Add",
@@ -83,7 +89,8 @@ export const en = {
       public: "Public",
       publicDescription: "Anyone can view this information.",
       unlisted: "Unlisted",
-      unlistedDescription: "Anyone with the link can view it, but search engines should not index it.",
+      unlistedDescription:
+        "Anyone with the link can view it, but search engines should not index it.",
       members: "Members only",
       membersDescription: "Only signed-in members can view this information.",
       private: "Only me",
@@ -96,6 +103,18 @@ export const en = {
       personal: "Your information",
       platform: "Calculated by this platform",
     },
+  },
+  avatar: {
+    description:
+      "JPEG, PNG, or WebP · up to 2 MB. We remove embedded metadata before saving.",
+    upload: "Choose image",
+    remove: "Remove image",
+    loadError: "Your profile image could not be loaded.",
+    uploadError: "Your profile image could not be uploaded. Try another image.",
+    removeError: "Your profile image could not be removed. Try again.",
+    typeError: "Choose a JPEG, PNG, or WebP image.",
+    sizeError: "Choose an image smaller than 2 MB.",
+    signInRequired: "Sign in before adding a profile image.",
   },
   navigation: {
     home: "Home",
@@ -116,47 +135,61 @@ export const en = {
   },
   landing: {
     metaTitle: "A home for your board game life",
-    metaDescription: "Build your player profile, remember every play, and discover games that fit you.",
+    metaDescription:
+      "Build your player profile, remember every play, and discover games that fit you.",
     eyebrow: "Made for board game players",
     title: "Show what you love to play",
-    subtitle: "Keep your favorite games, play history, and preferences together in a profile you control.",
+    subtitle:
+      "Keep your favorite games, play history, and preferences together in a profile you control.",
     primaryCta: "Create your profile",
     secondaryCta: "Explore games",
     benefitsTitle: "Less admin, more play",
     identityTitle: "Your player identity",
-    identityDescription: "Share your play style and favorite games with one simple link.",
+    identityDescription:
+      "Share your play style and favorite games with one simple link.",
     libraryTitle: "Games you care about",
-    libraryDescription: "Keep favorites, games you own, and games you want to play in one place.",
+    libraryDescription:
+      "Keep favorites, games you own, and games you want to play in one place.",
     historyTitle: "Remember every table",
-    historyDescription: "Log a play in seconds and see patterns in how you play.",
+    historyDescription:
+      "Log a play in seconds and see patterns in how you play.",
     discoveryTitle: "Understandable recommendations",
-    discoveryDescription: "Discover relevant games with clear reasons—never a mystery score.",
+    discoveryDescription:
+      "Discover relevant games with clear reasons—never a mystery score.",
     privacyTitle: "Private until you decide",
-    privacyDescription: "Preview exactly what others will see before you publish or share.",
+    privacyDescription:
+      "Preview exactly what others will see before you publish or share.",
     howItWorksTitle: "Start in three small steps",
     stepProfile: "Tell us how you like to play.",
     stepGames: "Add at least three games you know.",
     stepDiscover: "Get a useful profile and better game ideas.",
     guestPrompt: "Already have a profile?",
-    footerNote: "Independent, non-commercial, and built with respect for your privacy.",
+    footerNote:
+      "Independent, non-commercial, and built with respect for your privacy.",
   },
   auth: {
     signInTitle: "Welcome back",
-    signInDescription: "Enter your email and we’ll send you a secure sign-in link.",
+    signInDescription:
+      "Enter your email and we’ll send you a secure sign-in link.",
     signUpTitle: "Create your player profile",
-    signUpDescription: "Start with your email. You can shape the rest at your own pace.",
+    signUpDescription:
+      "Start with your email. You can shape the rest at your own pace.",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
     sendLink: "Send sign-in link",
     sendingLink: "Sending link…",
     checkEmailTitle: "Check your email",
-    checkEmailDescription: "If the address can be used, a sign-in link is on its way.",
+    checkEmailDescription:
+      "If the address can be used, a sign-in link is on its way.",
     resendLink: "Send another link",
-    linkExpired: "This sign-in link has expired. Request a new one to continue.",
-    genericError: "We couldn’t sign you in. Try again without changing your entered email.",
+    linkExpired:
+      "This sign-in link has expired. Request a new one to continue.",
+    genericError:
+      "We couldn’t sign you in. Try again without changing your entered email.",
     ageConsent: "I confirm that I am at least 18 years old.",
-    termsConsent: "I agree to the Terms of Community and acknowledge the Privacy Notice.",
-    consentRequired: "Confirm your age and agreements before creating an account.",
+    termsConsent: "I agree to and acknowledge:",
+    consentRequired:
+      "Confirm your age and agreements before creating an account.",
     intendedAction: "Sign in to continue what you were doing.",
     signedOut: "You have been signed out.",
   },
@@ -177,15 +210,18 @@ export const en = {
     bioLabel: "Short introduction",
     avatarLabel: "Profile image",
     preferencesTitle: "What kinds of games do you enjoy?",
-    preferencesDescription: "Choose as many as you like, or skip anything you do not know yet.",
+    preferencesDescription:
+      "Choose as many as you like, or skip anything you do not know yet.",
     categoriesLabel: "Favorite themes",
     mechanicsLabel: "Favorite mechanics",
     playStyleTitle: "What makes a good game night for you?",
     experienceLabel: "Experience level",
+    experienceUnspecified: "Prefer not to say",
     experienceBeginner: "New to board games",
     experienceIntermediate: "Regular player",
     experienceExperienced: "Experienced player",
     playStyleLabel: "Play style",
+    playStyleUnspecified: "Not sure yet",
     playStyleCasual: "Casual",
     playStyleCompetitive: "Competitive",
     playStyleCooperative: "Cooperative",
@@ -197,14 +233,18 @@ export const en = {
     complexityMedium: "Medium",
     complexityHeavy: "Heavy",
     starterGamesTitle: "Add a few games you know",
-    starterGamesDescription: "Three to five games are enough to make your first recommendations more useful.",
+    starterGamesDescription:
+      "Three to five games are enough to make your first recommendations more useful.",
     selectedGames: "{count} games selected",
     locationTitle: "Choose what you want to share",
     areaLabel: "Province or broad area",
     areaHint: "Do not enter a street address or exact location.",
+    timeZoneLabel: "Time zone",
+    timeZoneHint: "Used for play dates and monthly statistics.",
     openToInvites: "I’m open to invitations to play",
     privacyPreviewTitle: "Your public preview",
-    privacyPreviewDescription: "Check every visible field before publishing. Your profile stays private until you confirm.",
+    privacyPreviewDescription:
+      "Check every visible field before publishing. Your profile stays private until you confirm.",
     complete: "Go to my dashboard",
     incompleteCta: "Set your preferences to improve recommendations",
   },
@@ -218,6 +258,9 @@ export const en = {
     uniqueGames: "Games played",
     thisMonth: "This month",
     totalTime: "Time recorded",
+    mostPlayed: "Most played",
+    topCategory: "Top category",
+    topMechanic: "Top mechanic",
     recommendationsTitle: "Games you may enjoy",
     recommendationsAll: "See all recommendations",
     recentPlaysTitle: "Recent plays",
@@ -225,13 +268,15 @@ export const en = {
     wantToPlayTitle: "Want to play next",
     libraryCta: "Open my games",
     noDataTitle: "Start your player profile",
-    noDataDescription: "Choose a few games you like to unlock your first useful summary.",
+    noDataDescription:
+      "Choose a few games you like to unlock your first useful summary.",
     noDataCta: "Choose games you like",
     durationCaveat: "Time includes only plays where a duration was entered.",
   },
   search: {
     title: "Discover games",
-    description: "Search BoardGameGeek data and save games without leaving this site.",
+    description:
+      "Search BoardGameGeek data and save games without leaving this site.",
     label: "Game title",
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
@@ -257,11 +302,13 @@ export const en = {
     addGame: "Add game",
     chooseStatus: "Choose a status for {game}",
     slowTitle: "This is taking longer than usual",
-    slowDescription: "You can keep using your saved games while we wait for BoardGameGeek.",
+    slowDescription:
+      "You can keep using your saved games while we wait for BoardGameGeek.",
     cachedNotice: "Showing saved results. Game information may not be current.",
     cachedUpdated: "Saved data last refreshed {date}.",
     unavailableTitle: "Game search is temporarily unavailable",
-    unavailableDescription: "Your personal games and play history are still available.",
+    unavailableDescription:
+      "Your personal games and play history are still available.",
     imageUnavailable: "Cover unavailable",
     restoreNotice: "Your search, filters, and position were restored.",
   },
@@ -286,21 +333,28 @@ export const en = {
     statusWantToPlay: "Want to play",
     statusPlayed: "Played before",
     statusOwned: "I own this",
+    statusWantToBuy: "Want to buy",
+    statusLearning: "Learning it",
     statusNotInterested: "Not interested",
     statusPinned: "Pinned to profile",
+    pinPosition: "Profile position",
     moreStatuses: "More statuses",
     logPlay: "Log a play",
     personalNote: "Private note",
     personalNoteHint: "Only you can see this note.",
     addedToLibrary: "Added to your games.",
     removedFromLibrary: "Removed from your games.",
-    statusSaveError: "We couldn’t save this status. Your previous selection has been restored.",
+    statusSaveError:
+      "We couldn’t save this status. Your previous selection has been restored.",
     removeLastStatusTitle: "Remove this game from your games?",
-    removeLastStatusDescription: "Choose whether to keep your private rating and note.",
+    removeLastStatusDescription:
+      "Choose whether to keep your private rating and note.",
     expansion: "Expansion",
     baseGame: "Base game",
     missingValue: "No information provided",
-    metadataUnavailable: "Game details are temporarily unavailable. Your personal data is safe.",
+    detailsUnavailableTitle: "Game details are temporarily unavailable",
+    metadataUnavailable:
+      "We could not refresh this game’s source data. Your personal data is safe.",
   },
   library: {
     title: "My games",
@@ -323,6 +377,7 @@ export const en = {
     emptyCta: "Find a game",
     filteredEmptyTitle: "No games match these filters",
     filteredEmptyCta: "Clear filters",
+    addedAt: "Added {date}",
     updatedAt: "Last changed {date}",
   },
   play: {
@@ -339,7 +394,14 @@ export const en = {
     durationLabel: "Actual duration",
     durationMinutes: "Minutes",
     playersSection: "Players and result",
-    playersHint: "Use nicknames only. This does not create or tag another account.",
+    playersHint:
+      "Use only a name or nickname your group is comfortable saving. Player names stay private.",
+    participantName: "Player name",
+    participantPlaceholder: "Name or nickname",
+    participantResult: "Player result",
+    participantWinner: "Winner",
+    addParticipant: "Add player",
+    removeParticipant: "Remove player",
     resultLabel: "Result or score",
     winnerLabel: "Winner",
     locationSection: "Place and notes",
@@ -359,7 +421,8 @@ export const en = {
     positiveNumberError: "Enter a number greater than zero.",
     duplicateError: "This play was already saved. No duplicate was created.",
     deleteTitle: "Delete this play?",
-    deleteDescription: "This cannot be undone. Your statistics will be recalculated.",
+    deleteDescription:
+      "This cannot be undone. Your statistics will be recalculated.",
     deleteConfirm: "Delete play",
     emptyTitle: "No plays logged yet",
     emptyDescription: "Your first play only needs a game and a date.",
@@ -388,11 +451,14 @@ export const en = {
     feedbackWrongGroup: "Doesn’t fit my group",
     feedbackKnowIt: "I already know this game",
     genericTitle: "Interesting games in the community",
-    genericNotice: "These are general ideas, not personalized recommendations yet.",
+    genericNotice:
+      "These are general ideas, not personalized recommendations yet.",
     coldStartTitle: "Tell us what you like",
-    coldStartDescription: "Add at least three games or set your preferences for more relevant suggestions.",
+    coldStartDescription:
+      "Add at least three games or set your preferences for more relevant suggestions.",
     coldStartCta: "Set my preferences",
-    guaranteeDisclaimer: "Recommendations are ideas to explore, not a promise that you will like a game.",
+    guaranteeDisclaimer:
+      "Recommendations are ideas to explore, not a promise that you will like a game.",
   },
   profile: {
     title: "My profile",
@@ -401,7 +467,8 @@ export const en = {
     previewBanner: "Preview mode: this is what a visitor can see.",
     share: "Share profile",
     firstShareTitle: "Check what you are sharing",
-    firstShareDescription: "Review your visible games, area, recent plays, and contact links before continuing.",
+    firstShareDescription:
+      "Review your visible games, area, recent plays, and contact links before continuing.",
     copyLink: "Copy profile link",
     linkCopied: "Profile link copied.",
     nativeShare: "Share with another app",
@@ -420,22 +487,25 @@ export const en = {
     noFavorites: "This player has not shared any favorite games yet.",
     privateTitle: "This profile is private",
     privateDescription: "The profile is not available to visitors.",
-    unlistedNotice: "Anyone with this link can view the profile. It is not a secret link.",
+    unlistedNotice:
+      "Anyone with this link can view the profile. It is not a secret link.",
     inviteToPlay: "Invite to play this game",
     inviteMessage: "Would you like to play {game} with {name}?",
     reportProfile: "Report profile",
+    blockProfile: "Block profile",
+    unblockProfile: "Unblock profile",
+    blockConfirm:
+      "You will no longer see each other’s profile while this block is active.",
     metadataDescription: "See {name}’s favorite games and player profile.",
   },
   settings: {
     title: "Settings",
     account: "Account",
+    blockedProfiles: "Blocked profiles",
+    noBlockedProfiles: "You have not blocked any profiles.",
     profile: "Profile",
     preferences: "Preferences",
     privacy: "Privacy and visibility",
-    language: "Language",
-    languageDescription: "Choose the language used for interface text. BoardGameGeek content stays in its source language.",
-    thai: "ไทย",
-    english: "English",
     data: "Your data",
     notifications: "Notifications",
     saveChanges: "Save changes",
@@ -445,25 +515,36 @@ export const en = {
     profileVisibility: "Whole profile",
     favoriteVisibility: "Favorite games",
     wantToPlayVisibility: "Want to play",
+    interestsVisibility: "Play preferences and interests",
+    libraryVisibility: "Pinned, favorite, and want-to-play games",
     recentPlayVisibility: "Recent plays",
     areaVisibility: "Broad area",
     contactVisibility: "Contact options",
     privacyPreview: "Preview public profile",
-    contactWarning: "Public contact links can be opened by anyone who views your profile.",
+    contactWarning:
+      "Public contact links can be opened by anyone who views your profile.",
+    contactDescription:
+      "Add up to five external links. Phone numbers and home addresses do not belong here.",
+    contactLabel: "Link label",
+    contactUrl: "Full link URL",
+    addContact: "Add contact link",
     exportTitle: "Export your data",
-    exportDescription: "Request a copy of the profile, games, and plays you created.",
+    exportDescription:
+      "Request a copy of the profile, games, and plays you created.",
     exportAction: "Request data export",
     exportRequested: "Your export request has been received.",
     dangerZone: "Danger zone",
     deleteAccountTitle: "Delete account",
-    deleteAccountDescription: "Your public profile will be hidden immediately. Primary-system deletion may take up to 30 days.",
+    deleteAccountDescription:
+      "Your public profile will be hidden immediately. Primary-system deletion may take up to 30 days.",
     deleteAccountAction: "Delete my account",
     deleteAccountConfirm: "Type {confirmation} to confirm account deletion.",
     reauthenticate: "Confirm your identity to continue.",
   },
   moderation: {
     reportTitle: "Report this profile",
-    reportDescription: "Tell us what is wrong. The profile owner will not see your identity.",
+    reportDescription:
+      "Tell us what is wrong. The profile owner will not see your identity.",
     reasonLabel: "Reason for report",
     reasonHarassment: "Harassment or hate",
     reasonExplicit: "Explicit or violent content",
@@ -475,8 +556,10 @@ export const en = {
     detailsLabel: "Additional details",
     submitReport: "Submit report",
     reportSuccessTitle: "Report received",
-    reportSuccessDescription: "Keep this reference number if you need to follow up: {reference}",
-    rateLimited: "Too many reports were sent recently. Wait before trying again.",
+    reportSuccessDescription:
+      "Keep this reference number if you need to follow up: {reference}",
+    rateLimited:
+      "Too many reports were sent recently. Wait before trying again.",
     appealLink: "Appeal a moderation decision",
     queueTitle: "Report queue",
     queueEmpty: "There are no open reports.",
@@ -488,6 +571,13 @@ export const en = {
     actionRemove: "Remove content",
     actionSuspend: "Suspend account",
     actionReason: "Internal action reason",
+    actionReasonHint:
+      "Required for the restricted audit log. It is not shown on the public profile.",
+    contentField: "Profile field to remove",
+    contentBio: "Biography",
+    contentAvatar: "Profile image",
+    contentArea: "Broad area",
+    contentContactLinks: "Contact links",
     statusOpen: "Open",
     statusResolved: "Resolved",
     statusEscalated: "Escalated",
@@ -500,16 +590,26 @@ export const en = {
     dataSource: "Game data and attribution",
     accessibility: "Accessibility",
     lastUpdated: "Last updated {date}",
-    privacySummary: "We collect only the information needed to provide your profile, games, and play history.",
-    publicDataWarning: "Information you make public may be viewed and shared by anyone.",
-    analyticsNotice: "Analytics avoids private notes, contact details, and raw personal content.",
-    cookieNotice: "We use essential storage for sign-in, security, preferences, and requested features.",
-    deletionNotice: "A deleted profile is hidden immediately. The Privacy Notice explains retention and backups.",
-    bggAttribution: "Game names, images, and metadata are provided by BoardGameGeek under its applicable terms.",
-    bggIndependence: "This independent project is not affiliated with or endorsed by BoardGameGeek.",
-    nonCommercial: "This service does not sell products, show ads, accept payments, or use affiliate links.",
-    sourceLanguage: "BoardGameGeek text is displayed in the language supplied by the source.",
-    reportSafety: "Report harmful or privacy-violating content so it can be reviewed.",
+    privacySummary:
+      "We collect only the information needed to provide your profile, games, and play history.",
+    publicDataWarning:
+      "Information you make public may be viewed and shared by anyone.",
+    analyticsNotice:
+      "Analytics avoids private notes, contact details, and raw personal content.",
+    cookieNotice:
+      "We use essential storage for sign-in, security, preferences, and requested features.",
+    deletionNotice:
+      "A deleted profile is hidden immediately. The Privacy Notice explains retention and backups.",
+    bggAttribution:
+      "Game names, images, and metadata are provided by BoardGameGeek under its applicable terms.",
+    bggIndependence:
+      "This independent project is not affiliated with or endorsed by BoardGameGeek.",
+    nonCommercial:
+      "This service does not sell products, show ads, accept payments, or use affiliate links.",
+    sourceLanguage:
+      "BoardGameGeek text is displayed in the language supplied by the source.",
+    reportSafety:
+      "Report harmful or privacy-violating content so it can be reviewed.",
   },
 } as const;
 

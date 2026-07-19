@@ -11,11 +11,14 @@ export class SingleFlight {
     const pending = Promise.resolve().then(work);
     this.inFlight.set(key, pending);
 
-    void pending.finally(() => {
+    const clear = () => {
       if (this.inFlight.get(key) === pending) {
         this.inFlight.delete(key);
       }
-    });
+    };
+    // Handle both branches explicitly so cleanup does not create an
+    // unobserved rejected promise when upstream work fails.
+    void pending.then(clear, clear);
 
     return pending;
   }
@@ -24,4 +27,3 @@ export class SingleFlight {
     return this.inFlight.size;
   }
 }
-

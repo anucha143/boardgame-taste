@@ -1,41 +1,87 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 
 import {
   DEFAULT_LOCALE,
-  LOCALE_COOKIE_NAME,
   isLocale,
 } from "@/i18n";
+import type { Database } from "@/types/database.generated";
 
-function preferredLocale(request: NextRequest) {
-  const saved = request.cookies.get(LOCALE_COOKIE_NAME)?.value;
-  if (isLocale(saved)) return saved;
-
-  const accepted = request.headers.get("accept-language")?.toLowerCase() ?? "";
-  for (const item of accepted.split(",")) {
-    const language = item.trim().split(";")[0]?.split("-")[0];
-    if (isLocale(language)) return language;
+async function refreshSupabaseSession(
+  request: NextRequest,
+  response: NextResponse,
+) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (process.env.APP_DATA_MODE !== "supabase" || !url || !key) {
+    return { response, signedIn: false, enabled: false };
   }
 
-  return DEFAULT_LOCALE;
+  const supabase = createServerClient<Database>(url, key, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) =>
+          request.cookies.set(name, value),
+        );
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
+      },
+    },
+  });
+
+  // getClaims validates cached signing keys and refreshes an expired session.
+  // Do not add code between client creation and this call.
+  const { data, error } = await supabase.auth.getClaims();
+  return {
+    response,
+    signedIn: !error && Boolean(data?.claims?.sub),
+    enabled: true,
+  };
 }
 
-export function proxy(request: NextRequest) {
+const PROTECTED_SEGMENTS = new Set([
+  "home",
+  "library",
+  "plays",
+  "recommendations",
+  "profile",
+  "settings",
+  "onboarding",
+  "moderation",
+]);
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const firstSegment = pathname.split("/")[1];
 
   if (isLocale(firstSegment)) {
     const response = NextResponse.next();
-    response.cookies.set(LOCALE_COOKIE_NAME, firstSegment, {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-      sameSite: "lax",
-    });
-    return response;
+    const refreshed = await refreshSupabaseSession(request, response);
+    const pageSegment = pathname.split("/")[2] ?? "";
+    if (
+      refreshed.enabled &&
+      !refreshed.signedIn &&
+      PROTECTED_SEGMENTS.has(pageSegment)
+    ) {
+      const signInUrl = request.nextUrl.clone();
+      signInUrl.pathname = `/${firstSegment}/auth/sign-in`;
+      signInUrl.search = "";
+      signInUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      const redirect = NextResponse.redirect(signInUrl);
+      refreshed.response.cookies.getAll().forEach((cookie) =>
+        redirect.cookies.set(cookie.name, cookie.value, cookie),
+      );
+      return redirect;
+    }
+    return refreshed.response;
   }
 
-  const locale = preferredLocale(request);
   const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  const pathWithoutLegacyLocale =
+    firstSegment === "th" ? pathname.replace(/^\/th(?=\/|$)/, "") : pathname;
+  redirectUrl.pathname = `/${DEFAULT_LOCALE}${pathWithoutLegacyLocale === "/" ? "" : pathWithoutLegacyLocale}`;
   return NextResponse.redirect(redirectUrl);
 }
 

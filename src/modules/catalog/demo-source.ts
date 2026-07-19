@@ -44,12 +44,12 @@ export class DemoCatalogSource implements CatalogSourcePort {
       bggRating: game.bggRating,
       bayesRating: null,
       complexityWeight: game.complexity,
-      categories: game.categories.map((name, index) => ({
-        bggId: 900_000 + index,
+      categories: game.categories.map((name) => ({
+        bggId: syntheticTaxonomyId("category", name),
         name,
       })),
-      mechanics: game.mechanics.map((name, index) => ({
-        bggId: 800_000 + index,
+      mechanics: game.mechanics.map((name) => ({
+        bggId: syntheticTaxonomyId("mechanic", name),
         name,
       })),
     });
@@ -63,6 +63,14 @@ export class DemoCatalogSource implements CatalogSourcePort {
         .map((game, index) => ({ ...toSummary(game), rank: index + 1 })),
     });
   }
+}
+
+function syntheticTaxonomyId(type: "category" | "mechanic", name: string) {
+  let hash = type === "category" ? 17 : 31;
+  for (const character of name.toLocaleLowerCase("en-US")) {
+    hash = (hash * 33 + character.codePointAt(0)!) >>> 0;
+  }
+  return 1_000_000_000 + (hash % 1_000_000_000);
 }
 
 function toSummary(game: (typeof DEMO_GAMES)[number]) {

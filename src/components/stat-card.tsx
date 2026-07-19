@@ -12,19 +12,21 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <article className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <article className="border-line bg-surface relative rounded-2xl border p-4 shadow-xs sm:p-5">
+      <div className="min-w-0">
         <div>
-          <p className="text-sm font-bold text-muted">{label}</p>
-          <p className="mt-1 text-3xl font-black tracking-[-0.04em] tabular-nums">
+          <p className="text-muted pr-11 text-sm leading-5 font-bold">
+            {label}
+          </p>
+          <p className="mt-1 text-2xl leading-tight font-black tabular-nums sm:text-3xl">
             {value}
           </p>
         </div>
-        <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand">
+        <span className="bg-brand-soft text-brand absolute top-4 right-4 grid size-10 place-items-center rounded-xl sm:top-5 sm:right-5">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </div>
-      {hint && <p className="mt-3 text-xs leading-5 text-subtle">{hint}</p>}
+      {hint && <p className="text-muted mt-3 text-xs leading-5">{hint}</p>}
     </article>
   );
 }

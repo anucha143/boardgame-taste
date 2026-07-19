@@ -18,7 +18,7 @@ describe("projectPublicProfile", () => {
     ).toBeNull();
   });
 
-  it("never includes personal notes, rating, result, duration or player count", () => {
+  it("never includes personal notes, rating, results, or per-session details", () => {
     const projected = projectPublicProfile(
       INITIAL_PROFILE,
       [
@@ -40,18 +40,32 @@ describe("projectPublicProfile", () => {
     );
     const serialized = JSON.stringify(projected);
     expect(serialized).not.toContain("private");
-    expect(serialized).not.toContain("999");
-    expect(serialized).not.toContain("42");
     expect(projected).not.toHaveProperty("personalRating");
+    expect(projected?.recentPlays[0]).not.toHaveProperty("durationMinutes");
+    expect(projected?.recentPlays[0]).not.toHaveProperty("playerCount");
+    expect(projected?.recentPlays[0]).not.toHaveProperty("result");
+    expect(projected?.publicStats?.totalDurationMinutes).toBe(999);
   });
 
-  it("respects field-level area and recent-play visibility", () => {
+  it("respects independent field-group visibility", () => {
     const projected = projectPublicProfile(
-      { ...INITIAL_PROFILE, showArea: false, showRecentPlays: false },
+      {
+        ...INITIAL_PROFILE,
+        showArea: false,
+        showInterests: false,
+        showLibrary: false,
+        showRecentPlays: false,
+      },
       INITIAL_LIBRARY,
       INITIAL_PLAYS,
     );
     expect(projected).not.toHaveProperty("area");
+    expect(projected).not.toHaveProperty("playStyle");
+    expect(projected).not.toHaveProperty("preferredPlayers");
+    expect(projected?.favoriteMechanics).toEqual([]);
+    expect(projected?.favoriteCategories).toEqual([]);
+    expect(projected?.games).toEqual([]);
     expect(projected?.recentPlays).toEqual([]);
+    expect(projected).not.toHaveProperty("publicStats");
   });
 });

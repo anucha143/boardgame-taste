@@ -5,7 +5,16 @@ import { GameCover } from "@/components/game-cover";
 import { StatusButton } from "@/components/status-button";
 import { formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
-import type { DemoGame } from "@/modules/demo/types";
+interface GameCardGame {
+  bggId: number;
+  title: string;
+  year: number | null;
+  players?: readonly [number, number];
+  playtime?: readonly [number, number];
+  bggRating?: number | null;
+  description?: string | null;
+  cover?: { background: string; foreground: string };
+}
 
 export function GameCard({
   locale,
@@ -13,7 +22,7 @@ export function GameCard({
   layout = "grid",
 }: {
   locale: Locale;
-  game: DemoGame;
+  game: GameCardGame;
   layout?: "grid" | "list";
 }) {
   const m = getMessages(locale);
@@ -21,40 +30,52 @@ export function GameCard({
 
   if (layout === "list") {
     return (
-      <article className="grid grid-cols-[5.25rem_1fr] gap-4 rounded-2xl border border-line bg-surface p-3 shadow-xs sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5 sm:p-4">
+      <article className="border-line bg-surface grid grid-cols-[5.25rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5 sm:p-4">
         <Link
           href={detailsHref}
-          className="rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand"
+          className="focus-visible:outline-brand rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={`${m.common.actions.view} ${game.title}`}
         >
           <GameCover game={game} />
         </Link>
         <div className="min-w-0 self-center">
-          <p className="text-xs font-bold text-muted">{game.year}</p>
+          <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
           <h2 className="mt-0.5 text-xl font-black tracking-[-0.03em] sm:text-2xl">
             <Link
               href={detailsHref}
-              className="rounded hover:text-brand focus-visible:outline-3 focus-visible:outline-brand"
+              className="hover:text-brand focus-visible:outline-brand rounded focus-visible:outline-3"
             >
               {game.title}
             </Link>
           </h2>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <UsersRound aria-hidden="true" className="size-4" />
-              {game.players[0]}–{game.players[1]}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 aria-hidden="true" className="size-4" />
-              {game.playtime[0]}–{game.playtime[1]} {locale === "th" ? "นาที" : "min"}
-            </span>
-            <span>
-              BGG {formatNumber(game.bggRating, locale, { maximumFractionDigits: 1 })}
-            </span>
+          <div className="text-muted mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+            {game.players && (
+              <span className="inline-flex items-center gap-1.5">
+                <UsersRound aria-hidden="true" className="size-4" />
+                {game.players[0]}–{game.players[1]}
+              </span>
+            )}
+            {game.playtime && (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock3 aria-hidden="true" className="size-4" />
+                {game.playtime[0]}–{game.playtime[1]}{" "}
+                min
+              </span>
+            )}
+            {game.bggRating != null && (
+              <span>
+                BGG{" "}
+                {formatNumber(game.bggRating, locale, {
+                  maximumFractionDigits: 1,
+                })}
+              </span>
+            )}
           </div>
-          <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-6 text-muted">
-            {game.description}
-          </p>
+          {game.description && (
+            <p className="text-muted mt-2 line-clamp-2 max-w-2xl text-sm leading-6">
+              {game.description}
+            </p>
+          )}
         </div>
         <div className="col-span-2 flex items-center justify-end sm:col-span-1">
           <StatusButton locale={locale} gameId={game.bggId} />
@@ -64,27 +85,38 @@ export function GameCard({
   }
 
   return (
-    <article className="group rounded-3xl border border-line bg-surface p-3 shadow-xs transition-all hover:-translate-y-1 hover:shadow-card motion-reduce:transform-none">
+    <article className="group border-line bg-surface hover:shadow-card rounded-3xl border p-3 shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 motion-reduce:transform-none">
       <Link
         href={detailsHref}
-        className="block rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand"
+        className="focus-visible:outline-brand block rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3"
+        aria-label={`${m.common.actions.view} ${game.title}`}
       >
         <GameCover game={game} />
       </Link>
-      <div className="px-1 pb-1 pt-4">
-        <p className="text-xs font-bold text-muted">{game.year}</p>
+      <div className="px-1 pt-4 pb-1">
+        <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
         <h3 className="mt-0.5 truncate text-xl font-black tracking-[-0.03em]">
           <Link
             href={detailsHref}
-            className="rounded hover:text-brand focus-visible:outline-3 focus-visible:outline-brand"
+            className="hover:text-brand focus-visible:outline-brand rounded focus-visible:outline-3"
           >
             {game.title}
           </Link>
         </h3>
-        <div className="mt-2 flex items-center gap-3 text-xs font-semibold text-muted">
-          <span>{game.players[0]}–{game.players[1]} players</span>
-          <span>{game.playtime[0]}–{game.playtime[1]} min</span>
-        </div>
+        {(game.players || game.playtime) && (
+          <div className="text-muted mt-2 flex items-center gap-3 text-xs font-semibold">
+            {game.players && (
+              <span>
+                {game.players[0]}–{game.players[1]} players
+              </span>
+            )}
+            {game.playtime && (
+              <span>
+                {game.playtime[0]}–{game.playtime[1]} min
+              </span>
+            )}
+          </div>
+        )}
         <div className="mt-4">
           <StatusButton locale={locale} gameId={game.bggId} />
         </div>

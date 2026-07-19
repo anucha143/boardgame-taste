@@ -33,12 +33,6 @@ export function formatDuration(minutes: number, locale: Locale): string {
   const hours = Math.floor(safeMinutes / 60);
   const remainder = safeMinutes % 60;
 
-  if (locale === "th") {
-    if (hours === 0) return `${formatNumber(remainder, locale)} นาที`;
-    if (remainder === 0) return `${formatNumber(hours, locale)} ชม.`;
-    return `${formatNumber(hours, locale)} ชม. ${formatNumber(remainder, locale)} นาที`;
-  }
-
   if (hours === 0) return `${formatNumber(remainder, locale)} min`;
   if (remainder === 0) return `${formatNumber(hours, locale)} hr`;
   return `${formatNumber(hours, locale)} hr ${formatNumber(remainder, locale)} min`;

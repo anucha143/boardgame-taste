@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Noto Sans Thai Variable", "Leelawadee UI", Tahoma, ui-sans-serif,
+  --font-sans:
+    "Noto Sans Thai Variable", "Leelawadee UI", Tahoma, ui-sans-serif,
     system-ui, sans-serif;
   --color-canvas: #f7f5ef;
   --color-surface: #fffefa;
   --color-surface-strong: #eeece4;
   --color-ink: #17231e;
   --color-muted: #5f6c65;
-  --color-subtle: #87928c;
+  --color-subtle: #5f6c65;
   --color-line: #dcded7;
   --color-strong: #a8aea8;
   --color-brand: #14745f;
   --color-brand-hover: #0e5f4e;
   --color-brand-soft: #dceee8;
   --color-brand-ink: #0b493d;
-  --color-accent: #d66f3c;
+  --color-accent: #9b3f24;
   --color-accent-soft: #f7e4d8;
   --color-warning-soft: #fff1cc;
   --color-warning-strong: #d79a22;
@@ -38,6 +39,7 @@
 
 html {
   min-width: 320px;
+  overflow-x: clip;
   scroll-behavior: smooth;
   background: var(--color-canvas);
 }
@@ -45,7 +47,7 @@ html {
 body {
   min-width: 320px;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -104,6 +106,11 @@ textarea {
 
 .text-pretty {
   text-wrap: pretty;
+}
+
+html:lang(th) .text-display {
+  letter-spacing: normal;
+  line-height: 1.08;
 }
 
 @media (prefers-reduced-motion: reduce) {

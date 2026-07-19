@@ -55,4 +55,80 @@ describe("BggProductionAdapter", () => {
     resolveResponse?.(new Response(searchXml, { status: 200 }));
     await expect(Promise.all([first, second])).resolves.toHaveLength(2);
   });
+
+  it("bounds concurrent requests across different cache keys", async () => {
+    const resolvers: Array<(value: Response) => void> = [];
+    const fetchImpl = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const adapter = new BggProductionAdapter({
+      applicationToken: "secret",
+      fetchImpl,
+      maxAttempts: 1,
+      maxConcurrentRequests: 1,
+    });
+
+    const first = adapter.search({ query: "Azul", exact: false });
+    const second = adapter.search({ query: "Cascadia", exact: false });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+    resolvers[0]?.(new Response(searchXml, { status: 200 }));
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+    resolvers[1]?.(new Response(searchXml, { status: 200 }));
+
+    await expect(Promise.all([first, second])).resolves.toHaveLength(2);
+  });
+
+  it.each([429, 503])(
+    "retries a retryable HTTP %s response",
+    async (status) => {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(new Response("", { status }))
+        .mockResolvedValueOnce(new Response(searchXml, { status: 200 }));
+      const adapter = new BggProductionAdapter({
+        applicationToken: "secret",
+        fetchImpl,
+        sleep: vi.fn().mockResolvedValue(undefined),
+        maxAttempts: 2,
+      });
+
+      await expect(
+        adapter.search({ query: "Azul", exact: false }),
+      ).resolves.toMatchObject({ games: [{ primaryName: "Azul" }] });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("does not retry an authorization failure", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(new Response("", { status: 401 }));
+    const adapter = new BggProductionAdapter({
+      applicationToken: "secret",
+      fetchImpl,
+      sleep: vi.fn().mockResolvedValue(undefined),
+      maxAttempts: 3,
+    });
+
+    await expect(
+      adapter.search({ query: "Azul", exact: false }),
+    ).rejects.toMatchObject({ code: "BGG_HTTP_ERROR", status: 401 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns a stalled upstream request into a bounded timeout", async () => {
+    const adapter = new BggProductionAdapter({
+      applicationToken: "secret",
+      fetchImpl: vi.fn(() => new Promise<Response>(() => undefined)),
+      timeoutMs: 1,
+      maxAttempts: 1,
+    });
+
+    await expect(
+      adapter.search({ query: "Azul", exact: false }),
+    ).rejects.toMatchObject({ code: "BGG_TIMEOUT" });
+  });
 });

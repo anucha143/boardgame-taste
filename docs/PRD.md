@@ -660,7 +660,7 @@ Navigation บนมือถือควรให้เข้าถึง Searc
 ### Compatibility และ Localization
 
 - รองรับ browser รุ่นปัจจุบันสองรุ่นล่าสุดของ Chrome, Safari, Edge และ Firefox
-- UI หลักเป็นภาษาไทย; ชื่อและข้อความต้นทางจาก BGG แสดงตามที่ได้รับ
+- Public UI เป็นภาษาอังกฤษเท่านั้น; ชื่อและข้อความต้นทางจาก BGG แสดงตามที่ได้รับโดยไม่อ้างว่าแปลแล้ว
 - รองรับ Unicode ใน display name/bio แต่ slug ใช้ชุดอักขระที่ระบบกำหนดชัดเจน
 - เก็บเวลาเป็น UTC และแสดงตาม timezone ผู้ใช้; default `Asia/Bangkok`
 
@@ -784,7 +784,7 @@ Navigation บนมือถือควรให้เข้าถึง Searc
 | ID | สมมติฐาน/คำถาม | ค่าเริ่มต้นใน PRD | ต้องตัดสินใจก่อน |
 |---|---|---|---|
 | OA-01 | กลุ่มอายุขั้นต่ำ | 18 ปี เพื่อหลีกเลี่ยงข้อมูลผู้เยาว์ใน MVP | เปิด beta |
-| OA-02 | ประเทศ/ภาษา | ประเทศไทย, UI ภาษาไทย, game metadata ตาม BGG | ออกแบบ UI |
+| OA-02 | ประเทศ/ภาษา | international audience, English-only UI, game metadata ตาม BGG | ออกแบบ UI |
 | OA-03 | รูปแบบ auth | email magic link; social login optional | implementation |
 | OA-04 | ระดับ visibility | Private default; Public/Unlisted opt-in | implementation |
 | OA-05 | ตำแหน่ง | จังหวัด/พื้นที่กว้าง ๆ เท่านั้น ไม่มี GPS | implementation |

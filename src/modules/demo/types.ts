@@ -1,4 +1,11 @@
-export type GameStatus = "favorite" | "wantToPlay" | "played" | "owned";
+export type GameStatus =
+  | "favorite"
+  | "wantToPlay"
+  | "played"
+  | "owned"
+  | "wantToBuy"
+  | "learning"
+  | "disliked";
 
 export interface DemoGame {
   bggId: number;
@@ -26,7 +33,9 @@ export interface LibraryEntry {
   personalRating?: number;
   note?: string;
   pinned?: boolean;
+  pinPosition?: number;
   addedAt: string;
+  updatedAt: string;
 }
 
 export interface DemoPlay {
@@ -35,8 +44,23 @@ export interface DemoPlay {
   playedOn: string;
   durationMinutes?: number;
   playerCount?: number;
+  location?: string;
   result?: string;
   note?: string;
+  participants?: DemoParticipant[];
+}
+
+export interface DemoParticipant {
+  id: string;
+  name: string;
+  memberUsername?: string;
+  result?: string;
+  isWinner?: boolean;
+}
+
+export interface ContactLink {
+  label: string;
+  url: string;
 }
 
 export interface DemoProfile {
@@ -44,11 +68,17 @@ export interface DemoProfile {
   username: string;
   bio: string;
   area: string;
-  experience: "beginner" | "intermediate" | "experienced";
+  timeZone: string;
+  experience: "unspecified" | "beginner" | "intermediate" | "experienced";
+  playStyle: "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
   openToInvites: boolean;
   visibility: "public" | "unlisted" | "private";
   showArea: boolean;
+  showInterests: boolean;
+  showLibrary: boolean;
   showRecentPlays: boolean;
+  showContactLinks: boolean;
+  contactLinks: ContactLink[];
   preferredPlayers: [number, number];
   preferredDuration: [number, number];
   preferredComplexity: [number, number];
