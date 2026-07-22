@@ -1,4 +1,4 @@
-# MeepleMate — Boardgame Community Profile
+# BoardgameTaste — Boardgame Community Profile
 
 เว็บไซต์ชุมชนแบบ non-commercial สำหรับคนที่ชื่นชอบบอร์ดเกม ผู้ใช้สร้างโปรไฟล์ ค้นหาเกม บันทึกคลังและประวัติการเล่น ดูสถิติ รับคำแนะนำเกม และแชร์โปรไฟล์เพื่อหาเพื่อนเล่นได้ โดยใช้ BoardGameGeek (BGG) XML API2 เป็นแหล่งข้อมูลเกม
 

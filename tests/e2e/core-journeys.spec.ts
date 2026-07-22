@@ -38,9 +38,7 @@ test.describe("core member journeys", () => {
   }) => {
     await page.goto("/en/plays/new?game=163412");
     await expect(page.locator("#play-game")).toHaveValue("163412");
-    await page
-      .getByRole("button", { name: "Save play", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Save play", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Play saved" }),
     ).toBeVisible();
@@ -135,7 +133,7 @@ test.describe("core member journeys", () => {
   });
 
   test("discover page has no serious axe violations", async ({ page }) => {
-    await page.goto("/en/discover");
+    await page.goto("/en/discover", { waitUntil: "networkidle" });
     await page.getByRole("searchbox", { name: "Game title" }).fill("Azul");
     await expect(page.getByText("Azul", { exact: true }).first()).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();

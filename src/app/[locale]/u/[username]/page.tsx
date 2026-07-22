@@ -23,7 +23,7 @@ export async function generateMetadata({
       follow: projection.visibility === "public",
     },
     openGraph: {
-      title: `${projection.displayName} · MeepleMate`,
+      title: `${projection.displayName} · BoardgameTaste`,
       description: projection.bio,
       type: "profile",
     },
@@ -41,7 +41,7 @@ export default async function PublicProfilePage({
   if (!projection) notFound();
   return (
     <>
-      <header className="border-b border-line bg-canvas">
+      <header className="border-line bg-canvas border-b">
         <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Brand locale={locale} />
         </div>

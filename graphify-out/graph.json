@@ -1015,7 +1015,7 @@
       "label": "update()",
       "file_type": "code",
       "source_file": "src/app/[locale]/onboarding/onboarding-client.tsx",
-      "source_location": "L87",
+      "source_location": "L93",
       "id": "onboarding_onboarding_client_update",
       "community": 4,
       "norm_label": "update()"
@@ -1024,7 +1024,7 @@
       "label": "next()",
       "file_type": "code",
       "source_file": "src/app/[locale]/onboarding/onboarding-client.tsx",
-      "source_location": "L95",
+      "source_location": "L101",
       "id": "onboarding_onboarding_client_next",
       "community": 4,
       "norm_label": "next()"
@@ -1033,7 +1033,7 @@
       "label": "toggleGame()",
       "file_type": "code",
       "source_file": "src/app/[locale]/onboarding/onboarding-client.tsx",
-      "source_location": "L125",
+      "source_location": "L131",
       "id": "onboarding_onboarding_client_togglegame",
       "community": 4,
       "norm_label": "togglegame()"
@@ -1042,7 +1042,7 @@
       "label": "finish()",
       "file_type": "code",
       "source_file": "src/app/[locale]/onboarding/onboarding-client.tsx",
-      "source_location": "L134",
+      "source_location": "L140",
       "id": "onboarding_onboarding_client_finish",
       "community": 4,
       "norm_label": "finish()"
@@ -1051,7 +1051,7 @@
       "label": "cn()",
       "file_type": "code",
       "source_file": "src/app/[locale]/onboarding/onboarding-client.tsx",
-      "source_location": "L507",
+      "source_location": "L531",
       "id": "onboarding_onboarding_client_cn",
       "community": 4,
       "norm_label": "cn()"
@@ -4419,9 +4419,9 @@
       "source_file": "src/app/api/catalog/games/[bggId]/route.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_api_catalog_games_bggid_route_ts",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "contains",
@@ -4484,9 +4484,9 @@
       "source_file": "src/app/api/catalog/hot/route.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_api_catalog_hot_route_ts",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "contains",
@@ -4549,9 +4549,9 @@
       "source_file": "src/app/api/catalog/search/route.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_api_catalog_search_route_ts",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "contains",
@@ -6336,9 +6336,9 @@
       "source_file": "src/app/[locale]/discover/discover-client.tsx",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_locale_discover_discover_client_tsx",
-      "target": "components_catalog_freshness_catalogfreshness",
-      "confidence_score": 1.0
+      "target": "components_catalog_freshness_catalogfreshness"
     },
     {
       "relation": "imports",
@@ -6357,9 +6357,9 @@
       "source_file": "src/app/[locale]/discover/discover-client.tsx",
       "source_location": "L35",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_locale_discover_discover_client_tsx",
-      "target": "discover_discover_client_clearslowtimer",
-      "confidence_score": 1.0
+      "target": "discover_discover_client_clearslowtimer"
     },
     {
       "relation": "contains",
@@ -6475,9 +6475,9 @@
       "source_file": "src/app/[locale]/games/[bggId]/page.tsx",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_locale_games_bggid_page_tsx",
-      "target": "components_catalog_freshness_catalogfreshness",
-      "confidence_score": 1.0
+      "target": "components_catalog_freshness_catalogfreshness"
     },
     {
       "relation": "imports",
@@ -6530,9 +6530,9 @@
       "source_file": "src/app/[locale]/games/[bggId]/page.tsx",
       "source_location": "L16",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app_locale_games_bggid_page_tsx",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "contains",
@@ -8408,9 +8408,9 @@
       "source_file": "src/components/catalog-freshness.test.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_components_catalog_freshness_test_tsx",
-      "target": "components_catalog_freshness_catalogfreshness",
-      "confidence_score": 1.0
+      "target": "components_catalog_freshness_catalogfreshness"
     },
     {
       "relation": "imports",
@@ -8419,9 +8419,9 @@
       "source_file": "src/components/catalog-freshness.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_components_catalog_freshness_tsx",
-      "target": "i18n_format_formatdate",
-      "confidence_score": 1.0
+      "target": "i18n_format_formatdate"
     },
     {
       "relation": "contains",
@@ -8429,9 +8429,9 @@
       "source_file": "src/components/catalog-freshness.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_components_catalog_freshness_tsx",
-      "target": "components_catalog_freshness_catalogfreshness",
-      "confidence_score": 1.0
+      "target": "components_catalog_freshness_catalogfreshness"
     },
     {
       "relation": "calls",
@@ -11231,9 +11231,9 @@
       "source_file": "src/modules/catalog/errors.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_test_ts",
-      "target": "catalog_errors_bggacceptedpendingerror",
-      "confidence_score": 1.0
+      "target": "catalog_errors_bggacceptedpendingerror"
     },
     {
       "relation": "imports",
@@ -11242,9 +11242,9 @@
       "source_file": "src/modules/catalog/errors.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_test_ts",
-      "target": "catalog_errors_bgghttperror",
-      "confidence_score": 1.0
+      "target": "catalog_errors_bgghttperror"
     },
     {
       "relation": "imports",
@@ -11253,9 +11253,9 @@
       "source_file": "src/modules/catalog/errors.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_test_ts",
-      "target": "catalog_errors_bggratelimitederror",
-      "confidence_score": 1.0
+      "target": "catalog_errors_bggratelimitederror"
     },
     {
       "relation": "imports",
@@ -11264,9 +11264,9 @@
       "source_file": "src/modules/catalog/errors.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_test_ts",
-      "target": "catalog_errors_bggtimeouterror",
-      "confidence_score": 1.0
+      "target": "catalog_errors_bggtimeouterror"
     },
     {
       "relation": "imports",
@@ -11275,9 +11275,9 @@
       "source_file": "src/modules/catalog/errors.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_test_ts",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "contains",
@@ -11425,9 +11425,9 @@
       "source_file": "src/modules/catalog/errors.ts",
       "source_location": "L154",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_catalog_errors_ts",
-      "target": "catalog_errors_getcatalogerrortelemetry",
-      "confidence_score": 1.0
+      "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
       "relation": "method",
@@ -12489,5 +12489,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ad4720a151e3d650bfa57a89e81a2cff4d2c2ac6"
+  "built_at_commit": "a6ffaa3460f381de300127e931300c51359a4dab"
 }

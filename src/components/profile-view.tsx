@@ -70,7 +70,7 @@ export function ProfileView({
                 <ShareProfile
                   locale={locale}
                   url={canonicalUrl}
-                  title={`${profile.displayName} · MeepleMate`}
+                  title={`${profile.displayName} · BoardgameTaste`}
                 />
               </div>
               <p className="text-muted mt-5 max-w-2xl text-base leading-8 text-pretty sm:text-lg">
@@ -93,8 +93,7 @@ export function ProfileView({
                   <span className="bg-surface-strong inline-flex min-h-10 items-center gap-2 rounded-full px-3.5">
                     <Clock3 aria-hidden="true" className="size-4" />
                     {profile.preferredDuration[0]}–
-                    {profile.preferredDuration[1]}{" "}
-                    min
+                    {profile.preferredDuration[1]} min
                   </span>
                 )}
                 {profile.openToInvites && (

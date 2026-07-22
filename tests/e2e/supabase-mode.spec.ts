@@ -565,7 +565,7 @@ test.describe("real Supabase member journey", () => {
       );
       expect(exportResponse.status()).toBe(200);
       expect(exportResponse.headers()["content-disposition"]).toContain(
-        "meeplemate-data-export.json",
+        "boardgame-taste-data-export.json",
       );
       const exportDocument = (await exportResponse.json()) as {
         account: { id: string; email: string };

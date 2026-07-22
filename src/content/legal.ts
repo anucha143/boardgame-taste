@@ -11,7 +11,7 @@ export function getLegalDocuments() {
     terms: {
       title: "Terms of Community",
       summary:
-        "The rules that keep MeepleMate a safe, friendly, non-commercial place to share your board game identity.",
+        "The rules that keep BoardgameTaste a safe, friendly, non-commercial place to share your board game identity.",
       sections: [
         {
           title: "Using the service",
@@ -33,7 +33,7 @@ export function getLegalDocuments() {
         {
           title: "Third-party data",
           paragraphs: [
-            "Some game metadata comes from BoardGameGeek and remains subject to its applicable terms. MeepleMate is an independent project and is not endorsed by BoardGameGeek.",
+            "Some game metadata comes from BoardGameGeek and remains subject to its applicable terms. BoardgameTaste is an independent project and is not endorsed by BoardGameGeek.",
           ],
         },
         {
@@ -119,13 +119,13 @@ export function getLegalDocuments() {
         {
           title: "BoardGameGeek",
           paragraphs: [
-            "Game names, publication years, images, player counts, times, mechanics, categories, and BGG ratings may come from the BoardGameGeek XML API2. We show Powered by BGG and link to the original game page. MeepleMate is not affiliated with, endorsed by, or sponsored by BoardGameGeek.",
+            "Game names, publication years, images, player counts, times, mechanics, categories, and BGG ratings may come from the BoardGameGeek XML API2. We show Powered by BGG and link to the original game page. BoardgameTaste is not affiliated with, endorsed by, or sponsored by BoardGameGeek.",
           ],
         },
         {
           title: "Independence",
           paragraphs: [
-            "MeepleMate is an independent, non-commercial community project. It is not a BoardGameGeek product and is not endorsed by BoardGameGeek. There are no ads, affiliate links, payments, or AI training on BGG data.",
+            "BoardgameTaste is an independent, non-commercial community project. It is not a BoardGameGeek product and is not endorsed by BoardGameGeek. There are no ads, affiliate links, payments, or AI training on BGG data.",
           ],
         },
         {

@@ -4,7 +4,7 @@ import { getMessages, isLocale, localizedPath, translate } from "./index";
 
 describe("i18n", () => {
   it("loads the English catalog", () => {
-    expect(getMessages("en").brand.productName).toBe("MeepleMate");
+    expect(getMessages("en").brand.productName).toBe("BoardgameTaste");
   });
 
   it("interpolates typed parameters", () => {

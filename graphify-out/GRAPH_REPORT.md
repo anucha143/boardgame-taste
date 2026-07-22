@@ -1,7 +1,7 @@
-# Graph Report - Boardgame  (2026-07-17)
+# Graph Report - Boardgame  (2026-07-19)
 
 ## Corpus Check
-- 174 files · ~93,211 words
+- 175 files · ~93,346 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad4720a1`
+- Built from commit: `a6ffaa34`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

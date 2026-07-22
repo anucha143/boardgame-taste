@@ -16,12 +16,12 @@ export function Brand({
     <Link
       href={localizedPath(locale)}
       className={cn(
-        "group inline-flex min-h-11 items-center gap-2.5 rounded-xl text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand",
+        "group text-ink focus-visible:outline-brand inline-flex min-h-11 items-center gap-2.5 rounded-xl focus-visible:outline-3 focus-visible:outline-offset-3",
         className,
       )}
-      aria-label="MeepleMate"
+      aria-label="BoardgameTaste"
     >
-      <span className="grid size-9 place-items-center rounded-xl bg-ink text-canvas transition-transform duration-150 group-hover:-rotate-3 motion-reduce:transform-none">
+      <span className="bg-ink text-canvas grid size-9 place-items-center rounded-xl transition-transform duration-150 group-hover:-rotate-3 motion-reduce:transform-none">
         <svg
           aria-hidden="true"
           viewBox="0 0 32 32"
@@ -37,7 +37,7 @@ export function Brand({
       </span>
       {!compact && (
         <span className="hidden text-[1.08rem] font-bold tracking-[-0.02em] min-[400px]:inline">
-          MeepleMate
+          BoardgameTaste
         </span>
       )}
     </Link>

@@ -94,7 +94,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "meeplemate-data-export.json";
+    link.download = "boardgame-taste-data-export.json";
     link.click();
     URL.revokeObjectURL(url);
   }

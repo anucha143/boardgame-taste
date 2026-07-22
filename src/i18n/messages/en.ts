@@ -1,7 +1,7 @@
 export const en = {
   brand: {
-    productName: "MeepleMate",
-    productShortName: "MeepleMate",
+    productName: "BoardgameTaste",
+    productShortName: "BoardgameTaste",
     tagline: "Play more. Remember every table.",
     nonCommercial: "A non-commercial community project",
   },

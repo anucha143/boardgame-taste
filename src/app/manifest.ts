@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MeepleMate",
-    short_name: "MeepleMate",
+    name: "BoardgameTaste",
+    short_name: "BoardgameTaste",
     description: "Play more. Remember every table.",
     start_url: "/",
     display: "standalone",

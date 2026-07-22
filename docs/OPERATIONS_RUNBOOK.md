@@ -1,6 +1,6 @@
-# MeepleMate Operations Runbook
+# BoardgameTaste Operations Runbook
 
-เอกสารนี้เป็น source of truth สำหรับการเปิด beta, เฝ้าระวัง, กู้คืน และรับมือเหตุขัดข้องของ MeepleMate การมี runbook ใน repository ไม่ได้แปลว่าบริการภายนอกถูกตั้งค่าแล้ว รายการที่ระบุว่า **Owner gate** ต้องมีเจ้าของโครงการยืนยันพร้อมหลักฐานก่อน production deploy
+เอกสารนี้เป็น source of truth สำหรับการเปิด beta, เฝ้าระวัง, กู้คืน และรับมือเหตุขัดข้องของ BoardgameTaste การมี runbook ใน repository ไม่ได้แปลว่าบริการภายนอกถูกตั้งค่าแล้ว รายการที่ระบุว่า **Owner gate** ต้องมีเจ้าของโครงการยืนยันพร้อมหลักฐานก่อน production deploy
 
 ## 1. Production owner gates
 
@@ -85,6 +85,7 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 - `GET /api/health`: shallow liveness ไม่มี dependency query และไม่มีข้อมูลลับ
 - `GET /api/health?deep=1` พร้อม `Authorization: Bearer <HEALTHCHECK_SECRET>`: ตรวจ database connectivity; ไม่ส่ง error detail หรือ secret กลับ client
 - `GET /api/cron/bgg-refresh` พร้อม `Authorization: Bearer <CRON_SECRET>`: ทำ BGG refresh, image repair และ account deletion worker
+- บน Vercel Hobby งานนี้รันวันละครั้งเวลา `03:00 UTC` (`10:00 Asia/Bangkok`) ตามข้อจำกัดของแพ็กเกจ; ถ้า queue/retry latency ต้องต่ำกว่านี้ ให้ย้าย scheduler หรืออัปเกรดแพ็กเกจก่อนเปลี่ยนกลับเป็นรายชั่วโมง
 
 ### Minimum monitors
 

@@ -1,18 +1,20 @@
-# MeepleMate — Next Development Roadmap
+# BoardgameTaste — Next Development Roadmap
 
 ## Purpose
 
-This document is the handoff source for an Agent continuing MeepleMate after the implemented MVP. Read it together with [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [PRD.md](PRD.md), [UX_FLOWS_AND_WIREFRAMES.md](UX_FLOWS_AND_WIREFRAMES.md), and [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md).
+This document is the handoff source for an Agent continuing BoardgameTaste after the implemented MVP. Read it together with [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [PRD.md](PRD.md), [UX_FLOWS_AND_WIREFRAMES.md](UX_FLOWS_AND_WIREFRAMES.md), and [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md).
 
 The MVP feature surface exists. The next objective is not to add breadth quickly; it is to make the existing product safe, observable, understandable, and pleasant enough for a small international beta.
 
 ## Product decisions that must be preserved
 
+- The canonical public brand is `BoardgameTaste`. Use `boardgame-taste` for repository, deployment, package, and filename slugs.
+- Preserve legacy internal identifiers such as existing `meeplemate-*` browser storage keys and request headers unless a backwards-compatible migration is included; changing them silently would discard user drafts or break older clients.
 - The public product and all interface copy are English-only.
 - `/en` is the canonical locale-prefixed route. A request without a locale redirects to `/en`.
 - Legacy `/th` links redirect to the matching `/en` path. Do not reintroduce a language selector or Thai runtime catalog unless the owner explicitly changes this decision.
 - BoardGameGeek source text may remain in the language supplied by BGG; do not claim that source content is translated.
-- MeepleMate remains an independent, non-commercial community project.
+- BoardgameTaste remains an independent, non-commercial community project.
 - Recommendations must remain explainable and deterministic. Do not describe them as AI and do not train on BGG or private user data.
 - Privacy is allowlist-based. Private notes, detailed results, participant names, precise locations, contact details, and moderation data must never enter public HTML, metadata, analytics, or logs.
 - Do not deploy to production until every owner gate in the Operations Runbook has evidence from the same release candidate.
@@ -22,6 +24,8 @@ The MVP feature surface exists. The next objective is not to add breadth quickly
 Implemented areas include magic-link authentication, onboarding, profile and privacy controls, BGG search/cache, personal library, play logging and statistics, explainable recommendations, public profiles and sharing, reporting/moderation, data export, account deletion, database RLS, CI, and cross-browser automated checks.
 
 Before starting new work, verify the repository state instead of assuming historical evidence is still current:
+
+The latest deployment preparation record is [RELEASE_EVIDENCE_2026-07-19.md](RELEASE_EVIDENCE_2026-07-19.md). Treat its unchecked owner gates as authoritative until a newer evidence record replaces it.
 
 ```powershell
 npm ci

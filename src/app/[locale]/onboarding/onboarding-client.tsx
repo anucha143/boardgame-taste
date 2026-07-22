@@ -24,7 +24,13 @@ import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 
 const TOTAL_STEPS = 4;
-const RESERVED_NAMES = new Set(["admin", "support", "moderator", "meeplemate"]);
+const RESERVED_NAMES = new Set([
+  "admin",
+  "support",
+  "moderator",
+  "meeplemate",
+  "boardgametaste",
+]);
 
 export function OnboardingClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
@@ -172,13 +178,13 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
         <div
           role="status"
           aria-busy="true"
-          className="rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-8"
+          className="border-line bg-surface shadow-card rounded-[2rem] border p-6 sm:p-8"
         >
-          <p className="font-bold text-muted">{m.common.states.loading}</p>
+          <p className="text-muted font-bold">{m.common.states.loading}</p>
           <div className="mt-5 grid animate-pulse gap-4 motion-reduce:animate-none">
-            <span className="h-10 w-2/3 rounded-xl bg-surface-strong" />
-            <span className="h-12 rounded-xl bg-surface-strong" />
-            <span className="h-12 rounded-xl bg-surface-strong" />
+            <span className="bg-surface-strong h-10 w-2/3 rounded-xl" />
+            <span className="bg-surface-strong h-12 rounded-xl" />
+            <span className="bg-surface-strong h-12 rounded-xl" />
           </div>
         </div>
       </main>
@@ -189,13 +195,13 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-black text-brand">
+          <p className="text-brand text-sm font-black">
             {m.onboarding.progress
               .replace("{current}", String(step + 1))
               .replace("{total}", String(TOTAL_STEPS))}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-muted">
-            <CheckCircle2 aria-hidden="true" className="size-3.5 text-brand" />
+          <p className="text-muted mt-1 flex items-center gap-1.5 text-xs font-semibold">
+            <CheckCircle2 aria-hidden="true" className="text-brand size-3.5" />
             {m.onboarding.autoSaved}
           </p>
         </div>
@@ -213,16 +219,19 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
       </div>
 
       {resumed && (
-        <div role="status" className="mt-5 rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-ink">
+        <div
+          role="status"
+          className="bg-brand-soft text-brand-ink mt-5 rounded-2xl px-4 py-3 text-sm font-semibold"
+        >
           {m.onboarding.resumeNotice}
         </div>
       )}
 
-      <section className="mt-6 rounded-[2rem] border border-line bg-surface p-5 shadow-card sm:p-8">
-        <h1 className="text-balance text-3xl font-black tracking-[-0.045em] sm:text-4xl">
+      <section className="border-line bg-surface shadow-card mt-6 rounded-[2rem] border p-5 sm:p-8">
+        <h1 className="text-3xl font-black tracking-[-0.045em] text-balance sm:text-4xl">
           {titles[step]}
         </h1>
-        <p className="mt-2 max-w-2xl text-pretty leading-7 text-muted">
+        <p className="text-muted mt-2 max-w-2xl leading-7 text-pretty">
           {descriptions[step]}
         </p>
 
@@ -231,7 +240,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
             ref={errorRef}
             tabIndex={-1}
             role="alert"
-            className="mt-5 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger outline-none focus:ring-3 focus:ring-danger/20"
+            className="border-danger/30 bg-danger-soft text-danger focus:ring-danger/20 mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold outline-none focus:ring-3"
           >
             {error}
           </div>
@@ -245,19 +254,23 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
               onAvatarUrlChange={setAvatarUrl}
             />
             <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.displayNameLabel} <span className="text-danger">*</span>
+              {m.onboarding.displayNameLabel}{" "}
+              <span className="text-danger">*</span>
               <input
                 autoFocus
                 value={draft.displayName}
                 onChange={(event) => update("displayName", event.target.value)}
                 maxLength={80}
-                className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
               />
             </label>
             <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.usernameLabel} <span className="text-danger">*</span>
+              {m.onboarding.usernameLabel}{" "}
+              <span className="text-danger">*</span>
               <span className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">@</span>
+                <span className="text-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">
+                  @
+                </span>
                 <input
                   value={draft.username}
                   onChange={(event) =>
@@ -270,7 +283,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   }
                   maxLength={30}
                   aria-describedby="username-state"
-                  className="min-h-12 w-full rounded-xl border border-strong bg-canvas pl-8 pr-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                  className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border pr-3 pl-8 outline-none focus:ring-3"
                 />
               </span>
               <span
@@ -288,13 +301,16 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
               </span>
             </label>
             <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.bioLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+              {m.onboarding.bioLabel}{" "}
+              <span className="text-muted font-normal">
+                ({m.common.labels.optional})
+              </span>
               <textarea
                 value={draft.bio}
                 onChange={(event) => update("bio", event.target.value)}
                 rows={4}
                 maxLength={300}
-                className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
               />
             </label>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -304,9 +320,9 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   value={draft.area}
                   onChange={(event) => update("area", event.target.value)}
                   maxLength={80}
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                 />
-                <span className="font-normal leading-5 text-muted">
+                <span className="text-muted leading-5 font-normal">
                   {m.onboarding.areaHint}
                 </span>
               </label>
@@ -317,14 +333,14 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   value={draft.timeZone}
                   onChange={(event) => update("timeZone", event.target.value)}
                   required
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                 />
                 <datalist id="onboarding-time-zones">
                   {COMMON_TIME_ZONES.map((zone) => (
                     <option key={zone} value={zone} />
                   ))}
                 </datalist>
-                <span className="font-normal leading-5 text-muted">
+                <span className="text-muted leading-5 font-normal">
                   {m.onboarding.timeZoneHint}
                 </span>
               </label>
@@ -335,7 +351,9 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
         {step === 1 && (
           <div className="mt-7 grid gap-7">
             <fieldset>
-              <legend className="font-black">{m.onboarding.experienceLabel}</legend>
+              <legend className="font-black">
+                {m.onboarding.experienceLabel}
+              </legend>
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
@@ -359,7 +377,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       name="experience"
                       checked={draft.experience === value}
                       onChange={() => update("experience", value)}
-                      className="size-4 accent-brand"
+                      className="accent-brand size-4"
                     />
                     {label}
                   </label>
@@ -367,7 +385,9 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
               </div>
             </fieldset>
             <fieldset>
-              <legend className="font-black">{m.onboarding.playStyleLabel}</legend>
+              <legend className="font-black">
+                {m.onboarding.playStyleLabel}
+              </legend>
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {(
                   [
@@ -392,7 +412,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       name="play-style"
                       checked={draft.playStyle === value}
                       onChange={() => update("playStyle", value)}
-                      className="size-4 accent-brand"
+                      className="accent-brand size-4"
                     />
                     {label}
                   </label>
@@ -405,10 +425,12 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 <select
                   value={`${draft.preferredPlayers[0]}-${draft.preferredPlayers[1]}`}
                   onChange={(event) => {
-                    const [min, max] = event.target.value.split("-").map(Number);
+                    const [min, max] = event.target.value
+                      .split("-")
+                      .map(Number);
                     update("preferredPlayers", [min!, max!]);
                   }}
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                 >
                   <option value="1-2">1–2</option>
                   <option value="2-4">2–4</option>
@@ -421,10 +443,12 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 <select
                   value={`${draft.preferredDuration[0]}-${draft.preferredDuration[1]}`}
                   onChange={(event) => {
-                    const [min, max] = event.target.value.split("-").map(Number);
+                    const [min, max] = event.target.value
+                      .split("-")
+                      .map(Number);
                     update("preferredDuration", [min!, max!]);
                   }}
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                 >
                   <option value="15-30">15–30 min</option>
                   <option value="30-60">30–60 min</option>
@@ -465,7 +489,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                         onChange={() =>
                           update("preferredComplexity", [range[0], range[1]])
                         }
-                        className="size-4 accent-brand"
+                        className="accent-brand size-4"
                       />
                       {label}
                     </label>
@@ -489,7 +513,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
 
         {step === 2 && (
           <div className="mt-7">
-            <p className="text-sm font-bold text-muted" aria-live="polite">
+            <p className="text-muted text-sm font-bold" aria-live="polite">
               {m.onboarding.selectedGames.replace(
                 "{count}",
                 String(selectedGames.length),
@@ -505,7 +529,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                     aria-pressed={selected}
                     onClick={() => toggleGame(game.bggId)}
                     className={cn(
-                      "relative rounded-2xl border p-2 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transform-none",
+                      "focus-visible:outline-brand relative rounded-2xl border p-2 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 motion-reduce:transform-none",
                       selected
                         ? "border-brand bg-brand-soft"
                         : "border-line bg-canvas",
@@ -516,7 +540,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       {game.title}
                     </span>
                     {selected && (
-                      <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-brand text-white shadow-md">
+                      <span className="bg-brand absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white shadow-md">
                         <Check aria-hidden="true" className="size-4" />
                       </span>
                     )}
@@ -529,7 +553,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
 
         {step === 3 && (
           <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_17rem]">
-            <div className="rounded-3xl border border-line bg-canvas p-5">
+            <div className="border-line bg-canvas rounded-3xl border p-5">
               <div className="flex items-center gap-3">
                 <Avatar
                   displayName={draft.displayName}
@@ -538,15 +562,22 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 />
                 <div>
                   <h2 className="text-xl font-black">{draft.displayName}</h2>
-                  <p className="text-sm font-semibold text-muted">@{draft.username}</p>
+                  <p className="text-muted text-sm font-semibold">
+                    @{draft.username}
+                  </p>
                 </div>
               </div>
-              <p className="mt-4 text-pretty leading-7 text-muted">{draft.bio}</p>
+              <p className="text-muted mt-4 leading-7 text-pretty">
+                {draft.bio}
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {selectedGames.slice(0, 4).map((id) => {
                   const game = DEMO_GAMES.find((item) => item.bggId === id);
                   return game ? (
-                    <span key={id} className="rounded-full bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand-ink">
+                    <span
+                      key={id}
+                      className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
+                    >
                       {game.title}
                     </span>
                   ) : null;
@@ -554,12 +585,14 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
               </div>
             </div>
             <div className="grid content-start gap-3">
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+              <label className="border-line bg-surface flex cursor-pointer items-start gap-3 rounded-2xl border p-4">
                 <input
                   type="checkbox"
                   checked={draft.openToInvites}
-                  onChange={(event) => update("openToInvites", event.target.checked)}
-                  className="mt-1 size-4 accent-brand"
+                  onChange={(event) =>
+                    update("openToInvites", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4"
                 />
                 <span className="font-bold">{m.onboarding.openToInvites}</span>
               </label>
@@ -573,27 +606,32 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       event.target.value as DemoProfile["visibility"],
                     )
                   }
-                  className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand"
+                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                 >
                   <option value="private">{m.common.visibility.private}</option>
-                  <option value="unlisted">{m.common.visibility.unlisted}</option>
+                  <option value="unlisted">
+                    {m.common.visibility.unlisted}
+                  </option>
                   <option value="public">{m.common.visibility.public}</option>
                 </select>
               </label>
-              <div className="flex items-start gap-2 rounded-2xl bg-brand-soft p-3 text-sm leading-6 text-brand-ink">
-                <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <div className="bg-brand-soft text-brand-ink flex items-start gap-2 rounded-2xl p-3 text-sm leading-6">
+                <ShieldCheck
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0"
+                />
                 {m.landing.privacyDescription}
               </div>
             </div>
           </div>
         )}
 
-        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-line mt-8 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => setStep((current) => Math.max(0, current - 1))}
             disabled={step === 0}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-bold text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-3 focus-visible:outline-brand disabled:invisible"
+            className="text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-bold focus-visible:outline-3 disabled:invisible"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             {m.common.actions.back}
@@ -606,7 +644,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   setError(null);
                   setStep((current) => current + 1);
                 }}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-bold text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-3 focus-visible:outline-brand"
+                className="text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-bold focus-visible:outline-3"
               >
                 {m.common.actions.skip}
               </button>
@@ -615,7 +653,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 onClick={next}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
               >
                 {m.common.actions.continue}
                 <ArrowRight aria-hidden="true" className="size-4" />
@@ -626,7 +664,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 onClick={() => void finish()}
                 disabled={finishing}
                 aria-busy={finishing}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60"
+                className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
               >
                 <Eye aria-hidden="true" className="size-4" />
                 {finishing ? m.common.states.saving : m.onboarding.complete}

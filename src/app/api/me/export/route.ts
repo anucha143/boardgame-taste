@@ -18,7 +18,12 @@ export async function GET() {
   const admin = createAdminClient();
   if (!admin) {
     return NextResponse.json(
-      { error: { code: "EXPORT_UNAVAILABLE", message: "The export service is unavailable." } },
+      {
+        error: {
+          code: "EXPORT_UNAVAILABLE",
+          message: "The export service is unavailable.",
+        },
+      },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
@@ -55,7 +60,9 @@ export async function GET() {
       avatar = {
         fileName: "profile-image.webp",
         contentType: download.data.type || "image/webp",
-        base64: Buffer.from(await download.data.arrayBuffer()).toString("base64"),
+        base64: Buffer.from(await download.data.arrayBuffer()).toString(
+          "base64",
+        ),
       };
     }
 
@@ -78,20 +85,23 @@ export async function GET() {
       avatar,
       ...data,
     };
-    return new NextResponse(
-      JSON.stringify(exportDocument, null, 2),
-      {
-        headers: {
-          "cache-control": "no-store, max-age=0",
-          "content-disposition": 'attachment; filename="meeplemate-data-export.json"',
-          "content-type": "application/json; charset=utf-8",
-          "x-content-type-options": "nosniff",
-        },
+    return new NextResponse(JSON.stringify(exportDocument, null, 2), {
+      headers: {
+        "cache-control": "no-store, max-age=0",
+        "content-disposition":
+          'attachment; filename="boardgame-taste-data-export.json"',
+        "content-type": "application/json; charset=utf-8",
+        "x-content-type-options": "nosniff",
       },
-    );
+    });
   } catch {
     return NextResponse.json(
-      { error: { code: "EXPORT_FAILED", message: "The export could not be created." } },
+      {
+        error: {
+          code: "EXPORT_FAILED",
+          message: "The export could not be created.",
+        },
+      },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }

@@ -14,9 +14,12 @@ test.describe("English-only landing", () => {
 
     await page.goto("/");
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page).toHaveTitle(/MeepleMate/);
+    await expect(page).toHaveTitle(/BoardgameTaste/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Show what you love to play" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "Show what you love to play",
+      }),
     ).toBeVisible();
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -30,7 +33,9 @@ test.describe("English-only landing", () => {
     expect(consoleProblems).toEqual([]);
   });
 
-  test("legacy Thai links redirect to the matching English page", async ({ page }) => {
+  test("legacy Thai links redirect to the matching English page", async ({
+    page,
+  }) => {
     await page.goto("/th/discover");
     await expect(page).toHaveURL(/\/en\/discover$/);
   });
