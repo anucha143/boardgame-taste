@@ -12,7 +12,10 @@ test.describe("English-only landing", () => {
       }
     });
 
-    await page.goto("/");
+    const response = await page.goto("/");
+    expect(response?.headers()["content-security-policy"]).toContain(
+      "default-src 'self'",
+    );
     await expect(page).toHaveURL(/\/en$/);
     await expect(page).toHaveTitle(/BoardgameTaste/);
     await expect(
