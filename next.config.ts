@@ -26,7 +26,10 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https://cf.geekdo-images.com https://boardgamegeek.com",
   `connect-src ${connectSources.join(" ")}`,
-  "upgrade-insecure-requests",
+  ...(process.env.NODE_ENV === "production" &&
+  process.env.PLAYWRIGHT_TEST !== "1"
+    ? ["upgrade-insecure-requests"]
+    : []),
 ].join("; ");
 
 const securityHeaders = [

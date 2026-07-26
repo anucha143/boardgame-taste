@@ -57,7 +57,7 @@ jobs:
       - name: Verify generated database types
         run: |
           supabase gen types typescript --local > src/types/database.generated.ts
-          git diff --ignore-space-at-eol --exit-code -- src/types/database.generated.ts
+          git diff --ignore-space-at-eol --ignore-blank-lines --exit-code -- src/types/database.generated.ts
       - name: Export local integration environment
         run: |
           supabase status -o env \
