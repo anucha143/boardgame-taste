@@ -7,6 +7,8 @@ import type {
   LibraryEntry,
 } from "@/modules/demo/types";
 
+z.config({ jitless: true });
+
 export const GameStatusSchema = z.enum([
   "favorite",
   "wantToPlay",
