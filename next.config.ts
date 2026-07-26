@@ -10,6 +10,14 @@ const supabaseOrigin = (() => {
   }
 })();
 const connectSources = ["'self'", ...(supabaseOrigin ? [supabaseOrigin] : [])];
+const imageSources = [
+  "'self'",
+  "data:",
+  "blob:",
+  "https://cf.geekdo-images.com",
+  "https://boardgamegeek.com",
+  ...(supabaseOrigin ? [supabaseOrigin] : []),
+];
 const scriptSources = [
   "'self'",
   "'unsafe-inline'",
@@ -24,7 +32,7 @@ const contentSecurityPolicy = [
   `script-src ${scriptSources.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "img-src 'self' data: blob: https://cf.geekdo-images.com https://boardgamegeek.com",
+  `img-src ${imageSources.join(" ")}`,
   `connect-src ${connectSources.join(" ")}`,
   ...(process.env.NODE_ENV === "production" &&
   process.env.PLAYWRIGHT_TEST !== "1"
