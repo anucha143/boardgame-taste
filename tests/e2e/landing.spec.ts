@@ -43,12 +43,29 @@ test.describe("English-only landing", () => {
     await expect(page).toHaveURL(/\/en\/discover$/);
   });
 
+  test("magic-link entry uses neutral first-time and returning-user copy", async ({
+    page,
+  }) => {
+    await page.goto("/en/auth/sign-in");
+    await expect(
+      page.getByRole("heading", {
+        name: "Sign in or create your profile",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("Welcome back", { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByRole("button", { name: "Email me a secure link" }),
+    ).toBeVisible();
+  });
+
   test("skip link is the first keyboard destination", async ({ page }) => {
     await page.goto("/en");
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#main-content")).toBeFocused();
+    await expect(page.getByRole("main")).toBeFocused();
   });
 });

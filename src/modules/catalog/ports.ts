@@ -11,6 +11,7 @@ import type {
 export interface CatalogSourcePort {
   search(request: CatalogSearchRequest): Promise<CatalogSearchResult>;
   getGame(request: CatalogGameRequest): Promise<CatalogGameDetail>;
+  getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]>;
   hot(request?: CatalogHotRequest): Promise<CatalogHotResult>;
 }
 
@@ -51,4 +52,3 @@ export function createSearchCacheKey(request: CatalogSearchRequest): string {
   const normalizedQuery = request.query.trim().toLocaleLowerCase("en-US");
   return `${normalizedQuery}|exact=${request.exact ? "1" : "0"}`;
 }
-

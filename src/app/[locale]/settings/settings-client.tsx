@@ -215,7 +215,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
                       )
                     }
                     required
-                    pattern="[a-z0-9_-]{3,30}"
+                    pattern="[a-z0-9_\\-]{3,30}"
                     maxLength={30}
                     className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border pr-3 pl-8 outline-none focus:ring-3"
                   />

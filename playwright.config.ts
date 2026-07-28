@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
 const baseURL = `http://127.0.0.1:${port}`;
+const runSupabaseE2e = process.env.RUN_SUPABASE_E2E === "1";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -45,5 +46,18 @@ export default defineConfig({
     url: `${baseURL}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      ...process.env,
+      // Keep the default suite deterministic even when a developer's
+      // `.env.local` points at production-like services. The explicitly
+      // enabled Supabase suite retains its caller-provided integration mode.
+      APP_DATA_MODE: runSupabaseE2e
+        ? (process.env.APP_DATA_MODE ?? "supabase")
+        : "fixture",
+      BGG_ADAPTER_MODE: runSupabaseE2e
+        ? (process.env.BGG_ADAPTER_MODE ?? "fixture")
+        : "fixture",
+      PLAYWRIGHT_TEST: "1",
+    },
   },
 });

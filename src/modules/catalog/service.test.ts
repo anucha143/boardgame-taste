@@ -16,11 +16,28 @@ const result = {
     },
   ],
 };
+const detail = {
+  ...result.games[0],
+  alternateNames: [],
+  description: "A colorful tile-drafting game.",
+  imageUrl: "https://cf.geekdo-images.com/azul.jpg",
+  minPlayers: 2,
+  maxPlayers: 4,
+  minPlaytimeMinutes: 30,
+  maxPlaytimeMinutes: 45,
+  minAge: 8,
+  bggRating: 7.7,
+  bayesRating: 7.4,
+  complexityWeight: 1.76,
+  categories: [{ bggId: 1009, name: "Abstract Strategy" }],
+  mechanics: [{ bggId: 2041, name: "Open Drafting" }],
+};
 
 function source(search: CatalogSourcePort["search"]): CatalogSourcePort {
   return {
     search,
     getGame: vi.fn(),
+    getGames: vi.fn(),
     hot: vi.fn(),
   };
 }
@@ -55,5 +72,27 @@ describe("CatalogService", () => {
     const fallback = await service.search({ query: "Azul", exact: false });
     expect(fallback.cache).toBe("stale");
     expect(fallback.data).toEqual(result);
+  });
+
+  it("batch-loads missing details once and preserves request order from cache", async () => {
+    const getGames = vi
+      .fn()
+      .mockResolvedValue([
+        detail,
+        { ...detail, bggId: 266192, primaryName: "Wingspan" },
+      ]);
+    const catalogSource = source(vi.fn());
+    catalogSource.getGames = getGames;
+    const service = new CatalogService(catalogSource, new MemoryCatalogCache());
+
+    await expect(
+      service.getGames([{ bggId: 266192 }, { bggId: 230802 }]),
+    ).resolves.toMatchObject([
+      { bggId: 266192, primaryName: "Wingspan" },
+      { bggId: 230802, primaryName: "Azul" },
+    ]);
+    await service.getGames([{ bggId: 230802 }, { bggId: 266192 }]);
+
+    expect(getGames).toHaveBeenCalledTimes(1);
   });
 });

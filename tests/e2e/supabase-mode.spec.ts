@@ -28,9 +28,7 @@ const SUPABASE_URL =
 const SERVICE_ROLE_KEY = localEnvironment("SUPABASE_SERVICE_ROLE_KEY");
 const CRON_SECRET = localEnvironment("CRON_SECRET");
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
-const RUN_SUPABASE_E2E =
-  process.env.RUN_SUPABASE_E2E === "1" ||
-  localEnvironment("APP_DATA_MODE") === "supabase";
+const RUN_SUPABASE_E2E = process.env.RUN_SUPABASE_E2E === "1";
 const GAME_ID = 230802;
 const AVATAR_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -169,7 +167,7 @@ async function signInExistingUser(context: BrowserContext, email: string) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("I confirm that I am at least 18 years old.").check();
   await page.getByLabel(/I agree to and acknowledge/).check();
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByRole("button", { name: "Email me a secure link" }).click();
   await expect(
     page.getByRole("heading", { name: "Check your email" }),
   ).toBeVisible();
@@ -247,7 +245,9 @@ test.describe("real Supabase member journey", () => {
         .getByLabel("I confirm that I am at least 18 years old.")
         .check();
       await page.getByLabel(/I agree to and acknowledge/).check();
-      await page.getByRole("button", { name: "Send sign-in link" }).click();
+      await page
+        .getByRole("button", { name: "Email me a secure link" })
+        .click();
       await expect(
         page.getByRole("heading", { name: "Check your email" }),
       ).toBeVisible();

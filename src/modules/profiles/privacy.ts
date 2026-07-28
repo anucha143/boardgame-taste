@@ -1,14 +1,11 @@
 import { getDemoGame } from "@/modules/demo/data";
-import type {
-  DemoPlay,
-  DemoProfile,
-  LibraryEntry,
-} from "@/modules/demo/types";
+import type { DemoPlay, DemoProfile, LibraryEntry } from "@/modules/demo/types";
 
 export interface PublicGameSummary {
   bggId: number;
   title: string;
   year: number | null;
+  thumbnailUrl?: string | null;
   pinned: boolean;
 }
 
@@ -39,7 +36,8 @@ export interface PublicProfileProjection {
   visibility: "public" | "unlisted";
   area?: string;
   openToInvites: boolean;
-  playStyle?: "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
+  playStyle?:
+    "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
   preferredPlayers?: [number, number];
   preferredDuration?: [number, number];
   favoriteMechanics: string[];

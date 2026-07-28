@@ -55,7 +55,13 @@ export class DemoCatalogSource implements CatalogSourcePort {
     });
   }
 
-  async hot(request: CatalogHotRequest = { type: "boardgame" }): Promise<CatalogHotResult> {
+  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+    return Promise.all(requests.map((request) => this.getGame(request)));
+  }
+
+  async hot(
+    request: CatalogHotRequest = { type: "boardgame" },
+  ): Promise<CatalogHotResult> {
     const input = CatalogHotRequestSchema.parse(request);
     return CatalogHotResultSchema.parse({
       games: DEMO_GAMES.filter((game) => game.type === input.type)

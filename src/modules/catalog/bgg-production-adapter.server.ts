@@ -12,6 +12,7 @@ import {
 import {
   BggAcceptedPendingError,
   BggConfigurationError,
+  BggGameNotFoundError,
   BggHttpError,
   BggNetworkError,
   BggRateLimitedError,
@@ -165,11 +166,32 @@ export class BggProductionAdapter implements CatalogSourcePort {
     const input = parseCatalogInput(() =>
       CatalogGameRequestSchema.parse(request),
     );
+    const game = (await this.getGames([input]))[0];
+    if (!game) {
+      throw new BggGameNotFoundError();
+    }
+    return game;
+  }
+
+  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+    const inputs = parseCatalogInput(() => {
+      if (
+        !Array.isArray(requests) ||
+        requests.length < 1 ||
+        requests.length > 20
+      ) {
+        throw new BggConfigurationError(
+          "BGG detail batches must contain between 1 and 20 games.",
+        );
+      }
+      return requests.map((request) => CatalogGameRequestSchema.parse(request));
+    });
+    const ids = [...new Set(inputs.map((input) => input.bggId))];
     const xml = await this.requestXml("thing", {
-      id: String(input.bggId),
+      id: ids.join(","),
       stats: "1",
     });
-    return this.xmlMapper.parseThing(xml);
+    return this.xmlMapper.parseThings(xml);
   }
 
   async hot(

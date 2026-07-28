@@ -64,43 +64,20 @@ export class BggXmlMapper {
   }
 
   parseThing(xml: string): CatalogGameDetail {
+    const game = this.parseThings(xml)[0];
+    if (!game) {
+      throw new BggGameNotFoundError();
+    }
+    return game;
+  }
+
+  parseThings(xml: string): CatalogGameDetail[] {
     return this.mapSafely(() => {
       const document = this.parseDocument(xml);
       const root = requireObject(document.items);
-      const item = asArray(root.item)[0];
-      if (!item) {
-        throw new BggGameNotFoundError();
-      }
-
-      const source = requireObject(item);
-      const summary = this.mapSummary(source);
-      const names = asArray(source.name).map(requireObject);
-      const alternateNames = names
-        .filter((name) => attribute(name, "type") === "alternate")
-        .map((name) => attribute(name, "value"))
-        .filter((name): name is string => Boolean(name));
-
-      const ratings = optionalObject(
-        optionalObject(source.statistics)?.ratings,
+      return asArray(root.item).map((item) =>
+        this.mapThing(requireObject(item)),
       );
-
-      return CatalogGameDetailSchema.parse({
-        ...summary,
-        thumbnailUrl: textContent(source.thumbnail),
-        imageUrl: textContent(source.image),
-        alternateNames: uniqueStrings(alternateNames),
-        description: textContent(source.description),
-        minPlayers: integerValue(source.minplayers),
-        maxPlayers: integerValue(source.maxplayers),
-        minPlaytimeMinutes: integerValue(source.minplaytime),
-        maxPlaytimeMinutes: integerValue(source.maxplaytime),
-        minAge: integerValue(source.minage),
-        bggRating: numberValue(ratings?.average),
-        bayesRating: numberValue(ratings?.bayesaverage),
-        complexityWeight: numberValue(ratings?.averageweight),
-        categories: this.mapTaxonomies(source, "boardgamecategory"),
-        mechanics: this.mapTaxonomies(source, "boardgamemechanic"),
-      });
     });
   }
 
@@ -174,6 +151,34 @@ export class BggXmlMapper {
       yearPublished: integerValue(item.yearpublished),
       thumbnailUrl: null,
       bggUrl: `${BGG_GAME_URL}/${bggId}`,
+    });
+  }
+
+  private mapThing(source: XmlObject): CatalogGameDetail {
+    const summary = this.mapSummary(source);
+    const names = asArray(source.name).map(requireObject);
+    const alternateNames = names
+      .filter((name) => attribute(name, "type") === "alternate")
+      .map((name) => attribute(name, "value"))
+      .filter((name): name is string => Boolean(name));
+    const ratings = optionalObject(optionalObject(source.statistics)?.ratings);
+
+    return CatalogGameDetailSchema.parse({
+      ...summary,
+      thumbnailUrl: textContent(source.thumbnail),
+      imageUrl: textContent(source.image),
+      alternateNames: uniqueStrings(alternateNames),
+      description: textContent(source.description),
+      minPlayers: integerValue(source.minplayers),
+      maxPlayers: integerValue(source.maxplayers),
+      minPlaytimeMinutes: integerValue(source.minplaytime),
+      maxPlaytimeMinutes: integerValue(source.maxplaytime),
+      minAge: integerValue(source.minage),
+      bggRating: numberValue(ratings?.average),
+      bayesRating: numberValue(ratings?.bayesaverage),
+      complexityWeight: numberValue(ratings?.averageweight),
+      categories: this.mapTaxonomies(source, "boardgamecategory"),
+      mechanics: this.mapTaxonomies(source, "boardgamemechanic"),
     });
   }
 
@@ -295,4 +300,3 @@ function requiredPositiveInteger(value: string | null): number {
 function uniqueStrings(values: string[]): string[] {
   return [...new Set(values)];
 }
-

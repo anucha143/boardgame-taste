@@ -14,6 +14,8 @@ export interface DisplayGame {
   bggRating?: number | null;
   complexity?: number | null;
   description?: string | null;
+  imageUrl?: string | null;
+  thumbnailUrl?: string | null;
   categories?: string[];
   mechanics?: string[];
   cover?: { background: string; foreground: string };
@@ -41,6 +43,8 @@ function toDisplayGame(game: CatalogGameDetail): DisplayGame {
     bggRating: game.bggRating,
     complexity: game.complexityWeight,
     description: game.description,
+    imageUrl: game.imageUrl,
+    thumbnailUrl: game.thumbnailUrl,
     categories: game.categories.map((item) => item.name),
     mechanics: game.mechanics.map((item) => item.name),
   };

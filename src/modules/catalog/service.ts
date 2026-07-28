@@ -59,6 +59,77 @@ export class CatalogService {
     );
   }
 
+  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+    const uniqueIds = [
+      ...new Set(
+        requests
+          .map((request) => request.bggId)
+          .filter((bggId) => Number.isSafeInteger(bggId) && bggId > 0),
+      ),
+    ];
+    if (uniqueIds.length === 0) return [];
+    if (uniqueIds.length > 20) {
+      throw new RangeError("Catalog detail batches are limited to 20 games.");
+    }
+
+    const now = this.now();
+    const cached = await Promise.all(
+      uniqueIds.map(async (bggId) => ({
+        bggId,
+        entry: await this.cache.getGame(bggId),
+      })),
+    );
+    const resolved = new Map<number, CatalogGameDetail>();
+    const pendingIds: number[] = [];
+
+    for (const item of cached) {
+      if (item.entry && item.entry.freshUntil > now) {
+        resolved.set(item.bggId, item.entry.value);
+      } else {
+        pendingIds.push(item.bggId);
+      }
+    }
+
+    let loadError: unknown;
+    if (pendingIds.length > 0) {
+      try {
+        const loaded = await this.source.getGames(
+          pendingIds.map((bggId) => ({ bggId })),
+        );
+        const fetchedAt = this.now();
+        await Promise.all(
+          loaded.map(async (game) => {
+            resolved.set(game.bggId, game);
+            await this.cache.putGame(game.bggId, {
+              value: game,
+              fetchedAt,
+              freshUntil: new Date(fetchedAt.getTime() + GAME_FRESH_MS),
+              staleUntil: new Date(fetchedAt.getTime() + GAME_STALE_MS),
+            });
+          }),
+        );
+      } catch (error) {
+        loadError = error;
+      }
+    }
+
+    for (const item of cached) {
+      if (
+        !resolved.has(item.bggId) &&
+        item.entry &&
+        item.entry.staleUntil > now
+      ) {
+        resolved.set(item.bggId, item.entry.value);
+      }
+    }
+
+    const ordered = uniqueIds
+      .map((bggId) => resolved.get(bggId))
+      .filter((game): game is CatalogGameDetail => Boolean(game));
+    if (ordered.length === 0 && loadError) throw loadError;
+    return ordered;
+  }
+
   async hot(
     request: CatalogHotRequest = { type: "boardgame" },
   ): Promise<CatalogServiceResult<CatalogHotResult>> {

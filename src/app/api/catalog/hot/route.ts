@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { getCatalogErrorTelemetry } from "@/modules/catalog/errors";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
+import {
+  DISCOVERY_ENRICHMENT_LIMIT,
+  toHotPreview,
+} from "@/modules/catalog/search-preview";
 
 export const runtime = "nodejs";
 
@@ -46,7 +51,28 @@ export async function GET(request: NextRequest) {
   }
   const startedAt = performance.now();
   try {
-    const result = await getCatalogService().hot({ type: "boardgame" });
+    const service = getCatalogService();
+    const result = await service.hot({ type: "boardgame" });
+    let details: CatalogGameDetail[] = [];
+    try {
+      details = await service.getGames(
+        result.data.games
+          .slice(0, DISCOVERY_ENRICHMENT_LIMIT)
+          .map((game) => ({ bggId: game.bggId })),
+      );
+    } catch (error) {
+      logger.warn("catalog.hot.enrichment_failed", {
+        requestId,
+        route: "/api/catalog/hot",
+        ...getCatalogErrorTelemetry(error),
+      });
+    }
+    const detailById = new Map(details.map((game) => [game.bggId, game]));
+    const data = {
+      games: result.data.games.map((game) =>
+        toHotPreview(game, detailById.get(game.bggId)),
+      ),
+    };
     logger.info("catalog.hot.completed", {
       requestId,
       route: "/api/catalog/hot",
@@ -54,7 +80,7 @@ export async function GET(request: NextRequest) {
       cache: result.cache,
     });
     return NextResponse.json(
-      { ...result, requestId },
+      { ...result, data, requestId },
       {
         headers: {
           "cache-control": "private, no-store",

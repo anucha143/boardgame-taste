@@ -1,16 +1,16 @@
-# Graph Report - Boardgame  (2026-07-26)
+# Graph Report - Boardgame  (2026-07-28)
 
 ## Corpus Check
-- 175 files · ~94,127 words
+- 177 files · ~106,453 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 466 nodes · 781 edges · 13 communities detected
-- Extraction: 75% EXTRACTED · 25% INFERRED · 0% AMBIGUOUS · INFERRED: 192 edges (avg confidence: 0.8)
+- 485 nodes · 828 edges · 13 communities detected
+- Extraction: 76% EXTRACTED · 24% INFERRED · 0% AMBIGUOUS · INFERRED: 195 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2d2bc324`
+- Built from commit: `63863aad`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,9 +37,9 @@
 5. `NotFound()` - 21 edges
 6. `createAdminClient()` - 18 edges
 7. `getAuthenticatedUser()` - 17 edges
-8. `consumeRateLimit()` - 13 edges
-9. `BggXmlMapper` - 12 edges
-10. `cn()` - 11 edges
+8. `BggXmlMapper` - 14 edges
+9. `consumeRateLimit()` - 13 edges
+10. `useCatalogGames()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GET()` --calls--> `isLocale()`  [INFERRED]
@@ -56,8 +56,8 @@
 ## Communities (51 total, 1 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.06
-Nodes (43): GuidelinesPage(), OfflineStatus(), SkipLink(), getLegalDocuments(), SourcesPage(), DiscoverPage(), generateMetadata(), EditPlayPage() (+35 more)
+Cohesion: 0.05
+Nodes (45): GuidelinesPage(), Brand(), OfflineStatus(), SkipLink(), getLegalDocuments(), SourcesPage(), DiscoverPage(), generateMetadata() (+37 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
@@ -68,28 +68,28 @@ Cohesion: 0.05
 Nodes (24): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, boundedInteger(), ConcurrencyGate, discardResponse(), normalizedRandom(), parseBaseUrl() (+16 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.07
-Nodes (18): useCatalogGames(), BggAttribution(), CatalogFreshness(), DeletePlayDialog(), GameCover(), RecommendationCard(), StatCard(), StatusButton() (+10 more)
+Cohesion: 0.06
+Nodes (23): generateMetadata(), parseBggId(), useCatalogGames(), BggAttribution(), CatalogFreshness(), DeletePlayDialog(), GameCover(), GameViewTracker() (+15 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.06
-Nodes (16): remove(), updateUrl(), upload(), Brand(), setBlock(), copy(), nativeShare(), TaxonomyPreferencePicker() (+8 more)
+Cohesion: 0.07
+Nodes (16): clearPreview(), handleDrop(), remove(), updateUrl(), upload(), setBlock(), copy(), nativeShare() (+8 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.08
-Nodes (6): MemoryCatalogCache, DemoCatalogSource, toSummary(), createSearchCacheKey(), CatalogService, write()
+Cohesion: 0.07
+Nodes (7): MemoryCatalogCache, DemoCatalogSource, toSummary(), BggGameNotFoundError, createSearchCacheKey(), CatalogService, write()
 
 ### Community 6 - "Community 6"
-Cohesion: 0.12
-Nodes (14): asArray(), attribute(), BggXmlMapper, integerValue(), isObject(), numberValue(), optionalObject(), requiredPositiveInteger() (+6 more)
+Cohesion: 0.13
+Nodes (15): asArray(), attribute(), BggXmlMapper, integerValue(), isObject(), numberValue(), optionalObject(), requiredPositiveInteger() (+7 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.13
 Nodes (16): assertResult(), ensureCatalogGames(), ensurePreferenceTaxonomies(), loadAccountState(), persistCatalogGame(), persistTaxonomies(), prepareAccountStateCatalog(), parseAccountState() (+8 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.18
-Nodes (9): generateMetadata(), parseBggId(), GET(), BggGameNotFoundError, CatalogError, getCatalogErrorTelemetry(), GameViewTracker(), GET() (+1 more)
+Cohesion: 0.21
+Nodes (11): GET(), CatalogError, getCatalogErrorTelemetry(), buildPreviewResult(), normalize(), rankSearchResults(), relevanceScore(), toHotPreview() (+3 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.35
@@ -110,11 +110,11 @@ Nodes (3): deriveTasteSignalWeights(), normalize(), rankRecommendations()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `getMessages()` connect `Community 0` to `Community 3`, `Community 4`?**
-  _High betweenness centrality (0.178) - this node is a cross-community bridge._
-- **Why does `assertServerOnly()` connect `Community 2` to `Community 1`, `Community 10`, `Community 7`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.176) - this node is a cross-community bridge._
+- **Why does `BggGameNotFoundError` connect `Community 5` to `Community 8`, `Community 2`, `Community 3`, `Community 6`?**
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
 - **Why does `getCatalogService()` connect `Community 7` to `Community 8`, `Community 0`, `Community 5`, `Community 1`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
 - **Are the 36 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 36 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 32 inferred relationships involving `getMessages()` (e.g. with `generateMetadata()` and `LocaleLayout()`) actually correct?**

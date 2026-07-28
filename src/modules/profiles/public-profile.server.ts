@@ -1,7 +1,10 @@
 import { cache } from "react";
 import { z } from "zod";
 
-import { createClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
+import {
+  createClient,
+  isServerSupabaseConfigured,
+} from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { logger } from "@/lib/logger";
 import { assertServerOnly } from "@/modules/catalog/server-only-guard";
@@ -117,10 +120,10 @@ function mapRpcProfile(
         : {}),
       ...(preferences
         ? {
-            preferredPlayers: [preferences.minPlayers, preferences.maxPlayers] as [
-              number,
-              number,
-            ],
+            preferredPlayers: [
+              preferences.minPlayers,
+              preferences.maxPlayers,
+            ] as [number, number],
             preferredDuration: [
               preferences.minDurationMinutes,
               preferences.maxDurationMinutes,
@@ -135,6 +138,7 @@ function mapRpcProfile(
         bggId: game.bggId,
         title: game.name,
         year: game.yearPublished,
+        thumbnailUrl: game.thumbnailUrl ?? null,
         pinned: game.pinned,
       })),
       recentPlays: profile.recentPlays.map((play) => ({

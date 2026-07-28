@@ -54,8 +54,16 @@ export class BggFixtureAdapter implements CatalogSourcePort {
     return this.xmlMapper.parseThing(xml);
   }
 
-  async hot(request: CatalogHotRequest = { type: "boardgame" }): Promise<CatalogHotResult> {
-    const input = parseCatalogInput(() => CatalogHotRequestSchema.parse(request));
+  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+    return Promise.all(requests.map((request) => this.getGame(request)));
+  }
+
+  async hot(
+    request: CatalogHotRequest = { type: "boardgame" },
+  ): Promise<CatalogHotResult> {
+    const input = parseCatalogInput(() =>
+      CatalogHotRequestSchema.parse(request),
+    );
     const xml = this.fixtures.hot?.[input.type];
     if (xml === undefined) {
       throw new BggFixtureNotFoundError("hot");
@@ -67,4 +75,3 @@ export class BggFixtureAdapter implements CatalogSourcePort {
 export function normalizeFixtureSearchKey(query: string): string {
   return query.trim().toLocaleLowerCase("en-US");
 }
-

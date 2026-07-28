@@ -25,8 +25,16 @@ export const CatalogHotRequestSchema = z
   .strict();
 
 const NullableYearSchema = z.number().int().min(1).max(9999).nullable();
-const NullableNonNegativeIntegerSchema = z.number().int().nonnegative().nullable();
-const NullableNonNegativeNumberSchema = z.number().finite().nonnegative().nullable();
+const NullableNonNegativeIntegerSchema = z
+  .number()
+  .int()
+  .nonnegative()
+  .nullable();
+const NullableNonNegativeNumberSchema = z
+  .number()
+  .finite()
+  .nonnegative()
+  .nullable();
 const NullableUrlSchema = z.string().url().nullable();
 
 export const CatalogTaxonomySchema = z
@@ -63,13 +71,40 @@ export const CatalogGameDetailSchema = CatalogGameSummarySchema.extend({
   mechanics: z.array(CatalogTaxonomySchema).max(200),
 }).strict();
 
+/**
+ * Compact, image-led metadata used by discovery surfaces. BGG's search API
+ * returns only names and years, so the server enriches the first result page
+ * from the batched `thing` endpoint before this DTO reaches the browser.
+ */
+export const CatalogGamePreviewSchema = CatalogGameSummarySchema.extend({
+  imageUrl: NullableUrlSchema,
+  minPlayers: NullableNonNegativeIntegerSchema,
+  maxPlayers: NullableNonNegativeIntegerSchema,
+  minPlaytimeMinutes: NullableNonNegativeIntegerSchema,
+  maxPlaytimeMinutes: NullableNonNegativeIntegerSchema,
+  bggRating: NullableNonNegativeNumberSchema,
+  complexityWeight: NullableNonNegativeNumberSchema,
+  categories: z.array(CatalogTaxonomySchema).max(200),
+  mechanics: z.array(CatalogTaxonomySchema).max(200),
+}).strict();
+
 export const CatalogSearchResultSchema = z
   .object({
     games: z.array(CatalogGameSummarySchema).max(1_000),
   })
   .strict();
 
+export const CatalogPreviewResultSchema = z
+  .object({
+    games: z.array(CatalogGamePreviewSchema).max(1_000),
+  })
+  .strict();
+
 export const CatalogHotItemSchema = CatalogGameSummarySchema.extend({
+  rank: z.number().int().positive(),
+}).strict();
+
+export const CatalogHotPreviewSchema = CatalogGamePreviewSchema.extend({
   rank: z.number().int().positive(),
 }).strict();
 
@@ -86,7 +121,9 @@ export type CatalogHotRequest = z.infer<typeof CatalogHotRequestSchema>;
 export type CatalogTaxonomy = z.infer<typeof CatalogTaxonomySchema>;
 export type CatalogGameSummary = z.infer<typeof CatalogGameSummarySchema>;
 export type CatalogGameDetail = z.infer<typeof CatalogGameDetailSchema>;
+export type CatalogGamePreview = z.infer<typeof CatalogGamePreviewSchema>;
 export type CatalogSearchResult = z.infer<typeof CatalogSearchResultSchema>;
+export type CatalogPreviewResult = z.infer<typeof CatalogPreviewResultSchema>;
 export type CatalogHotItem = z.infer<typeof CatalogHotItemSchema>;
+export type CatalogHotPreview = z.infer<typeof CatalogHotPreviewSchema>;
 export type CatalogHotResult = z.infer<typeof CatalogHotResultSchema>;
-

@@ -108,6 +108,10 @@ export const en = {
     description:
       "JPEG, PNG, or WebP · up to 2 MB. We remove embedded metadata before saving.",
     upload: "Choose image",
+    dropTitle: "Drop your profile image here",
+    dropDescription: "or choose a JPEG, PNG, or WebP file",
+    uploading: "Preparing your profile image…",
+    uploadSuccess: "Profile image saved",
     remove: "Remove image",
     loadError: "Your profile image could not be loaded.",
     uploadError: "Your profile image could not be uploaded. Try another image.",
@@ -168,15 +172,15 @@ export const en = {
       "Independent, non-commercial, and built with respect for your privacy.",
   },
   auth: {
-    signInTitle: "Welcome back",
+    signInTitle: "Sign in or create your profile",
     signInDescription:
-      "Enter your email and we’ll send you a secure sign-in link.",
+      "Enter your email for a secure link. New here? We’ll create your account after you confirm it.",
     signUpTitle: "Create your player profile",
     signUpDescription:
       "Start with your email. You can shape the rest at your own pace.",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
-    sendLink: "Send sign-in link",
+    sendLink: "Email me a secure link",
     sendingLink: "Sending link…",
     checkEmailTitle: "Check your email",
     checkEmailDescription:
@@ -281,6 +285,14 @@ export const en = {
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
     initialDescription: "Search by a full or partial game title.",
+    trendingEyebrow: "Live from BoardGameGeek",
+    trendingTitle: "Popular at the table right now",
+    trendingDescription:
+      "Start with a current favorite, then filter by the style that sounds fun.",
+    browseCategories: "Browse popular game categories",
+    allCategories: "All styles",
+    noCategoryGames:
+      "No trending games match this style right now. Try another category.",
     minCharacters: "Enter at least {min} characters to search.",
     searching: "Searching for games…",
     resultCountOne: "1 game found",

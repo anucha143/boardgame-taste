@@ -42,6 +42,25 @@ describe("BggXmlMapper", () => {
     ]);
   });
 
+  it("maps a batch of thing details", async () => {
+    const xml = (await fixture("thing-230802.xml")).replace(
+      "</items>",
+      `<item type="boardgame" id="266192">
+        <thumbnail>https://cf.geekdo-images.com/wingspan-thumb.jpg</thumbnail>
+        <image>https://cf.geekdo-images.com/wingspan.jpg</image>
+        <name type="primary" value="Wingspan" />
+        <yearpublished value="2019" />
+        <link type="boardgamecategory" id="1089" value="Animals" />
+      </item></items>`,
+    );
+    const result = new BggXmlMapper().parseThings(xml);
+    expect(result.map((game) => game.primaryName)).toEqual([
+      "Azul",
+      "Wingspan",
+    ]);
+    expect(result[1]?.thumbnailUrl).toContain("wingspan-thumb");
+  });
+
   it("maps the hot list with stable ranks", async () => {
     const result = mapper.parseHot(await fixture("hot-boardgame.xml"));
     expect(result.games.map((game) => game.rank)).toEqual([1, 2]);

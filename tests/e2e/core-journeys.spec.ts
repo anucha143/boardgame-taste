@@ -13,7 +13,16 @@ test.describe("core member journeys", () => {
     );
     await page.getByRole("searchbox", { name: "Game title" }).fill("Azul");
     const response = await responsePromise;
-    expect((await response.json()).data.games[0].primaryName).toBe("Azul");
+    const payload = (await response.json()) as {
+      data: {
+        games: Array<{
+          primaryName: string;
+          categories: Array<{ name: string }>;
+        }>;
+      };
+    };
+    expect(payload.data.games[0]?.primaryName).toBe("Azul");
+    expect(payload.data.games[0]?.categories.length).toBeGreaterThan(0);
 
     const result = page
       .getByRole("article")
@@ -37,7 +46,7 @@ test.describe("core member journeys", () => {
     page,
   }) => {
     await page.goto("/en/plays/new?game=163412");
-    await expect(page.locator("#play-game")).toHaveValue("163412");
+    await expect(page.getByLabel("Game *").first()).toHaveValue("163412");
     await page.getByRole("button", { name: "Save play", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Play saved" }),
@@ -61,6 +70,7 @@ test.describe("core member journeys", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Anya" }),
     ).toBeVisible();
+    await expect(page.getByText("Taste shelf", { exact: true })).toBeVisible();
   });
 
   test("recommendations explain, hide, undo, and save a suggestion", async ({

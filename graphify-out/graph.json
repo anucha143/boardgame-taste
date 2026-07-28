@@ -214,7 +214,7 @@
       "label": "GET()",
       "file_type": "code",
       "source_file": "src/app/api/catalog/hot/route.ts",
-      "source_location": "L10",
+      "source_location": "L15",
       "id": "hot_route_get",
       "community": 8,
       "norm_label": "get()"
@@ -232,7 +232,7 @@
       "label": "GET()",
       "file_type": "code",
       "source_file": "src/app/api/catalog/search/route.ts",
-      "source_location": "L10",
+      "source_location": "L16",
       "id": "search_route_get",
       "community": 8,
       "norm_label": "get()"
@@ -709,7 +709,7 @@
       "label": "generateMetadata()",
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "id": "sign_in_page_generatemetadata",
       "community": 0,
       "norm_label": "generatemetadata()"
@@ -718,7 +718,7 @@
       "label": "SignInPage()",
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
-      "source_location": "L15",
+      "source_location": "L22",
       "id": "sign_in_page_signinpage",
       "community": 0,
       "norm_label": "signinpage()"
@@ -790,7 +790,7 @@
       "label": "clearSlowTimer()",
       "file_type": "code",
       "source_file": "src/app/[locale]/discover/discover-client.tsx",
-      "source_location": "L35",
+      "source_location": "L83",
       "id": "discover_discover_client_clearslowtimer",
       "community": 3,
       "norm_label": "clearslowtimer()"
@@ -799,10 +799,19 @@
       "label": "clearFilters()",
       "file_type": "code",
       "source_file": "src/app/[locale]/discover/discover-client.tsx",
-      "source_location": "L127",
+      "source_location": "L190",
       "id": "discover_discover_client_clearfilters",
       "community": 3,
       "norm_label": "clearfilters()"
+    },
+    {
+      "label": "resetSearch()",
+      "file_type": "code",
+      "source_file": "src/app/[locale]/discover/discover-client.tsx",
+      "source_location": "L198",
+      "id": "discover_discover_client_resetsearch",
+      "community": 3,
+      "norm_label": "resetsearch()"
     },
     {
       "label": "page.tsx",
@@ -855,7 +864,7 @@
       "source_file": "src/app/[locale]/games/[bggId]/page.tsx",
       "source_location": "L1",
       "id": "src_app_locale_games_bggid_page_tsx",
-      "community": 8,
+      "community": 3,
       "norm_label": "page.tsx"
     },
     {
@@ -864,7 +873,7 @@
       "source_file": "src/app/[locale]/games/[bggId]/page.tsx",
       "source_location": "L48",
       "id": "bggid_page_parsebggid",
-      "community": 8,
+      "community": 3,
       "norm_label": "parsebggid()"
     },
     {
@@ -873,7 +882,7 @@
       "source_file": "src/app/[locale]/games/[bggId]/page.tsx",
       "source_location": "L52",
       "id": "bggid_page_generatemetadata",
-      "community": 8,
+      "community": 3,
       "norm_label": "generatemetadata()"
     },
     {
@@ -1386,7 +1395,7 @@
       "source_file": "src/app/[locale]/report/page.tsx",
       "source_location": "L1",
       "id": "src_app_locale_report_page_tsx",
-      "community": 4,
+      "community": 0,
       "norm_label": "page.tsx"
     },
     {
@@ -1404,7 +1413,7 @@
       "source_file": "src/app/[locale]/report/report-form.tsx",
       "source_location": "L1",
       "id": "src_app_locale_report_report_form_tsx",
-      "community": 4,
+      "community": 0,
       "norm_label": "report-form.tsx"
     },
     {
@@ -1413,7 +1422,7 @@
       "source_file": "src/app/[locale]/report/report-form.tsx",
       "source_location": "L17",
       "id": "report_report_form_reportform",
-      "community": 4,
+      "community": 0,
       "norm_label": "reportform()"
     },
     {
@@ -1573,16 +1582,25 @@
       "label": "updateUrl()",
       "file_type": "code",
       "source_file": "src/components/avatar-uploader.tsx",
-      "source_location": "L32",
+      "source_location": "L36",
       "id": "components_avatar_uploader_updateurl",
       "community": 4,
       "norm_label": "updateurl()"
     },
     {
+      "label": "clearPreview()",
+      "file_type": "code",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L41",
+      "id": "components_avatar_uploader_clearpreview",
+      "community": 4,
+      "norm_label": "clearpreview()"
+    },
+    {
       "label": "upload()",
       "file_type": "code",
       "source_file": "src/components/avatar-uploader.tsx",
-      "source_location": "L67",
+      "source_location": "L78",
       "id": "components_avatar_uploader_upload",
       "community": 4,
       "norm_label": "upload()"
@@ -1591,10 +1609,19 @@
       "label": "remove()",
       "file_type": "code",
       "source_file": "src/components/avatar-uploader.tsx",
-      "source_location": "L103",
+      "source_location": "L123",
       "id": "components_avatar_uploader_remove",
       "community": 4,
       "norm_label": "remove()"
+    },
+    {
+      "label": "handleDrop()",
+      "file_type": "code",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L141",
+      "id": "components_avatar_uploader_handledrop",
+      "community": 4,
+      "norm_label": "handledrop()"
     },
     {
       "label": "avatar.tsx",
@@ -1647,7 +1674,7 @@
       "source_file": "src/components/brand.tsx",
       "source_location": "L1",
       "id": "src_components_brand_tsx",
-      "community": 4,
+      "community": 0,
       "norm_label": "brand.tsx"
     },
     {
@@ -1656,7 +1683,7 @@
       "source_file": "src/components/brand.tsx",
       "source_location": "L6",
       "id": "components_brand_brand",
-      "community": 4,
+      "community": 0,
       "norm_label": "brand()"
     },
     {
@@ -1726,7 +1753,7 @@
       "label": "GameCover()",
       "file_type": "code",
       "source_file": "src/components/game-cover.tsx",
-      "source_location": "L12",
+      "source_location": "L16",
       "id": "components_game_cover_gamecover",
       "community": 3,
       "norm_label": "gamecover()"
@@ -1737,7 +1764,7 @@
       "source_file": "src/components/game-view-tracker.tsx",
       "source_location": "L1",
       "id": "src_components_game_view_tracker_tsx",
-      "community": 8,
+      "community": 3,
       "norm_label": "game-view-tracker.tsx"
     },
     {
@@ -1746,7 +1773,7 @@
       "source_file": "src/components/game-view-tracker.tsx",
       "source_location": "L7",
       "id": "components_game_view_tracker_gameviewtracker",
-      "community": 8,
+      "community": 3,
       "norm_label": "gameviewtracker()"
     },
     {
@@ -1764,7 +1791,7 @@
       "source_file": "src/components/member-shell.tsx",
       "source_location": "L1",
       "id": "src_components_member_shell_tsx",
-      "community": 4,
+      "community": 0,
       "norm_label": "member-shell.tsx"
     },
     {
@@ -1773,7 +1800,7 @@
       "source_file": "src/components/member-shell.tsx",
       "source_location": "L27",
       "id": "components_member_shell_isactive",
-      "community": 4,
+      "community": 0,
       "norm_label": "isactive()"
     },
     {
@@ -1838,6 +1865,15 @@
       "id": "src_components_profile_view_tsx",
       "community": 3,
       "norm_label": "profile-view.tsx"
+    },
+    {
+      "label": "formatNumber()",
+      "file_type": "code",
+      "source_file": "src/components/profile-view.tsx",
+      "source_location": "L264",
+      "id": "components_profile_view_formatnumber",
+      "community": 3,
+      "norm_label": "formatnumber()"
     },
     {
       "label": "providers.tsx",
@@ -1917,7 +1953,7 @@
       "source_file": "src/components/site-header.tsx",
       "source_location": "L1",
       "id": "src_components_site_header_tsx",
-      "community": 4,
+      "community": 0,
       "norm_label": "site-header.tsx"
     },
     {
@@ -1984,22 +2020,13 @@
       "norm_label": "taxonomy-preference-picker.tsx"
     },
     {
-      "label": "ChoiceGroup()",
+      "label": "toggle()",
       "file_type": "code",
       "source_file": "src/components/taxonomy-preference-picker.tsx",
-      "source_location": "L12",
-      "id": "components_taxonomy_preference_picker_choicegroup",
+      "source_location": "L47",
+      "id": "components_taxonomy_preference_picker_toggle",
       "community": 4,
-      "norm_label": "choicegroup()"
-    },
-    {
-      "label": "TaxonomyPreferencePicker()",
-      "file_type": "code",
-      "source_file": "src/components/taxonomy-preference-picker.tsx",
-      "source_location": "L67",
-      "id": "components_taxonomy_preference_picker_taxonomypreferencepicker",
-      "community": 4,
-      "norm_label": "taxonomypreferencepicker()"
+      "norm_label": "toggle()"
     },
     {
       "label": "legal.ts",
@@ -2587,10 +2614,19 @@
       "norm_label": ".getgame()"
     },
     {
-      "label": ".hot()",
+      "label": ".getGames()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-fixture-adapter.ts",
       "source_location": "L57",
+      "id": "catalog_bgg_fixture_adapter_bggfixtureadapter_getgames",
+      "community": 2,
+      "norm_label": ".getgames()"
+    },
+    {
+      "label": ".hot()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/bgg-fixture-adapter.ts",
+      "source_location": "L61",
       "id": "catalog_bgg_fixture_adapter_bggfixtureadapter_hot",
       "community": 2,
       "norm_label": ".hot()"
@@ -2599,7 +2635,7 @@
       "label": "normalizeFixtureSearchKey()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-fixture-adapter.ts",
-      "source_location": "L67",
+      "source_location": "L75",
       "id": "catalog_bgg_fixture_adapter_normalizefixturesearchkey",
       "community": 2,
       "norm_label": "normalizefixturesearchkey()"
@@ -2626,7 +2662,7 @@
       "label": "BggProductionAdapter",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L55",
+      "source_location": "L56",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter",
       "community": 2,
       "norm_label": "bggproductionadapter"
@@ -2635,7 +2671,7 @@
       "label": ".constructor()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L71",
+      "source_location": "L72",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_constructor",
       "community": 2,
       "norm_label": ".constructor()"
@@ -2644,7 +2680,7 @@
       "label": ".search()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L152",
+      "source_location": "L153",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_search",
       "community": 2,
       "norm_label": ".search()"
@@ -2653,16 +2689,25 @@
       "label": ".getGame()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L164",
+      "source_location": "L165",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_getgame",
       "community": 2,
       "norm_label": ".getgame()"
     },
     {
+      "label": ".getGames()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L176",
+      "id": "catalog_bgg_production_adapter_server_bggproductionadapter_getgames",
+      "community": 2,
+      "norm_label": ".getgames()"
+    },
+    {
       "label": ".hot()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L175",
+      "source_location": "L197",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_hot",
       "community": 2,
       "norm_label": ".hot()"
@@ -2671,7 +2716,7 @@
       "label": ".requestXml()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L185",
+      "source_location": "L207",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_requestxml",
       "community": 2,
       "norm_label": ".requestxml()"
@@ -2680,7 +2725,7 @@
       "label": ".fetchWithRetry()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L201",
+      "source_location": "L223",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_fetchwithretry",
       "community": 2,
       "norm_label": ".fetchwithretry()"
@@ -2689,7 +2734,7 @@
       "label": ".fetchOnce()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L263",
+      "source_location": "L285",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_fetchonce",
       "community": 2,
       "norm_label": ".fetchonce()"
@@ -2698,7 +2743,7 @@
       "label": ".waitBeforeRetry()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L299",
+      "source_location": "L321",
       "id": "catalog_bgg_production_adapter_server_bggproductionadapter_waitbeforeretry",
       "community": 2,
       "norm_label": ".waitbeforeretry()"
@@ -2707,7 +2752,7 @@
       "label": "ConcurrencyGate",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L319",
+      "source_location": "L341",
       "id": "catalog_bgg_production_adapter_server_concurrencygate",
       "community": 2,
       "norm_label": "concurrencygate"
@@ -2716,7 +2761,7 @@
       "label": ".constructor()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L323",
+      "source_location": "L345",
       "id": "catalog_bgg_production_adapter_server_concurrencygate_constructor",
       "community": 2,
       "norm_label": ".constructor()"
@@ -2725,7 +2770,7 @@
       "label": ".run()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L325",
+      "source_location": "L347",
       "id": "catalog_bgg_production_adapter_server_concurrencygate_run",
       "community": 2,
       "norm_label": ".run()"
@@ -2734,7 +2779,7 @@
       "label": "parseBaseUrl()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L339",
+      "source_location": "L361",
       "id": "catalog_bgg_production_adapter_server_parsebaseurl",
       "community": 2,
       "norm_label": "parsebaseurl()"
@@ -2743,7 +2788,7 @@
       "label": "boundedInteger()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L359",
+      "source_location": "L381",
       "id": "catalog_bgg_production_adapter_server_boundedinteger",
       "community": 2,
       "norm_label": "boundedinteger()"
@@ -2752,7 +2797,7 @@
       "label": "normalizedRandom()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L379",
+      "source_location": "L401",
       "id": "catalog_bgg_production_adapter_server_normalizedrandom",
       "community": 2,
       "norm_label": "normalizedrandom()"
@@ -2761,7 +2806,7 @@
       "label": "parseRetryAfter()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L386",
+      "source_location": "L408",
       "id": "catalog_bgg_production_adapter_server_parseretryafter",
       "community": 2,
       "norm_label": "parseretryafter()"
@@ -2770,7 +2815,7 @@
       "label": "readResponseText()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L403",
+      "source_location": "L425",
       "id": "catalog_bgg_production_adapter_server_readresponsetext",
       "community": 2,
       "norm_label": "readresponsetext()"
@@ -2779,7 +2824,7 @@
       "label": "discardResponse()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L450",
+      "source_location": "L472",
       "id": "catalog_bgg_production_adapter_server_discardresponse",
       "community": 2,
       "norm_label": "discardresponse()"
@@ -2788,7 +2833,7 @@
       "label": "defaultSleep()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L461",
+      "source_location": "L483",
       "id": "catalog_bgg_production_adapter_server_defaultsleep",
       "community": 2,
       "norm_label": "defaultsleep()"
@@ -2857,10 +2902,19 @@
       "norm_label": ".parsething()"
     },
     {
+      "label": ".parseThings()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L74",
+      "id": "catalog_bgg_xml_mapper_bggxmlmapper_parsethings",
+      "community": 6,
+      "norm_label": ".parsethings()"
+    },
+    {
       "label": ".parseHot()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L107",
+      "source_location": "L84",
       "id": "catalog_bgg_xml_mapper_bggxmlmapper_parsehot",
       "community": 6,
       "norm_label": ".parsehot()"
@@ -2869,7 +2923,7 @@
       "label": ".parseDocument()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L133",
+      "source_location": "L110",
       "id": "catalog_bgg_xml_mapper_bggxmlmapper_parsedocument",
       "community": 6,
       "norm_label": ".parsedocument()"
@@ -2878,16 +2932,25 @@
       "label": ".mapSummary()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L164",
+      "source_location": "L141",
       "id": "catalog_bgg_xml_mapper_bggxmlmapper_mapsummary",
       "community": 6,
       "norm_label": ".mapsummary()"
     },
     {
+      "label": ".mapThing()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L157",
+      "id": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "community": 6,
+      "norm_label": ".mapthing()"
+    },
+    {
       "label": ".mapTaxonomies()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L180",
+      "source_location": "L185",
       "id": "catalog_bgg_xml_mapper_bggxmlmapper_maptaxonomies",
       "community": 6,
       "norm_label": ".maptaxonomies()"
@@ -2896,7 +2959,7 @@
       "label": ".mapSafely()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L206",
+      "source_location": "L211",
       "id": "catalog_bgg_xml_mapper_bggxmlmapper_mapsafely",
       "community": 6,
       "norm_label": ".mapsafely()"
@@ -2905,7 +2968,7 @@
       "label": "isObject()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L218",
+      "source_location": "L223",
       "id": "catalog_bgg_xml_mapper_isobject",
       "community": 6,
       "norm_label": "isobject()"
@@ -2914,7 +2977,7 @@
       "label": "requireObject()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L222",
+      "source_location": "L227",
       "id": "catalog_bgg_xml_mapper_requireobject",
       "community": 6,
       "norm_label": "requireobject()"
@@ -2923,7 +2986,7 @@
       "label": "optionalObject()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L229",
+      "source_location": "L234",
       "id": "catalog_bgg_xml_mapper_optionalobject",
       "community": 6,
       "norm_label": "optionalobject()"
@@ -2932,7 +2995,7 @@
       "label": "asArray()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L233",
+      "source_location": "L238",
       "id": "catalog_bgg_xml_mapper_asarray",
       "community": 6,
       "norm_label": "asarray()"
@@ -2941,7 +3004,7 @@
       "label": "attribute()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L240",
+      "source_location": "L245",
       "id": "catalog_bgg_xml_mapper_attribute",
       "community": 6,
       "norm_label": "attribute()"
@@ -2950,7 +3013,7 @@
       "label": "valueAttribute()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L251",
+      "source_location": "L256",
       "id": "catalog_bgg_xml_mapper_valueattribute",
       "community": 6,
       "norm_label": "valueattribute()"
@@ -2959,7 +3022,7 @@
       "label": "textContent()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L256",
+      "source_location": "L261",
       "id": "catalog_bgg_xml_mapper_textcontent",
       "community": 6,
       "norm_label": "textcontent()"
@@ -2968,7 +3031,7 @@
       "label": "numberValue()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L270",
+      "source_location": "L275",
       "id": "catalog_bgg_xml_mapper_numbervalue",
       "community": 6,
       "norm_label": "numbervalue()"
@@ -2977,7 +3040,7 @@
       "label": "integerValue()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L279",
+      "source_location": "L284",
       "id": "catalog_bgg_xml_mapper_integervalue",
       "community": 6,
       "norm_label": "integervalue()"
@@ -2986,7 +3049,7 @@
       "label": "requiredPositiveInteger()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L284",
+      "source_location": "L289",
       "id": "catalog_bgg_xml_mapper_requiredpositiveinteger",
       "community": 6,
       "norm_label": "requiredpositiveinteger()"
@@ -2995,7 +3058,7 @@
       "label": "uniqueStrings()",
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
-      "source_location": "L295",
+      "source_location": "L300",
       "id": "catalog_bgg_xml_mapper_uniquestrings",
       "community": 6,
       "norm_label": "uniquestrings()"
@@ -3118,10 +3181,19 @@
       "norm_label": ".getgame()"
     },
     {
-      "label": ".hot()",
+      "label": ".getGames()",
       "file_type": "code",
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L58",
+      "id": "catalog_demo_source_democatalogsource_getgames",
+      "community": 5,
+      "norm_label": ".getgames()"
+    },
+    {
+      "label": ".hot()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/demo-source.ts",
+      "source_location": "L62",
       "id": "catalog_demo_source_democatalogsource_hot",
       "community": 5,
       "norm_label": ".hot()"
@@ -3130,7 +3202,7 @@
       "label": "syntheticTaxonomyId()",
       "file_type": "code",
       "source_file": "src/modules/catalog/demo-source.ts",
-      "source_location": "L68",
+      "source_location": "L74",
       "id": "catalog_demo_source_synthetictaxonomyid",
       "community": 5,
       "norm_label": "synthetictaxonomyid()"
@@ -3139,7 +3211,7 @@
       "label": "toSummary()",
       "file_type": "code",
       "source_file": "src/modules/catalog/demo-source.ts",
-      "source_location": "L76",
+      "source_location": "L82",
       "id": "catalog_demo_source_tosummary",
       "community": 5,
       "norm_label": "tosummary()"
@@ -3249,7 +3321,7 @@
       "source_file": "src/modules/catalog/errors.ts",
       "source_location": "L60",
       "id": "catalog_errors_bgggamenotfounderror",
-      "community": 8,
+      "community": 5,
       "norm_label": "bgggamenotfounderror"
     },
     {
@@ -3258,7 +3330,7 @@
       "source_file": "src/modules/catalog/errors.ts",
       "source_location": "L61",
       "id": "catalog_errors_bgggamenotfounderror_constructor",
-      "community": 8,
+      "community": 5,
       "norm_label": ".constructor()"
     },
     {
@@ -3472,7 +3544,7 @@
       "label": "createSearchCacheKey()",
       "file_type": "code",
       "source_file": "src/modules/catalog/ports.ts",
-      "source_location": "L50",
+      "source_location": "L51",
       "id": "catalog_ports_createsearchcachekey",
       "community": 5,
       "norm_label": "createsearchcachekey()"
@@ -3494,6 +3566,78 @@
       "id": "catalog_runtime_server_getcatalogservice",
       "community": 7,
       "norm_label": "getcatalogservice()"
+    },
+    {
+      "label": "search-preview.test.ts",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.test.ts",
+      "source_location": "L1",
+      "id": "src_modules_catalog_search_preview_test_ts",
+      "community": 8,
+      "norm_label": "search-preview.test.ts"
+    },
+    {
+      "label": "search-preview.ts",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L1",
+      "id": "src_modules_catalog_search_preview_ts",
+      "community": 8,
+      "norm_label": "search-preview.ts"
+    },
+    {
+      "label": "rankSearchResults()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L15",
+      "id": "catalog_search_preview_ranksearchresults",
+      "community": 8,
+      "norm_label": "ranksearchresults()"
+    },
+    {
+      "label": "buildPreviewResult()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L32",
+      "id": "catalog_search_preview_buildpreviewresult",
+      "community": 8,
+      "norm_label": "buildpreviewresult()"
+    },
+    {
+      "label": "toPreview()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L44",
+      "id": "catalog_search_preview_topreview",
+      "community": 8,
+      "norm_label": "topreview()"
+    },
+    {
+      "label": "toHotPreview()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L67",
+      "id": "catalog_search_preview_tohotpreview",
+      "community": 8,
+      "norm_label": "tohotpreview()"
+    },
+    {
+      "label": "relevanceScore()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L77",
+      "id": "catalog_search_preview_relevancescore",
+      "community": 8,
+      "norm_label": "relevancescore()"
+    },
+    {
+      "label": "normalize()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L88",
+      "id": "catalog_search_preview_normalize",
+      "community": 8,
+      "norm_label": "normalize()"
     },
     {
       "label": "server-only-guard.ts",
@@ -3535,7 +3679,7 @@
       "label": "source()",
       "file_type": "code",
       "source_file": "src/modules/catalog/service.test.ts",
-      "source_location": "L20",
+      "source_location": "L36",
       "id": "catalog_service_test_source",
       "community": 5,
       "norm_label": "source()"
@@ -3586,10 +3730,19 @@
       "norm_label": ".getgame()"
     },
     {
-      "label": ".hot()",
+      "label": ".getGames()",
       "file_type": "code",
       "source_file": "src/modules/catalog/service.ts",
       "source_location": "L62",
+      "id": "catalog_service_catalogservice_getgames",
+      "community": 5,
+      "norm_label": ".getgames()"
+    },
+    {
+      "label": ".hot()",
+      "file_type": "code",
+      "source_file": "src/modules/catalog/service.ts",
+      "source_location": "L133",
       "id": "catalog_service_catalogservice_hot",
       "community": 5,
       "norm_label": ".hot()"
@@ -3598,7 +3751,7 @@
       "label": ".getWithCache()",
       "file_type": "code",
       "source_file": "src/modules/catalog/service.ts",
-      "source_location": "L75",
+      "source_location": "L146",
       "id": "catalog_service_catalogservice_getwithcache",
       "community": 5,
       "norm_label": ".getwithcache()"
@@ -3751,7 +3904,7 @@
       "label": "toDisplayGame()",
       "file_type": "code",
       "source_file": "src/modules/catalog/use-catalog-games.ts",
-      "source_location": "L28",
+      "source_location": "L30",
       "id": "catalog_use_catalog_games_todisplaygame",
       "community": 3,
       "norm_label": "todisplaygame()"
@@ -3760,7 +3913,7 @@
       "label": "requestGame()",
       "file_type": "code",
       "source_file": "src/modules/catalog/use-catalog-games.ts",
-      "source_location": "L49",
+      "source_location": "L53",
       "id": "catalog_use_catalog_games_requestgame",
       "community": 3,
       "norm_label": "requestgame()"
@@ -3769,7 +3922,7 @@
       "label": "useCatalogGames()",
       "file_type": "code",
       "source_file": "src/modules/catalog/use-catalog-games.ts",
-      "source_location": "L69",
+      "source_location": "L73",
       "id": "catalog_use_catalog_games_usecataloggames",
       "community": 3,
       "norm_label": "usecataloggames()"
@@ -3949,7 +4102,7 @@
       "label": "projectPublicProfile()",
       "file_type": "code",
       "source_file": "src/modules/profiles/privacy.ts",
-      "source_location": "L58",
+      "source_location": "L56",
       "id": "profiles_privacy_projectpublicprofile",
       "community": 3,
       "norm_label": "projectpublicprofile()"
@@ -3967,7 +4120,7 @@
       "label": "mapRpcProfile()",
       "file_type": "code",
       "source_file": "src/modules/profiles/public-profile.server.ts",
-      "source_location": "L88",
+      "source_location": "L91",
       "id": "profiles_public_profile_server_maprpcprofile",
       "community": 1,
       "norm_label": "maprpcprofile()"
@@ -4165,7 +4318,7 @@
       "label": "waitForMagicLink()",
       "file_type": "code",
       "source_file": "tests/e2e/supabase-mode.spec.ts",
-      "source_location": "L92",
+      "source_location": "L90",
       "id": "e2e_supabase_mode_spec_waitformagiclink",
       "community": 12,
       "norm_label": "waitformagiclink()"
@@ -4174,7 +4327,7 @@
       "label": "readAccount()",
       "file_type": "code",
       "source_file": "tests/e2e/supabase-mode.spec.ts",
-      "source_location": "L117",
+      "source_location": "L115",
       "id": "e2e_supabase_mode_spec_readaccount",
       "community": 12,
       "norm_label": "readaccount()"
@@ -4183,7 +4336,7 @@
       "label": "createCompletedUser()",
       "file_type": "code",
       "source_file": "tests/e2e/supabase-mode.spec.ts",
-      "source_location": "L133",
+      "source_location": "L131",
       "id": "e2e_supabase_mode_spec_createcompleteduser",
       "community": 12,
       "norm_label": "createcompleteduser()"
@@ -4192,10 +4345,28 @@
       "label": "signInExistingUser()",
       "file_type": "code",
       "source_file": "tests/e2e/supabase-mode.spec.ts",
-      "source_location": "L166",
+      "source_location": "L164",
       "id": "e2e_supabase_mode_spec_signinexistinguser",
       "community": 12,
       "norm_label": "signinexistinguser()"
+    },
+    {
+      "label": "ChoiceGroup()",
+      "file_type": "code",
+      "source_file": "src/components/taxonomy-preference-picker.tsx",
+      "source_location": "L12",
+      "community": 4,
+      "norm_label": "choicegroup()",
+      "id": "components_taxonomy_preference_picker_choicegroup"
+    },
+    {
+      "label": "TaxonomyPreferencePicker()",
+      "file_type": "code",
+      "source_file": "src/components/taxonomy-preference-picker.tsx",
+      "source_location": "L67",
+      "community": 4,
+      "norm_label": "taxonomypreferencepicker()",
+      "id": "components_taxonomy_preference_picker_taxonomypreferencepicker"
     }
   ],
   "links": [
@@ -4489,6 +4660,17 @@
       "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/api/catalog/hot/route.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_app_api_catalog_hot_route_ts",
+      "target": "catalog_search_preview_tohotpreview"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/app/api/catalog/hot/route.ts",
@@ -4554,6 +4736,28 @@
       "target": "catalog_errors_getcatalogerrortelemetry"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/api/catalog/search/route.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_app_api_catalog_search_route_ts",
+      "target": "catalog_search_preview_buildpreviewresult"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/api/catalog/search/route.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_app_api_catalog_search_route_ts",
+      "target": "catalog_search_preview_ranksearchresults"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/app/api/catalog/search/route.ts",
@@ -4602,10 +4806,32 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "src/app/api/catalog/search/route.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "search_route_get",
+      "target": "catalog_search_preview_ranksearchresults"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/app/api/catalog/search/route.ts",
       "source_location": "L81",
       "weight": 1.0,
       "source": "search_route_get",
       "target": "catalog_errors_getcatalogerrortelemetry"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/app/api/catalog/search/route.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "search_route_get",
+      "target": "catalog_search_preview_buildpreviewresult"
     },
     {
       "relation": "contains",
@@ -6374,6 +6600,27 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "src/app/[locale]/discover/discover-client.tsx",
+      "source_location": "L198",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_app_locale_discover_discover_client_tsx",
+      "target": "discover_discover_client_resetsearch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/[locale]/discover/discover-client.tsx",
+      "source_location": "L205",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "discover_discover_client_resetsearch",
+      "target": "discover_discover_client_clearfilters"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "src/app/[locale]/discover/page.tsx",
       "source_location": "L10",
       "weight": 1.0,
@@ -7767,6 +8014,17 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/app/[locale]/profile/profile-client.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_app_locale_profile_profile_client_tsx",
+      "target": "catalog_use_catalog_games_usecataloggames"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/[locale]/profile/profile-client.tsx",
       "source_location": "L8",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -8267,6 +8525,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L41",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_components_avatar_uploader_tsx",
+      "target": "components_avatar_uploader_clearpreview"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/avatar-uploader.tsx",
       "source_location": "L67",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -8282,6 +8550,16 @@
       "confidence_score": 1.0,
       "source": "src_components_avatar_uploader_tsx",
       "target": "components_avatar_uploader_remove"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L141",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_components_avatar_uploader_tsx",
+      "target": "components_avatar_uploader_handledrop"
     },
     {
       "relation": "calls",
@@ -8304,6 +8582,39 @@
       "confidence_score": 1.0,
       "source": "components_avatar_uploader_remove",
       "target": "components_avatar_uploader_updateurl"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L94",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_avatar_uploader_upload",
+      "target": "components_avatar_uploader_clearpreview"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L132",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_avatar_uploader_remove",
+      "target": "components_avatar_uploader_clearpreview"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/avatar-uploader.tsx",
+      "source_location": "L146",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_avatar_uploader_handledrop",
+      "target": "components_avatar_uploader_upload"
     },
     {
       "relation": "imports",
@@ -8335,6 +8646,17 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_components_profile_view_tsx",
+      "target": "components_bgg_attribution_bggattribution"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/taxonomy-preference-picker.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_components_taxonomy_preference_picker_tsx",
       "target": "components_bgg_attribution_bggattribution"
     },
     {
@@ -8758,6 +9080,16 @@
       "target": "demo_data_getdemogame"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/profile-view.tsx",
+      "source_location": "L264",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_components_profile_view_tsx",
+      "target": "components_profile_view_formatnumber"
+    },
+    {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -8996,6 +9328,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/components/taxonomy-preference-picker.tsx",
+      "source_location": "L47",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_components_taxonomy_preference_picker_tsx",
+      "target": "components_taxonomy_preference_picker_toggle"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/taxonomy-preference-picker.tsx",
       "source_location": "L12",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -9011,17 +9353,6 @@
       "confidence_score": 1.0,
       "source": "src_components_taxonomy_preference_picker_tsx",
       "target": "components_taxonomy_preference_picker_taxonomypreferencepicker"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "src/components/taxonomy-preference-picker.tsx",
-      "source_location": "L80",
-      "weight": 1.0,
-      "source": "components_taxonomy_preference_picker_taxonomypreferencepicker",
-      "target": "i18n_index_getmessages"
     },
     {
       "relation": "contains",
@@ -9273,6 +9604,17 @@
       "confidence_score": 1.0,
       "source": "i18n_index_resolvelocale",
       "target": "i18n_index_islocale"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/components/taxonomy-preference-picker.tsx",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "components_taxonomy_preference_picker_taxonomypreferencepicker",
+      "target": "i18n_index_getmessages"
     },
     {
       "relation": "calls",
@@ -9945,6 +10287,16 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "catalog_bgg_fixture_adapter_bggfixtureadapter",
+      "target": "catalog_bgg_fixture_adapter_bggfixtureadapter_getgames"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-fixture-adapter.ts",
+      "source_location": "L57",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_fixture_adapter_bggfixtureadapter",
       "target": "catalog_bgg_fixture_adapter_bggfixtureadapter_hot"
     },
     {
@@ -10012,6 +10364,17 @@
       "confidence_score": 1.0,
       "source": "src_modules_catalog_bgg_production_adapter_server_ts",
       "target": "catalog_errors_bggconfigurationerror"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_bgg_production_adapter_server_ts",
+      "target": "catalog_errors_bgggamenotfounderror"
     },
     {
       "relation": "imports",
@@ -10247,6 +10610,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L176",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_production_adapter_server_bggproductionadapter",
+      "target": "catalog_bgg_production_adapter_server_bggproductionadapter_getgames"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
       "source_location": "L175",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10353,11 +10726,11 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
-      "source_location": "L168",
+      "source_location": "L169",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "catalog_bgg_production_adapter_server_bggproductionadapter_getgame",
-      "target": "catalog_bgg_production_adapter_server_bggproductionadapter_requestxml"
+      "target": "catalog_bgg_production_adapter_server_bggproductionadapter_getgames"
     },
     {
       "relation": "calls",
@@ -10368,6 +10741,39 @@
       "source_location": "L165",
       "weight": 1.0,
       "source": "catalog_bgg_production_adapter_server_bggproductionadapter_getgame",
+      "target": "catalog_input_validation_parsecataloginput"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L168",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_production_adapter_server_bggproductionadapter_getgame",
+      "target": "catalog_bgg_production_adapter_server_bggproductionadapter_requestxml"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L190",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_production_adapter_server_bggproductionadapter_getgames",
+      "target": "catalog_bgg_production_adapter_server_bggproductionadapter_requestxml"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/modules/catalog/bgg-production-adapter.server.ts",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "catalog_bgg_production_adapter_server_bggproductionadapter_getgames",
       "target": "catalog_input_validation_parsecataloginput"
     },
     {
@@ -10774,6 +11180,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L74",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_parsethings"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
       "source_location": "L107",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10799,6 +11215,16 @@
       "confidence_score": 1.0,
       "source": "catalog_bgg_xml_mapper_bggxmlmapper",
       "target": "catalog_bgg_xml_mapper_bggxmlmapper_mapsummary"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L157",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing"
     },
     {
       "relation": "method",
@@ -10840,6 +11266,28 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "catalog_bgg_xml_mapper_bggxmlmapper_parsething",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_parsethings"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L67",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_parsething",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_mapsafely"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L75",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_parsethings",
       "target": "catalog_bgg_xml_mapper_bggxmlmapper_mapsafely"
     },
     {
@@ -10907,6 +11355,94 @@
       "confidence_score": 1.0,
       "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapsummary",
       "target": "catalog_bgg_xml_mapper_integervalue"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L158",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_mapsummary"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L159",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_asarray"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L164",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_optionalobject"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L168",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_textcontent"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L170",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_uniquestrings"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L172",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_integervalue"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L177",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_numbervalue"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
+      "source_location": "L180",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_bgg_xml_mapper_bggxmlmapper_mapthing",
+      "target": "catalog_bgg_xml_mapper_bggxmlmapper_maptaxonomies"
     },
     {
       "relation": "calls",
@@ -11191,6 +11727,16 @@
       "confidence_score": 1.0,
       "source": "catalog_demo_source_democatalogsource",
       "target": "catalog_demo_source_democatalogsource_getgame"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/demo-source.ts",
+      "source_location": "L58",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_demo_source_democatalogsource",
+      "target": "catalog_demo_source_democatalogsource_getgames"
     },
     {
       "relation": "method",
@@ -11655,6 +12201,121 @@
       "target": "catalog_runtime_server_getcatalogservice"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_test_ts",
+      "target": "catalog_search_preview_buildpreviewresult"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_test_ts",
+      "target": "catalog_search_preview_ranksearchresults"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_ranksearchresults"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_buildpreviewresult"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_topreview"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L67",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_tohotpreview"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L77",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_relevancescore"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_modules_catalog_search_preview_ts",
+      "target": "catalog_search_preview_normalize"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_search_preview_ranksearchresults",
+      "target": "catalog_search_preview_normalize"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_search_preview_tohotpreview",
+      "target": "catalog_search_preview_topreview"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/search-preview.ts",
+      "source_location": "L78",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_search_preview_relevancescore",
+      "target": "catalog_search_preview_normalize"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/modules/catalog/server-only-guard.ts",
@@ -11757,6 +12418,16 @@
       "confidence_score": 1.0,
       "source": "catalog_service_catalogservice",
       "target": "catalog_service_catalogservice_getgame"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/modules/catalog/service.ts",
+      "source_location": "L62",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "catalog_service_catalogservice",
+      "target": "catalog_service_catalogservice_getgames"
     },
     {
       "relation": "method",
@@ -12489,5 +13160,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2d2bc324cb0dc22b1e96caeb65fdf6ed03cebf3a"
+  "built_at_commit": "63863aad7843733bfbda572df8e3c15904bd14a6"
 }

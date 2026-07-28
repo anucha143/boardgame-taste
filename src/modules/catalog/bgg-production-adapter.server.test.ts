@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { BggProductionAdapter } from "./bgg-production-adapter.server";
 
 const searchXml = `<?xml version="1.0"?><items><item type="boardgame" id="230802"><name type="primary" value="Azul"/><yearpublished value="2017"/></item></items>`;
+const thingBatchXml = `<?xml version="1.0"?><items>
+  <item type="boardgame" id="230802"><name type="primary" value="Azul"/><yearpublished value="2017"/></item>
+  <item type="boardgame" id="266192"><name type="primary" value="Wingspan"/><yearpublished value="2019"/></item>
+</items>`;
 
 describe("BggProductionAdapter", () => {
   it("keeps the token in the Authorization header and retries 202 with a bound", async () => {
@@ -54,6 +58,29 @@ describe("BggProductionAdapter", () => {
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
     resolveResponse?.(new Response(searchXml, { status: 200 }));
     await expect(Promise.all([first, second])).resolves.toHaveLength(2);
+  });
+
+  it("loads up to twenty game details in one BGG thing request", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(thingBatchXml, {
+        status: 200,
+        headers: { "content-type": "application/xml" },
+      }),
+    );
+    const adapter = new BggProductionAdapter({
+      applicationToken: "secret",
+      fetchImpl,
+      maxAttempts: 1,
+    });
+
+    const games = await adapter.getGames([
+      { bggId: 230802 },
+      { bggId: 266192 },
+    ]);
+    expect(games.map((game) => game.primaryName)).toEqual(["Azul", "Wingspan"]);
+    const [url] = fetchImpl.mock.calls[0] as [URL, RequestInit];
+    expect(url.searchParams.get("id")).toBe("230802,266192");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it("bounds concurrent requests across different cache keys", async () => {

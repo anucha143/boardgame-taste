@@ -13,6 +13,10 @@ interface GameCardGame {
   playtime?: readonly [number, number];
   bggRating?: number | null;
   description?: string | null;
+  imageUrl?: string | null;
+  thumbnailUrl?: string | null;
+  categories?: readonly string[];
+  mechanics?: readonly string[];
   cover?: { background: string; foreground: string };
 }
 
@@ -58,8 +62,7 @@ export function GameCard({
             {game.playtime && (
               <span className="inline-flex items-center gap-1.5">
                 <Clock3 aria-hidden="true" className="size-4" />
-                {game.playtime[0]}–{game.playtime[1]}{" "}
-                min
+                {game.playtime[0]}–{game.playtime[1]} min
               </span>
             )}
             {game.bggRating != null && (
@@ -71,6 +74,18 @@ export function GameCard({
               </span>
             )}
           </div>
+          {game.categories && game.categories.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {game.categories.slice(0, 3).map((category) => (
+                <span
+                  key={category}
+                  className="bg-brand-soft text-brand-ink rounded-full px-2.5 py-1 text-xs font-bold"
+                >
+                  {category}
+                </span>
+              ))}
+            </div>
+          )}
           {game.description && (
             <p className="text-muted mt-2 line-clamp-2 max-w-2xl text-sm leading-6">
               {game.description}
@@ -116,6 +131,11 @@ export function GameCard({
               </span>
             )}
           </div>
+        )}
+        {game.categories && game.categories.length > 0 && (
+          <p className="text-muted mt-2 truncate text-xs font-semibold">
+            {game.categories.slice(0, 2).join(" · ")}
+          </p>
         )}
         <div className="mt-4">
           <StatusButton locale={locale} gameId={game.bggId} />

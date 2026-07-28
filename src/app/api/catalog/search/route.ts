@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { getCatalogErrorTelemetry } from "@/modules/catalog/errors";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
+import {
+  buildPreviewResult,
+  DISCOVERY_ENRICHMENT_LIMIT,
+  rankSearchResults,
+} from "@/modules/catalog/search-preview";
 
 export const runtime = "nodejs";
 
@@ -61,7 +67,25 @@ export async function GET(request: NextRequest) {
 
   const startedAt = performance.now();
   try {
-    const result = await getCatalogService().search({ query, exact: false });
+    const service = getCatalogService();
+    const result = await service.search({ query, exact: false });
+    const ranked = rankSearchResults(result.data.games, query).slice(0, 50);
+    let details: CatalogGameDetail[] = [];
+    try {
+      details = await service.getGames(
+        ranked
+          .slice(0, DISCOVERY_ENRICHMENT_LIMIT)
+          .map((game) => ({ bggId: game.bggId })),
+      );
+    } catch (error) {
+      const telemetry = getCatalogErrorTelemetry(error);
+      logger.warn("catalog.search.enrichment_failed", {
+        requestId,
+        route: "/api/catalog/search",
+        ...telemetry,
+      });
+    }
+    const data = buildPreviewResult(ranked, details);
     logger.info("catalog.search.completed", {
       requestId,
       route: "/api/catalog/search",
@@ -69,7 +93,7 @@ export async function GET(request: NextRequest) {
       cache: result.cache,
     });
     return NextResponse.json(
-      { ...result, requestId },
+      { ...result, data, requestId },
       {
         headers: {
           "cache-control": "private, no-store",

@@ -115,6 +115,8 @@ export default async function GameDetailPage({
             game={{
               title: game.primaryName,
               year: game.yearPublished,
+              imageUrl: game.imageUrl,
+              thumbnailUrl: game.thumbnailUrl,
               players,
             }}
             priorityTitle

@@ -98,6 +98,12 @@ Start these only when they do not delay a P0 release blocker.
 
 Success signals: at least 60% onboarding completion and at least 50% first-game addition in the first session, subject to revision after real beta data.
 
+Repository progress as of 2026-07-28 (implementation evidence only):
+
+- [x] Magic-link entry copy is neutral for both first-time and returning users, avoiding a misleading “Welcome back” message and account-existence disclosure.
+- [x] Profile image upload has an immediate preview, drag-and-drop target, clear progress/success/error states, and keeps server-side metadata stripping and normalization.
+- [x] Public and owner-preview profiles use an image-led taste shelf, stronger identity header, responsive stat cards, and the signed avatar URL in the preview.
+
 ### P1.2 Search resilience and catalog quality
 
 - Show freshness and recoverable error states consistently across search and game detail.
@@ -114,6 +120,9 @@ Repository progress as of 2026-07-17 (implementation evidence only; this does no
 - [x] Game-detail failures render a local recovery surface with retry, discovery, and personal-library routes instead of failing the whole member shell.
 - [x] Catalog search, detail, and hot routes emit privacy-safe structured completion/failure telemetry with duration, cache status, retryability, and upstream status for BGG 202/429/HTTP failures. Raw search queries and response content are not logged.
 - [x] Unit coverage protects stale-cache fallback and the safe telemetry mapping; browser validation covers the visible freshness and recovery states.
+- [x] Search and hot-list summaries are enriched from BGG `thing` in bounded batches of up to 20 IDs, while discovery limits enrichment to the first 12 cards. This supplies cover images, categories, mechanics, player counts, play time, rating, and complexity without exposing the token.
+- [x] Discover opens with an image-led BGG hot shelf, browsable category chips, and category/mechanic/player/time filters. Exact title matches are ranked ahead of expansions and partial matches.
+- [x] Onboarding and settings expose searchable BGG category and mechanic vocabularies (83 category labels and 85 common mechanic labels) instead of deriving a tiny list from demo games.
 - [ ] Connect the structured events to the selected monitoring provider, establish dashboards/alerts, and measure the success signal using real private-beta traffic — owner gate.
 
 ### P1.3 Recommendation usefulness
