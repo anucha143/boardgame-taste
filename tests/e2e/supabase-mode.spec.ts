@@ -312,7 +312,10 @@ test.describe("real Supabase member journey", () => {
       await page
         .getByRole("radio", { name: "Cooperative", exact: true })
         .check();
-      await page.getByText("Tile Placement", { exact: true }).click();
+      await page
+        .getByRole("searchbox", { name: "Search Favorite mechanics" })
+        .fill("Tile Placement");
+      await page.getByLabel("Tile Placement").check();
       await page.getByText("Puzzle", { exact: true }).click();
       await expect(page.getByLabel("Tile Placement")).toBeChecked();
       await expect(page.getByLabel("Puzzle")).toBeChecked();
