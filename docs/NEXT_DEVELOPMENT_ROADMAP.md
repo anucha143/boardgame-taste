@@ -25,7 +25,7 @@ Implemented areas include magic-link authentication, onboarding, profile and pri
 
 Before starting new work, verify the repository state instead of assuming historical evidence is still current:
 
-The latest deployment preparation record is [RELEASE_EVIDENCE_2026-07-19.md](RELEASE_EVIDENCE_2026-07-19.md). Treat its unchecked owner gates as authoritative until a newer evidence record replaces it.
+The latest deployment record is [RELEASE_EVIDENCE_2026-07-30.md](RELEASE_EVIDENCE_2026-07-30.md). Treat its unchecked owner gates as authoritative until a newer evidence record replaces it.
 
 ```powershell
 npm ci
@@ -123,6 +123,9 @@ Repository progress as of 2026-07-17 (implementation evidence only; this does no
 - [x] Search and hot-list summaries are enriched from BGG `thing` in bounded batches of up to 20 IDs, while discovery limits enrichment to the first 12 cards. This supplies cover images, categories, mechanics, player counts, play time, rating, and complexity without exposing the token.
 - [x] Discover opens with an image-led BGG hot shelf, browsable category chips, and category/mechanic/player/time filters. Exact title matches are ranked ahead of expansions and partial matches.
 - [x] Onboarding and settings expose searchable BGG category and mechanic vocabularies (83 category labels and 85 common mechanic labels) instead of deriving a tiny list from demo games.
+- [x] Discover opens the complete indexed Production catalog without requiring a query and supports players, time, complexity, base-game/expansion type, category, mechanic, and sorting filters.
+- [x] Game cards/details expose an accessible BGG-weight complexity scale, and detail taxonomy pills deep-link into the matching Discover filters.
+- [x] Cached BGG descriptions normalize double-encoded entities on read so historical rows no longer render strings such as `&amp;mdash;`.
 - [ ] Connect the structured events to the selected monitoring provider, establish dashboards/alerts, and measure the success signal using real private-beta traffic — owner gate.
 
 ### P1.3 Recommendation usefulness
