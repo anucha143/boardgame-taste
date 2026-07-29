@@ -2,6 +2,7 @@ import { Clock3, UsersRound } from "lucide-react";
 import Link from "next/link";
 
 import { GameCover } from "@/components/game-cover";
+import { ComplexityBadge } from "@/components/complexity-badge";
 import { StatusButton } from "@/components/status-button";
 import { formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
@@ -12,6 +13,7 @@ interface GameCardGame {
   players?: readonly [number, number];
   playtime?: readonly [number, number];
   bggRating?: number | null;
+  complexity?: number | null;
   description?: string | null;
   imageUrl?: string | null;
   thumbnailUrl?: string | null;
@@ -72,6 +74,13 @@ export function GameCard({
                   maximumFractionDigits: 1,
                 })}
               </span>
+            )}
+            {game.complexity != null && (
+              <ComplexityBadge
+                value={game.complexity}
+                locale={locale}
+                compact
+              />
             )}
           </div>
           {game.categories && game.categories.length > 0 && (
