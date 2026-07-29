@@ -3,11 +3,11 @@ import { z } from "zod";
 
 import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { isSameOriginMutation } from "@/lib/request-security";
-import { createClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 import {
-  PRIVACY_VERSION,
-  TERMS_VERSION,
-} from "@/modules/auth/consent";
+  createRouteClient,
+  isServerSupabaseConfigured,
+} from "@/lib/supabase/server";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
 
 const BodySchema = z
   .object({
@@ -33,13 +33,19 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json(
       { ok: false, code: "AUTH_UNAVAILABLE", requestId },
-      { status: 503, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
     );
   }
   if (!allowed) {
     return NextResponse.json(
       { ok: false, code: "AUTH_RATE_LIMITED", requestId },
-      { status: 429, headers: { "retry-after": "900", "x-request-id": requestId } },
+      {
+        status: 429,
+        headers: { "retry-after": "900", "x-request-id": requestId },
+      },
     );
   }
 
@@ -58,7 +64,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const supabase = await createClient();
+  const routeClient = createRouteClient(request);
+  if (!routeClient) {
+    return NextResponse.json(
+      { ok: true, mode: "accepted", requestId },
+      { headers: { "cache-control": "no-store", "x-request-id": requestId } },
+    );
+  }
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
   const safeNext =
     body.data.next?.startsWith(`/${body.data.locale}/`) &&
@@ -67,7 +79,7 @@ export async function POST(request: NextRequest) {
       : undefined;
   const callbackUrl = new URL(`/${body.data.locale}/auth/callback`, origin);
   if (safeNext) callbackUrl.searchParams.set("next", safeNext);
-  const { error } = await supabase!.auth.signInWithOtp({
+  const { error } = await routeClient.client.auth.signInWithOtp({
     email: body.data.email,
     options: {
       emailRedirectTo: callbackUrl.toString(),
@@ -82,8 +94,10 @@ export async function POST(request: NextRequest) {
   });
 
   // Always return the same public result to avoid account enumeration.
-  return NextResponse.json(
-    { ok: true, mode: error ? "accepted" : "live", requestId },
-    { headers: { "cache-control": "no-store", "x-request-id": requestId } },
+  return routeClient.applyTo(
+    NextResponse.json(
+      { ok: true, mode: error ? "accepted" : "live", requestId },
+      { headers: { "cache-control": "no-store", "x-request-id": requestId } },
+    ),
   );
 }

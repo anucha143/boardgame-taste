@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import { env } from "@/lib/env";
+import { logger } from "@/lib/logger";
+import { consumeRateLimit } from "@/lib/rate-limit.server";
+import { createAdminClient } from "@/lib/supabase/admin.server";
+import { listIndexedGames } from "@/modules/catalog/browse.server";
+import { DemoCatalogSource } from "@/modules/catalog/demo-source";
+import { toPreview } from "@/modules/catalog/search-preview";
+import { DEMO_GAMES } from "@/modules/demo/data";
+
+export const runtime = "nodejs";
+
+export async function GET(request: NextRequest) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  try {
+    if (!(await consumeRateLimit(request, "catalog-browse", 60, 60_000))) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many browse requests. Try again shortly.",
+          },
+          requestId,
+        },
+        {
+          status: 429,
+          headers: {
+            "cache-control": "no-store",
+            "retry-after": "60",
+            "x-request-id": requestId,
+          },
+        },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      {
+        error: {
+          code: "RATE_LIMIT_UNAVAILABLE",
+          message: "Game browsing is temporarily unavailable.",
+        },
+        requestId,
+      },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
+    );
+  }
+
+  const startedAt = performance.now();
+  try {
+    let games;
+    let fetchedAt;
+    if (env.APP_DATA_MODE === "supabase") {
+      const admin = createAdminClient();
+      if (!admin) throw new Error("Supabase catalog index is not configured.");
+      const indexed = await listIndexedGames(admin);
+      games = indexed.games;
+      fetchedAt = indexed.fetchedAt;
+    } else {
+      const source = new DemoCatalogSource();
+      const details = await source.getGames(
+        DEMO_GAMES.map((game) => ({ bggId: game.bggId })),
+      );
+      games = details.map((game) => toPreview(game, game));
+      fetchedAt = new Date().toISOString();
+    }
+
+    logger.info("catalog.browse.completed", {
+      requestId,
+      route: "/api/catalog/browse",
+      resultCount: games.length,
+      durationMs: Math.round(performance.now() - startedAt),
+    });
+    return NextResponse.json(
+      {
+        data: { games },
+        cache: "indexed",
+        fetchedAt,
+        requestId,
+      },
+      {
+        headers: {
+          "cache-control": "private, no-store",
+          "x-request-id": requestId,
+        },
+      },
+    );
+  } catch (error) {
+    logger.error("catalog.browse.failed", {
+      requestId,
+      route: "/api/catalog/browse",
+      durationMs: Math.round(performance.now() - startedAt),
+      error: error instanceof Error ? error.message : "unknown",
+    });
+    return NextResponse.json(
+      {
+        error: {
+          code: "CATALOG_BROWSE_UNAVAILABLE",
+          message: "Game browsing is temporarily unavailable.",
+        },
+        requestId,
+      },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
+    );
+  }
+}

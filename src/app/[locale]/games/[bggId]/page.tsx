@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock3, Gauge, Star, UsersRound } from "lucide-react";
+import { ArrowLeft, Clock3, Star, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { cache } from "react";
 
 import { BggAttribution } from "@/components/bgg-attribution";
 import { CatalogFreshness } from "@/components/catalog-freshness";
+import { ComplexityBadge } from "@/components/complexity-badge";
 import { GameCover } from "@/components/game-cover";
 import { GameViewTracker } from "@/components/game-view-tracker";
 import { MemberShell } from "@/components/member-shell";
@@ -152,14 +153,10 @@ export default async function GameDetailPage({
                 </span>
               )}
               {game.complexityWeight != null && (
-                <span className="bg-surface-strong text-muted inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-bold">
-                  <Gauge aria-hidden="true" className="size-4" />
-                  {m.game.complexity}{" "}
-                  {formatNumber(game.complexityWeight, locale, {
-                    maximumFractionDigits: 1,
-                  })}{" "}
-                  / 5
-                </span>
+                <ComplexityBadge
+                  value={game.complexityWeight}
+                  locale={locale}
+                />
               )}
               {game.bggRating != null && (
                 <span className="bg-accent-soft text-accent inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-bold">
@@ -191,11 +188,15 @@ export default async function GameDetailPage({
                 <h2 className="font-black">{m.game.categories}</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {game.categories.map((item) => (
-                    <li
-                      key={item.bggId}
-                      className="border-line bg-surface text-muted rounded-full border px-3 py-1.5 text-sm font-semibold"
-                    >
-                      {item.name}
+                    <li key={item.bggId}>
+                      <Link
+                        href={
+                          `${localizedPath(locale, "/discover")}?category=${encodeURIComponent(item.name)}` as never
+                        }
+                        className="border-line bg-surface text-muted hover:border-brand hover:bg-brand-soft hover:text-ink focus-visible:outline-brand inline-flex min-h-10 items-center rounded-full border px-3 text-sm font-semibold focus-visible:outline-3"
+                      >
+                        {item.name}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -204,11 +205,15 @@ export default async function GameDetailPage({
                 <h2 className="font-black">{m.game.mechanics}</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {game.mechanics.map((item) => (
-                    <li
-                      key={item.bggId}
-                      className="border-line bg-surface text-muted rounded-full border px-3 py-1.5 text-sm font-semibold"
-                    >
-                      {item.name}
+                    <li key={item.bggId}>
+                      <Link
+                        href={
+                          `${localizedPath(locale, "/discover")}?mechanic=${encodeURIComponent(item.name)}` as never
+                        }
+                        className="border-line bg-surface text-muted hover:border-brand hover:bg-brand-soft hover:text-ink focus-visible:outline-brand inline-flex min-h-10 items-center rounded-full border px-3 text-sm font-semibold focus-visible:outline-3"
+                      >
+                        {item.name}
+                      </Link>
                     </li>
                   ))}
                 </ul>

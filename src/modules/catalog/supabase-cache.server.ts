@@ -9,6 +9,7 @@ import {
   type CatalogGameDetail,
   type CatalogGameType,
 } from "./dto";
+import { normalizeBggText } from "./bgg-xml-mapper";
 import type { CatalogCacheEntry, CatalogCachePort } from "./ports";
 import { assertServerOnly } from "./server-only-guard";
 
@@ -53,7 +54,9 @@ export class SupabaseCatalogCache implements CatalogCachePort {
 
   async putSearch(
     queryKey: string,
-    entry: CatalogCacheEntry<ReturnType<typeof CatalogSearchResultSchema.parse>>,
+    entry: CatalogCacheEntry<
+      ReturnType<typeof CatalogSearchResultSchema.parse>
+    >,
   ) {
     const result = await this.admin.from("bgg_search_cache").upsert({
       query_key: queryKey,
@@ -96,7 +99,8 @@ export class SupabaseCatalogCache implements CatalogCachePort {
       alternateNames: (row.game_names ?? [])
         .filter((name: { name_type: string }) => name.name_type === "alternate")
         .map((name: { name: string }) => name.name),
-      description: row.description,
+      description:
+        row.description === null ? null : normalizeBggText(row.description),
       imageUrl: row.image_url,
       minPlayers: row.min_players,
       maxPlayers: row.max_players,
@@ -159,7 +163,10 @@ export class SupabaseCatalogCache implements CatalogCachePort {
     ];
     const namesResult = await this.admin
       .from("game_names")
-      .upsert(names, { onConflict: "game_id,name,name_type", ignoreDuplicates: true });
+      .upsert(names, {
+        onConflict: "game_id,name,name_type",
+        ignoreDuplicates: true,
+      });
     requireSuccess(namesResult, "save game names");
 
     const taxonomies = [
@@ -190,7 +197,9 @@ export class SupabaseCatalogCache implements CatalogCachePort {
         taxonomy_id: taxonomy.id,
       }));
       if (links.length > 0) {
-        const linkResult = await this.admin.from("game_taxonomies").insert(links);
+        const linkResult = await this.admin
+          .from("game_taxonomies")
+          .insert(links);
         requireSuccess(linkResult, "link game taxonomies");
       }
     }

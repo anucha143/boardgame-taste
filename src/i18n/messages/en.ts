@@ -280,7 +280,11 @@ export const en = {
   search: {
     title: "Discover games",
     description:
-      "Search BoardGameGeek data and save games without leaving this site.",
+      "Find games by title, group size, time, complexity, category, or mechanic.",
+    findYourFitEyebrow: "Start with your table",
+    findYourFitTitle: "What kind of game fits tonight?",
+    findYourFitDescription:
+      "Choose only what matters to you. Leave the rest open and explore every BoardGameGeek game already indexed here.",
     label: "Game title",
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
@@ -290,6 +294,14 @@ export const en = {
     trendingDescription:
       "Start with a current favorite, then filter by the style that sounds fun.",
     browseCategories: "Browse popular game categories",
+    indexedEyebrow: "Indexed from BoardGameGeek",
+    indexedDescription:
+      "This index grows whenever people search and when current BGG games refresh.",
+    titleMatches: "Title matches from BoardGameGeek",
+    indexUnavailableTitle: "The game index is temporarily unavailable",
+    indexUnavailableDescription:
+      "Title search may still work. Your personal games and play history are safe.",
+    noFilteredGamesTitle: "No indexed games fit every filter yet",
     allCategories: "All styles",
     noCategoryGames:
       "No trending games match this style right now. Try another category.",

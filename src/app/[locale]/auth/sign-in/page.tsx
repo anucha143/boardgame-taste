@@ -24,11 +24,12 @@ export default async function SignInPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const requestedNext = (await searchParams).next;
+  const query = await searchParams;
+  const requestedNext = query.next;
   const next =
     requestedNext?.startsWith(`/${locale}/`) && !requestedNext.startsWith("//")
       ? requestedNext
@@ -96,6 +97,11 @@ export default async function SignInPage({
             locale={locale}
             dataMode={env.APP_DATA_MODE}
             next={next}
+            initialError={
+              query.error === "expired_link" || query.error === "missing_code"
+                ? getMessages(locale).auth.linkExpired
+                : undefined
+            }
           />
         </div>
       </main>

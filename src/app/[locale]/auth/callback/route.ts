@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n";
-import { createClient } from "@/lib/supabase/server";
+import { createRouteClient } from "@/lib/supabase/server";
 
 export async function GET(
   request: NextRequest,
@@ -12,7 +12,8 @@ export async function GET(
   const code = request.nextUrl.searchParams.get("code");
   const requestedNext = request.nextUrl.searchParams.get("next");
   const safeNext =
-    requestedNext?.startsWith(`/${safeLocale}/`) && !requestedNext.startsWith("//")
+    requestedNext?.startsWith(`/${safeLocale}/`) &&
+    !requestedNext.startsWith("//")
       ? requestedNext
       : undefined;
   const redirectUrl = new URL(`/${safeLocale}/home`, request.url);
@@ -23,22 +24,22 @@ export async function GET(
     return NextResponse.redirect(redirectUrl);
   }
 
-  const supabase = await createClient();
-  if (!supabase) {
+  const routeClient = createRouteClient(request);
+  if (!routeClient) {
     return NextResponse.redirect(redirectUrl);
   }
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { error } = await routeClient.client.auth.exchangeCodeForSession(code);
   if (error) {
     redirectUrl.pathname = `/${safeLocale}/auth/sign-in`;
     redirectUrl.searchParams.set("error", "expired_link");
   } else {
-    const { data: profile } = await supabase
+    const { data: profile } = await routeClient.client
       .from("profiles")
       .select("onboarding_completed_at")
-      .single();
+      .maybeSingle();
     redirectUrl.pathname = profile?.onboarding_completed_at
       ? (safeNext ?? `/${safeLocale}/home`)
       : `/${safeLocale}/onboarding`;
   }
-  return NextResponse.redirect(redirectUrl);
+  return routeClient.applyTo(NextResponse.redirect(redirectUrl));
 }

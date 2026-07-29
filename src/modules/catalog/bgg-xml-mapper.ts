@@ -260,7 +260,7 @@ function valueAttribute(node: unknown): string | null {
 
 function textContent(node: unknown): string | null {
   if (typeof node === "string") {
-    return node.trim() || null;
+    return normalizeBggText(node);
   }
 
   const object = optionalObject(node);
@@ -269,7 +269,68 @@ function textContent(node: unknown): string | null {
   }
 
   const text = object["#text"];
-  return typeof text === "string" ? text.trim() || null : null;
+  return typeof text === "string" ? normalizeBggText(text) : null;
+}
+
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+  amp: "&",
+  apos: "'",
+  bull: "•",
+  copy: "©",
+  gt: ">",
+  hellip: "…",
+  laquo: "«",
+  ldquo: "“",
+  lsquo: "‘",
+  lt: "<",
+  mdash: "—",
+  middot: "·",
+  nbsp: " ",
+  ndash: "–",
+  quot: '"',
+  raquo: "»",
+  rdquo: "”",
+  reg: "®",
+  rsquo: "’",
+  trade: "™",
+};
+
+export function normalizeBggText(value: string): string | null {
+  let decoded = value;
+  // BGG descriptions can contain a second HTML-encoding layer, for example
+  // "&amp;mdash;". Decode a bounded number of passes, then remove source HTML.
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decoded.replace(
+      /&(?:#(\d+)|#x([\da-f]+)|([a-z][\da-z]+));/gi,
+      (entity, decimal: string, hexadecimal: string, named: string) => {
+        if (decimal) return safeCodePoint(Number(decimal), entity);
+        if (hexadecimal)
+          return safeCodePoint(Number.parseInt(hexadecimal, 16), entity);
+        return HTML_ENTITIES[named.toLocaleLowerCase("en-US")] ?? entity;
+      },
+    );
+    if (next === decoded) break;
+    decoded = next;
+  }
+
+  decoded = decoded
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return decoded || null;
+}
+
+function safeCodePoint(value: number, fallback: string): string {
+  return Number.isInteger(value) &&
+    value > 0 &&
+    value <= 0x10ffff &&
+    !(value >= 0xd800 && value <= 0xdfff)
+    ? String.fromCodePoint(value)
+    : fallback;
 }
 
 function numberValue(node: unknown): number | null {

@@ -61,6 +61,19 @@ describe("BggXmlMapper", () => {
     expect(result[1]?.thumbnailUrl).toContain("wingspan-thumb");
   });
 
+  it("decodes double-encoded publisher punctuation without rendering HTML", () => {
+    const result = mapper.parseThing(`<?xml version="1.0"?>
+      <items>
+        <item type="boardgame" id="99">
+          <name type="primary" value="Entity Test" />
+          <description>First paragraph.&amp;amp;mdash;description from the publisher&amp;lt;br/&amp;gt;&amp;lt;strong&amp;gt;Safe text&amp;lt;/strong&amp;gt;</description>
+        </item>
+      </items>`);
+    expect(result.description).toBe(
+      "First paragraph.—description from the publisher\nSafe text",
+    );
+  });
+
   it("maps the hot list with stable ranks", async () => {
     const result = mapper.parseHot(await fixture("hot-boardgame.xml"));
     expect(result.games.map((game) => game.rank)).toEqual([1, 2]);
