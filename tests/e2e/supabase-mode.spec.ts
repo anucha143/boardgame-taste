@@ -320,8 +320,12 @@ test.describe("real Supabase member journey", () => {
         .getByRole("searchbox", { name: "Search Favorite themes" })
         .fill("Puzzle");
       await page.getByText("Puzzle", { exact: true }).click();
-      await expect(page.getByLabel("Tile Placement")).toBeChecked();
-      await expect(page.getByLabel("Puzzle")).toBeChecked();
+      await expect(
+        page.getByRole("checkbox", { name: "Tile Placement" }),
+      ).toBeChecked();
+      await expect(
+        page.getByRole("checkbox", { name: "Puzzle" }),
+      ).toBeChecked();
       await page.getByRole("button", { name: "Continue" }).click();
       await page.getByRole("button", { name: "Skip" }).click();
       await page.getByLabel("Whole profile").selectOption("public");
