@@ -85,6 +85,7 @@ export function PlayForm({
   const [restored, setRestored] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const selectedGame =
     getDemoGame(Number(draft.gameId)) ??
@@ -176,7 +177,7 @@ export function PlayForm({
     return next;
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
     const nextErrors = validate();
@@ -187,6 +188,7 @@ export function PlayForm({
     }
 
     setSubmitting(true);
+    setSaveError("");
     const input = {
       gameId: Number(draft.gameId),
       playedOn: draft.playedOn,
@@ -211,14 +213,20 @@ export function PlayForm({
           };
         }),
     } satisfies Omit<DemoPlay, "id">;
-    if (initialPlay) {
-      updatePlay(initialPlay.id, input);
-      setSavedId(initialPlay.id);
-    } else {
-      setSavedId(addPlay(input).id);
+    try {
+      if (initialPlay) {
+        updatePlay(initialPlay.id, input);
+        setSavedId(initialPlay.id);
+      } else {
+        const saved = await addPlay(input);
+        setSavedId(saved.id);
+      }
+      window.localStorage.removeItem(draftKey(locale, initialPlay?.id));
+    } catch {
+      setSaveError(m.play.saveError);
+    } finally {
+      setSubmitting(false);
     }
-    window.localStorage.removeItem(draftKey(locale, initialPlay?.id));
-    setSubmitting(false);
   }
 
   function discardDraft() {
@@ -260,6 +268,14 @@ export function PlayForm({
   return (
     <form onSubmit={submit} noValidate className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
       <div className="grid gap-5">
+        {saveError && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger"
+          >
+            {saveError}
+          </div>
+        )}
         {restored && (
           <div className="flex flex-col gap-3 rounded-2xl border border-warning-strong/40 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="status">
             <p className="text-sm font-semibold text-warning-ink">{m.play.draftRecovered}</p>

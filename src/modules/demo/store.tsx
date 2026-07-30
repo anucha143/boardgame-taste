@@ -31,7 +31,7 @@ interface DemoStore extends AccountState {
     patch: Partial<Omit<LibraryEntry, "gameId" | "addedAt" | "updatedAt">>,
   ) => void;
   setPinPosition: (gameId: number, position: number) => void;
-  addPlay: (play: Omit<DemoPlay, "id">) => DemoPlay;
+  addPlay: (play: Omit<DemoPlay, "id">) => Promise<DemoPlay>;
   updatePlay: (playId: string, patch: Partial<Omit<DemoPlay, "id">>) => void;
   deletePlay: (playId: string) => void;
   updateProfile: (patch: Partial<DemoProfile>) => void;
@@ -425,42 +425,56 @@ export function DemoProvider({
   );
 
   const addPlay = useCallback(
-    (input: Omit<DemoPlay, "id">) => {
+    async (input: Omit<DemoPlay, "id">) => {
       const play: DemoPlay = { ...input, id: globalThis.crypto.randomUUID() };
-      if (!canMutate()) return play;
-      if (dataMode === "supabase" && authenticated) {
-        trackProductEvent("play_logged", { gameId: input.gameId });
+      if (!canMutate()) throw new Error("AUTH_REQUIRED");
+      const current = stateRef.current;
+      const now = new Date().toISOString();
+      const existing = current.library.find(
+        (entry) => entry.gameId === input.gameId,
+      );
+      const library = existing
+        ? current.library.map((entry) =>
+            entry.gameId === input.gameId &&
+            !entry.statuses.includes("played")
+              ? {
+                  ...entry,
+                  statuses: [...entry.statuses, "played" as GameStatus],
+                  updatedAt: now,
+                }
+              : entry,
+          )
+        : [
+            {
+              gameId: input.gameId,
+              statuses: ["played" as const],
+              addedAt: now,
+              updatedAt: now,
+            },
+            ...current.library,
+          ];
+      const nextState: AccountState = {
+        ...current,
+        library,
+        plays: [play, ...current.plays],
+      };
+      stateRef.current = nextState;
+      setState(nextState);
+      if (dataMode === "supabase") {
+        try {
+          await enqueueRemoteSave(nextState);
+        } catch (error) {
+          stateRef.current = current;
+          setState(current);
+          throw error;
+        }
+        if (authenticated) {
+          trackProductEvent("play_logged", { gameId: input.gameId });
+        }
       }
-      setState((current) => {
-        const now = new Date().toISOString();
-        const existing = current.library.find(
-          (entry) => entry.gameId === input.gameId,
-        );
-        const library = existing
-          ? current.library.map((entry) =>
-              entry.gameId === input.gameId &&
-              !entry.statuses.includes("played")
-                ? {
-                    ...entry,
-                    statuses: [...entry.statuses, "played" as GameStatus],
-                    updatedAt: now,
-                  }
-                : entry,
-            )
-          : [
-              {
-                gameId: input.gameId,
-                statuses: ["played" as const],
-                addedAt: now,
-                updatedAt: now,
-              },
-              ...current.library,
-            ];
-        return { ...current, library, plays: [play, ...current.plays] };
-      });
       return play;
     },
-    [authenticated, canMutate, dataMode],
+    [authenticated, canMutate, dataMode, enqueueRemoteSave],
   );
 
   const deletePlay = useCallback(

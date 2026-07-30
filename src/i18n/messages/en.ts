@@ -494,6 +494,8 @@ export const en = {
     saving: "Saving play…",
     successTitle: "Play saved",
     successDescription: "Your history and statistics are now up to date.",
+    saveError:
+      "We couldn't save this play yet. Your draft is still on this device; try again.",
     viewPlay: "View play",
     logAnother: "Log another game",
     repeatPlay: "Log this game again",

@@ -220,9 +220,9 @@ test.describe("real Supabase member journey", () => {
       .eq("details", "Automated end-to-end moderation proof");
     if (removeStaleReports.error) throw removeStaleReports.error;
     const suffix = `${Date.now().toString(36)}${testInfo.workerIndex}`;
-    const ownerEmail = `owner-${suffix}@example.test`;
-    const otherEmail = `other-${suffix}@example.test`;
-    const moderatorEmail = `moderator-${suffix}@example.test`;
+    const ownerEmail = `owner-${suffix}@example.com`;
+    const otherEmail = `other-${suffix}@example.com`;
+    const moderatorEmail = `moderator-${suffix}@example.com`;
     const ownerUsername = `owner_${suffix}`.slice(0, 29);
     const otherUsername = `other_${suffix}`.slice(0, 29);
     const moderatorUsername = `mod_${suffix}`.slice(0, 29);
@@ -238,8 +238,11 @@ test.describe("real Supabase member journey", () => {
       expect(anonymousState.status).toBe(401);
 
       await page.getByRole("link", { name: "Create profile" }).click();
-      await page.getByLabel("Email address").fill(ownerEmail);
+      await page.waitForURL(`${APP_ORIGIN}/en/auth/sign-up?next=%2Fen%2Fhome`);
+      const signUpEmail = page.getByLabel("Email address");
+      await signUpEmail.fill(ownerEmail);
       await page.getByLabel(/I agree to and acknowledge/).check();
+      await expect(signUpEmail).toHaveValue(ownerEmail);
       await page
         .getByRole("button", { name: "Create profile with email" })
         .click();
@@ -626,7 +629,9 @@ test.describe("real Supabase member journey", () => {
       await expect(publicPage.getByText("private play note")).toHaveCount(0);
       await expect(publicPage.getByText("Private game cafe")).toHaveCount(0);
       await expect(publicPage.getByText("Guest Player")).toHaveCount(0);
-      await expect(publicPage.getByText("Total plays")).toBeVisible();
+      await expect(
+        publicPage.getByRole("complementary").getByText("Total plays"),
+      ).toBeVisible();
 
       const other = await createCompletedUser(
         admin,
