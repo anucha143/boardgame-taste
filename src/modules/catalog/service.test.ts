@@ -74,6 +74,30 @@ describe("CatalogService", () => {
     expect(fallback.data).toEqual(result);
   });
 
+  it("coalesces concurrent detail cache misses for the same game", async () => {
+    let resolveDetail: ((value: typeof detail) => void) | undefined;
+    const getGame = vi.fn(
+      () =>
+        new Promise<typeof detail>((resolve) => {
+          resolveDetail = resolve;
+        }),
+    );
+    const catalogSource = source(vi.fn());
+    catalogSource.getGame = getGame;
+    const service = new CatalogService(catalogSource, new MemoryCatalogCache());
+
+    const first = service.getGame({ bggId: detail.bggId });
+    const second = service.getGame({ bggId: detail.bggId });
+    await vi.waitFor(() => expect(getGame).toHaveBeenCalledTimes(1));
+    resolveDetail?.(detail);
+
+    await expect(Promise.all([first, second])).resolves.toEqual([
+      expect.objectContaining({ data: detail, cache: "miss" }),
+      expect.objectContaining({ data: detail, cache: "miss" }),
+    ]);
+    expect(getGame).toHaveBeenCalledTimes(1);
+  });
+
   it("batch-loads missing details once and preserves request order from cache", async () => {
     const getGames = vi
       .fn()

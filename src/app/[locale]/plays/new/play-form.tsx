@@ -77,7 +77,7 @@ export function PlayForm({
   initialPlay?: DemoPlay;
 }) {
   const m = getMessages(locale);
-  const { addPlay, updatePlay, profile } = useDemoStore();
+  const { addPlay, updatePlay, profile, dataMode, hydrated } = useDemoStore();
   const [draft, setDraft] = useState<PlayDraft>(() =>
     initialDraft(profile.timeZone, initialGameId, initialPlay),
   );
@@ -95,6 +95,7 @@ export function PlayForm({
     initialGame && !getDemoGame(initialGame.bggId)
       ? [...DEMO_GAMES, initialGame]
       : DEMO_GAMES;
+  const accountReady = dataMode === "fixture" || hydrated;
 
   useEffect(() => {
     const stored = window.localStorage.getItem(
@@ -603,11 +604,15 @@ export function PlayForm({
         )}
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !accountReady}
           className="bg-brand hover:bg-brand-hover focus-visible:outline-brand mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
         >
           <Save aria-hidden="true" className="size-5" />
-          {submitting ? m.play.saving : m.play.save}
+          {!accountReady
+            ? m.play.preparing
+            : submitting
+              ? m.play.saving
+              : m.play.save}
         </button>
         <p className="text-muted mt-3 text-center text-xs leading-5">
           {m.game.personalNoteHint}

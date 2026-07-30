@@ -473,7 +473,7 @@ test.describe("real Supabase member journey", () => {
       await page.getByRole("button", { name: "Save play" }).click();
       await expect(
         page.getByRole("heading", { name: "Play saved" }),
-      ).toBeVisible({ timeout: 20_000 });
+      ).toBeVisible();
 
       await expect
         .poll(

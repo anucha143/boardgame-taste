@@ -1,16 +1,16 @@
 # Graph Report - Boardgame  (2026-07-30)
 
 ## Corpus Check
-- 208 files · ~118,688 words
+- 208 files · ~118,881 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 578 nodes · 999 edges · 18 communities detected
+- 578 nodes · 1000 edges · 18 communities detected
 - Extraction: 77% EXTRACTED · 23% INFERRED · 0% AMBIGUOUS · INFERRED: 229 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `52eb6ee2`
+- Built from commit: `19a92274`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -69,8 +69,8 @@ Cohesion: 0.06
 Nodes (25): generateMetadata(), parseBggId(), getComplexityBand(), useCatalogGames(), BggAttribution(), CatalogFreshness(), ComplexityBadge(), DeletePlayDialog() (+17 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.05
-Nodes (22): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, boundedInteger(), ConcurrencyGate, discardResponse(), normalizedRandom(), parseBaseUrl() (+14 more)
+Cohesion: 0.06
+Nodes (21): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, boundedInteger(), ConcurrencyGate, discardResponse(), normalizedRandom(), parseBaseUrl() (+13 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
@@ -81,8 +81,8 @@ Cohesion: 0.09
 Nodes (22): assertResult(), ensureCatalogGames(), ensurePreferenceTaxonomies(), loadAccountState(), persistCatalogGame(), persistTaxonomies(), prepareAccountStateCatalog(), GET() (+14 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.07
-Nodes (11): GET(), secretsMatch(), listIndexedGames(), mapIndexedGame(), nullableNumber(), selectTaxonomies(), MemoryCatalogCache, hydrateDiscoveryCatalog() (+3 more)
+Cohesion: 0.08
+Nodes (17): matchingNames(), rangesOverlap(), rankGamesForPreferences(), scorePreferenceMatch(), canvasToWebp(), clearPreview(), handleDrop(), prepareAvatar() (+9 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.11
@@ -97,8 +97,8 @@ Cohesion: 0.1
 Nodes (16): setBlock(), copy(), downloadPng(), nativeShare(), trackShare(), localizedPath(), trackProductEvent(), signOut() (+8 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.1
-Nodes (13): canvasToWebp(), clearPreview(), handleDrop(), prepareAvatar(), remove(), updateUrl(), upload(), MotionReveal() (+5 more)
+Cohesion: 0.09
+Nodes (5): MemoryCatalogCache, createSearchCacheKey(), CatalogService, SingleFlight, write()
 
 ### Community 10 - "Community 10"
 Cohesion: 0.12
@@ -113,16 +113,16 @@ Cohesion: 0.35
 Nodes (10): addParticipant(), discardDraft(), draftKey(), initialDraft(), removeParticipant(), submit(), todayInTimeZone(), update() (+2 more)
 
 ### Community 13 - "Community 13"
+Cohesion: 0.24
+Nodes (7): GET(), secretsMatch(), listIndexedGames(), mapIndexedGame(), nullableNumber(), selectTaxonomies(), hydrateDiscoveryCatalog()
+
+### Community 14 - "Community 14"
 Cohesion: 0.28
 Nodes (3): deriveTasteSignalWeights(), normalize(), rankRecommendations()
 
-### Community 14 - "Community 14"
-Cohesion: 0.36
-Nodes (4): errorResponse(), GET(), imageDataUrl(), isAllowedImageUrl()
-
 ### Community 15 - "Community 15"
 Cohesion: 0.36
-Nodes (4): matchingNames(), rangesOverlap(), rankGamesForPreferences(), scorePreferenceMatch()
+Nodes (4): errorResponse(), GET(), imageDataUrl(), isAllowedImageUrl()
 
 ### Community 17 - "Community 17"
 Cohesion: 0.83
@@ -134,12 +134,12 @@ Nodes (3): createTimeoutSignal(), readJson(), requestJson()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `getMessages()` connect `Community 0` to `Community 1`, `Community 9`?**
-  _High betweenness centrality (0.158) - this node is a cross-community bridge._
+- **Why does `getMessages()` connect `Community 0` to `Community 1`, `Community 5`?**
+  _High betweenness centrality (0.157) - this node is a cross-community bridge._
 - **Why does `BggGameNotFoundError` connect `Community 4` to `Community 1`, `Community 2`, `Community 7`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
-- **Why does `assertServerOnly()` connect `Community 2` to `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 11`?**
-  _High betweenness centrality (0.132) - this node is a cross-community bridge._
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **Why does `useDemoStore()` connect `Community 1` to `Community 8`, `Community 10`, `Community 12`, `Community 5`?**
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 40 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 34 inferred relationships involving `getMessages()` (e.g. with `generateMetadata()` and `LocaleLayout()`) actually correct?**
