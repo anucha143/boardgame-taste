@@ -13,6 +13,7 @@ import type {
   CatalogSourcePort,
 } from "./ports";
 import { createSearchCacheKey } from "./ports";
+import { SingleFlight } from "./single-flight";
 
 const SEARCH_FRESH_MS = 15 * 60 * 1_000;
 const SEARCH_STALE_MS = 24 * 60 * 60 * 1_000;
@@ -28,6 +29,8 @@ export interface CatalogServiceResult<T> {
 }
 
 export class CatalogService {
+  private readonly singleFlight = new SingleFlight();
+
   constructor(
     private readonly source: CatalogSourcePort,
     private readonly cache: CatalogCachePort,
@@ -50,12 +53,14 @@ export class CatalogService {
   async getGame(
     request: CatalogGameRequest,
   ): Promise<CatalogServiceResult<CatalogGameDetail>> {
-    return this.getWithCache(
-      () => this.cache.getGame(request.bggId),
-      (entry) => this.cache.putGame(request.bggId, entry),
-      () => this.source.getGame(request),
-      GAME_FRESH_MS,
-      GAME_STALE_MS,
+    return this.singleFlight.run(`game:${request.bggId}`, () =>
+      this.getWithCache(
+        () => this.cache.getGame(request.bggId),
+        (entry) => this.cache.putGame(request.bggId, entry),
+        () => this.source.getGame(request),
+        GAME_FRESH_MS,
+        GAME_STALE_MS,
+      ),
     );
   }
 

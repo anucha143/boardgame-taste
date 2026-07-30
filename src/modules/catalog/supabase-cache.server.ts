@@ -199,7 +199,10 @@ export class SupabaseCatalogCache implements CatalogCachePort {
       if (links.length > 0) {
         const linkResult = await this.admin
           .from("game_taxonomies")
-          .insert(links);
+          .upsert(links, {
+            onConflict: "game_id,taxonomy_id",
+            ignoreDuplicates: true,
+          });
         requireSuccess(linkResult, "link game taxonomies");
       }
     }

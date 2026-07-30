@@ -492,6 +492,7 @@ export const en = {
     reviewTitle: "Play summary",
     save: "Save play",
     saving: "Saving play…",
+    preparing: "Preparing account…",
     successTitle: "Play saved",
     successDescription: "Your history and statistics are now up to date.",
     saveError:

@@ -10,6 +10,8 @@ import { PlayForm } from "./play-form";
 const storeMock = vi.hoisted(() => ({
   addPlay: vi.fn(),
   updatePlay: vi.fn(),
+  dataMode: "supabase" as const,
+  hydrated: true,
   profile: {
     displayName: "Player",
     username: "player",
@@ -49,7 +51,23 @@ describe("PlayForm acknowledged saves", () => {
     window.localStorage.clear();
     storeMock.addPlay.mockReset();
     storeMock.updatePlay.mockReset();
+    storeMock.hydrated = true;
     Object.assign(storeMock.profile, INITIAL_PROFILE);
+  });
+
+  it("waits until the remote account is hydrated before enabling save", () => {
+    storeMock.hydrated = false;
+    const { rerender } = render(
+      <PlayForm locale="en" initialGameId={230802} />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Preparing account…" }),
+    ).toBeDisabled();
+
+    storeMock.hydrated = true;
+    rerender(<PlayForm locale="en" initialGameId={230802} />);
+    expect(screen.getByRole("button", { name: "Save play" })).toBeEnabled();
   });
 
   it("freezes edit fields and waits for remote confirmation before success", async () => {

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AccountState } from "@/modules/account/state";
@@ -74,6 +74,19 @@ function StoreHarness() {
   );
 }
 
+function ImmediateHydratedSaveHarness() {
+  const { addPlay, hydrated } = useDemoStore();
+  const started = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!hydrated || started.current) return;
+    started.current = true;
+    void addPlay(newPlay);
+  }, [addPlay, hydrated]);
+
+  return <output data-testid="hydrated">{String(hydrated)}</output>;
+}
+
 async function renderHydratedStore() {
   render(
     <DemoProvider dataMode="supabase">
@@ -93,6 +106,52 @@ describe("DemoProvider acknowledged play saves", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("retains the loaded account when saving immediately after hydration", async () => {
+    const initial = accountState({
+      library: [
+        {
+          gameId: 266192,
+          statuses: ["favorite"],
+          addedAt: "2026-07-01T00:00:00.000Z",
+          updatedAt: "2026-07-01T00:00:00.000Z",
+        },
+      ],
+      profile: { ...INITIAL_PROFILE, displayName: "Loaded gamer" },
+    });
+    let savedBody: AccountState | undefined;
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === "PUT") {
+          savedBody = JSON.parse(String(init.body)) as AccountState;
+          return jsonResponse({ revision: 2 });
+        }
+        return jsonResponse({ data: initial, revision: 1 });
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <DemoProvider dataMode="supabase">
+        <ImmediateHydratedSaveHarness />
+      </DemoProvider>,
+    );
+
+    await waitFor(() => expect(savedBody).toBeDefined());
+    expect(savedBody?.profile.displayName).toBe("Loaded gamer");
+    expect(savedBody?.library).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ gameId: 266192 }),
+        expect.objectContaining({ gameId: newPlay.gameId }),
+      ]),
+    );
+    expect(savedBody?.plays).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: basePlay.id }),
+        expect.objectContaining({ gameId: newPlay.gameId }),
+      ]),
+    );
   });
 
   it("rejects saves queued during conflict reload and keeps authoritative state", async () => {

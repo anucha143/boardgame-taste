@@ -70,7 +70,12 @@ async function persistTaxonomies(
     taxonomy_id: taxonomy.id as string,
   }));
   if (links.length > 0) {
-    const insert = await admin.from("game_taxonomies").insert(links);
+    const insert = await admin
+      .from("game_taxonomies")
+      .upsert(links, {
+        onConflict: "game_id,taxonomy_id",
+        ignoreDuplicates: true,
+      });
     assertResult(insert, "link game taxonomies");
   }
 }

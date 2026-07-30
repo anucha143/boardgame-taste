@@ -195,6 +195,7 @@ export function DemoProvider({
         const loaded = parseAccountState(payload.data);
         revisionRef.current = payload.revision;
         lastSyncedRef.current = JSON.stringify(loaded);
+        stateRef.current = loaded;
         setState(loaded);
         setAuthenticated(true);
         setSyncStatus("saved");
