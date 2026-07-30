@@ -941,7 +941,8 @@ select extensions.throws_ok(
 
 -- Optional MFA is an authorization boundary, not only a Next.js redirect.
 update public.profiles
-set profile_visibility = 'private'
+set profile_visibility = 'private',
+    account_status = 'active'
 where user_id = '22222222-2222-4222-8222-222222222222';
 
 insert into auth.mfa_factors (
