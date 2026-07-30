@@ -13,22 +13,22 @@ values
   (
     '11111111-1111-4111-8111-111111111111', 'owner@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Owner","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Owner","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '22222222-2222-4222-8222-222222222222', 'other@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Other","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Other","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '33333333-3333-4333-8333-333333333333', 'moderator@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Moderator","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Moderator","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '44444444-4444-4444-8444-444444444444', 'suspended@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Suspended","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Suspended","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   );
 
 update public.profiles
@@ -77,9 +77,8 @@ select extensions.is(
 select extensions.ok(
   not exists (
     select 1 from public.account_consents
-    where terms_version <> '2026-07-15'
-      or privacy_version <> '2026-07-15'
-      or age_over_18_confirmed_at is null
+    where terms_version <> '2026-07-30'
+      or privacy_version <> '2026-07-30'
       or terms_accepted_at is null
       or privacy_acknowledged_at is null
   ),
@@ -95,7 +94,7 @@ select extensions.throws_ok(
       now(), now(), now()
     )$$,
   '23514', null,
-  'identity provisioning rejects missing age and legal consent'
+  'identity provisioning rejects missing legal consent'
 );
 
 update public.profile_privacy_settings

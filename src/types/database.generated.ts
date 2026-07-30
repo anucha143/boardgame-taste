@@ -36,7 +36,6 @@ export type Database = {
     Tables: {
       account_consents: {
         Row: {
-          age_over_18_confirmed_at: string
           created_at: string
           privacy_acknowledged_at: string
           privacy_version: string
@@ -45,7 +44,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          age_over_18_confirmed_at: string
           created_at?: string
           privacy_acknowledged_at: string
           privacy_version: string
@@ -54,7 +52,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          age_over_18_confirmed_at?: string
           created_at?: string
           privacy_acknowledged_at?: string
           privacy_version?: string

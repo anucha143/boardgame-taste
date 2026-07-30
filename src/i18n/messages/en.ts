@@ -106,7 +106,7 @@ export const en = {
   },
   avatar: {
     description:
-      "JPEG, PNG, or WebP · up to 2 MB. We remove embedded metadata before saving.",
+      "JPEG, PNG, or WebP · up to 12 MB. Large photos are optimized before upload, and embedded metadata is removed before saving.",
     upload: "Choose image",
     dropTitle: "Drop your profile image here",
     dropDescription: "or choose a JPEG, PNG, or WebP file",
@@ -117,7 +117,11 @@ export const en = {
     uploadError: "Your profile image could not be uploaded. Try another image.",
     removeError: "Your profile image could not be removed. Try again.",
     typeError: "Choose a JPEG, PNG, or WebP image.",
-    sizeError: "Choose an image smaller than 2 MB.",
+    sizeError: "Choose an image smaller than 12 MB.",
+    preparationError:
+      "This image could not be optimized for upload. Try a smaller JPEG, PNG, or WebP file.",
+    rateLimited:
+      "Too many profile images were uploaded recently. Wait a while and try again.",
     signInRequired: "Sign in before adding a profile image.",
   },
   navigation: {
@@ -172,30 +176,82 @@ export const en = {
       "Independent, non-commercial, and built with respect for your privacy.",
   },
   auth: {
-    signInTitle: "Sign in or create your profile",
+    signInTitle: "Sign in to BoardgameTaste",
     signInDescription:
-      "Enter your email for a secure link. New here? We’ll create your account after you confirm it.",
+      "Enter the email for your existing account. We’ll send a secure, single-use sign-in link.",
     signUpTitle: "Create your player profile",
     signUpDescription:
-      "Start with your email. You can shape the rest at your own pace.",
+      "Start with your email, then choose what your public player profile should show.",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
     sendLink: "Email me a secure link",
+    sendSignInLink: "Email me a sign-in link",
+    sendSignUpLink: "Create profile with email",
     sendingLink: "Sending link…",
     checkEmailTitle: "Check your email",
     checkEmailDescription:
       "If the address can be used, a sign-in link is on its way.",
+    checkEmailSignInDescription:
+      "If this email belongs to an account, a secure sign-in link is on its way.",
+    checkEmailSignUpDescription:
+      "A confirmation link is on its way. Open it to create your account and start your profile.",
+    emailLinkGuidance:
+      "Use only the newest email. Links work once and expire after one hour; opening an older link will show as expired.",
     resendLink: "Send another link",
+    resendCountdown: "Send another link in {seconds}s",
+    useDifferentEmail: "Use a different email",
     linkExpired:
       "This sign-in link has expired. Request a new one to continue.",
     genericError:
       "We couldn’t sign you in. Try again without changing your entered email.",
-    ageConsent: "I confirm that I am at least 18 years old.",
     termsConsent: "I agree to and acknowledge:",
     consentRequired:
-      "Confirm your age and agreements before creating an account.",
+      "Accept the Terms of Community and Privacy Notice before creating an account.",
+    rateLimited:
+      "Email sending is temporarily limited. Wait at least one minute, then try once more.",
+    newHere: "New to BoardgameTaste?",
+    alreadyRegistered: "Already have a profile?",
     intendedAction: "Sign in to continue what you were doing.",
     signedOut: "You have been signed out.",
+  },
+  mfa: {
+    title: "Two-factor authentication",
+    description:
+      "Protect your account with a six-digit code from an authenticator app after email sign-in.",
+    notEnabled:
+      "Two-factor authentication is off. Set it up with Google Authenticator, Microsoft Authenticator, 1Password, Authy, or another TOTP app.",
+    authenticator: "Authenticator app",
+    verified: "Verified and active",
+    setUp: "Set up two-factor authentication",
+    addAnother: "Add another authenticator",
+    scanTitle: "Scan this QR code",
+    scanDescription:
+      "Open your authenticator app, add an account, then enter the six-digit code it shows.",
+    qrAlt: "QR code for adding BoardgameTaste to an authenticator app",
+    manualKey: "Can’t scan it? Enter this setup key manually:",
+    codeLabel: "Six-digit authentication code",
+    enable: "Verify and enable",
+    enabled: "Two-factor authentication is now active.",
+    remove: "Remove",
+    removed: "Authenticator removed.",
+    recoveryTitle: "Keep a recovery path",
+    recoveryDescription:
+      "BoardgameTaste does not issue backup codes yet. Add a second authenticator on another trusted device before removing your primary one. If you lose every authenticator, contact support from your account email.",
+    challengeTitle: "Complete two-factor sign-in",
+    challengeDescription:
+      "Enter the current six-digit code from your authenticator app to continue.",
+    verify: "Verify and continue",
+    verifying: "Verifying…",
+    noFactor:
+      "No verified authenticator is available. Sign out and contact support from your account email.",
+    loadError:
+      "Two-factor authentication settings are unavailable right now. Try again.",
+    enrollError:
+      "A new authenticator could not be started. Refresh the page and try again.",
+    removeError:
+      "The authenticator could not be removed. Verify your current code and try again.",
+    codeInvalid:
+      "That code could not be verified. Wait for a fresh code and try again.",
   },
   onboarding: {
     title: "Build your player profile",
@@ -498,6 +554,10 @@ export const en = {
     copyLink: "Copy profile link",
     linkCopied: "Profile link copied.",
     nativeShare: "Share with another app",
+    downloadCard: "Download social card (PNG)",
+    preparingCard: "Preparing your PNG…",
+    downloadCardError:
+      "The social card could not be created. Check your connection and try again.",
     favoriteGames: "Favorite games",
     wantToPlay: "Games I want to play",
     recentPlays: "Recent plays",

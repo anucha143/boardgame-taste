@@ -48,7 +48,8 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 
 - `/api/health` ตอบ `200` จาก preview deployment
 - protected `/api/health?deep=1` ตอบ `200` และ `dependencies.database.status=ok`
-- magic link, onboarding, private/public preview, export, delete request และ moderator journey ผ่านบน preview
+- แยกทดสอบ Create account, Sign in ด้วยบัญชีเดิม, resend โดยใช้เฉพาะอีเมลล่าสุด, ลิงก์หมดอายุ, onboarding, TOTP 2FA, private/public preview, avatar upload, social PNG, export, delete request และ moderator journey บน preview
+- ยืนยัน custom SMTP sender, monitored reply/support path, delivery rate และ provider throttle ก่อนเปิด public beta; `NEXT_PUBLIC_SUPPORT_EMAIL` อย่างเดียวไม่ใช่ SMTP configuration
 - ตรวจ mobile 320 px, desktop, keyboard-only, 200% zoom และ reduced motion
 - automated browser matrix ผ่านบน Chrome, Firefox และ Playwright WebKit; ตรวจซ้ำด้วย Safari จริงบน macOS และ screen reader อย่างน้อยหนึ่งตัวจาก release candidate
 - ตรวจ public response ว่าไม่มี email, private note, participant name, broad play location หรือ moderation data

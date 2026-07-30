@@ -20,22 +20,31 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { BlockedProfiles } from "@/components/blocked-profiles";
+import { MfaSettings } from "@/components/mfa-settings";
 import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
 import { cn } from "@/lib/utils";
 import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 
-type Section = "profile" | "preferences" | "privacy" | "account";
+export type SettingsSection = "profile" | "preferences" | "privacy" | "account";
 const DELETE_CONFIRMATION = "DELETE";
 
-export function SettingsClient({ locale }: { locale: Locale }) {
+export function SettingsClient({
+  locale,
+  initialSection = "profile",
+}: {
+  locale: Locale;
+  initialSection?: SettingsSection;
+}) {
   const m = getMessages(locale);
   const router = useRouter();
   const store = useDemoStore();
   const [draft, setDraft] = useState<DemoProfile>(store.profile);
-  const [section, setSection] = useState<Section>("profile");
-  const [savedSection, setSavedSection] = useState<Section | null>(null);
+  const [section, setSection] = useState<SettingsSection>(initialSection);
+  const [savedSection, setSavedSection] = useState<SettingsSection | null>(
+    null,
+  );
   const [accountError, setAccountError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -53,7 +62,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
     }
   }, [store.hydrated, store.profile]);
 
-  const sections: Array<{ key: Section; label: string }> = [
+  const sections: Array<{ key: SettingsSection; label: string }> = [
     { key: "profile", label: m.settings.profile },
     { key: "preferences", label: m.settings.preferences },
     { key: "privacy", label: m.settings.privacy },
@@ -757,6 +766,7 @@ export function SettingsClient({ locale }: { locale: Locale }) {
           <div className="grid gap-5">
             {store.dataMode === "supabase" && (
               <>
+                <MfaSettings locale={locale} />
                 <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
                   <h2 className="text-2xl font-black tracking-[-0.035em]">
                     {m.navigation.signOut}

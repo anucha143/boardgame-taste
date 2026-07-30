@@ -9,15 +9,27 @@ import {
 } from "@/lib/supabase/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
 
-const BodySchema = z
-  .object({
-    email: z.email().max(254),
-    locale: z.literal("en"),
-    next: z.string().max(2_000).optional(),
-    ageConfirmed: z.literal(true),
-    agreementsAccepted: z.literal(true),
-  })
-  .strict();
+const CommonFields = {
+  email: z.email().max(254),
+  locale: z.literal("en"),
+  next: z.string().max(2_000).optional(),
+};
+
+const BodySchema = z.discriminatedUnion("intent", [
+  z
+    .object({
+      ...CommonFields,
+      intent: z.literal("sign-in"),
+    })
+    .strict(),
+  z
+    .object({
+      ...CommonFields,
+      intent: z.literal("sign-up"),
+      agreementsAccepted: z.literal(true),
+    })
+    .strict(),
+]);
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
@@ -78,20 +90,55 @@ export async function POST(request: NextRequest) {
       ? body.data.next
       : undefined;
   const callbackUrl = new URL(`/${body.data.locale}/auth/callback`, origin);
+  callbackUrl.searchParams.set("intent", body.data.intent);
   if (safeNext) callbackUrl.searchParams.set("next", safeNext);
   const { error } = await routeClient.client.auth.signInWithOtp({
     email: body.data.email,
     options: {
       emailRedirectTo: callbackUrl.toString(),
-      shouldCreateUser: true,
-      data: {
-        age_confirmed: true,
-        terms_version: TERMS_VERSION,
-        privacy_version: PRIVACY_VERSION,
-        consented_at: new Date().toISOString(),
-      },
+      shouldCreateUser: body.data.intent === "sign-up",
+      ...(body.data.intent === "sign-up"
+        ? {
+            data: {
+              terms_version: TERMS_VERSION,
+              privacy_version: PRIVACY_VERSION,
+              consented_at: new Date().toISOString(),
+            },
+          }
+        : {}),
     },
   });
+
+  if (error?.status === 429) {
+    return routeClient.applyTo(
+      NextResponse.json(
+        { ok: false, code: "AUTH_RATE_LIMITED", requestId },
+        {
+          status: 429,
+          headers: {
+            "cache-control": "no-store",
+            "retry-after": "60",
+            "x-request-id": requestId,
+          },
+        },
+      ),
+    );
+  }
+  if (error && (error.status ?? 0) >= 500) {
+    return routeClient.applyTo(
+      NextResponse.json(
+        { ok: false, code: "AUTH_UNAVAILABLE", requestId },
+        {
+          status: 503,
+          headers: {
+            "cache-control": "no-store",
+            "retry-after": "60",
+            "x-request-id": requestId,
+          },
+        },
+      ),
+    );
+  }
 
   // Always return the same public result to avoid account enumeration.
   return routeClient.applyTo(

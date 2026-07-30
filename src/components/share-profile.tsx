@@ -1,26 +1,46 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Check, Copy, QrCode, Share2, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  LoaderCircle,
+  QrCode,
+  Share2,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 import { getMessages, type Locale } from "@/i18n";
 import { trackProductEvent } from "@/lib/product-events.client";
+import { useDemoStore } from "@/modules/demo/store";
 
 export function ShareProfile({
   locale,
   url,
   title,
+  username,
 }: {
   locale: Locale;
   url: string;
   title: string;
+  username: string;
 }) {
   const m = getMessages(locale);
+  const store = useDemoStore();
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+
+  function trackShare(method: "copy" | "native" | "png") {
+    if (store.dataMode === "supabase" && store.authenticated) {
+      trackProductEvent("profile_shared", { method });
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +59,7 @@ export function ShareProfile({
 
   async function copy() {
     await navigator.clipboard.writeText(url);
-    trackProductEvent("profile_shared", { method: "copy" });
+    trackShare("copy");
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2400);
   }
@@ -47,52 +67,123 @@ export function ShareProfile({
   async function nativeShare() {
     if (navigator.share) {
       await navigator.share({ title, url });
-      trackProductEvent("profile_shared", { method: "native" });
+      trackShare("native");
     } else {
       await copy();
     }
   }
 
+  async function downloadPng() {
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const response = await fetch(
+        `/api/profiles/${encodeURIComponent(username)}/share-card`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) throw new Error("download failed");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `${username}-boardgame-taste.png`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      trackShare("png");
+    } catch {
+      setDownloadError(m.profile.downloadCardError);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand">
+      <Dialog.Trigger className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2">
         <Share2 aria-hidden="true" className="size-4" />
         {m.profile.share}
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+        <Dialog.Backdrop className="bg-ink/45 fixed inset-0 z-50 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
-          <Dialog.Popup className="relative w-full max-w-lg rounded-3xl border border-line bg-surface p-6 shadow-card outline-none transition-[transform,opacity] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none">
-            <Dialog.Close className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-3 focus-visible:outline-brand" aria-label={m.common.accessibility.closeDialog}>
+          <Dialog.Popup className="border-line bg-surface shadow-card relative w-full max-w-lg rounded-3xl border p-6 transition-[transform,opacity] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none">
+            <Dialog.Close
+              className="text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-brand absolute top-3 right-3 grid size-11 place-items-center rounded-xl focus-visible:outline-3"
+              aria-label={m.common.accessibility.closeDialog}
+            >
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
-            <span className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand">
+            <span className="bg-brand-soft text-brand grid size-11 place-items-center rounded-2xl">
               <QrCode aria-hidden="true" className="size-5" />
             </span>
             <Dialog.Title className="mt-5 pr-10 text-2xl font-black tracking-[-0.035em]">
               {m.profile.firstShareTitle}
             </Dialog.Title>
-            <Dialog.Description className="mt-2 text-pretty leading-7 text-muted">
+            <Dialog.Description className="text-muted mt-2 leading-7 text-pretty">
               {m.profile.firstShareDescription}
             </Dialog.Description>
             {qrDataUrl && (
-              <div className="mx-auto mt-5 w-fit rounded-2xl border border-line bg-white p-3">
-                <Image src={qrDataUrl} alt="" width={190} height={190} unoptimized />
+              <div className="border-line mx-auto mt-5 w-fit rounded-2xl border bg-white p-3">
+                <Image
+                  src={qrDataUrl}
+                  alt=""
+                  width={190}
+                  height={190}
+                  unoptimized
+                />
               </div>
             )}
-            <p className="mt-4 break-all rounded-xl bg-surface-strong px-3 py-2 text-center text-xs font-semibold text-muted">
+            <p className="bg-surface-strong text-muted mt-4 rounded-xl px-3 py-2 text-center text-xs font-semibold break-all">
               {url}
             </p>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
-              <button type="button" onClick={() => void copy()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 font-bold hover:bg-surface-strong focus-visible:outline-3 focus-visible:outline-brand">
-                {copied ? <Check aria-hidden="true" className="size-4 text-brand" /> : <Copy aria-hidden="true" className="size-4" />}
+              <button
+                type="button"
+                onClick={() => void copy()}
+                className="border-line hover:bg-surface-strong focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
+              >
+                {copied ? (
+                  <Check aria-hidden="true" className="text-brand size-4" />
+                ) : (
+                  <Copy aria-hidden="true" className="size-4" />
+                )}
                 {copied ? m.profile.linkCopied : m.profile.copyLink}
               </button>
-              <button type="button" onClick={() => void nativeShare()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <button
+                type="button"
+                onClick={() => void nativeShare()}
+                className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
+              >
                 <Share2 aria-hidden="true" className="size-4" />
                 {m.profile.nativeShare}
               </button>
+              <button
+                type="button"
+                disabled={downloading}
+                onClick={() => void downloadPng()}
+                className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-60 sm:col-span-2"
+              >
+                {downloading ? (
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                ) : (
+                  <Download aria-hidden="true" className="size-4" />
+                )}
+                {downloading ? m.profile.preparingCard : m.profile.downloadCard}
+              </button>
             </div>
+            {downloadError && (
+              <p
+                role="alert"
+                className="bg-danger-soft text-danger mt-3 rounded-xl px-3 py-2 text-sm font-semibold"
+              >
+                {downloadError}
+              </p>
+            )}
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

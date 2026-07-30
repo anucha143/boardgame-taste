@@ -16,7 +16,7 @@ export function getLegalDocuments() {
         {
           title: "Using the service",
           paragraphs: [
-            "You must be at least 18, use an account you control, and take responsibility for what you publish. Do not use the service for advertising, commercial solicitation, deception, or harassment.",
+            "BoardgameTaste is a general-audience service intended for people aged 13 and older. If the law where you live requires permission from a parent or guardian, use the service only with that permission. Use an account you control and take responsibility for what you publish. Do not use the service for advertising, commercial solicitation, deception, or harassment.",
           ],
         },
         {
@@ -58,6 +58,12 @@ export function getLegalDocuments() {
             "Logs exclude tokens, private notes, and full contact details.",
             "BGG source data stays separate from user-created information.",
             "Analytics records a minimal event set without private content.",
+          ],
+        },
+        {
+          title: "Young players",
+          paragraphs: [
+            "Profiles start private and exact location is never requested. If you are under the age of legal majority where you live, avoid publishing contact details or information that could identify your home, school, or daily routine. A parent or guardian may contact the operator about access to or deletion of a young person’s information.",
           ],
         },
         {

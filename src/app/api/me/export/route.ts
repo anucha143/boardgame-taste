@@ -34,7 +34,7 @@ export async function GET() {
       admin
         .from("account_consents")
         .select(
-          "terms_version,privacy_version,age_over_18_confirmed_at,terms_accepted_at,privacy_acknowledged_at,created_at",
+          "terms_version,privacy_version,terms_accepted_at,privacy_acknowledged_at,created_at",
         )
         .eq("user_id", auth.user.id)
         .single(),
@@ -77,7 +77,6 @@ export async function GET() {
       consent: {
         termsVersion: consent.data.terms_version,
         privacyVersion: consent.data.privacy_version,
-        ageOver18ConfirmedAt: consent.data.age_over_18_confirmed_at,
         termsAcceptedAt: consent.data.terms_accepted_at,
         privacyAcknowledgedAt: consent.data.privacy_acknowledged_at,
         recordedAt: consent.data.created_at,
