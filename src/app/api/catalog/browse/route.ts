@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
@@ -6,10 +6,13 @@ import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { DemoCatalogSource } from "@/modules/catalog/demo-source";
+import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
+import { getCatalogService } from "@/modules/catalog/runtime.server";
 import { toPreview } from "@/modules/catalog/search-preview";
 import { DEMO_GAMES } from "@/modules/demo/data";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
@@ -53,10 +56,26 @@ export async function GET(request: NextRequest) {
   try {
     let games;
     let fetchedAt;
+    let expanding = false;
     if (env.APP_DATA_MODE === "supabase") {
       const admin = createAdminClient();
       if (!admin) throw new Error("Supabase catalog index is not configured.");
       const indexed = await listIndexedGames(admin);
+      if (indexed.games.length < 120) {
+        expanding = true;
+        const existingIds = new Set(indexed.games.map((game) => game.bggId));
+        after(async () => {
+          const hydration = await hydrateDiscoveryCatalog(
+            getCatalogService(),
+            existingIds,
+            2,
+          );
+          logger.info("catalog.browse.background_hydration", {
+            requestId,
+            ...hydration,
+          });
+        });
+      }
       games = indexed.games;
       fetchedAt = indexed.fetchedAt;
     } else {
@@ -76,7 +95,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(
       {
-        data: { games },
+        data: { games, expanding },
         cache: "indexed",
         fetchedAt,
         requestId,

@@ -88,7 +88,7 @@ const PublicProfileRpcSchema = z
   })
   .strict();
 
-function mapRpcProfile(
+export function mapPublicProfileRpc(
   input: unknown,
   username: string,
 ): { profile: PublicProfileProjection; avatarPath?: string } | null {
@@ -102,9 +102,8 @@ function mapRpcProfile(
     });
     return null;
   }
-  if (parsed.data.visibility === "private") return null;
   const profile = parsed.data;
-  const visibility = profile.visibility as "public" | "unlisted";
+  const visibility = profile.visibility;
   const preferences = profile.preferences;
   return {
     ...(profile.avatarPath ? { avatarPath: profile.avatarPath } : {}),
@@ -173,7 +172,7 @@ export const loadPublicProfile = cache(
       return null;
     }
     if (!data) return null;
-    const mapped = mapRpcProfile(data, normalized);
+    const mapped = mapPublicProfileRpc(data, normalized);
     if (!mapped) return null;
     if (!mapped.avatarPath) return mapped.profile;
 

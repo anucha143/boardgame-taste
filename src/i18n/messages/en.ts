@@ -284,7 +284,7 @@ export const en = {
     findYourFitEyebrow: "Start with your table",
     findYourFitTitle: "What kind of game fits tonight?",
     findYourFitDescription:
-      "Choose only what matters to you. Leave the rest open and explore every BoardGameGeek game already indexed here.",
+      "Choose only what matters to you. Filters explore our growing BGG discovery index, while title search reaches further across BoardGameGeek.",
     label: "Game title",
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
@@ -296,7 +296,7 @@ export const en = {
     browseCategories: "Browse popular game categories",
     indexedEyebrow: "Indexed from BoardGameGeek",
     indexedDescription:
-      "This index grows whenever people search and when current BGG games refresh.",
+      "This broad index grows through current BGG games, diverse discovery picks, and every title people search for.",
     titleMatches: "Title matches from BoardGameGeek",
     indexUnavailableTitle: "The game index is temporarily unavailable",
     indexUnavailableDescription:
@@ -489,6 +489,8 @@ export const en = {
     edit: "Edit profile",
     publicPreview: "View as a guest",
     previewBanner: "Preview mode: this is what a visitor can see.",
+    privateOwnerPreviewBanner:
+      "Private profile preview: only you can see this page until you change its visibility.",
     share: "Share profile",
     firstShareTitle: "Check what you are sharing",
     firstShareDescription:

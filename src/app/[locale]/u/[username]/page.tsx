@@ -47,7 +47,11 @@ export default async function PublicProfilePage({
         </div>
       </header>
       <main id="main-content">
-        <ProfileView locale={locale} profile={projection} />
+        <ProfileView
+          locale={locale}
+          profile={projection}
+          preview={projection.visibility === "private"}
+        />
       </main>
     </>
   );
