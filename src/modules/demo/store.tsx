@@ -32,7 +32,10 @@ interface DemoStore extends AccountState {
   ) => void;
   setPinPosition: (gameId: number, position: number) => void;
   addPlay: (play: Omit<DemoPlay, "id">) => Promise<DemoPlay>;
-  updatePlay: (playId: string, patch: Partial<Omit<DemoPlay, "id">>) => void;
+  updatePlay: (
+    playId: string,
+    patch: Partial<Omit<DemoPlay, "id">>,
+  ) => Promise<DemoPlay>;
   deletePlay: (playId: string) => void;
   updateProfile: (patch: Partial<DemoProfile>) => void;
   completeOnboarding: (
@@ -82,6 +85,23 @@ const emptyRemoteState: AccountState = {
 };
 
 const DemoStoreContext = createContext<DemoStore | null>(null);
+
+class AccountSyncError extends Error {
+  constructor(
+    readonly code:
+      | "ACCOUNT_CONFLICT"
+      | "ACCOUNT_CONFLICT_RELOAD_FAILED"
+      | "ACCOUNT_SAVE_FAILED"
+      | "AUTH_REQUIRED",
+  ) {
+    super(code);
+    this.name = "AccountSyncError";
+  }
+}
+
+function isResolvedAccountConflict(error: unknown) {
+  return error instanceof AccountSyncError && error.code === "ACCOUNT_CONFLICT";
+}
 
 function parsePersistedState(value: string): AccountState | null {
   try {
@@ -136,6 +156,8 @@ export function DemoProvider({
   const lastSyncedRef = useRef("");
   const revisionRef = useRef(0);
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const conflictEpochRef = useRef(0);
+  const directSaveSerializedRef = useRef<string | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -178,7 +200,8 @@ export function DemoProvider({
         setSyncStatus("saved");
       })
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
         setSyncStatus("error");
       })
       .finally(() => {
@@ -199,12 +222,21 @@ export function DemoProvider({
       options: { completeOnboarding?: boolean } = {},
     ) => {
       if (dataMode !== "supabase") return Promise.resolve();
-      if (!authenticated) return Promise.reject(new Error("AUTH_REQUIRED"));
+      if (!authenticated) {
+        return Promise.reject(new AccountSyncError("AUTH_REQUIRED"));
+      }
       const serialized = JSON.stringify(nextState);
+      const queuedAtConflictEpoch = conflictEpochRef.current;
       const operation = syncQueueRef.current
         .catch(() => undefined)
         .then(async () => {
-          if (!options.completeOnboarding && serialized === lastSyncedRef.current) {
+          if (queuedAtConflictEpoch !== conflictEpochRef.current) {
+            throw new AccountSyncError("ACCOUNT_CONFLICT");
+          }
+          if (
+            !options.completeOnboarding &&
+            serialized === lastSyncedRef.current
+          ) {
             return;
           }
           setSyncStatus("syncing");
@@ -223,14 +255,17 @@ export function DemoProvider({
           });
           if (response.status === 401) {
             setAuthenticated(false);
-            throw new Error("AUTH_REQUIRED");
+            throw new AccountSyncError("AUTH_REQUIRED");
           }
           if (response.status === 409) {
-            const latestResponse = await fetch("/api/me/state", {
-              headers: { accept: "application/json" },
-              cache: "no-store",
-            });
-            if (latestResponse.ok) {
+            try {
+              const latestResponse = await fetch("/api/me/state", {
+                headers: { accept: "application/json" },
+                cache: "no-store",
+              });
+              if (!latestResponse.ok) {
+                throw new Error("ACCOUNT_CONFLICT_RELOAD_FAILED");
+              }
               const latestPayload = (await latestResponse.json()) as {
                 data: unknown;
                 revision: number;
@@ -240,10 +275,16 @@ export function DemoProvider({
               lastSyncedRef.current = JSON.stringify(latest);
               stateRef.current = latest;
               setState(latest);
+            } catch {
+              conflictEpochRef.current += 1;
+              throw new AccountSyncError("ACCOUNT_CONFLICT_RELOAD_FAILED");
             }
-            throw new Error("ACCOUNT_CONFLICT");
+            conflictEpochRef.current += 1;
+            throw new AccountSyncError("ACCOUNT_CONFLICT");
           }
-          if (!response.ok) throw new Error("ACCOUNT_SAVE_FAILED");
+          if (!response.ok) {
+            throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+          }
           const result = (await response.json()) as { revision: number };
           revisionRef.current = result.revision;
           lastSyncedRef.current = serialized;
@@ -262,6 +303,7 @@ export function DemoProvider({
   useEffect(() => {
     if (dataMode !== "supabase" || !hydrated || !authenticated) return;
     const serialized = JSON.stringify(state);
+    if (serialized === directSaveSerializedRef.current) return;
     if (serialized === lastSyncedRef.current) return;
 
     const timer = window.setTimeout(() => {
@@ -286,7 +328,9 @@ export function DemoProvider({
       }
       setState((current) => {
         const now = new Date().toISOString();
-        const existing = current.library.find((entry) => entry.gameId === gameId);
+        const existing = current.library.find(
+          (entry) => entry.gameId === gameId,
+        );
         if (!existing) {
           return {
             ...current,
@@ -328,7 +372,9 @@ export function DemoProvider({
       if (!canMutate()) return;
       setState((current) => {
         const now = new Date().toISOString();
-        const existing = current.library.find((entry) => entry.gameId === gameId);
+        const existing = current.library.find(
+          (entry) => entry.gameId === gameId,
+        );
         let safePatch = patch;
         if (patch.pinned === true && !existing?.pinned) {
           const pinned = current.library.filter((entry) => entry.pinned);
@@ -435,8 +481,7 @@ export function DemoProvider({
       );
       const library = existing
         ? current.library.map((entry) =>
-            entry.gameId === input.gameId &&
-            !entry.statuses.includes("played")
+            entry.gameId === input.gameId && !entry.statuses.includes("played")
               ? {
                   ...entry,
                   statuses: [...entry.statuses, "played" as GameStatus],
@@ -458,19 +503,32 @@ export function DemoProvider({
         library,
         plays: [play, ...current.plays],
       };
+      const serialized = JSON.stringify(nextState);
+      directSaveSerializedRef.current = serialized;
       stateRef.current = nextState;
       setState(nextState);
       if (dataMode === "supabase") {
         try {
           await enqueueRemoteSave(nextState);
         } catch (error) {
-          stateRef.current = current;
-          setState(current);
+          if (
+            !isResolvedAccountConflict(error) &&
+            stateRef.current === nextState
+          ) {
+            stateRef.current = current;
+            setState(current);
+          }
           throw error;
+        } finally {
+          if (directSaveSerializedRef.current === serialized) {
+            directSaveSerializedRef.current = null;
+          }
         }
         if (authenticated) {
           trackProductEvent("play_logged", { gameId: input.gameId });
         }
+      } else {
+        directSaveSerializedRef.current = null;
       }
       return play;
     },
@@ -489,16 +547,45 @@ export function DemoProvider({
   );
 
   const updatePlay = useCallback(
-    (playId: string, patch: Partial<Omit<DemoPlay, "id">>) => {
-      if (!canMutate()) return;
-      setState((current) => ({
+    async (playId: string, patch: Partial<Omit<DemoPlay, "id">>) => {
+      if (!canMutate()) throw new AccountSyncError("AUTH_REQUIRED");
+      const current = stateRef.current;
+      const existing = current.plays.find((play) => play.id === playId);
+      if (!existing) throw new Error("PLAY_NOT_FOUND");
+      const updatedPlay = { ...existing, ...patch };
+      const nextState: AccountState = {
         ...current,
         plays: current.plays.map((play) =>
-          play.id === playId ? { ...play, ...patch } : play,
+          play.id === playId ? updatedPlay : play,
         ),
-      }));
+      };
+      const serialized = JSON.stringify(nextState);
+      directSaveSerializedRef.current = serialized;
+      stateRef.current = nextState;
+      setState(nextState);
+      if (dataMode === "supabase") {
+        try {
+          await enqueueRemoteSave(nextState);
+        } catch (error) {
+          if (
+            !isResolvedAccountConflict(error) &&
+            stateRef.current === nextState
+          ) {
+            stateRef.current = current;
+            setState(current);
+          }
+          throw error;
+        } finally {
+          if (directSaveSerializedRef.current === serialized) {
+            directSaveSerializedRef.current = null;
+          }
+        }
+      } else {
+        directSaveSerializedRef.current = null;
+      }
+      return updatedPlay;
     },
-    [canMutate],
+    [canMutate, dataMode, enqueueRemoteSave],
   );
 
   const updateProfile = useCallback(
@@ -536,15 +623,24 @@ export function DemoProvider({
         }
       }
       const nextState: AccountState = { ...current, profile, library };
+      const serialized = JSON.stringify(nextState);
+      directSaveSerializedRef.current = serialized;
       stateRef.current = nextState;
       setState(nextState);
 
-      if (dataMode === "fixture") return true;
+      if (dataMode === "fixture") {
+        directSaveSerializedRef.current = null;
+        return true;
+      }
       try {
         await enqueueRemoteSave(nextState, { completeOnboarding: true });
         return true;
       } catch {
         return false;
+      } finally {
+        if (directSaveSerializedRef.current === serialized) {
+          directSaveSerializedRef.current = null;
+        }
       }
     },
     [canMutate, dataMode, enqueueRemoteSave],
