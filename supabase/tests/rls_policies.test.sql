@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(97);
+select extensions.plan(106);
 
 -- Stable identities make failures easy to reproduce and inspect.
 insert into auth.users (
@@ -937,6 +937,97 @@ select extensions.throws_ok(
     where user_id = '11111111-1111-4111-8111-111111111111'$$,
   '23514', null,
   'reserved usernames are rejected at the database boundary'
+);
+
+-- Optional MFA is an authorization boundary, not only a Next.js redirect.
+update public.profiles
+set profile_visibility = 'private'
+where user_id = '22222222-2222-4222-8222-222222222222';
+
+insert into auth.mfa_factors (
+  id, user_id, friendly_name, factor_type, status,
+  created_at, updated_at, secret
+)
+values
+  (
+    'aaaaaaaa-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    'pgTAP owner factor', 'totp', 'verified', now(), now(),
+    'JBSWY3DPEHPK3PXP'
+  ),
+  (
+    'aaaaaaaa-3333-4333-8333-333333333333',
+    '33333333-3333-4333-8333-333333333333',
+    'pgTAP moderator factor', 'totp', 'verified', now(), now(),
+    'JBSWY3DPEHPK3PXQ'
+  );
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","aal":"aal1"}',
+  true
+);
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select extensions.ok(
+  not public.has_sufficient_aal(),
+  'AAL1 is insufficient after the owner verifies an MFA factor'
+);
+select extensions.is(
+  (select count(*) from public.profiles
+   where user_id = auth.uid()),
+  0::bigint,
+  'restrictive RLS denies direct AAL1 owner reads'
+);
+select extensions.ok(
+  public.get_public_profile_v3('other_player'::extensions.citext) is null,
+  'owner-private projection is denied to the direct AAL1 RPC caller'
+);
+select extensions.throws_ok(
+  $$select public.request_account_deletion()$$,
+  '42501', null,
+  'security-definer account deletion rejects an enrolled AAL1 session'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","aal":"aal2"}',
+  true
+);
+select extensions.ok(
+  public.has_sufficient_aal(),
+  'AAL2 satisfies the opted-in owner database boundary'
+);
+select extensions.is(
+  (select count(*) from public.profiles
+   where user_id = auth.uid()),
+  1::bigint,
+  'restrictive RLS permits the AAL2 owner read'
+);
+select extensions.ok(
+  public.get_public_profile_v3('other_player'::extensions.citext) is not null,
+  'AAL2 owner can read the private owner projection'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}',
+  true
+);
+select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
+select extensions.ok(
+  not public.is_moderator(),
+  'moderator privileges are denied at AAL1 after MFA enrollment'
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal2"}',
+  true
+);
+select extensions.ok(
+  public.is_moderator(),
+  'moderator privileges return after the session reaches AAL2'
 );
 
 select * from extensions.finish();

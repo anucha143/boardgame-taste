@@ -70,7 +70,9 @@ test.describe("core member journeys", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Anya" }),
     ).toBeVisible();
-    await expect(page.getByText("Taste shelf", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Taste shelf", { exact: true }),
+    ).toBeVisible();
   });
 
   test("public profile can be downloaded as a privacy-safe social PNG", async ({

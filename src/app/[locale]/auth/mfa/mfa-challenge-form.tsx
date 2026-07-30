@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { createClient } from "@/lib/supabase/client";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 
 type VerifiedFactor = {
   id: string;
@@ -32,15 +36,36 @@ export function MfaChallengeForm({
   useEffect(() => {
     let active = true;
     const supabase = createClient();
-    void supabase.auth.mfa
-      .getAuthenticatorAssuranceLevel()
+    void getFreshAuthenticatorAssurance(supabase.auth)
       .then(async (assurance) => {
         if (assurance.error) throw assurance.error;
-        if (assurance.data.currentLevel === "aal2") {
-          router.replace(
-            (next ?? localizedPath(locale, "/home")) as never,
-          );
+        if (!requiresMfa(assurance)) {
+          router.replace((next ?? localizedPath(locale, "/home")) as never);
           return;
+        }
+        if (!assurance.data) throw new Error("Assurance data is unavailable.");
+        const assuranceData = assurance.data;
+        if (
+          assuranceData.currentLevel === "aal2" &&
+          assuranceData.nextLevel === "aal1"
+        ) {
+          const refreshed = await supabase.auth.refreshSession();
+          if (refreshed.error) throw refreshed.error;
+          const refreshedAssurance = await getFreshAuthenticatorAssurance(
+            supabase.auth,
+          );
+          if (requiresMfa(refreshedAssurance)) {
+            throw new Error("Stale assurance level could not be refreshed.");
+          }
+          router.replace((next ?? localizedPath(locale, "/home")) as never);
+          router.refresh();
+          return;
+        }
+        if (
+          assuranceData.currentLevel !== "aal1" ||
+          assuranceData.nextLevel !== "aal2"
+        ) {
+          throw new Error("Invalid assurance state.");
         }
         const result = await supabase.auth.mfa.listFactors();
         if (result.error) throw result.error;
@@ -103,12 +128,13 @@ export function MfaChallengeForm({
       <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
         {m.mfa.challengeTitle}
       </h1>
-      <p className="text-muted mt-2 leading-7">
-        {m.mfa.challengeDescription}
-      </p>
+      <p className="text-muted mt-2 leading-7">{m.mfa.challengeDescription}</p>
 
       {loading ? (
-        <p role="status" className="text-muted mt-6 inline-flex items-center gap-2">
+        <p
+          role="status"
+          className="text-muted mt-6 inline-flex items-center gap-2"
+        >
           <LoaderCircle
             aria-hidden="true"
             className="size-4 animate-spin motion-reduce:animate-none"
@@ -127,7 +153,8 @@ export function MfaChallengeForm({
               >
                 {factors.map((factor, index) => (
                   <option key={factor.id} value={factor.id}>
-                    {factor.friendly_name || `${m.mfa.authenticator} ${index + 1}`}
+                    {factor.friendly_name ||
+                      `${m.mfa.authenticator} ${index + 1}`}
                   </option>
                 ))}
               </select>

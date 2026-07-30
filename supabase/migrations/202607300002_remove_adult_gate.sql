@@ -2,8 +2,13 @@ begin;
 
 -- BoardgameTaste now welcomes teenagers. Legal consent remains versioned and
 -- server-enforced, but the former blanket 18+ declaration is removed.
+-- Accept the immediately previous document version during the rolling deploy
+-- so both the rollback build and the new build can provision accounts safely.
+-- A later migration may retire 2026-07-15 after the rollback window closes.
+-- Keep the legacy column nullable through the rollback window. Old builds may
+-- still select it; a later contract migration can drop it safely.
 alter table public.account_consents
-  drop column if exists age_over_18_confirmed_at;
+  alter column age_over_18_confirmed_at drop not null;
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -15,8 +20,10 @@ declare
   generated_username text;
   consent_time timestamptz := timezone('utc', now());
 begin
-  if new.raw_user_meta_data ->> 'terms_version' <> '2026-07-30'
-    or new.raw_user_meta_data ->> 'privacy_version' <> '2026-07-30' then
+  if coalesce(new.raw_user_meta_data ->> 'terms_version', '')
+      not in ('2026-07-15', '2026-07-30')
+    or coalesce(new.raw_user_meta_data ->> 'privacy_version', '')
+      not in ('2026-07-15', '2026-07-30') then
     raise exception using
       errcode = '23514',
       message = 'versioned legal consent is required';
@@ -56,4 +63,3 @@ comment on table public.account_consents is
   'Immutable proof of the legal document versions accepted when an identity was created.';
 
 commit;
-

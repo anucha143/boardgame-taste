@@ -158,6 +158,13 @@ Alert ต้องถึง primary และ backup operator พร้อม en
 - migration ที่กระทบข้อมูลต้องระบุ precondition, validation query, batch/lock risk และ recovery path ใน PR/release note
 - หาก migration ทำให้ข้อมูลเสีย ให้หยุด writes, เก็บหลักฐาน, ประเมิน PITR/restore เทียบกับ compensating repair แล้วขออนุมัติ
 
+### Auth/legal rolling deployment
+
+1. Apply `202607300002_remove_adult_gate.sql` first. Its trigger accepts both the rollback build's `2026-07-15` consent version and the new build's `2026-07-30` version while recording the exact supplied version.
+2. Apply `202607300003_enforce_optional_mfa_aal.sql`. Confirm that an account with no verified factor still works at AAL1, while a synthetic enrolled account is denied by direct PostgREST/RPC at AAL1 and allowed at AAL2.
+3. Deploy the application and verify separate sign-in/sign-up, newest-link recovery, onboarding, MFA challenge, avatar upload, and social-card download.
+4. Keep both consent versions valid for the documented rollback window. Retire `2026-07-15` only in a later reviewed migration after old deployments and rollback traffic are decommissioned.
+
 ## 7. Incident response
 
 ระดับเหตุการณ์:

@@ -108,43 +108,46 @@ describe("POST /api/auth/magic-link", () => {
     expect(mocks.signInWithOtp).not.toHaveBeenCalled();
   });
 
-  it("returns an actionable rate-limit response from the email provider", async () => {
-    mocks.signInWithOtp.mockResolvedValue({
-      error: { status: 429, message: "rate limited" },
-    });
+  it("returns identical public responses for every provider outcome", async () => {
+    const outcomes = [
+      { error: null },
+      { error: { status: 400, message: "Signups not allowed" } },
+      { error: { status: 429, message: "Address throttled" } },
+      { error: { status: 503, message: "Provider unavailable" } },
+    ];
+    const publicResponses: Array<{
+      status: number;
+      cacheControl: string | null;
+      retryAfter: string | null;
+      body: unknown;
+    }> = [];
 
-    const response = await POST(
-      request({
-        email: "player@example.com",
-        locale: "en",
-        intent: "sign-in",
-      }),
+    for (const outcome of outcomes) {
+      mocks.signInWithOtp.mockResolvedValueOnce(outcome);
+      const response = await POST(
+        request({
+          email: "player@example.com",
+          locale: "en",
+          intent: "sign-in",
+        }),
+      );
+      const body = (await response.json()) as Record<string, unknown>;
+      delete body.requestId;
+      publicResponses.push({
+        status: response.status,
+        cacheControl: response.headers.get("cache-control"),
+        retryAfter: response.headers.get("retry-after"),
+        body,
+      });
+    }
+
+    expect(publicResponses).toEqual(
+      Array.from({ length: outcomes.length }, () => ({
+        status: 200,
+        cacheControl: "no-store",
+        retryAfter: null,
+        body: { ok: true, mode: "accepted" },
+      })),
     );
-
-    expect(response.status).toBe(429);
-    expect(response.headers.get("retry-after")).toBe("60");
-    await expect(response.json()).resolves.toMatchObject({
-      code: "AUTH_RATE_LIMITED",
-    });
-  });
-
-  it("does not disclose whether the sign-in address exists", async () => {
-    mocks.signInWithOtp.mockResolvedValue({
-      error: { status: 400, message: "Signups not allowed" },
-    });
-
-    const response = await POST(
-      request({
-        email: "unknown@example.com",
-        locale: "en",
-        intent: "sign-in",
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
-      ok: true,
-      mode: "accepted",
-    });
   });
 });

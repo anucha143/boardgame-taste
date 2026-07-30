@@ -109,41 +109,13 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  if (error?.status === 429) {
-    return routeClient.applyTo(
-      NextResponse.json(
-        { ok: false, code: "AUTH_RATE_LIMITED", requestId },
-        {
-          status: 429,
-          headers: {
-            "cache-control": "no-store",
-            "retry-after": "60",
-            "x-request-id": requestId,
-          },
-        },
-      ),
-    );
-  }
-  if (error && (error.status ?? 0) >= 500) {
-    return routeClient.applyTo(
-      NextResponse.json(
-        { ok: false, code: "AUTH_UNAVAILABLE", requestId },
-        {
-          status: 503,
-          headers: {
-            "cache-control": "no-store",
-            "retry-after": "60",
-            "x-request-id": requestId,
-          },
-        },
-      ),
-    );
-  }
-
-  // Always return the same public result to avoid account enumeration.
+  // Provider outcomes can vary by address (unknown user, per-address throttling,
+  // delivery state). Never expose those differences to the caller. Only the
+  // application-owned IP rate limit above is safe to report publicly.
+  void error;
   return routeClient.applyTo(
     NextResponse.json(
-      { ok: true, mode: error ? "accepted" : "live", requestId },
+      { ok: true, mode: "accepted", requestId },
       { headers: { "cache-control": "no-store", "x-request-id": requestId } },
     ),
   );

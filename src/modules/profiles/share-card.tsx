@@ -24,9 +24,11 @@ export interface ShareCardImages {
 export function ProfileShareCard({
   profile,
   images,
+  canonicalProfile,
 }: {
   profile: PublicProfileProjection;
   images: ShareCardImages;
+  canonicalProfile: string;
 }) {
   const games = profile.games.slice(0, 4);
   const tasteTags = [
@@ -338,7 +340,7 @@ export function ProfileShareCard({
               fontWeight: 700,
             }}
           >
-            boardgame-taste.vercel.app/en/u/{profile.username}
+            {canonicalProfile}
           </div>
         </div>
 

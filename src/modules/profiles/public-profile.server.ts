@@ -7,6 +7,10 @@ import {
 } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { logger } from "@/lib/logger";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 import { assertServerOnly } from "@/modules/catalog/server-only-guard";
 import {
   INITIAL_LIBRARY,
@@ -163,14 +167,8 @@ export const loadPublicProfile = cache(
     if (!client) return null;
     const claims = await client.auth.getClaims();
     if (!claims.error && claims.data?.claims?.sub) {
-      const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (
-        assurance.error ||
-        (assurance.data.currentLevel === "aal1" &&
-          assurance.data.nextLevel === "aal2")
-      ) {
-        return null;
-      }
+      const assurance = await getFreshAuthenticatorAssurance(client.auth);
+      if (requiresMfa(assurance)) return null;
     }
     const { data, error } = await client.rpc("get_public_profile_v3", {
       p_username: normalized,

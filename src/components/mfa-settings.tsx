@@ -14,6 +14,10 @@ import { useEffect, useState } from "react";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { createClient } from "@/lib/supabase/client";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 
 type TotpFactor = {
   id: string;
@@ -148,13 +152,8 @@ export function MfaSettings({ locale }: { locale: Locale }) {
     setMessage("");
     try {
       const supabase = createClient();
-      const assurance =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assurance.error) throw assurance.error;
-      if (
-        assurance.data.currentLevel === "aal1" &&
-        assurance.data.nextLevel === "aal2"
-      ) {
+      const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
+      if (requiresMfa(assurance)) {
         const next = localizedPath(locale, "/settings?section=account");
         window.location.assign(
           `${localizedPath(locale, "/auth/mfa")}?next=${encodeURIComponent(next)}`,

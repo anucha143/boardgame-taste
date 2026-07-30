@@ -102,7 +102,7 @@ Repository progress as of 2026-07-30 (implementation evidence only):
 
 - [x] Sign in and account creation are separate email-link flows. Sign in cannot create an unknown account; both flows keep account existence private and explain single-use/newest-link recovery.
 - [x] The blanket 18+ checkbox is removed. The service remains general-audience for ages 13+ with guardian permission where local law requires it, private-by-default profiles, and young-player safety guidance.
-- [x] Optional TOTP two-factor authentication is available in Account settings. Enrolled accounts are fail-closed at AAL1 and must complete the authenticator challenge before protected member data is available.
+- [x] Optional TOTP two-factor authentication is available in Account settings. Enrolled accounts are fail-closed at AAL1 in both Next.js and restrictive Supabase RLS/RPC authorization, so direct Data API calls cannot bypass the authenticator challenge.
 - [x] Profile image upload has an immediate preview, drag-and-drop target, client-side resizing for large phone photos, clear progress/success/error states, and keeps server-side metadata stripping and normalization.
 - [x] Public and owner-preview profiles use an image-led taste shelf, stronger identity header, responsive stat cards, and the signed avatar URL in the preview.
 - [x] Public profiles can be shared by link, native share, QR code, or a 1080 × 1350 privacy-allowlisted PNG suitable for Instagram and Facebook.

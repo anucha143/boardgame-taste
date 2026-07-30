@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n";
 import { createRouteClient } from "@/lib/supabase/server";
-import { requiresMfa } from "@/modules/auth/mfa";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 
 function safeDestination(
   locale: string,
@@ -51,6 +54,19 @@ export async function GET(
     return routeClient.applyTo(NextResponse.redirect(errorPage));
   }
 
+  // Check the freshly fetched factor list before reading any protected table.
+  // Restrictive MFA RLS intentionally hides profiles from an enrolled AAL1
+  // session, which would otherwise misroute an existing user to onboarding.
+  const assurance = await getFreshAuthenticatorAssurance(
+    routeClient.client.auth,
+  );
+  if (requiresMfa(assurance)) {
+    const protectedDestination = safeNext ?? `/${safeLocale}/home`;
+    const mfaUrl = new URL(`/${safeLocale}/auth/mfa`, request.nextUrl.origin);
+    mfaUrl.searchParams.set("next", protectedDestination);
+    return routeClient.applyTo(NextResponse.redirect(mfaUrl));
+  }
+
   const { data: profile } = await routeClient.client
     .from("profiles")
     .select("onboarding_completed_at")
@@ -58,14 +74,7 @@ export async function GET(
   const destination = profile?.onboarding_completed_at
     ? (safeNext ?? `/${safeLocale}/home`)
     : `/${safeLocale}/onboarding`;
-  const assurance =
-    await routeClient.client.auth.mfa.getAuthenticatorAssuranceLevel();
   const redirectUrl = new URL(destination, request.nextUrl.origin);
-  if (requiresMfa(assurance)) {
-    redirectUrl.pathname = `/${safeLocale}/auth/mfa`;
-    redirectUrl.search = "";
-    redirectUrl.searchParams.set("next", destination);
-  }
 
   return routeClient.applyTo(NextResponse.redirect(redirectUrl));
 }

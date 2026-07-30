@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 import { DEFAULT_LOCALE, isLocale } from "@/i18n";
-import { requiresMfa } from "@/modules/auth/mfa";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 import type { Database } from "@/types/database.generated";
 
 async function refreshSupabaseSession(
@@ -40,7 +43,7 @@ async function refreshSupabaseSession(
   const signedIn = !error && Boolean(data?.claims?.sub);
   let mfaRequired = false;
   if (signedIn) {
-    const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
     mfaRequired = requiresMfa(assurance);
   }
   return {
