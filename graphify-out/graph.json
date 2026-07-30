@@ -15332,9 +15332,9 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_test_tsx",
-      "target": "demo_store_demoprovider",
-      "confidence_score": 1.0
+      "target": "demo_store_demoprovider"
     },
     {
       "relation": "imports",
@@ -15343,9 +15343,9 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_test_tsx",
-      "target": "demo_store_usedemostore",
-      "confidence_score": 1.0
+      "target": "demo_store_usedemostore"
     },
     {
       "relation": "contains",
@@ -15353,9 +15353,9 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_test_tsx",
-      "target": "demo_store_test_accountstate",
-      "confidence_score": 1.0
+      "target": "demo_store_test_accountstate"
     },
     {
       "relation": "contains",
@@ -15363,9 +15363,9 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_test_tsx",
-      "target": "demo_store_test_jsonresponse",
-      "confidence_score": 1.0
+      "target": "demo_store_test_jsonresponse"
     },
     {
       "relation": "contains",
@@ -15373,9 +15373,9 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L37",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_test_tsx",
-      "target": "demo_store_test_storeharness",
-      "confidence_score": 1.0
+      "target": "demo_store_test_storeharness"
     },
     {
       "relation": "calls",
@@ -15394,9 +15394,9 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L89",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_tsx",
-      "target": "demo_store_accountsyncerror",
-      "confidence_score": 1.0
+      "target": "demo_store_accountsyncerror"
     },
     {
       "relation": "contains",
@@ -15404,9 +15404,9 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L102",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_modules_demo_store_tsx",
-      "target": "demo_store_isresolvedaccountconflict",
-      "confidence_score": 1.0
+      "target": "demo_store_isresolvedaccountconflict"
     },
     {
       "relation": "contains",
@@ -15464,9 +15464,9 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L90",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "demo_store_accountsyncerror",
-      "target": "demo_store_accountsyncerror_constructor",
-      "confidence_score": 1.0
+      "target": "demo_store_accountsyncerror_constructor"
     },
     {
       "relation": "calls",
@@ -15813,5 +15813,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "61b5462b920592386ddcbda63c8f83ab2db4e473"
+  "built_at_commit": "52eb6ee2b6c6502b64d8f4b3c964c2081f279a5d"
 }
