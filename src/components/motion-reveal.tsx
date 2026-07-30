@@ -23,8 +23,8 @@ export function MotionReveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ y: 18 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-48px" }}
       transition={{
         duration: 0.48,
@@ -67,11 +67,9 @@ export function MotionStagger({
         <motion.div
           className="min-w-0"
           variants={{
-            hidden: { opacity: 0, y: 14, filter: "blur(4px)" },
+            hidden: { y: 14 },
             visible: {
-              opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               transition: {
                 duration: 0.42,
                 ease: [0.22, 1, 0.36, 1],

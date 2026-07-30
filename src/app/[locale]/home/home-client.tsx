@@ -350,14 +350,14 @@ function TasteCard({
     >
       <span
         className={`grid size-11 place-items-center rounded-2xl ${
-          accent ? "bg-white/15" : "bg-brand-soft text-brand"
+          accent ? "bg-ink/20" : "bg-brand-soft text-brand"
         }`}
       >
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <p
         className={`mt-5 text-xs font-black tracking-[0.1em] uppercase ${
-          accent ? "text-white/72" : "text-muted"
+          accent ? "text-white" : "text-muted"
         }`}
       >
         {eyebrow}
@@ -371,7 +371,7 @@ function TasteCard({
             <span
               key={value}
               className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-                accent ? "bg-white/12 text-white" : "bg-surface-strong"
+                accent ? "bg-ink/20 text-white" : "bg-surface-strong"
               }`}
             >
               {value}
@@ -382,7 +382,7 @@ function TasteCard({
         empty && (
           <p
             className={`mt-3 text-sm leading-6 ${
-              accent ? "text-white/72" : "text-muted"
+              accent ? "text-white" : "text-muted"
             }`}
           >
             {empty}
