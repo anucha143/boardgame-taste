@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
+import { DEFAULT_LOCALE, isLocale } from "@/i18n";
 import {
-  DEFAULT_LOCALE,
-  isLocale,
-} from "@/i18n";
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
 import type { Database } from "@/types/database.generated";
 
 async function refreshSupabaseSession(
@@ -14,7 +15,12 @@ async function refreshSupabaseSession(
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (process.env.APP_DATA_MODE !== "supabase" || !url || !key) {
-    return { response, signedIn: false, enabled: false };
+    return {
+      response,
+      signedIn: false,
+      mfaRequired: false,
+      enabled: false,
+    };
   }
 
   const supabase = createServerClient<Database>(url, key, {
@@ -34,9 +40,16 @@ async function refreshSupabaseSession(
   // getClaims validates cached signing keys and refreshes an expired session.
   // Do not add code between client creation and this call.
   const { data, error } = await supabase.auth.getClaims();
+  const signedIn = !error && Boolean(data?.claims?.sub);
+  let mfaRequired = false;
+  if (signedIn) {
+    const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
+    mfaRequired = requiresMfa(assurance);
+  }
   return {
     response,
-    signedIn: !error && Boolean(data?.claims?.sub),
+    signedIn,
+    mfaRequired,
     enabled: true,
   };
 }
@@ -68,11 +81,34 @@ export async function proxy(request: NextRequest) {
       const signInUrl = request.nextUrl.clone();
       signInUrl.pathname = `/${firstSegment}/auth/sign-in`;
       signInUrl.search = "";
-      signInUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
-      const redirect = NextResponse.redirect(signInUrl);
-      refreshed.response.cookies.getAll().forEach((cookie) =>
-        redirect.cookies.set(cookie.name, cookie.value, cookie),
+      signInUrl.searchParams.set(
+        "next",
+        `${pathname}${request.nextUrl.search}`,
       );
+      const redirect = NextResponse.redirect(signInUrl);
+      refreshed.response.cookies
+        .getAll()
+        .forEach((cookie) =>
+          redirect.cookies.set(cookie.name, cookie.value, cookie),
+        );
+      return redirect;
+    }
+    if (
+      refreshed.enabled &&
+      refreshed.signedIn &&
+      refreshed.mfaRequired &&
+      PROTECTED_SEGMENTS.has(pageSegment)
+    ) {
+      const mfaUrl = request.nextUrl.clone();
+      mfaUrl.pathname = `/${firstSegment}/auth/mfa`;
+      mfaUrl.search = "";
+      mfaUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      const redirect = NextResponse.redirect(mfaUrl);
+      refreshed.response.cookies
+        .getAll()
+        .forEach((cookie) =>
+          redirect.cookies.set(cookie.name, cookie.value, cookie),
+        );
       return redirect;
     }
     return refreshed.response;

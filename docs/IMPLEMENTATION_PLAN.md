@@ -44,7 +44,8 @@
 
 ## Milestone 1 — Identity และ player profile
 
-- [x] เพิ่ม email magic-link authentication และ sign-out; social login เป็น optional provider ภายหลัง
+- [x] แยก email-link Sign in และ Create account ออกจากกัน โดย Sign in ห้ามสร้างบัญชีใหม่ พร้อม sign-out และ recovery สำหรับลิงก์เก่า/หมดอายุ
+- [x] เพิ่ม optional TOTP 2FA และบังคับ AAL2 ก่อนเข้าถึงหน้าสมาชิกเมื่อผู้ใช้เปิดใช้งาน
 - [x] สร้าง profile onboarding แบบข้ามบางคำถามได้
 - [x] เก็บชื่อแสดงผล bio พื้นที่ ระดับประสบการณ์ และสถานะหาเพื่อนเล่น; public UI ปัจจุบันเป็น English-only
 - [x] เก็บ preference ด้านจำนวนผู้เล่น เวลา ความซับซ้อน category และ mechanic
@@ -98,6 +99,7 @@
 
 - [x] สร้าง public profile ด้วย server-rendered metadata
 - [x] เพิ่ม Open Graph image และ share action ที่มี copy-link fallback
+- [x] เพิ่ม social profile card ขนาด 1080 × 1350 ที่ดาวน์โหลดเป็น PNG ได้ โดยใช้เฉพาะข้อมูลใน public projection
 - [x] แสดง pinned games, favorites, recent plays และ interests ตาม privacy setting
 - [x] เพิ่ม QR code โดยสร้างจาก public URL เท่านั้น
 - [x] เพิ่ม report profile, block, content-specific moderation, suspension และ audit trail

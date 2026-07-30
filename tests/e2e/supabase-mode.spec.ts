@@ -139,9 +139,8 @@ async function createCompletedUser(
     email_confirm: true,
     user_metadata: {
       display_name: displayName,
-      age_confirmed: true,
-      terms_version: "2026-07-15",
-      privacy_version: "2026-07-15",
+      terms_version: "2026-07-30",
+      privacy_version: "2026-07-30",
     },
   });
   if (created.error || !created.data.user) {
@@ -165,9 +164,7 @@ async function signInExistingUser(context: BrowserContext, email: string) {
   const page = await context.newPage();
   await page.goto(`${APP_ORIGIN}/en/auth/sign-in`);
   await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("I confirm that I am at least 18 years old.").check();
-  await page.getByLabel(/I agree to and acknowledge/).check();
-  await page.getByRole("button", { name: "Email me a secure link" }).click();
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(
     page.getByRole("heading", { name: "Check your email" }),
   ).toBeVisible();
@@ -223,9 +220,9 @@ test.describe("real Supabase member journey", () => {
       .eq("details", "Automated end-to-end moderation proof");
     if (removeStaleReports.error) throw removeStaleReports.error;
     const suffix = `${Date.now().toString(36)}${testInfo.workerIndex}`;
-    const ownerEmail = `owner-${suffix}@example.test`;
-    const otherEmail = `other-${suffix}@example.test`;
-    const moderatorEmail = `moderator-${suffix}@example.test`;
+    const ownerEmail = `owner-${suffix}@example.com`;
+    const otherEmail = `other-${suffix}@example.com`;
+    const moderatorEmail = `moderator-${suffix}@example.com`;
     const ownerUsername = `owner_${suffix}`.slice(0, 29);
     const otherUsername = `other_${suffix}`.slice(0, 29);
     const moderatorUsername = `mod_${suffix}`.slice(0, 29);
@@ -240,13 +237,14 @@ test.describe("real Supabase member journey", () => {
       const anonymousState = await readAccount(page);
       expect(anonymousState.status).toBe(401);
 
-      await page.getByLabel("Email address").fill(ownerEmail);
-      await page
-        .getByLabel("I confirm that I am at least 18 years old.")
-        .check();
+      await page.getByRole("link", { name: "Create profile" }).click();
+      await page.waitForURL(`${APP_ORIGIN}/en/auth/sign-up?next=%2Fen%2Fhome`);
+      const signUpEmail = page.getByLabel("Email address");
+      await signUpEmail.fill(ownerEmail);
       await page.getByLabel(/I agree to and acknowledge/).check();
+      await expect(signUpEmail).toHaveValue(ownerEmail);
       await page
-        .getByRole("button", { name: "Email me a secure link" })
+        .getByRole("button", { name: "Create profile with email" })
         .click();
       await expect(
         page.getByRole("heading", { name: "Check your email" }),
@@ -266,15 +264,14 @@ test.describe("real Supabase member journey", () => {
       createdUserIds.push(owner.id);
       const ownerConsent = await admin
         .from("account_consents")
-        .select("terms_version,privacy_version,age_over_18_confirmed_at")
+        .select("terms_version,privacy_version")
         .eq("user_id", owner.id)
         .single();
       if (ownerConsent.error) throw ownerConsent.error;
       expect(ownerConsent.data).toMatchObject({
-        terms_version: "2026-07-15",
-        privacy_version: "2026-07-15",
+        terms_version: "2026-07-30",
+        privacy_version: "2026-07-30",
       });
-      expect(ownerConsent.data.age_over_18_confirmed_at).not.toBeNull();
 
       await page.getByLabel("Display name").fill("Integration Owner");
       await page.getByLabel("Profile username").fill(ownerUsername);
@@ -589,8 +586,8 @@ test.describe("real Supabase member journey", () => {
         email: ownerEmail,
       });
       expect(exportDocument.consent).toMatchObject({
-        termsVersion: "2026-07-15",
-        privacyVersion: "2026-07-15",
+        termsVersion: "2026-07-30",
+        privacyVersion: "2026-07-30",
       });
       expect(exportDocument.avatar.contentType).toBe("image/webp");
       expect(exportDocument.avatar.base64.length).toBeGreaterThan(0);
@@ -632,7 +629,9 @@ test.describe("real Supabase member journey", () => {
       await expect(publicPage.getByText("private play note")).toHaveCount(0);
       await expect(publicPage.getByText("Private game cafe")).toHaveCount(0);
       await expect(publicPage.getByText("Guest Player")).toHaveCount(0);
-      await expect(publicPage.getByText("Total plays")).toBeVisible();
+      await expect(
+        publicPage.getByRole("complementary").getByText("Total plays"),
+      ).toBeVisible();
 
       const other = await createCompletedUser(
         admin,

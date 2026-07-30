@@ -8,8 +8,53 @@ import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
 
+const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+const MAX_CLIENT_DIMENSION = 1600;
 const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+async function canvasToWebp(canvas: HTMLCanvasElement, quality: number) {
+  return new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", quality),
+  );
+}
+
+async function prepareAvatar(file: File) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (
+      file.size <= MAX_UPLOAD_BYTES &&
+      bitmap.width <= MAX_CLIENT_DIMENSION &&
+      bitmap.height <= MAX_CLIENT_DIMENSION
+    ) {
+      return file;
+    }
+    const scale = Math.min(
+      1,
+      MAX_CLIENT_DIMENSION / Math.max(bitmap.width, bitmap.height),
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("IMAGE_PREPARATION_FAILED");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let blob: Blob | null = null;
+    for (const quality of [0.82, 0.72, 0.62]) {
+      blob = await canvasToWebp(canvas, quality);
+      if (blob && blob.size <= MAX_UPLOAD_BYTES) break;
+    }
+    if (!blob || blob.size > MAX_UPLOAD_BYTES) {
+      throw new Error("IMAGE_PREPARATION_FAILED");
+    }
+    return new File([blob], "avatar.webp", {
+      type: "image/webp",
+      lastModified: Date.now(),
+    });
+  } finally {
+    bitmap.close();
+  }
+}
 
 export function AvatarUploader({
   locale,
@@ -82,11 +127,14 @@ export function AvatarUploader({
       setError(m.avatar.typeError);
       return;
     }
-    if (file.size > MAX_UPLOAD_BYTES) {
+    if (file.size > MAX_SOURCE_BYTES) {
       setError(m.avatar.sizeError);
       return;
     }
-    if (store.hydrated && store.dataMode !== "supabase") {
+    if (
+      store.hydrated &&
+      (store.dataMode !== "supabase" || !store.authenticated)
+    ) {
       setError(m.avatar.signInRequired);
       return;
     }
@@ -98,22 +146,39 @@ export function AvatarUploader({
     setBusy(true);
     mutationVersion.current += 1;
     try {
+      const prepared = await prepareAvatar(file);
       const body = new FormData();
-      body.set("avatar", file);
+      body.set("avatar", prepared);
       const response = await fetch("/api/me/avatar", { method: "POST", body });
       const payload = (await response.json()) as {
         avatarUrl?: string | null;
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
-      if (!response.ok)
-        throw new Error(payload.error?.message ?? "upload failed");
+      if (!response.ok) {
+        const message =
+          payload.error?.code === "AVATAR_TOO_LARGE"
+            ? m.avatar.preparationError
+            : payload.error?.code === "AVATAR_INVALID"
+              ? (payload.error.message ?? m.avatar.typeError)
+              : payload.error?.code === "AUTH_REQUIRED"
+                ? m.avatar.signInRequired
+                : payload.error?.code === "AVATAR_RATE_LIMITED"
+                  ? m.avatar.rateLimited
+                  : m.avatar.uploadError;
+        throw new Error(message);
+      }
       mutationVersion.current += 1;
       updateUrl(payload.avatarUrl ?? null);
       clearPreview();
       setSaved(true);
-    } catch {
+    } catch (uploadError) {
       clearPreview();
-      setError(m.avatar.uploadError);
+      setError(
+        uploadError instanceof Error &&
+          uploadError.message !== "IMAGE_PREPARATION_FAILED"
+          ? uploadError.message
+          : m.avatar.preparationError,
+      );
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -202,7 +267,7 @@ export function AvatarUploader({
               accept="image/jpeg,image/png,image/webp"
               aria-label={m.onboarding.avatarLabel}
               aria-describedby={descriptionId}
-              disabled={busy || !store.hydrated}
+              disabled={busy || !store.hydrated || !store.authenticated}
               className="sr-only"
               onChange={(event) => {
                 const file = event.target.files?.[0];

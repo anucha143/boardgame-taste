@@ -126,6 +126,7 @@ export function ProfileView({
                     locale={locale}
                     url={canonicalUrl}
                     title={`${profile.displayName} · BoardgameTaste`}
+                    username={profile.username}
                   />
                 )}
               </div>

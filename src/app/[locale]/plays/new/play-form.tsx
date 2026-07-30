@@ -84,7 +84,9 @@ export function PlayForm({
   const [errors, setErrors] = useState<Errors>({});
   const [restored, setRestored] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [savedPlay, setSavedPlay] = useState<DemoPlay | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const selectedGame =
     getDemoGame(Number(draft.gameId)) ??
@@ -95,7 +97,9 @@ export function PlayForm({
       : DEMO_GAMES;
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(draftKey(locale, initialPlay?.id));
+    const stored = window.localStorage.getItem(
+      draftKey(locale, initialPlay?.id),
+    );
     if (!stored || initialGameId || initialPlay) return;
     const timer = window.setTimeout(() => {
       try {
@@ -127,7 +131,10 @@ export function PlayForm({
     }
   }, [draft, initialPlay?.id, locale, savedId]);
 
-  function update<Key extends keyof PlayDraft>(key: Key, value: PlayDraft[Key]) {
+  function update<Key extends keyof PlayDraft>(
+    key: Key,
+    value: PlayDraft[Key],
+  ) {
     setDraft((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
@@ -176,7 +183,7 @@ export function PlayForm({
     return next;
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
     const nextErrors = validate();
@@ -187,6 +194,7 @@ export function PlayForm({
     }
 
     setSubmitting(true);
+    setSaveError("");
     const input = {
       gameId: Number(draft.gameId),
       playedOn: draft.playedOn,
@@ -211,14 +219,18 @@ export function PlayForm({
           };
         }),
     } satisfies Omit<DemoPlay, "id">;
-    if (initialPlay) {
-      updatePlay(initialPlay.id, input);
-      setSavedId(initialPlay.id);
-    } else {
-      setSavedId(addPlay(input).id);
+    try {
+      const saved = initialPlay
+        ? await updatePlay(initialPlay.id, input)
+        : await addPlay(input);
+      setSavedPlay(saved);
+      setSavedId(saved.id);
+      window.localStorage.removeItem(draftKey(locale, initialPlay?.id));
+    } catch {
+      setSaveError(m.play.saveError);
+    } finally {
+      setSubmitting(false);
     }
-    window.localStorage.removeItem(draftKey(locale, initialPlay?.id));
-    setSubmitting(false);
   }
 
   function discardDraft() {
@@ -228,28 +240,56 @@ export function PlayForm({
   }
 
   if (savedId) {
-    const game = selectedGame;
+    const game = savedPlay
+      ? (getDemoGame(savedPlay.gameId) ??
+        (initialGame?.bggId === savedPlay.gameId ? initialGame : undefined))
+      : undefined;
     return (
-      <section className="mt-8 rounded-3xl border border-brand/20 bg-surface p-6 text-center shadow-card sm:p-10" aria-live="polite">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-brand">
+      <section
+        className="border-brand/20 bg-surface shadow-card mt-8 rounded-3xl border p-6 text-center sm:p-10"
+        aria-live="polite"
+      >
+        <span className="bg-brand-soft text-brand mx-auto grid size-14 place-items-center rounded-full">
           <CheckCircle2 aria-hidden="true" className="size-7" />
         </span>
-        <h2 className="mt-5 text-3xl font-black tracking-[-0.04em]">{m.play.successTitle}</h2>
-        <p className="mx-auto mt-2 max-w-lg leading-7 text-muted">{m.play.successDescription}</p>
+        <h2 className="mt-5 text-3xl font-black tracking-[-0.04em]">
+          {m.play.successTitle}
+        </h2>
+        <p className="text-muted mx-auto mt-2 max-w-lg leading-7">
+          {m.play.successDescription}
+        </p>
         {game && (
-          <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-surface-strong p-3 text-left">
+          <div className="bg-surface-strong mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl p-3 text-left">
             <GameCover game={game} className="w-14 shrink-0 rounded-xl" />
             <div>
               <p className="font-black">{game.title}</p>
-              <p className="text-sm text-muted">{draft.playedOn}</p>
+              <p className="text-muted text-sm">{savedPlay?.playedOn}</p>
             </div>
           </div>
         )}
         <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
-          <Link href={localizedPath(locale, "/plays")} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          <Link
+            href={localizedPath(locale, "/plays")}
+            className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
+          >
             {m.play.viewPlay}
           </Link>
-          <button type="button" onClick={() => { setSavedId(null); setDraft((current) => ({ ...current, playedOn: todayInTimeZone(profile.timeZone), duration: "", location: "", result: "", note: "" })); }} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-4 font-bold hover:bg-surface-strong focus-visible:outline-3 focus-visible:outline-brand">
+          <button
+            type="button"
+            onClick={() => {
+              setSavedId(null);
+              setSavedPlay(null);
+              setDraft((current) => ({
+                ...current,
+                playedOn: todayInTimeZone(profile.timeZone),
+                duration: "",
+                location: "",
+                result: "",
+                note: "",
+              }));
+            }}
+            className="border-line hover:bg-surface-strong focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl border px-4 font-bold focus-visible:outline-3"
+          >
             {m.play.logAnother}
           </button>
         </div>
@@ -258,12 +298,39 @@ export function PlayForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
-      <div className="grid gap-5">
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-busy={submitting}
+      className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start"
+    >
+      <div
+        data-play-fields
+        inert={submitting}
+        className="grid gap-5 transition-opacity duration-200 data-[saving=true]:opacity-70"
+        data-saving={submitting}
+      >
+        {saveError && (
+          <div
+            role="alert"
+            className="border-danger/30 bg-danger-soft text-danger rounded-2xl border px-4 py-3 text-sm font-semibold"
+          >
+            {saveError}
+          </div>
+        )}
         {restored && (
-          <div className="flex flex-col gap-3 rounded-2xl border border-warning-strong/40 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="status">
-            <p className="text-sm font-semibold text-warning-ink">{m.play.draftRecovered}</p>
-            <button type="button" onClick={discardDraft} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-warning-ink hover:bg-white/50 focus-visible:outline-3 focus-visible:outline-brand">
+          <div
+            className="border-warning-strong/40 bg-warning-soft flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            role="status"
+          >
+            <p className="text-warning-ink text-sm font-semibold">
+              {m.play.draftRecovered}
+            </p>
+            <button
+              type="button"
+              onClick={discardDraft}
+              className="text-warning-ink focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold hover:bg-white/50 focus-visible:outline-3"
+            >
               <RotateCcw aria-hidden="true" className="size-4" />
               {m.play.discardDraft}
             </button>
@@ -271,13 +338,20 @@ export function PlayForm({
         )}
 
         {Object.keys(errors).length > 0 && (
-          <div ref={errorSummaryRef} tabIndex={-1} role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger outline-none focus:ring-3 focus:ring-danger/20">
+          <div
+            ref={errorSummaryRef}
+            tabIndex={-1}
+            role="alert"
+            className="border-danger/30 bg-danger-soft text-danger focus:ring-danger/20 rounded-2xl border px-4 py-3 text-sm font-semibold outline-none focus:ring-3"
+          >
             {m.common.validation.fixErrors}
           </div>
         )}
 
-        <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6">
-          <h2 className="text-xl font-black tracking-[-0.025em]">{m.play.gameLabel}</h2>
+        <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-6">
+          <h2 className="text-xl font-black tracking-[-0.025em]">
+            {m.play.gameLabel}
+          </h2>
           <label htmlFor="play-game" className="mt-5 block text-sm font-bold">
             {m.play.gameLabel} <span className="text-danger">*</span>
           </label>
@@ -287,7 +361,7 @@ export function PlayForm({
             onChange={(event) => update("gameId", event.target.value)}
             aria-invalid={Boolean(errors.gameId)}
             aria-describedby={errors.gameId ? "play-game-error" : undefined}
-            className="mt-2 min-h-12 w-full rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+            className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 mt-2 min-h-12 w-full rounded-xl border px-3 outline-none focus:ring-3"
           >
             <option value="">{m.play.gamePlaceholder}</option>
             {availableGames.map((game) => (
@@ -296,38 +370,106 @@ export function PlayForm({
               </option>
             ))}
           </select>
-          {errors.gameId && <p id="play-game-error" className="mt-2 text-sm font-semibold text-danger">{errors.gameId}</p>}
+          {errors.gameId && (
+            <p
+              id="play-game-error"
+              className="text-danger mt-2 text-sm font-semibold"
+            >
+              {errors.gameId}
+            </p>
+          )}
 
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <label className="grid gap-2 text-sm font-bold">
               {m.play.dateLabel} <span className="text-danger">*</span>
-              <input type="date" value={draft.playedOn} max={todayInTimeZone(profile.timeZone)} onChange={(event) => update("playedOn", event.target.value)} aria-invalid={Boolean(errors.playedOn)} aria-describedby={errors.playedOn ? "played-on-error" : undefined} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
-              {errors.playedOn && <span id="played-on-error" className="font-semibold text-danger">{errors.playedOn}</span>}
+              <input
+                type="date"
+                value={draft.playedOn}
+                max={todayInTimeZone(profile.timeZone)}
+                onChange={(event) => update("playedOn", event.target.value)}
+                aria-invalid={Boolean(errors.playedOn)}
+                aria-describedby={
+                  errors.playedOn ? "played-on-error" : undefined
+                }
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+              />
+              {errors.playedOn && (
+                <span
+                  id="played-on-error"
+                  className="text-danger font-semibold"
+                >
+                  {errors.playedOn}
+                </span>
+              )}
             </label>
             <label className="grid gap-2 text-sm font-bold">
-              {m.play.durationLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
-              <span className="relative">
-                <input type="number" inputMode="numeric" min="1" max="1440" value={draft.duration} onChange={(event) => update("duration", event.target.value)} aria-invalid={Boolean(errors.duration)} aria-describedby={errors.duration ? "duration-error" : undefined} className="min-h-12 w-full rounded-xl border border-strong bg-canvas px-3 pr-16 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">{m.play.durationMinutes}</span>
+              {m.play.durationLabel}{" "}
+              <span className="text-muted font-normal">
+                ({m.common.labels.optional})
               </span>
-              {errors.duration && <span id="duration-error" className="font-semibold text-danger">{errors.duration}</span>}
+              <span className="relative">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="1440"
+                  value={draft.duration}
+                  onChange={(event) => update("duration", event.target.value)}
+                  aria-invalid={Boolean(errors.duration)}
+                  aria-describedby={
+                    errors.duration ? "duration-error" : undefined
+                  }
+                  className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border px-3 pr-16 outline-none focus:ring-3"
+                />
+                <span className="text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm font-semibold">
+                  {m.play.durationMinutes}
+                </span>
+              </span>
+              {errors.duration && (
+                <span id="duration-error" className="text-danger font-semibold">
+                  {errors.duration}
+                </span>
+              )}
             </label>
             <label className="grid gap-2 text-sm font-bold">
-              {m.play.playerCountLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
-              <input type="number" inputMode="numeric" min="1" max="99" value={draft.playerCount} onChange={(event) => update("playerCount", event.target.value)} aria-invalid={Boolean(errors.playerCount)} aria-describedby={errors.playerCount ? "players-error" : undefined} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
-              {errors.playerCount && <span id="players-error" className="font-semibold text-danger">{errors.playerCount}</span>}
+              {m.play.playerCountLabel}{" "}
+              <span className="text-muted font-normal">
+                ({m.common.labels.optional})
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="99"
+                value={draft.playerCount}
+                onChange={(event) => update("playerCount", event.target.value)}
+                aria-invalid={Boolean(errors.playerCount)}
+                aria-describedby={
+                  errors.playerCount ? "players-error" : undefined
+                }
+                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+              />
+              {errors.playerCount && (
+                <span id="players-error" className="text-danger font-semibold">
+                  {errors.playerCount}
+                </span>
+              )}
             </label>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6">
-          <h2 className="text-xl font-black tracking-[-0.025em]">{m.play.playersSection}</h2>
-          <p className="mt-1 text-sm leading-6 text-muted">{m.play.playersHint}</p>
+        <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-6">
+          <h2 className="text-xl font-black tracking-[-0.025em]">
+            {m.play.playersSection}
+          </h2>
+          <p className="text-muted mt-1 text-sm leading-6">
+            {m.play.playersHint}
+          </p>
           <div className="mt-5 grid gap-3">
             {draft.participants.map((participant, index) => (
               <fieldset
                 key={participant.id}
-                className="rounded-2xl border border-line bg-canvas p-3"
+                className="border-line bg-canvas rounded-2xl border p-3"
               >
                 <legend className="px-1 text-sm font-black">
                   {m.play.participantName} {index + 1}
@@ -344,7 +486,7 @@ export function PlayForm({
                         })
                       }
                       placeholder={m.play.participantPlaceholder}
-                      className="min-h-11 rounded-xl border border-strong bg-surface px-3 outline-none focus:border-brand"
+                      className="border-strong bg-surface focus:border-brand min-h-11 rounded-xl border px-3 outline-none"
                     />
                   </label>
                   <label className="grid gap-1.5 text-sm font-bold">
@@ -357,7 +499,7 @@ export function PlayForm({
                           result: event.target.value,
                         })
                       }
-                      className="min-h-11 rounded-xl border border-strong bg-surface px-3 outline-none focus:border-brand"
+                      className="border-strong bg-surface focus:border-brand min-h-11 rounded-xl border px-3 outline-none"
                     />
                   </label>
                   <div className="flex items-center gap-2">
@@ -370,7 +512,7 @@ export function PlayForm({
                             isWinner: event.target.checked,
                           })
                         }
-                        className="size-4 accent-brand"
+                        className="accent-brand size-4"
                       />
                       {m.play.participantWinner}
                     </label>
@@ -378,7 +520,7 @@ export function PlayForm({
                       type="button"
                       onClick={() => removeParticipant(participant.id)}
                       aria-label={`${m.play.removeParticipant} ${index + 1}`}
-                      className="grid size-11 place-items-center rounded-xl text-danger hover:bg-danger-soft focus-visible:outline-3 focus-visible:outline-brand"
+                      className="text-danger hover:bg-danger-soft focus-visible:outline-brand grid size-11 place-items-center rounded-xl focus-visible:outline-3"
                     >
                       <X aria-hidden="true" className="size-4" />
                     </button>
@@ -390,54 +532,86 @@ export function PlayForm({
               type="button"
               onClick={addParticipant}
               disabled={draft.participants.length >= 99}
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold hover:border-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand disabled:opacity-60"
+              className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 disabled:opacity-60"
             >
               <Plus aria-hidden="true" className="size-4" />
               {m.play.addParticipant}
             </button>
           </div>
           <label className="mt-5 grid gap-2 text-sm font-bold">
-            {m.play.resultLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
-            <input type="text" maxLength={120} value={draft.result} onChange={(event) => update("result", event.target.value)} className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+            {m.play.resultLabel}{" "}
+            <span className="text-muted font-normal">
+              ({m.common.labels.optional})
+            </span>
+            <input
+              type="text"
+              maxLength={120}
+              value={draft.result}
+              onChange={(event) => update("result", event.target.value)}
+              className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+            />
           </label>
           <label className="mt-5 grid gap-2 text-sm font-bold">
-            {m.play.locationLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
+            {m.play.locationLabel}{" "}
+            <span className="text-muted font-normal">
+              ({m.common.labels.optional})
+            </span>
             <input
               type="text"
               maxLength={120}
               value={draft.location}
               onChange={(event) => update("location", event.target.value)}
-              className="min-h-12 rounded-xl border border-strong bg-canvas px-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+              className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
             />
-            <span className="font-normal leading-5 text-muted">
+            <span className="text-muted leading-5 font-normal">
               {m.play.locationHint}
             </span>
           </label>
           <label className="mt-5 grid gap-2 text-sm font-bold">
-            {m.play.noteLabel} <span className="font-normal text-muted">({m.common.labels.optional})</span>
-            <textarea rows={4} maxLength={1000} value={draft.note} onChange={(event) => update("note", event.target.value)} className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18" />
+            {m.play.noteLabel}{" "}
+            <span className="text-muted font-normal">
+              ({m.common.labels.optional})
+            </span>
+            <textarea
+              rows={4}
+              maxLength={1000}
+              value={draft.note}
+              onChange={(event) => update("note", event.target.value)}
+              className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
+            />
           </label>
         </section>
       </div>
 
-      <aside className="rounded-3xl border border-line bg-surface p-5 shadow-xs lg:sticky lg:top-24">
+      <aside className="border-line bg-surface rounded-3xl border p-5 shadow-xs lg:sticky lg:top-24">
         <h2 className="text-lg font-black">{m.play.reviewTitle}</h2>
         {draft.gameId && selectedGame ? (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-surface-strong p-3">
-            <GameCover game={selectedGame} className="w-14 shrink-0 rounded-xl" />
+          <div className="bg-surface-strong mt-4 flex items-center gap-3 rounded-2xl p-3">
+            <GameCover
+              game={selectedGame}
+              className="w-14 shrink-0 rounded-xl"
+            />
             <div className="min-w-0">
               <p className="truncate font-black">{selectedGame.title}</p>
-              <p className="text-sm text-muted">{draft.playedOn}</p>
+              <p className="text-muted text-sm">{draft.playedOn}</p>
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-sm leading-6 text-muted">{m.play.emptyDescription}</p>
+          <p className="text-muted mt-3 text-sm leading-6">
+            {m.play.emptyDescription}
+          </p>
         )}
-        <button type="submit" disabled={submitting} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="bg-brand hover:bg-brand-hover focus-visible:outline-brand mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
+        >
           <Save aria-hidden="true" className="size-5" />
           {submitting ? m.play.saving : m.play.save}
         </button>
-        <p className="mt-3 text-center text-xs leading-5 text-muted">{m.game.personalNoteHint}</p>
+        <p className="text-muted mt-3 text-center text-xs leading-5">
+          {m.game.personalNoteHint}
+        </p>
       </aside>
     </form>
   );

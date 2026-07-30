@@ -84,7 +84,7 @@ export default async function LandingPage({
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href={localizedPath(locale, "/onboarding")}
+                  href={localizedPath(locale, "/auth/sign-up")}
                   className="bg-brand hover:bg-brand-hover hover:shadow-card focus-visible:outline-brand inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-6 text-base font-bold text-white shadow-sm transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transform-none"
                 >
                   {m.landing.primaryCta}
@@ -244,7 +244,7 @@ export default async function LandingPage({
             {m.landing.privacyDescription}
           </p>
           <Link
-            href={localizedPath(locale, "/onboarding")}
+            href={localizedPath(locale, "/auth/sign-up")}
             className="bg-brand hover:bg-brand-hover focus-visible:outline-brand mt-8 inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-6 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3"
           >
             {m.landing.primaryCta}

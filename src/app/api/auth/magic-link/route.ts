@@ -9,15 +9,27 @@ import {
 } from "@/lib/supabase/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
 
-const BodySchema = z
-  .object({
-    email: z.email().max(254),
-    locale: z.literal("en"),
-    next: z.string().max(2_000).optional(),
-    ageConfirmed: z.literal(true),
-    agreementsAccepted: z.literal(true),
-  })
-  .strict();
+const CommonFields = {
+  email: z.email().max(254),
+  locale: z.literal("en"),
+  next: z.string().max(2_000).optional(),
+};
+
+const BodySchema = z.discriminatedUnion("intent", [
+  z
+    .object({
+      ...CommonFields,
+      intent: z.literal("sign-in"),
+    })
+    .strict(),
+  z
+    .object({
+      ...CommonFields,
+      intent: z.literal("sign-up"),
+      agreementsAccepted: z.literal(true),
+    })
+    .strict(),
+]);
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
@@ -78,25 +90,32 @@ export async function POST(request: NextRequest) {
       ? body.data.next
       : undefined;
   const callbackUrl = new URL(`/${body.data.locale}/auth/callback`, origin);
+  callbackUrl.searchParams.set("intent", body.data.intent);
   if (safeNext) callbackUrl.searchParams.set("next", safeNext);
   const { error } = await routeClient.client.auth.signInWithOtp({
     email: body.data.email,
     options: {
       emailRedirectTo: callbackUrl.toString(),
-      shouldCreateUser: true,
-      data: {
-        age_confirmed: true,
-        terms_version: TERMS_VERSION,
-        privacy_version: PRIVACY_VERSION,
-        consented_at: new Date().toISOString(),
-      },
+      shouldCreateUser: body.data.intent === "sign-up",
+      ...(body.data.intent === "sign-up"
+        ? {
+            data: {
+              terms_version: TERMS_VERSION,
+              privacy_version: PRIVACY_VERSION,
+              consented_at: new Date().toISOString(),
+            },
+          }
+        : {}),
     },
   });
 
-  // Always return the same public result to avoid account enumeration.
+  // Provider outcomes can vary by address (unknown user, per-address throttling,
+  // delivery state). Never expose those differences to the caller. Only the
+  // application-owned IP rate limit above is safe to report publicly.
+  void error;
   return routeClient.applyTo(
     NextResponse.json(
-      { ok: true, mode: error ? "accepted" : "live", requestId },
+      { ok: true, mode: "accepted", requestId },
       { headers: { "cache-control": "no-store", "x-request-id": requestId } },
     ),
   );

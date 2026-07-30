@@ -36,7 +36,7 @@ export type Database = {
     Tables: {
       account_consents: {
         Row: {
-          age_over_18_confirmed_at: string
+          age_over_18_confirmed_at: string | null
           created_at: string
           privacy_acknowledged_at: string
           privacy_version: string
@@ -45,7 +45,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          age_over_18_confirmed_at: string
+          age_over_18_confirmed_at?: string | null
           created_at?: string
           privacy_acknowledged_at: string
           privacy_version: string
@@ -54,7 +54,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          age_over_18_confirmed_at?: string
+          age_over_18_confirmed_at?: string | null
           created_at?: string
           privacy_acknowledged_at?: string
           privacy_version?: string
@@ -1305,6 +1305,7 @@ export type Database = {
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }
+      has_sufficient_aal: { Args: never; Returns: boolean }
       is_active_user: { Args: never; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }
       is_safe_contact_links: {

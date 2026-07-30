@@ -70,7 +70,37 @@ test.describe("core member journeys", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Anya" }),
     ).toBeVisible();
-    await expect(page.getByText("Taste shelf", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Taste shelf", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("public profile can be downloaded as a privacy-safe social PNG", async ({
+    page,
+  }) => {
+    await page.goto("/en/u/anya-plays");
+    await page.getByRole("button", { name: "Share profile" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Check what you are sharing" }),
+    ).toBeVisible();
+
+    const download = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: "Download social card (PNG)" })
+      .click();
+    const artifact = await download;
+    expect(artifact.suggestedFilename()).toBe("anya-plays-boardgame-taste.png");
+
+    const response = await page.request.get(
+      "/api/profiles/anya-plays/share-card",
+    );
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/png");
+    expect(response.headers()["cache-control"]).toContain("private");
+    const bytes = await response.body();
+    expect(bytes.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(bytes.toString("utf8")).not.toContain("private_note");
+    expect(bytes.toString("utf8")).not.toContain("personalRating");
   });
 
   test("recommendations explain, hide, undo, and save a suggestion", async ({

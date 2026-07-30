@@ -43,21 +43,34 @@ test.describe("English-only landing", () => {
     await expect(page).toHaveURL(/\/en\/discover$/);
   });
 
-  test("magic-link entry uses neutral first-time and returning-user copy", async ({
+  test("sign-in and account creation are separate, age-neutral flows", async ({
     page,
   }) => {
     await page.goto("/en/auth/sign-in");
     await expect(
       page.getByRole("heading", {
-        name: "Sign in or create your profile",
+        name: "Sign in to BoardgameTaste",
       }),
     ).toBeVisible();
-    await expect(page.getByText("Welcome back", { exact: true })).toHaveCount(
-      0,
-    );
     await expect(
-      page.getByRole("button", { name: "Email me a secure link" }),
+      page.getByRole("button", { name: "Email me a sign-in link" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: /at least 18/i }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Create profile" }).click();
+    await expect(page).toHaveURL(/\/en\/auth\/sign-up$/);
+    await expect(
+      page.getByRole("heading", { name: "Create your player profile" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", {
+        name: /I agree to and acknowledge/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: /at least 18/i }),
+    ).toHaveCount(0);
   });
 
   test("skip link is the first keyboard destination", async ({ page }) => {

@@ -2,6 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n";
 import { createRouteClient } from "@/lib/supabase/server";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
+
+function safeDestination(
+  locale: string,
+  value: string | null,
+): string | undefined {
+  return value?.startsWith(`/${locale}/`) && !value.startsWith("//")
+    ? value
+    : undefined;
+}
 
 export async function GET(
   request: NextRequest,
@@ -9,37 +22,59 @@ export async function GET(
 ) {
   const { locale } = await params;
   const safeLocale = isLocale(locale) ? locale : "en";
-  const code = request.nextUrl.searchParams.get("code");
-  const requestedNext = request.nextUrl.searchParams.get("next");
-  const safeNext =
-    requestedNext?.startsWith(`/${safeLocale}/`) &&
-    !requestedNext.startsWith("//")
-      ? requestedNext
-      : undefined;
-  const redirectUrl = new URL(`/${safeLocale}/home`, request.url);
-
-  if (!code) {
-    redirectUrl.pathname = `/${safeLocale}/auth/sign-in`;
-    redirectUrl.searchParams.set("error", "missing_code");
-    return NextResponse.redirect(redirectUrl);
-  }
-
+  const query = request.nextUrl.searchParams;
+  const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
+  const code = query.get("code");
+  const tokenHash = query.get("token_hash");
+  const safeNext = safeDestination(safeLocale, query.get("next"));
+  const errorPage = new URL(
+    `/${safeLocale}/auth/${intent}`,
+    request.nextUrl.origin,
+  );
   const routeClient = createRouteClient(request);
-  if (!routeClient) {
-    return NextResponse.redirect(redirectUrl);
+
+  if (!routeClient || query.has("error")) {
+    errorPage.searchParams.set("error", "invalid_or_expired");
+    if (safeNext) errorPage.searchParams.set("next", safeNext);
+    return NextResponse.redirect(errorPage);
   }
-  const { error } = await routeClient.client.auth.exchangeCodeForSession(code);
-  if (error) {
-    redirectUrl.pathname = `/${safeLocale}/auth/sign-in`;
-    redirectUrl.searchParams.set("error", "expired_link");
-  } else {
-    const { data: profile } = await routeClient.client
-      .from("profiles")
-      .select("onboarding_completed_at")
-      .maybeSingle();
-    redirectUrl.pathname = profile?.onboarding_completed_at
-      ? (safeNext ?? `/${safeLocale}/home`)
-      : `/${safeLocale}/onboarding`;
+
+  const verification = code
+    ? await routeClient.client.auth.exchangeCodeForSession(code)
+    : tokenHash && query.get("type") === "email"
+      ? await routeClient.client.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: "email",
+        })
+      : { error: new Error("Missing auth verifier.") };
+
+  if (verification.error) {
+    errorPage.searchParams.set("error", "invalid_or_expired");
+    if (safeNext) errorPage.searchParams.set("next", safeNext);
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
   }
+
+  // Check the freshly fetched factor list before reading any protected table.
+  // Restrictive MFA RLS intentionally hides profiles from an enrolled AAL1
+  // session, which would otherwise misroute an existing user to onboarding.
+  const assurance = await getFreshAuthenticatorAssurance(
+    routeClient.client.auth,
+  );
+  if (requiresMfa(assurance)) {
+    const protectedDestination = safeNext ?? `/${safeLocale}/home`;
+    const mfaUrl = new URL(`/${safeLocale}/auth/mfa`, request.nextUrl.origin);
+    mfaUrl.searchParams.set("next", protectedDestination);
+    return routeClient.applyTo(NextResponse.redirect(mfaUrl));
+  }
+
+  const { data: profile } = await routeClient.client
+    .from("profiles")
+    .select("onboarding_completed_at")
+    .maybeSingle();
+  const destination = profile?.onboarding_completed_at
+    ? (safeNext ?? `/${safeLocale}/home`)
+    : `/${safeLocale}/onboarding`;
+  const redirectUrl = new URL(destination, request.nextUrl.origin);
+
   return routeClient.applyTo(NextResponse.redirect(redirectUrl));
 }

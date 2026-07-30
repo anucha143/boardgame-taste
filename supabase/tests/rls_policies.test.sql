@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(97);
+select extensions.plan(106);
 
 -- Stable identities make failures easy to reproduce and inspect.
 insert into auth.users (
@@ -13,22 +13,22 @@ values
   (
     '11111111-1111-4111-8111-111111111111', 'owner@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Owner","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Owner","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '22222222-2222-4222-8222-222222222222', 'other@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Other","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Other","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '33333333-3333-4333-8333-333333333333', 'moderator@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Moderator","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Moderator","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   ),
   (
     '44444444-4444-4444-8444-444444444444', 'suspended@example.test',
     'authenticated', 'authenticated', '{"provider":"email"}',
-    '{"display_name":"Suspended","age_confirmed":true,"terms_version":"2026-07-15","privacy_version":"2026-07-15"}', now(), now(), now()
+    '{"display_name":"Suspended","terms_version":"2026-07-30","privacy_version":"2026-07-30"}', now(), now(), now()
   );
 
 update public.profiles
@@ -77,9 +77,8 @@ select extensions.is(
 select extensions.ok(
   not exists (
     select 1 from public.account_consents
-    where terms_version <> '2026-07-15'
-      or privacy_version <> '2026-07-15'
-      or age_over_18_confirmed_at is null
+    where terms_version <> '2026-07-30'
+      or privacy_version <> '2026-07-30'
       or terms_accepted_at is null
       or privacy_acknowledged_at is null
   ),
@@ -95,7 +94,7 @@ select extensions.throws_ok(
       now(), now(), now()
     )$$,
   '23514', null,
-  'identity provisioning rejects missing age and legal consent'
+  'identity provisioning rejects missing legal consent'
 );
 
 update public.profile_privacy_settings
@@ -938,6 +937,98 @@ select extensions.throws_ok(
     where user_id = '11111111-1111-4111-8111-111111111111'$$,
   '23514', null,
   'reserved usernames are rejected at the database boundary'
+);
+
+-- Optional MFA is an authorization boundary, not only a Next.js redirect.
+update public.profiles
+set profile_visibility = 'private',
+    account_status = 'active'
+where user_id = '22222222-2222-4222-8222-222222222222';
+
+insert into auth.mfa_factors (
+  id, user_id, friendly_name, factor_type, status,
+  created_at, updated_at, secret
+)
+values
+  (
+    'aaaaaaaa-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    'pgTAP owner factor', 'totp', 'verified', now(), now(),
+    'JBSWY3DPEHPK3PXP'
+  ),
+  (
+    'aaaaaaaa-3333-4333-8333-333333333333',
+    '33333333-3333-4333-8333-333333333333',
+    'pgTAP moderator factor', 'totp', 'verified', now(), now(),
+    'JBSWY3DPEHPK3PXQ'
+  );
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","aal":"aal1"}',
+  true
+);
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select extensions.ok(
+  not public.has_sufficient_aal(),
+  'AAL1 is insufficient after the owner verifies an MFA factor'
+);
+select extensions.is(
+  (select count(*) from public.profiles
+   where user_id = auth.uid()),
+  0::bigint,
+  'restrictive RLS denies direct AAL1 owner reads'
+);
+select extensions.ok(
+  public.get_public_profile_v3('other_player'::extensions.citext) is null,
+  'owner-private projection is denied to the direct AAL1 RPC caller'
+);
+select extensions.throws_ok(
+  $$select public.request_account_deletion()$$,
+  '42501', null,
+  'security-definer account deletion rejects an enrolled AAL1 session'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","aal":"aal2"}',
+  true
+);
+select extensions.ok(
+  public.has_sufficient_aal(),
+  'AAL2 satisfies the opted-in owner database boundary'
+);
+select extensions.is(
+  (select count(*) from public.profiles
+   where user_id = auth.uid()),
+  1::bigint,
+  'restrictive RLS permits the AAL2 owner read'
+);
+select extensions.ok(
+  public.get_public_profile_v3('other_player'::extensions.citext) is not null,
+  'AAL2 owner can read the private owner projection'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}',
+  true
+);
+select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
+select extensions.ok(
+  not public.is_moderator(),
+  'moderator privileges are denied at AAL1 after MFA enrollment'
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal2"}',
+  true
+);
+select extensions.ok(
+  public.is_moderator(),
+  'moderator privileges return after the session reaches AAL2'
 );
 
 select * from extensions.finish();
