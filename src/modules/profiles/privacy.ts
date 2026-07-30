@@ -33,7 +33,11 @@ export interface PublicProfileProjection {
   displayName: string;
   avatarUrl?: string;
   bio: string;
-  visibility: "public" | "unlisted";
+  /**
+   * Private projections are returned only when the database RPC has verified
+   * that the current viewer owns the profile.
+   */
+  visibility: "public" | "unlisted" | "private";
   area?: string;
   openToInvites: boolean;
   playStyle?:

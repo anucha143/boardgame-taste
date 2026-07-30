@@ -3,23 +3,24 @@
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   CheckCircle2,
   Eye,
   ShieldCheck,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { GameCover } from "@/components/game-cover";
 import { Avatar } from "@/components/avatar";
 import { AvatarUploader } from "@/components/avatar-uploader";
+import { GameCover } from "@/components/game-cover";
+import { OnboardingGamePicker } from "@/components/onboarding-game-picker";
 import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { trackProductEvent } from "@/lib/product-events.client";
 import { COMMON_TIME_ZONES } from "@/lib/time-zones";
-import { DEMO_GAMES } from "@/modules/demo/data";
+import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 
@@ -36,6 +37,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
   const router = useRouter();
   const store = useDemoStore();
+  const reduceMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<DemoProfile>({
     ...store.profile,
@@ -52,7 +54,10 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   const [finishing, setFinishing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(0);
   const hydratedDraft = useRef(false);
+  const selectedCatalog = useCatalogGames(selectedGames);
 
   useEffect(() => {
     if (store.hydrated && !hydratedDraft.current) {
@@ -84,6 +89,19 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     window.localStorage.setItem("meeplemate-onboarding-step", String(step));
   }, [step]);
 
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+      stepHeadingRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [reduceMotion, step]);
+
   const usernameState = useMemo(() => {
     if (!/^[a-z0-9_-]{3,30}$/.test(draft.username)) return "invalid";
     if (RESERVED_NAMES.has(draft.username)) return "taken";
@@ -110,7 +128,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
         );
       } else {
         store.updateProfile(draft);
-        setStep(1);
+        goToStep(1);
         return;
       }
       window.setTimeout(() => errorRef.current?.focus(), 0);
@@ -124,8 +142,13 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     }
 
     store.updateProfile(draft);
+    goToStep(step + 1);
+  }
+
+  function goToStep(nextStep: number) {
     setError(null);
-    setStep((current) => Math.min(TOTAL_STEPS - 1, current + 1));
+    setResumed(false);
+    setStep(Math.max(0, Math.min(TOTAL_STEPS - 1, nextStep)));
   }
 
   function toggleGame(gameId: number) {
@@ -228,7 +251,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
       )}
 
       <section className="border-line bg-surface shadow-card mt-6 rounded-[2rem] border p-5 sm:p-8">
-        <h1 className="text-3xl font-black tracking-[-0.045em] text-balance sm:text-4xl">
+        <h1
+          ref={stepHeadingRef}
+          tabIndex={-1}
+          className="focus-visible:outline-brand rounded-lg text-3xl font-black tracking-[-0.045em] text-balance outline-none focus-visible:outline-3 sm:text-4xl"
+        >
           {titles[step]}
         </h1>
         <p className="text-muted mt-2 max-w-2xl leading-7 text-pretty">
@@ -246,390 +273,389 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
           </div>
         )}
 
-        {step === 0 && (
-          <div className="mt-7 grid gap-5">
-            <AvatarUploader
-              locale={locale}
-              displayName={draft.displayName}
-              onAvatarUrlChange={setAvatarUrl}
-            />
-            <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.displayNameLabel}{" "}
-              <span className="text-danger">*</span>
-              <input
-                autoFocus
-                value={draft.displayName}
-                onChange={(event) => update("displayName", event.target.value)}
-                maxLength={80}
-                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
-              />
-            </label>
-            <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.usernameLabel}{" "}
-              <span className="text-danger">*</span>
-              <span className="relative">
-                <span className="text-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">
-                  @
-                </span>
-                <input
-                  value={draft.username}
-                  onChange={(event) =>
-                    update(
-                      "username",
-                      event.target.value
-                        .toLocaleLowerCase()
-                        .replace(/[^a-z0-9_-]/g, ""),
-                    )
-                  }
-                  maxLength={30}
-                  aria-describedby="username-state"
-                  className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border pr-3 pl-8 outline-none focus:ring-3"
-                />
-              </span>
-              <span
-                id="username-state"
-                className={cn(
-                  "font-normal",
-                  usernameState === "available" ? "text-brand" : "text-muted",
-                )}
-              >
-                {usernameState === "available"
-                  ? m.onboarding.usernameAvailable
-                  : usernameState === "taken"
-                    ? m.onboarding.usernameTaken
-                    : m.onboarding.usernameHint}
-              </span>
-            </label>
-            <label className="grid gap-2 text-sm font-bold">
-              {m.onboarding.bioLabel}{" "}
-              <span className="text-muted font-normal">
-                ({m.common.labels.optional})
-              </span>
-              <textarea
-                value={draft.bio}
-                onChange={(event) => update("bio", event.target.value)}
-                rows={4}
-                maxLength={300}
-                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
-              />
-            </label>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-bold">
-                {m.onboarding.areaLabel}
-                <input
-                  value={draft.area}
-                  onChange={(event) => update("area", event.target.value)}
-                  maxLength={80}
-                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                />
-                <span className="text-muted leading-5 font-normal">
-                  {m.onboarding.areaHint}
-                </span>
-              </label>
-              <label className="grid gap-2 text-sm font-bold">
-                {m.onboarding.timeZoneLabel}
-                <input
-                  list="onboarding-time-zones"
-                  value={draft.timeZone}
-                  onChange={(event) => update("timeZone", event.target.value)}
-                  required
-                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                />
-                <datalist id="onboarding-time-zones">
-                  {COMMON_TIME_ZONES.map((zone) => (
-                    <option key={zone} value={zone} />
-                  ))}
-                </datalist>
-                <span className="text-muted leading-5 font-normal">
-                  {m.onboarding.timeZoneHint}
-                </span>
-              </label>
-            </div>
-          </div>
-        )}
-
-        {step === 1 && (
-          <div className="mt-7 grid gap-7">
-            <fieldset>
-              <legend className="font-black">
-                {m.onboarding.experienceLabel}
-              </legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                {(
-                  [
-                    ["unspecified", m.onboarding.experienceUnspecified],
-                    ["beginner", m.onboarding.experienceBeginner],
-                    ["intermediate", m.onboarding.experienceIntermediate],
-                    ["experienced", m.onboarding.experienceExperienced],
-                  ] as const
-                ).map(([value, label]) => (
-                  <label
-                    key={value}
-                    className={cn(
-                      "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
-                      draft.experience === value
-                        ? "border-brand bg-brand-soft text-brand-ink"
-                        : "border-line bg-canvas",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="experience"
-                      checked={draft.experience === value}
-                      onChange={() => update("experience", value)}
-                      className="accent-brand size-4"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="font-black">
-                {m.onboarding.playStyleLabel}
-              </legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                {(
-                  [
-                    ["unspecified", m.onboarding.playStyleUnspecified],
-                    ["casual", m.onboarding.playStyleCasual],
-                    ["competitive", m.onboarding.playStyleCompetitive],
-                    ["cooperative", m.onboarding.playStyleCooperative],
-                    ["mixed", m.onboarding.playStyleMixed],
-                  ] as const
-                ).map(([value, label]) => (
-                  <label
-                    key={value}
-                    className={cn(
-                      "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
-                      draft.playStyle === value
-                        ? "border-brand bg-brand-soft text-brand-ink"
-                        : "border-line bg-canvas",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="play-style"
-                      checked={draft.playStyle === value}
-                      onChange={() => update("playStyle", value)}
-                      className="accent-brand size-4"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-bold">
-                {m.onboarding.playerCountLabel}
-                <select
-                  value={`${draft.preferredPlayers[0]}-${draft.preferredPlayers[1]}`}
-                  onChange={(event) => {
-                    const [min, max] = event.target.value
-                      .split("-")
-                      .map(Number);
-                    update("preferredPlayers", [min!, max!]);
-                  }}
-                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                >
-                  <option value="1-2">1–2</option>
-                  <option value="2-4">2–4</option>
-                  <option value="3-6">3–6</option>
-                  <option value="5-8">5–8</option>
-                </select>
-              </label>
-              <label className="grid gap-2 text-sm font-bold">
-                {m.onboarding.durationLabel}
-                <select
-                  value={`${draft.preferredDuration[0]}-${draft.preferredDuration[1]}`}
-                  onChange={(event) => {
-                    const [min, max] = event.target.value
-                      .split("-")
-                      .map(Number);
-                    update("preferredDuration", [min!, max!]);
-                  }}
-                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                >
-                  <option value="15-30">15–30 min</option>
-                  <option value="30-60">30–60 min</option>
-                  <option value="60-120">60–120 min</option>
-                  <option value="120-240">120+ min</option>
-                </select>
-              </label>
-            </div>
-            <fieldset>
-              <legend className="font-black">
-                {m.onboarding.complexityLabel}
-              </legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {(
-                  [
-                    [[1, 2], m.onboarding.complexityLight],
-                    [[1.5, 3], m.onboarding.complexityMedium],
-                    [[2.5, 5], m.onboarding.complexityHeavy],
-                  ] as const
-                ).map(([range, label]) => {
-                  const checked =
-                    draft.preferredComplexity[0] === range[0] &&
-                    draft.preferredComplexity[1] === range[1];
-                  return (
-                    <label
-                      key={label}
-                      className={cn(
-                        "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
-                        checked
-                          ? "border-brand bg-brand-soft text-brand-ink"
-                          : "border-line bg-canvas",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="preferred-complexity"
-                        checked={checked}
-                        onChange={() =>
-                          update("preferredComplexity", [range[0], range[1]])
-                        }
-                        className="accent-brand size-4"
-                      />
-                      {label}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <TaxonomyPreferencePicker
-              locale={locale}
-              mechanics={draft.favoriteMechanics}
-              categories={draft.favoriteCategories}
-              onMechanicsChange={(values) =>
-                update("favoriteMechanics", values)
-              }
-              onCategoriesChange={(values) =>
-                update("favoriteCategories", values)
-              }
-            />
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="mt-7">
-            <p className="text-muted text-sm font-bold" aria-live="polite">
-              {m.onboarding.selectedGames.replace(
-                "{count}",
-                String(selectedGames.length),
-              )}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {DEMO_GAMES.map((game) => {
-                const selected = selectedGames.includes(game.bggId);
-                return (
-                  <button
-                    key={game.bggId}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => toggleGame(game.bggId)}
-                    className={cn(
-                      "focus-visible:outline-brand relative rounded-2xl border p-2 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 motion-reduce:transform-none",
-                      selected
-                        ? "border-brand bg-brand-soft"
-                        : "border-line bg-canvas",
-                    )}
-                  >
-                    <GameCover game={game} />
-                    <span className="mt-2 block truncate px-1 font-black">
-                      {game.title}
-                    </span>
-                    {selected && (
-                      <span className="bg-brand absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white shadow-md">
-                        <Check aria-hidden="true" className="size-4" />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_17rem]">
-            <div className="border-line bg-canvas rounded-3xl border p-5">
-              <div className="flex items-center gap-3">
-                <Avatar
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, x: -12 }}
+            transition={{ duration: reduceMotion ? 0 : 0.28, ease: "easeOut" }}
+          >
+            {step === 0 && (
+              <div className="mt-7 grid gap-5">
+                <AvatarUploader
+                  locale={locale}
                   displayName={draft.displayName}
-                  url={avatarUrl}
-                  className="size-14 text-lg"
+                  onAvatarUrlChange={setAvatarUrl}
                 />
-                <div>
-                  <h2 className="text-xl font-black">{draft.displayName}</h2>
-                  <p className="text-muted text-sm font-semibold">
-                    @{draft.username}
-                  </p>
+                <label className="grid gap-2 text-sm font-bold">
+                  {m.onboarding.displayNameLabel}{" "}
+                  <span className="text-danger">*</span>
+                  <input
+                    autoFocus
+                    value={draft.displayName}
+                    onChange={(event) =>
+                      update("displayName", event.target.value)
+                    }
+                    maxLength={80}
+                    className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
+                  />
+                </label>
+                <label className="grid gap-2 text-sm font-bold">
+                  {m.onboarding.usernameLabel}{" "}
+                  <span className="text-danger">*</span>
+                  <span className="relative">
+                    <span className="text-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">
+                      @
+                    </span>
+                    <input
+                      value={draft.username}
+                      onChange={(event) =>
+                        update(
+                          "username",
+                          event.target.value
+                            .toLocaleLowerCase()
+                            .replace(/[^a-z0-9_-]/g, ""),
+                        )
+                      }
+                      maxLength={30}
+                      aria-describedby="username-state"
+                      className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 w-full rounded-xl border pr-3 pl-8 outline-none focus:ring-3"
+                    />
+                  </span>
+                  <span
+                    id="username-state"
+                    className={cn(
+                      "font-normal",
+                      usernameState === "available"
+                        ? "text-brand"
+                        : "text-muted",
+                    )}
+                  >
+                    {usernameState === "available"
+                      ? m.onboarding.usernameAvailable
+                      : usernameState === "taken"
+                        ? m.onboarding.usernameTaken
+                        : m.onboarding.usernameHint}
+                  </span>
+                </label>
+                <label className="grid gap-2 text-sm font-bold">
+                  {m.onboarding.bioLabel}{" "}
+                  <span className="text-muted font-normal">
+                    ({m.common.labels.optional})
+                  </span>
+                  <textarea
+                    value={draft.bio}
+                    onChange={(event) => update("bio", event.target.value)}
+                    rows={4}
+                    maxLength={300}
+                    className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
+                  />
+                </label>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <label className="grid gap-2 text-sm font-bold">
+                    {m.onboarding.areaLabel}
+                    <input
+                      value={draft.area}
+                      onChange={(event) => update("area", event.target.value)}
+                      maxLength={80}
+                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                    />
+                    <span className="text-muted leading-5 font-normal">
+                      {m.onboarding.areaHint}
+                    </span>
+                  </label>
+                  <label className="grid gap-2 text-sm font-bold">
+                    {m.onboarding.timeZoneLabel}
+                    <input
+                      list="onboarding-time-zones"
+                      value={draft.timeZone}
+                      onChange={(event) =>
+                        update("timeZone", event.target.value)
+                      }
+                      required
+                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                    />
+                    <datalist id="onboarding-time-zones">
+                      {COMMON_TIME_ZONES.map((zone) => (
+                        <option key={zone} value={zone} />
+                      ))}
+                    </datalist>
+                    <span className="text-muted leading-5 font-normal">
+                      {m.onboarding.timeZoneHint}
+                    </span>
+                  </label>
                 </div>
               </div>
-              <p className="text-muted mt-4 leading-7 text-pretty">
-                {draft.bio}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {selectedGames.slice(0, 4).map((id) => {
-                  const game = DEMO_GAMES.find((item) => item.bggId === id);
-                  return game ? (
-                    <span
-                      key={id}
-                      className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
+            )}
+
+            {step === 1 && (
+              <div className="mt-7 grid gap-7">
+                <fieldset>
+                  <legend className="font-black">
+                    {m.onboarding.experienceLabel}
+                  </legend>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    {(
+                      [
+                        ["unspecified", m.onboarding.experienceUnspecified],
+                        ["beginner", m.onboarding.experienceBeginner],
+                        ["intermediate", m.onboarding.experienceIntermediate],
+                        ["experienced", m.onboarding.experienceExperienced],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <label
+                        key={value}
+                        className={cn(
+                          "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                          draft.experience === value
+                            ? "border-brand bg-brand-soft text-brand-ink"
+                            : "border-line bg-canvas",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="experience"
+                          checked={draft.experience === value}
+                          onChange={() => update("experience", value)}
+                          className="accent-brand size-4"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend className="font-black">
+                    {m.onboarding.playStyleLabel}
+                  </legend>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                    {(
+                      [
+                        ["unspecified", m.onboarding.playStyleUnspecified],
+                        ["casual", m.onboarding.playStyleCasual],
+                        ["competitive", m.onboarding.playStyleCompetitive],
+                        ["cooperative", m.onboarding.playStyleCooperative],
+                        ["mixed", m.onboarding.playStyleMixed],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <label
+                        key={value}
+                        className={cn(
+                          "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                          draft.playStyle === value
+                            ? "border-brand bg-brand-soft text-brand-ink"
+                            : "border-line bg-canvas",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="play-style"
+                          checked={draft.playStyle === value}
+                          onChange={() => update("playStyle", value)}
+                          className="accent-brand size-4"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <label className="grid gap-2 text-sm font-bold">
+                    {m.onboarding.playerCountLabel}
+                    <select
+                      value={`${draft.preferredPlayers[0]}-${draft.preferredPlayers[1]}`}
+                      onChange={(event) => {
+                        const [min, max] = event.target.value
+                          .split("-")
+                          .map(Number);
+                        update("preferredPlayers", [min!, max!]);
+                      }}
+                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
                     >
-                      {game.title}
+                      <option value="1-2">1–2</option>
+                      <option value="2-4">2–4</option>
+                      <option value="3-6">3–6</option>
+                      <option value="5-8">5–8</option>
+                    </select>
+                  </label>
+                  <label className="grid gap-2 text-sm font-bold">
+                    {m.onboarding.durationLabel}
+                    <select
+                      value={`${draft.preferredDuration[0]}-${draft.preferredDuration[1]}`}
+                      onChange={(event) => {
+                        const [min, max] = event.target.value
+                          .split("-")
+                          .map(Number);
+                        update("preferredDuration", [min!, max!]);
+                      }}
+                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                    >
+                      <option value="15-30">15–30 min</option>
+                      <option value="30-60">30–60 min</option>
+                      <option value="60-120">60–120 min</option>
+                      <option value="120-240">120+ min</option>
+                    </select>
+                  </label>
+                </div>
+                <fieldset>
+                  <legend className="font-black">
+                    {m.onboarding.complexityLabel}
+                  </legend>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {(
+                      [
+                        [[1, 2], m.onboarding.complexityLight],
+                        [[1.5, 3], m.onboarding.complexityMedium],
+                        [[2.5, 5], m.onboarding.complexityHeavy],
+                      ] as const
+                    ).map(([range, label]) => {
+                      const checked =
+                        draft.preferredComplexity[0] === range[0] &&
+                        draft.preferredComplexity[1] === range[1];
+                      return (
+                        <label
+                          key={label}
+                          className={cn(
+                            "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
+                            checked
+                              ? "border-brand bg-brand-soft text-brand-ink"
+                              : "border-line bg-canvas",
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="preferred-complexity"
+                            checked={checked}
+                            onChange={() =>
+                              update("preferredComplexity", [
+                                range[0],
+                                range[1],
+                              ])
+                            }
+                            className="accent-brand size-4"
+                          />
+                          {label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+                <TaxonomyPreferencePicker
+                  locale={locale}
+                  mechanics={draft.favoriteMechanics}
+                  categories={draft.favoriteCategories}
+                  onMechanicsChange={(values) =>
+                    update("favoriteMechanics", values)
+                  }
+                  onCategoriesChange={(values) =>
+                    update("favoriteCategories", values)
+                  }
+                />
+              </div>
+            )}
+
+            {step === 2 && (
+              <OnboardingGamePicker
+                locale={locale}
+                profile={draft}
+                selectedGames={selectedGames}
+                onToggle={toggleGame}
+              />
+            )}
+
+            {step === 3 && (
+              <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_17rem]">
+                <div className="border-line bg-canvas rounded-3xl border p-5">
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      displayName={draft.displayName}
+                      url={avatarUrl}
+                      className="size-14 text-lg"
+                    />
+                    <div>
+                      <h2 className="text-xl font-black">
+                        {draft.displayName}
+                      </h2>
+                      <p className="text-muted text-sm font-semibold">
+                        @{draft.username}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-muted mt-4 leading-7 text-pretty">
+                    {draft.bio}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {selectedGames.slice(0, 4).map((id) => {
+                      const game = selectedCatalog.get(id);
+                      return game ? (
+                        <div
+                          key={id}
+                          className="border-line bg-surface flex items-center gap-2 rounded-xl border p-1.5 pr-3"
+                        >
+                          <GameCover game={game} className="w-9 rounded-lg" />
+                          <span className="max-w-32 truncate text-xs font-bold">
+                            {game.title}
+                          </span>
+                        </div>
+                      ) : null;
+                    })}
+                  </div>
+                </div>
+                <div className="grid content-start gap-3">
+                  <label className="border-line bg-surface flex cursor-pointer items-start gap-3 rounded-2xl border p-4">
+                    <input
+                      type="checkbox"
+                      checked={draft.openToInvites}
+                      onChange={(event) =>
+                        update("openToInvites", event.target.checked)
+                      }
+                      className="accent-brand mt-1 size-4"
+                    />
+                    <span className="font-bold">
+                      {m.onboarding.openToInvites}
                     </span>
-                  ) : null;
-                })}
+                  </label>
+                  <label className="grid gap-2 text-sm font-bold">
+                    {m.settings.profileVisibility}
+                    <select
+                      value={draft.visibility}
+                      onChange={(event) =>
+                        update(
+                          "visibility",
+                          event.target.value as DemoProfile["visibility"],
+                        )
+                      }
+                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
+                    >
+                      <option value="private">
+                        {m.common.visibility.private}
+                      </option>
+                      <option value="unlisted">
+                        {m.common.visibility.unlisted}
+                      </option>
+                      <option value="public">
+                        {m.common.visibility.public}
+                      </option>
+                    </select>
+                  </label>
+                  <div className="bg-brand-soft text-brand-ink flex items-start gap-2 rounded-2xl p-3 text-sm leading-6">
+                    <ShieldCheck
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0"
+                    />
+                    {m.landing.privacyDescription}
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="grid content-start gap-3">
-              <label className="border-line bg-surface flex cursor-pointer items-start gap-3 rounded-2xl border p-4">
-                <input
-                  type="checkbox"
-                  checked={draft.openToInvites}
-                  onChange={(event) =>
-                    update("openToInvites", event.target.checked)
-                  }
-                  className="accent-brand mt-1 size-4"
-                />
-                <span className="font-bold">{m.onboarding.openToInvites}</span>
-              </label>
-              <label className="grid gap-2 text-sm font-bold">
-                {m.settings.profileVisibility}
-                <select
-                  value={draft.visibility}
-                  onChange={(event) =>
-                    update(
-                      "visibility",
-                      event.target.value as DemoProfile["visibility"],
-                    )
-                  }
-                  className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                >
-                  <option value="private">{m.common.visibility.private}</option>
-                  <option value="unlisted">
-                    {m.common.visibility.unlisted}
-                  </option>
-                  <option value="public">{m.common.visibility.public}</option>
-                </select>
-              </label>
-              <div className="bg-brand-soft text-brand-ink flex items-start gap-2 rounded-2xl p-3 text-sm leading-6">
-                <ShieldCheck
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0"
-                />
-                {m.landing.privacyDescription}
-              </div>
-            </div>
-          </div>
-        )}
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         <div className="border-line mt-8 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
-            onClick={() => setStep((current) => Math.max(0, current - 1))}
+            onClick={() => goToStep(step - 1)}
             disabled={step === 0}
             className="text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-bold focus-visible:outline-3 disabled:invisible"
           >
@@ -640,10 +666,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
             {(step === 1 || step === 2) && (
               <button
                 type="button"
-                onClick={() => {
-                  setError(null);
-                  setStep((current) => current + 1);
-                }}
+                onClick={() => goToStep(step + 1)}
                 className="text-muted hover:bg-surface-strong hover:text-ink focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-bold focus-visible:outline-3"
               >
                 {m.common.actions.skip}

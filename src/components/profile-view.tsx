@@ -4,6 +4,7 @@ import {
   Gamepad2,
   HeartHandshake,
   MapPin,
+  Settings2,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -50,7 +51,9 @@ export function ProfileView({
           className="border-brand/20 bg-brand-soft text-brand-ink border-b px-4 py-3 text-center text-sm font-bold"
           role="status"
         >
-          {m.profile.previewBanner}
+          {profile.visibility === "private"
+            ? m.profile.privateOwnerPreviewBanner
+            : m.profile.previewBanner}
         </div>
       )}
 
@@ -110,11 +113,21 @@ export function ProfileView({
                 </div>
               </div>
               <div className="sm:pt-16">
-                <ShareProfile
-                  locale={locale}
-                  url={canonicalUrl}
-                  title={`${profile.displayName} · BoardgameTaste`}
-                />
+                {profile.visibility === "private" ? (
+                  <Link
+                    href={localizedPath(locale, "/settings?section=privacy")}
+                    className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
+                  >
+                    <Settings2 aria-hidden="true" className="size-4" />
+                    {m.settings.privacy}
+                  </Link>
+                ) : (
+                  <ShareProfile
+                    locale={locale}
+                    url={canonicalUrl}
+                    title={`${profile.displayName} · BoardgameTaste`}
+                  />
+                )}
               </div>
             </div>
 
@@ -338,7 +351,12 @@ export function ProfileView({
             </section>
 
             <BggAttribution locale={locale} compact />
-            <ProfileSafetyActions locale={locale} username={profile.username} />
+            {profile.visibility !== "private" && (
+              <ProfileSafetyActions
+                locale={locale}
+                username={profile.username}
+              />
+            )}
           </aside>
         </div>
       </div>

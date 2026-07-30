@@ -13,10 +13,14 @@ export function SectionHeading({
   linkLabel?: string;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
-      <div>
-        <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl">{title}</h2>
-        {description && <p className="mt-1 text-sm leading-6 text-muted">{description}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
+        )}
       </div>
       {href && linkLabel && (
         <Link

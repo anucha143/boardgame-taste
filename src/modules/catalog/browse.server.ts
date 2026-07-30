@@ -42,12 +42,13 @@ export interface IndexedCatalogResult {
 }
 
 /**
- * Returns the server-side BGG index accumulated by hot-list refreshes and
- * title searches. The service-role client never crosses this boundary.
+ * Returns the server-side BGG discovery index accumulated by curated
+ * hydration, hot-list refreshes, and title searches. The service-role client
+ * never crosses this boundary.
  */
 export async function listIndexedGames(
   admin: SupabaseClient<Database>,
-  limit = 250,
+  limit = 500,
 ): Promise<IndexedCatalogResult> {
   const result = await admin
     .from("games")

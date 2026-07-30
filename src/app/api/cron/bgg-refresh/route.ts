@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin.server";
+import { listIndexedGames } from "@/modules/catalog/browse.server";
+import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
@@ -16,7 +18,8 @@ function secretsMatch(provided: string, expected: string) {
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  const provided =
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (!secret || !secretsMatch(provided, secret)) {
     return NextResponse.json(
       { error: { code: "CRON_UNAUTHORIZED" } },
@@ -102,7 +105,8 @@ export async function GET(request: NextRequest) {
     try {
       if (job.job_type === "game_detail") {
         const bggId = Number(job.external_key);
-        if (!Number.isInteger(bggId) || bggId < 1) throw new Error("invalid game job");
+        if (!Number.isInteger(bggId) || bggId < 1)
+          throw new Error("invalid game job");
         await service.getGame({ bggId });
       } else if (job.job_type === "hot") {
         await service.hot({
@@ -155,34 +159,56 @@ export async function GET(request: NextRequest) {
   }
 
   const now = new Date();
-  const [rateLimitCleanup, recommendationCleanup, jobCleanup] = await Promise.all([
-    admin.from("api_rate_limits").delete().lt("expires_at", now.toISOString()),
-    admin
-      .from("recommendation_runs")
-      .delete()
-      .lt("created_at", new Date(now.getTime() - 90 * 86_400_000).toISOString()),
-    admin
-      .from("bgg_sync_jobs")
-      .delete()
-      .in("status", ["succeeded", "failed"])
-      .lt("updated_at", new Date(now.getTime() - 30 * 86_400_000).toISOString()),
-  ]);
+  const [rateLimitCleanup, recommendationCleanup, jobCleanup] =
+    await Promise.all([
+      admin
+        .from("api_rate_limits")
+        .delete()
+        .lt("expires_at", now.toISOString()),
+      admin
+        .from("recommendation_runs")
+        .delete()
+        .lt(
+          "created_at",
+          new Date(now.getTime() - 90 * 86_400_000).toISOString(),
+        ),
+      admin
+        .from("bgg_sync_jobs")
+        .delete()
+        .in("status", ["succeeded", "failed"])
+        .lt(
+          "updated_at",
+          new Date(now.getTime() - 30 * 86_400_000).toISOString(),
+        ),
+    ]);
   const cleanupError =
     rateLimitCleanup.error ?? recommendationCleanup.error ?? jobCleanup.error;
   if (cleanupError) {
-    logger.error("cron.maintenance_cleanup_failed", { code: cleanupError.code });
+    logger.error("cron.maintenance_cleanup_failed", {
+      code: cleanupError.code,
+    });
     return NextResponse.json(
-      { error: { code: "CRON_MAINTENANCE_FAILED" }, jobs: { succeeded, failed } },
+      {
+        error: { code: "CRON_MAINTENANCE_FAILED" },
+        jobs: { succeeded, failed },
+      },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
 
   const result = await service.hot({ type: "boardgame" });
+  const indexed = await listIndexedGames(admin);
+  const discovery = await hydrateDiscoveryCatalog(
+    service,
+    new Set(indexed.games.map((game) => game.bggId)),
+    3,
+  );
   return NextResponse.json(
     {
       ok: true,
       refreshed: result.data.games.length,
       cache: result.cache,
+      discovery,
       jobs: { succeeded, failed },
       accountDeletions: {
         purged: accountsPurged,

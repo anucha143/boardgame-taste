@@ -52,6 +52,8 @@ export function DiscoverClient({
   const [sort, setSort] = useState<SortValue>("relevance");
   const [indexedGames, setIndexedGames] = useState<CatalogGamePreview[]>([]);
   const [indexState, setIndexState] = useState<LoadState>("loading");
+  const [indexExpanding, setIndexExpanding] = useState(false);
+  const [expansionRefreshes, setExpansionRefreshes] = useState(0);
   const [remoteGames, setRemoteGames] = useState<CatalogGamePreview[] | null>(
     null,
   );
@@ -71,13 +73,16 @@ export function DiscoverClient({
       .then(async (response) => {
         if (!response.ok) throw new Error("catalog index failed");
         return (await response.json()) as {
-          data: { games: CatalogGamePreview[] };
+          data: { games: CatalogGamePreview[]; expanding?: boolean };
           fetchedAt: string;
         };
       })
       .then((payload) => {
         setIndexedGames(payload.data.games);
         setFetchedAt(payload.fetchedAt);
+        setIndexExpanding(
+          Boolean(payload.data.expanding) && expansionRefreshes < 3,
+        );
         setIndexState("success");
       })
       .catch((error: unknown) => {
@@ -86,7 +91,16 @@ export function DiscoverClient({
         setIndexState("error");
       });
     return () => controller.abort();
-  }, [retryNonce]);
+  }, [expansionRefreshes, retryNonce]);
+
+  useEffect(() => {
+    if (!indexExpanding) return;
+    const timer = window.setTimeout(() => {
+      setIndexExpanding(false);
+      setExpansionRefreshes((current) => current + 1);
+    }, 7_000);
+    return () => window.clearTimeout(timer);
+  }, [indexExpanding]);
 
   useEffect(() => {
     if (deferredQuery.length < 2) return;

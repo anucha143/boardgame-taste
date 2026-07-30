@@ -45,7 +45,7 @@ export function PlayRow({ locale, play }: { locale: Locale; play: DemoPlay }) {
           )}
         </div>
       </div>
-      <div className="text-muted col-span-2 hidden items-center gap-4 text-sm font-semibold sm:col-span-1 sm:flex">
+      <div className="text-muted col-span-2 hidden min-w-0 flex-wrap items-center justify-end gap-4 text-sm font-semibold sm:col-span-1 sm:flex">
         {play.durationMinutes && (
           <span className="inline-flex items-center gap-1.5">
             <Clock3 aria-hidden="true" className="size-4" />
