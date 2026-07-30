@@ -3463,7 +3463,7 @@
       "label": "selectDiscoveryBatches()",
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-index.server.ts",
-      "source_location": "L34",
+      "source_location": "L38",
       "id": "catalog_discovery_index_server_selectdiscoverybatches",
       "community": 5,
       "norm_label": "selectdiscoverybatches()"
@@ -3472,7 +3472,7 @@
       "label": "hydrateDiscoveryCatalog()",
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-index.server.ts",
-      "source_location": "L59",
+      "source_location": "L63",
       "id": "catalog_discovery_index_server_hydratediscoverycatalog",
       "community": 5,
       "norm_label": "hydratediscoverycatalog()"
@@ -14264,5 +14264,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "c0bc060dc628e360a88eb20505cf3f19d4232d79"
+  "built_at_commit": "b34aa307c1ebd0b9665562fed2a3cd0db23106c7"
 }

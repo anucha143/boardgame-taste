@@ -3,7 +3,11 @@ import { assertServerOnly } from "./server-only-guard";
 
 assertServerOnly("catalog/discovery-index.server");
 
-const DETAIL_BATCH_SIZE = 20;
+// BGG permits up to 20 IDs per thing request, but a full stats response for
+// twenty description-heavy games can exceed our bounded XML safety limit.
+// Twelve matches the proven hot-list enrichment size and keeps background
+// hydration reliable without weakening the response-size guard.
+const DETAIL_BATCH_SIZE = 12;
 
 /**
  * A broad, non-ranked starting shelf spanning gateway, family, party,
