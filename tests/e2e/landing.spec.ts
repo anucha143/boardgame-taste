@@ -53,6 +53,10 @@ test.describe("English-only landing", () => {
       }),
     ).toBeVisible();
     await expect(
+      page.getByRole("button", { name: "Sign in with password" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Email link", exact: true }).click();
+    await expect(
       page.getByRole("button", { name: "Email me a sign-in link" }),
     ).toBeVisible();
     await expect(

@@ -26,6 +26,7 @@ export async function GET(
   const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
   const code = query.get("code");
   const tokenHash = query.get("token_hash");
+  const passwordSession = query.get("password") === "1";
   const safeNext = safeDestination(safeLocale, query.get("next"));
   const errorPage = new URL(
     `/${safeLocale}/auth/${intent}`,
@@ -39,16 +40,28 @@ export async function GET(
     return NextResponse.redirect(errorPage);
   }
 
-  const verification = code
-    ? await routeClient.client.auth.exchangeCodeForSession(code)
-    : tokenHash && query.get("type") === "email"
-      ? await routeClient.client.auth.verifyOtp({
-          token_hash: tokenHash,
-          type: "email",
-        })
-      : { error: new Error("Missing auth verifier.") };
+  let verificationError: unknown = null;
+  if (passwordSession) {
+    const currentUser = await routeClient.client.auth.getUser();
+    verificationError =
+      currentUser.error ??
+      (currentUser.data.user ? null : new Error("Missing auth session."));
+  } else if (code) {
+    verificationError = (
+      await routeClient.client.auth.exchangeCodeForSession(code)
+    ).error;
+  } else if (tokenHash && query.get("type") === "email") {
+    verificationError = (
+      await routeClient.client.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: "email",
+      })
+    ).error;
+  } else {
+    verificationError = new Error("Missing auth verifier.");
+  }
 
-  if (verification.error) {
+  if (verificationError) {
     errorPage.searchParams.set("error", "invalid_or_expired");
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return routeClient.applyTo(NextResponse.redirect(errorPage));

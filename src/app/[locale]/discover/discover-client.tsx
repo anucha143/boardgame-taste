@@ -534,9 +534,16 @@ export function DiscoverClient({
                   {countMessage}
                 </h2>
                 {!isSearching && (
-                  <p className="text-muted mt-1 text-sm">
-                    {m.search.indexedDescription}
-                  </p>
+                  <>
+                    <p className="text-muted mt-1 text-sm">
+                      {m.search.indexedDescription}
+                    </p>
+                    {indexExpanding && (
+                      <p className="text-brand mt-2 text-sm font-semibold" role="status">
+                        {m.search.indexExpanding}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>

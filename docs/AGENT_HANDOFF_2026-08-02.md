@@ -1,0 +1,412 @@
+# BoardgameTaste — New Chat Agent Handoff
+
+> **Prepared:** 2026-08-02 (Asia/Bangkok)  
+> **Purpose:** Give a new Codex chat enough verified context to continue safely without rereading the entire conversation or spending unnecessary credits.  
+> **Owner guide (ภาษาไทย):** เปิดโปรเจกต์นี้ในแชทใหม่ แล้วพิมพ์ข้อความในหัวข้อ **Copy-paste prompt for the new chat** ด้านล่าง Agent จะอ่านไฟล์นี้และตรวจเฉพาะข้อมูลที่จำเป็นก่อนเริ่มงาน
+
+This file is the current handoff source. It supersedes release identity and status statements in older release evidence documents, but it does **not** replace the product requirements, architecture decisions, or Operations Runbook.
+
+## Copy-paste prompt for the new chat
+
+Copy only the block below into the new chat:
+
+```text
+Continue developing BoardgameTaste from docs/AGENT_HANDOFF_2026-08-02.md.
+
+Read that handoff first. Follow AGENTS.md and use the existing Graphify knowledge graph before broad source exploration. Verify the current Git state and any external production state you rely on; do not assume old evidence is still current. Preserve the product invariants, privacy rules, English-only runtime, BGG attribution, and existing legacy storage-key compatibility.
+
+Start with the "Next Agent: exact starting sequence" section. Tell me briefly what you verified, then continue with the highest-priority unfinished item that is safely actionable. Do not expose secrets, invoke production maintenance, create production test data, change external services, push, merge, or deploy unless my current request authorizes it. If implementation is requested, run proportionate tests and update this handoff before finishing.
+```
+
+## One-screen status
+
+- Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
+- Repository branch: `master`.
+- Current verified Git SHA: `3d86f3d991c5c656dd3d5305068867f5ebf7be04`.
+- Source used for the current deployment: local working tree based on `3d86f3d991c5c656dd3d5305068867f5ebf7be04`; changes remain uncommitted and were not pushed.
+- Latest merged work: PR #7, account hydration and BGG catalog cache race fixes.
+- Latest verified production deployment: `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`, READY on Vercel and mapped to both production aliases.
+- Latest post-merge GitHub Actions run: all jobs passed.
+- BGG application: approved; server-side production token configured.
+- Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
+- Main remaining release risks are owner/operations gates, especially custom SMTP, a real production email-link journey, monitoring, restore testing, legal/operator review, and manual Safari/accessibility verification.
+- Do not treat production as fully public-beta-ready until those gates have evidence.
+
+## Product invariants — do not change casually
+
+1. The public brand is `BoardgameTaste`. Use `boardgame-taste` for repository, deployment, package, and filename slugs.
+2. The runtime product is **English only**. `/en` is canonical; `/th` is legacy and redirects to the equivalent `/en` route. Do not add a language selector.
+3. BoardgameTaste is currently an independent, non-commercial community project.
+4. BoardGameGeek data remains attributed to BGG. Never imply affiliation, copy BGG's visual identity, or remove attribution.
+5. `BGG_APPLICATION_TOKEN`, service-role keys, health/cron/rate-limit secrets, and SMTP credentials are server-only. Never put them in `NEXT_PUBLIC_*`, browser bundles, logs, screenshots, commits, or chat.
+6. Recommendations are deterministic and explainable. Do not call them AI and do not train on BGG or private user data.
+7. Privacy is allowlist-based. Private notes, participant names, exact or broad play locations unless explicitly permitted, contact data, moderation records, and unpublished fields must not enter public HTML, metadata, analytics, logs, social cards, or API responses.
+8. Keep existing `meeplemate-*` browser-storage keys and legacy request headers unless a backward-compatible migration is included. Silent renames can destroy drafts or break existing clients.
+9. Applied database migrations are forward-only. Never edit an already-applied migration; add a new migration.
+10. The former blanket “I am at least 18” gate was intentionally removed. The legal stance is a general-audience 13+ service with guardian permission where applicable; do not reintroduce the checkbox without an owner/legal decision.
+11. Animations should be subtle, accessible, and respect `prefers-reduced-motion`. 21st.dev may be used as design inspiration, but verify component licenses and adapt components to the existing design system rather than copying a site wholesale.
+
+## Release identity and rollback
+
+| Item                       | Current verified value                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
+| Production branch          | `master`                                                                                                                 |
+| Current SHA                | `3d86f3d991c5c656dd3d5305068867f5ebf7be04`                                                                               |
+| Deployment source          | Local uncommitted working tree based on the current SHA; no push or merge was performed                                   |
+| PR #7                      | `https://github.com/anucha143/boardgame-taste/pull/7`                                                                    |
+| PR #7 merge purpose        | Fix account hydration, play-save acknowledgement, account-state conflicts, BGG same-game loads, and taxonomy cache races |
+| PR #7 pre-merge CI         | GitHub Actions run `30550067230`, all jobs passed                                                                        |
+| Post-merge CI              | GitHub Actions run `30550766382`, all jobs passed                                                                        |
+| Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
+| Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
+| Latest deployment ID       | `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`                                                                                       |
+| Latest immutable URL       | `boardgame-taste-1gnzw682p-shiniji123s-projects.vercel.app`                                                              |
+| Latest known state         | `READY`, production, region `iad1`                                                                                       |
+| Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
+| Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
+| Supabase project ref       | `zdmoirbonaweohfihgxh`                                                                                                   |
+| Public support email       | `anucha.sae.work@gmail.com`                                                                                              |
+
+### Primary rollback target
+
+- Deployment ID: `dpl_BAXHeR1Le9QfMuxvvLtyndJ5DYXs`
+- Immutable URL: `boardgame-taste-qnm12gsqp-shiniji123s-projects.vercel.app`
+- Git SHA: `3d86f3d991c5c656dd3d5305068867f5ebf7be04`
+- This was the previous production deployment before the current uncommitted auth/social-card release.
+
+An older fallback exists at deployment `dpl_9VaemHmMsAKNbibfZ5qZ5CrSPNPX`, URL `boardgame-taste-ezc98nml1-shiniji123s-projects.vercel.app`, SHA `bfb2c9554bb063ebe5da9622b50b68208ec38d3d`.
+
+Never execute a rollback only because this document lists a target. First verify the incident, the currently mapped alias, database compatibility, and explicit operator authorization.
+
+## Architecture in brief
+
+- Framework: Next.js 16 App Router, React 19, TypeScript 6.
+- Runtime requirement: Node.js 24 or newer.
+- Styling/UI: Tailwind CSS 4, Base UI, Lucide icons, Motion.
+- Data/auth/storage: Supabase Postgres, Auth, RLS, RPCs, and private avatar storage.
+- External catalog: BGG XML API through a server-only adapter and Supabase-backed cache.
+- Image processing: Sharp; avatar output is normalized WebP with metadata removed.
+- Social output: QR code and server-rendered/downloadable 1080 × 1350 PNG profile card.
+- Validation/tests: Zod, Vitest, Playwright, axe, pgTAP, local Supabase journey.
+- Deployment/CI: Vercel and GitHub Actions.
+- Architectural direction: modular monolith. Read `docs/architecture/ADR-001-modular-monolith.md` and `docs/architecture/ADR-002-bgg-adapter-and-cache.md` before changing module boundaries or BGG caching.
+
+Use `graphify query`, `graphify explain`, or `graphify path` before broad source browsing. The graph is in `graphify-out/` and is intended to reduce token use.
+
+## Delivered functionality
+
+### Authentication and account security
+
+- Separate **Sign in** and **Create profile** pages and wording.
+- Existing-account sign-in uses `shouldCreateUser: false`.
+- Account creation is a distinct flow while responses remain enumeration-resistant.
+- Magic-link callback and expired-link recovery show useful, safe messages.
+- The user should request a new link and use only the newest email; older links may be invalidated.
+- Optional TOTP 2FA is available in Account settings.
+- Accounts with a verified factor require AAL2 for sensitive actions at the application and database/RLS/RPC layers.
+- Data export, account deletion/purge, moderation, reporting, blocking, and security headers exist.
+- The 18+ checkbox and database requirement were removed.
+
+### Profile image and social sharing
+
+- Avatar upload supports file selection and drag/drop, immediate preview, client resizing, and WebP conversion.
+- Server-side Sharp processing normalizes dimensions/type and strips metadata.
+- Storage uses a private owner-scoped path; public delivery passes through privacy-aware application behavior.
+- Public profile includes an identity header, image-led game shelf, stats, preferences, and controlled visibility.
+- Sharing supports copy-link, native Web Share, QR code, and a downloadable portrait PNG suitable for Facebook or Instagram.
+- Social-card generation must use only the public-profile allowlist.
+
+### BGG discovery and game details
+
+- BGG production application is approved and its token is configured server-side.
+- Live search, game detail, hot list, retry/backoff, 202 handling, 429 handling, and cache fallback exist.
+- Game information includes real images, categories, mechanics, player counts, playtime, rating, and complexity.
+- Discovery filters use the indexed catalog instead of filtering only the original small popular-game list.
+- Category and mechanic chips can deep-link into discovery filters.
+- BGG encoded description text such as `&amp;mdash;` is normalized to the intended dash.
+- Concurrent same-game hydration is single-flight and taxonomy inserts are idempotent to avoid cache races.
+- Tests and load checks should use fixtures by default to avoid unnecessary BGG traffic.
+
+### Onboarding, dashboard, library, and profile
+
+- Each onboarding Continue transition scrolls the next step to the top.
+- Game choices use real artwork where available and are informed by earlier category/mechanic preferences.
+- Dashboard/profile surfaces favorite and recent games, preferred mechanics/categories, and approximate complexity taste.
+- Account state is optimistic where safe, but add/edit play waits for server acknowledgement.
+- Conflict responses retain authoritative server state rather than overwriting it.
+- Remote account state is synchronously mirrored into the current ref after hydration; saving remains disabled until hydration completes. This prevents a fast user action from overwriting real data with an empty initial snapshot.
+- Public-profile lookup and privacy behavior have local/automated coverage; a real public production profile still needs a controlled manual smoke test.
+
+## Production database state
+
+The following repository migrations are known to be applied to production under Supabase-generated application versions:
+
+| Repository migration                        | Production application version | Purpose                                               |
+| ------------------------------------------- | ------------------------------ | ----------------------------------------------------- |
+| `202607300002_remove_adult_gate.sql`        | `20260730130901`               | Remove the blanket adult gate                         |
+| `202607300003_enforce_optional_mfa_aal.sql` | `20260730130948`               | Enforce sufficient AAL for accounts with optional MFA |
+
+Previously verified production properties:
+
+- Adult confirmation is no longer required.
+- `has_sufficient_aal()` exists.
+- Nineteen restrictive MFA policies were present at verification time.
+- Authenticated execution was allowed and anonymous execution denied for protected operations.
+- Public profile/account deletion functions check AAL where required.
+- No verified MFA factors existed at the time of that audit; this is historical operational state, not an invariant.
+
+Always re-query live state before making a decision that depends on current counts or policies.
+
+## Test and review evidence
+
+| Evidence                    | Result                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local `npm run check`       | Passed: lint, typecheck, 26 Vitest files / 92 tests, production build                                                                                                 |
+| Fixture browser matrix      | 64 passed, 8 expected skips across Chromium, Mobile Chrome, Firefox, and WebKit                                                                                       |
+| Real local Supabase journey | 1 passed in 19.9 seconds; covered magic link, onboarding, avatar, preferences, privacy, library, play logging, public profile, export, moderation, deletion, and cron |
+| PR #7 pre-merge CI          | Run `30550067230`, all jobs passed                                                                                                                                    |
+| Post-merge `master` CI      | Run `30550766382`, all jobs passed                                                                                                                                    |
+| Final code review           | No remaining Critical or Important findings after the hydration-ref fix                                                                                               |
+
+Do not quote these results as evidence for a later commit. Re-run the appropriate checks after any code, schema, dependency, or configuration change.
+
+## Production smoke evidence
+
+### Verified on the current production aliases after `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`
+
+- `/en/auth/sign-in` loaded with title `Sign in · BoardgameTaste`, heading `Sign in to BoardgameTaste`, and a Create profile link.
+- `/en/auth/sign-up` loaded with title `Create profile · BoardgameTaste`, heading `Create your player profile`, no 18+ checkbox, and Terms/Privacy consent.
+- `/en/auth/sign-in?error=invalid_or_expired` displayed: `This sign-in link has expired. Request a new one to continue.`
+- `/en/auth/sign-in` returned HTTP 200 and included the password method plus Google, Facebook, and X entry points on both production aliases.
+- `/api/profiles/shinchan/share-card` returned HTTP 200 with `image/png` on both production aliases; this replaces the prior HTTP 500 failure.
+- `/en/u/shinchan` returned HTTP 200, and `/api/catalog/browse` returned 181 indexed games with the existing fetched timestamp.
+- `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` both mapped to the new deployment. Shallow health returned HTTP 200.
+
+### Strong evidence from the immediately previous production release
+
+The previous release passed the following, but these should be rechecked against the current SHA when closing a release gate:
+
+- Shallow health: HTTP 200.
+- Protected deep health: HTTP 200 with database dependency `ok`.
+- Live BGG hot list: HTTP 200, 50 games, fresh cache, real image present.
+- Unauthorized avatar and cron requests: HTTP 401.
+- Unknown social-card route: HTTP 404.
+- CSP, `nosniff`, referrer policy, frame protection, and HSTS were present.
+- Twelve browser chunks were scanned with zero sensitive token/key patterns found.
+
+The current release still needs a concise positive deep-health, protected-cron, and browser-bundle smoke if the next task is to close production evidence. A previous attempt to combine environment retrieval and all checks into one very large PowerShell command was blocked by tooling policy; split verification into small commands. This was not an application failure.
+
+## Open owner and production gates
+
+These are not ordinary coding checkboxes. An Agent may prepare instructions, tests, or configuration, but must not mark them complete without real evidence.
+
+1. **Custom SMTP:** Supabase's default sender is still in use. Configure and verify a production-grade custom SMTP provider before public beta.
+2. **Real production magic link:** Test mailbox-to-browser account creation and existing-account sign-in using the newest email. Confirm expiry/retry behavior and redirect URLs.
+3. **Monitoring and alerts:** Connect uptime, deep health, 5xx, BGG failures, cron freshness, deletion failures, and moderation queue monitoring. Deliver a warning and a critical test alert to named primary and backup operators.
+4. **Backup/restore drill:** Restore database and avatar lifecycle into an isolated project, measure RTO/RPO, run RLS/privacy/deletion checks, then destroy isolated credentials.
+5. **Legal and operations:** Review Terms, Privacy Notice, retention, subprocessors, guardian/age posture, operator identities, secret ownership, and rotation with an appropriate reviewer.
+6. **Manual accessibility:** Complete real Safari on macOS plus keyboard, screen reader, 200% zoom, 320 px, and reduced-motion journeys from the exact release candidate.
+7. **Latest deployment operations smoke:** Recheck protected deep health and protected cron behavior. Do not trigger maintenance merely to produce evidence; use an explicitly authorized invocation or verify the next scheduled run at `03:00 UTC`.
+8. **Real public profile/social PNG:** No suitable public/unlisted profile existed during the earlier production smoke. Test the current production route only with owner-approved production data.
+
+## Next Agent: exact starting sequence
+
+### 1. Establish repository truth
+
+```powershell
+git status --short --branch
+git pull --ff-only origin master
+git log -5 --oneline --decorate
+```
+
+If the tree is dirty, inspect the changes. They belong to the user unless proven otherwise; do not reset or discard them.
+
+### 2. Query the knowledge graph before reading broadly
+
+```powershell
+graphify query "<the user's new task>"
+```
+
+Use focused alternatives when useful:
+
+```powershell
+graphify explain "authentication"
+graphify path "sign-in-form.tsx" "magic-link"
+```
+
+Use `graphify-out/wiki/index.md` for broad navigation. Read `graphify-out/GRAPH_REPORT.md` only for an architecture-wide review or when a focused query is insufficient.
+
+### 3. Read only the necessary source of truth
+
+- Product scope/acceptance: `docs/PRD.md`
+- Current roadmap: `docs/NEXT_DEVELOPMENT_ROADMAP.md`
+- Implementation phases: `docs/IMPLEMENTATION_PLAN.md`
+- Operations and release gates: `docs/OPERATIONS_RUNBOOK.md`
+- UX expectations: `docs/UX_FLOWS_AND_WIREFRAMES.md`
+- Architecture: `docs/architecture/ADR-001-modular-monolith.md` and `ADR-002-bgg-adapter-and-cache.md`
+
+`docs/RELEASE_EVIDENCE_2026-07-30.md` contains useful historical evidence but its release identity is stale. Use this handoff's SHA/deployment table until a newer evidence file is created and independently verified.
+
+### 4. Install and run the baseline only when needed
+
+For code changes:
+
+```powershell
+npm ci
+npm run check
+npm run test:e2e
+```
+
+On Windows, use `npm.cmd` or `npx.cmd` if PowerShell execution policy blocks the `.ps1` shims.
+
+For database/RLS/RPC/migration changes, also run:
+
+```powershell
+npx supabase start
+npx supabase db reset
+npx supabase db lint --local --level warning
+npx supabase test db
+npx supabase gen types typescript --local > src/types/database.generated.ts
+```
+
+Then run the real local Supabase Playwright journey described in the Operations Runbook. Never point destructive tests at production.
+
+For documentation-only changes, validate links/content and update Graphify; a full browser matrix is normally unnecessary unless the documentation describes newly claimed behavior.
+
+### 5. Keep the graph and handoff current
+
+After source changes:
+
+```powershell
+graphify update .
+```
+
+Update this file when release identity, delivered behavior, tests, production evidence, rollback target, or owner gates materially change. Prefer replacing stale facts over appending a long chronological diary.
+
+## Production verification commands
+
+These commands inspect state; adapt scope/account flags to the authenticated local CLI context.
+
+```powershell
+gh run view 30550766382
+vercel alias ls --scope shiniji123s-projects
+```
+
+Production verification helper:
+
+```powershell
+node scripts/verify-production.mjs
+```
+
+The helper always runs shallow checks. Deep health requires `HEALTHCHECK_SECRET` to be injected from an approved secret manager into the current shell without printing it:
+
+```powershell
+$env:HEALTHCHECK_SECRET = "<retrieve securely; never paste into chat or commit>"
+node scripts/verify-production.mjs
+Remove-Item Env:HEALTHCHECK_SECRET
+```
+
+Do **not** set `RUN_PRODUCTION_MAINTENANCE=1` unless an operator explicitly intends and authorizes a maintenance invocation. A health check is not authorization for a state-changing cron job.
+
+## Environment variable names — values intentionally omitted
+
+Public configuration:
+
+- `NEXT_PUBLIC_SITE_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_SUPPORT_EMAIL`
+
+Server-only secrets/configuration:
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `BGG_APPLICATION_TOKEN`
+- `RATE_LIMIT_SECRET`
+- `CRON_SECRET`
+- `HEALTHCHECK_SECRET`
+
+There may be additional validated application configuration in the codebase. Inspect the environment schema and `.env.example` rather than guessing. Never request secret values in chat if the same task can be completed by asking the owner to set them directly in Vercel/Supabase.
+
+## High-value file map
+
+| Area                    | Start here                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Locale behavior         | `src/i18n/index.ts` and route middleware/proxy configuration                                                                            |
+| Sign in/create account  | `src/app/[locale]/auth/`, `src/app/api/auth/magic-link/route.ts`                                                                        |
+| Auth server helpers     | `src/lib/supabase/auth.server.ts`                                                                                                       |
+| MFA                     | `src/modules/auth/mfa.ts`, `src/components/mfa-settings.tsx`, migration `202607300003_enforce_optional_mfa_aal.sql`                     |
+| Account state           | `src/modules/account/`, account provider/components discovered via Graphify                                                             |
+| Avatar upload           | `src/components/avatar-uploader.tsx`, `src/app/api/me/avatar/route.ts`, private-avatar migration                                        |
+| Public profiles         | `src/modules/profiles/public-profile.server.ts`, `src/components/profile-view.tsx`                                                      |
+| BGG adapter             | `src/modules/catalog/bgg-production-adapter.server.ts`                                                                                  |
+| BGG XML normalization   | `src/modules/catalog/bgg-xml-mapper.ts`                                                                                                 |
+| Catalog cache/index     | `src/modules/catalog/supabase-cache.server.ts`, `src/modules/catalog/discovery-index.server.ts`, `src/modules/catalog/browse.server.ts` |
+| Discovery UI/API        | `src/app/[locale]/discover/`, `src/app/api/catalog/`                                                                                    |
+| Production verification | `scripts/verify-production.mjs`                                                                                                         |
+| Database schema/tests   | `supabase/migrations/`, `supabase/tests/`                                                                                               |
+| E2E                     | `tests/e2e/`                                                                                                                            |
+| CI                      | `.github/workflows/`                                                                                                                    |
+
+Use Graphify to get the exact provider/component path for account hydration rather than searching the entire tree.
+
+## Known pitfalls
+
+- A successful “email sent” screen does not prove the user can authenticate; default Supabase mail, redirect allowlists, expired or older links, and cookie callback behavior all need end-to-end verification.
+- Do not combine sign-in and sign-up again just because both use email links. The user explicitly requested separate mental models and pages.
+- Do not filter only an in-memory “popular 33 games” array. Discovery filters must query the indexed catalog and hydrate missing detail safely.
+- Do not fetch BGG directly from client components. The token and retry/cache logic are server-only.
+- BGG may return 202 while preparing data and may throttle with 429. Preserve bounded retry/backoff and stale-cache behavior.
+- Do not blindly write an initial empty account snapshot before remote hydration completes.
+- Do not assume optimistic play logging succeeded. Preserve server acknowledgement and conflict handling.
+- Do not use production users or invoke maintenance as a convenient test fixture.
+- Do not expose exact profile/account existence through auth responses.
+- Do not claim that Playwright WebKit is the same as a real Safari/macOS accessibility pass.
+- Vercel deployment readiness does not prove aliases point to that deployment; verify alias mapping separately.
+- Supabase migration filenames in the repository and application versions shown by the hosted platform may differ; record both.
+
+## Definition of done for the next implementation
+
+Before handing work back:
+
+1. The requested behavior is implemented without violating the invariants above.
+2. Relevant unit/integration/E2E/database tests are added or updated.
+3. `npm run check` passes for code changes; relevant Playwright and Supabase checks pass in proportion to risk.
+4. Public responses, metadata, images, bundles, and logs contain no private data or server secrets.
+5. Accessibility covers keyboard, focus, labels, errors, reduced motion, responsive layout, and meaningful image alternatives.
+6. BGG calls remain attributed, cached, bounded, server-only, and fixture-backed in tests.
+7. Applied migrations are untouched; schema changes use a new forward migration and regenerated types.
+8. `graphify update .` has been run after source changes.
+9. Git diff is reviewed for unrelated user work and secret leakage.
+10. This handoff is updated if any release identity, production state, test evidence, rollback target, or owner gate changed.
+11. Push/deploy/external configuration is performed only when authorized by the current request, then verified and recorded with exact SHA/deployment evidence.
+
+## Recommended priority when no narrower task is supplied
+
+1. Configure and verify custom SMTP with the owner; then run separate newest-link sign-up and sign-in production journeys.
+2. Complete the current-deployment deep-health/security-header/bundle smoke in small, non-secret-printing steps.
+3. Establish monitoring with primary and backup alert recipients and test both warning and critical delivery.
+4. Run an isolated database/avatar restore drill and document RTO/RPO.
+5. Complete real Safari and assistive-technology verification.
+6. Perform owner-approved public profile/social-PNG production smoke.
+7. Only after P0 evidence is complete, continue lower-priority product polish from `docs/NEXT_DEVELOPMENT_ROADMAP.md`.
+
+## Continuation update — 2026-08-02
+
+- Repository verification was repeated: `master` remains at `3d86f3d`, `git pull --ff-only origin master` was already up to date, and no user code changes were discarded. The dirty Graphify outputs and this handoff are preserved.
+- The requested production deployment was completed from the local working tree: Vercel deployment `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` now map to it. No push or merge was performed. The latest known CI run `30550766382` remains green.
+- The live browse endpoint currently returned 181 indexed BGG records. A `Multi-Use Cards` filter returned 24 from that local index; BGG's larger 1,404 linked-game count is not a count the current indexed filter can claim. The UI now states that the index is growing and title search reaches further. This is an intentional bounded-index tradeoff, not a language/runtime limitation.
+- Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. Existing magic-link flows remain available as the Email link method.
+- Added Google, Facebook, and X entry points. Supabase's provider name for X is `twitter`; provider credentials and redirect allowlists remain an owner/external-configuration gate. Immediate password signup login requires Supabase to return a session; when email confirmation is enabled, the app safely uses the confirmation callback instead.
+- Fixed the profile social-card failure path by normalizing private WebP avatars to PNG, materializing the ImageResponse before returning it, and retrying with initials/text when an image cannot be rendered. After deployment, `/api/profiles/shinchan/share-card` returns HTTP 200 with `image/png` on both production aliases; the public profile also returns HTTP 200.
+- Added `docs/AUTH_PROVIDER_SETUP.md` with provider settings and callback requirements; it contains no credentials. Added regression tests for password/OAuth routes, callback sessions, WebP card rendering, and updated the browser auth expectations.
+- Fresh evidence after the changes: `npm.cmd run check` passed (lint, typecheck, 26 Vitest files / 92 tests, production build); the final bounded card-output guard also passed its targeted route test and typecheck; landing/accessibility smoke passed 16/16 across Chromium, Mobile Chrome, Firefox, and WebKit; `graphify update .` rebuilt the graph to 599 nodes / 1,047 edges with refreshed community labels.
+- Post-deployment verification did not retrieve protected secrets, invoke maintenance, create production test data, or change Supabase/provider configuration. Deep health therefore remains an owner/operator evidence gate.
+
+## Owner-facing note (ภาษาไทย)
+
+- ไฟล์นี้ไม่เก็บ token, password หรือ secret ใด ๆ ครับ
+- เวลาเริ่มแชทใหม่ ให้ส่ง prompt ด้านบนเพียงชุดเดียว ไม่จำเป็นต้องคัดลอกประวัติแชททั้งหมด
+- ถ้าแชทใหม่กำลังจะแก้โค้ด ให้ Agent ตรวจ Git และใช้ Graphify ก่อน จะช่วยลดการเปิดไฟล์จำนวนมากและประหยัด Credit
+- งานที่เกี่ยวกับ SMTP, monitoring, backup, legal review และผู้ดูแลสำรอง ต้องมีการตั้งค่าหรือหลักฐานจริงจากคุณ จึงจะถือว่าเสร็จ
+- หาก Agent ทำ release ใหม่ ให้แก้ SHA, deployment ID, rollback target, ผลทดสอบ และงานค้างในไฟล์นี้ทันที เพื่อให้แชทถัดไปไม่ใช้ข้อมูลเก่า

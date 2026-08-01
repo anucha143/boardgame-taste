@@ -164,6 +164,7 @@ async function signInExistingUser(context: BrowserContext, email: string) {
   const page = await context.newPage();
   await page.goto(`${APP_ORIGIN}/en/auth/sign-in`);
   await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Email link", exact: true }).click();
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(
     page.getByRole("heading", { name: "Check your email" }),
@@ -242,6 +243,9 @@ test.describe("real Supabase member journey", () => {
       const signUpEmail = page.getByLabel("Email address");
       await signUpEmail.fill(ownerEmail);
       await page.getByLabel(/I agree to and acknowledge/).check();
+      await page
+        .getByRole("button", { name: "Email link", exact: true })
+        .click();
       await expect(signUpEmail).toHaveValue(ownerEmail);
       await page
         .getByRole("button", { name: "Create profile with email" })

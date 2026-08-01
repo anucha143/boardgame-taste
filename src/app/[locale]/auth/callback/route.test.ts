@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
   verifyOtp: vi.fn(),
+  getUser: vi.fn(),
   getSession: vi.fn(),
   maybeSingle: vi.fn(),
   assurance: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock("@/lib/supabase/server", () => ({
       auth: {
         exchangeCodeForSession: mocks.exchangeCodeForSession,
         verifyOtp: mocks.verifyOtp,
+        getUser: mocks.getUser,
         getSession: mocks.getSession,
         mfa: {
           getAuthenticatorAssuranceLevel: mocks.assurance,
@@ -50,6 +52,10 @@ describe("GET /[locale]/auth/callback", () => {
     vi.clearAllMocks();
     mocks.exchangeCodeForSession.mockResolvedValue({ error: null });
     mocks.verifyOtp.mockResolvedValue({ error: null });
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
     mocks.getSession.mockResolvedValue({
       data: { session: { access_token: "fresh-access-jwt" } },
       error: null,
@@ -88,6 +94,19 @@ describe("GET /[locale]/auth/callback", () => {
     });
     expect(response.headers.get("location")).toBe(
       "https://boardgame-taste.vercel.app/en/onboarding",
+    );
+  });
+
+  it("accepts a password-created session and routes through the same MFA check", async () => {
+    const response = await GET(
+      request("password=1&next=%2Fen%2Fsettings"),
+      context(),
+    );
+
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+    expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(response.headers.get("location")).toBe(
+      "https://boardgame-taste.vercel.app/en/settings",
     );
   });
 

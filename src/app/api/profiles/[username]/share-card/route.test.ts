@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { NextRequest } from "next/server";
+import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -152,5 +153,33 @@ describe("GET /api/profiles/[username]/share-card", () => {
       props: { images: { avatar?: string } };
     };
     expect(element.props.images.avatar).toBe("data:image/jpeg;base64,AQID");
+  });
+
+  it("normalizes private WebP avatars for the card renderer", async () => {
+    const webp = await sharp({
+      create: {
+        width: 2,
+        height: 2,
+        channels: 4,
+        background: { r: 17, g: 111, b: 92, alpha: 1 },
+      },
+    })
+      .webp()
+      .toBuffer();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(webp, {
+          headers: { "content-type": "image/webp" },
+        }),
+      ),
+    );
+
+    await GET(request(), context());
+
+    const element = mocks.imageResponse.mock.calls[0]?.[0] as {
+      props: { images: { avatar?: string } };
+    };
+    expect(element.props.images.avatar).toMatch(/^data:image\/png;base64,/);
   });
 });

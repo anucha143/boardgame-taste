@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { NextRequest, NextResponse } from "next/server";
 import { createElement } from "react";
+import sharp from "sharp";
 
 import {
   ProfileShareCard,
@@ -46,6 +47,38 @@ function isAllowedImageUrl(value: string) {
   }
 }
 
+async function renderCard(
+  profile: Awaited<ReturnType<typeof loadPublicProfile>>,
+  images: ShareCardImages,
+  canonicalProfile: string,
+  filename: string,
+) {
+  if (!profile) throw new Error("PROFILE_NOT_FOUND");
+  const response = new ImageResponse(
+    createElement(ProfileShareCard, {
+      profile,
+      images,
+      canonicalProfile,
+    }),
+    {
+      width: 1080,
+      height: 1350,
+    },
+  );
+  // Materialize the renderer response here so unsupported or malformed image
+  // data can be retried with a text-only card instead of surfacing as a Vercel
+  // HTML 500 after this handler has already returned.
+  const body = await response.arrayBuffer();
+  return new NextResponse(body, {
+    headers: {
+      "cache-control": "private, no-store, max-age=0",
+      "content-disposition": `attachment; filename="${filename}"`,
+      "content-type": response.headers.get("content-type") ?? "image/png",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
 async function imageDataUrl(value?: string | null) {
   if (!value || !isAllowedImageUrl(value)) return undefined;
   try {
@@ -75,6 +108,23 @@ async function imageDataUrl(value?: string | null) {
       chunks.push(Buffer.from(chunk));
     }
     const buffer = Buffer.concat(chunks, totalBytes);
+    // The private avatar pipeline stores normalized WebP files. Satori's
+    // image decoder is not consistent about WebP support across the Node and
+    // Vercel runtimes, so normalize that format before handing it to
+    // ImageResponse. This keeps a private avatar from turning the whole card
+    // render into a 500 response; cover images may still use their original
+    // JPEG/PNG representation.
+    if (type === "image/webp") {
+      const png = await sharp(buffer, {
+        animated: false,
+        failOn: "warning",
+        limitInputPixels: 4096 * 4096,
+      })
+        .png({ compressionLevel: 9, effort: 3 })
+        .toBuffer();
+      if (png.byteLength > MAX_REMOTE_IMAGE_BYTES) return undefined;
+      return `data:image/png;base64,${png.toString("base64")}`;
+    }
     return `data:${type};base64,${buffer.toString("base64")}`;
   } catch {
     return undefined;
@@ -122,20 +172,21 @@ export async function GET(
     .replace(/^https?:\/\//, "")
     .replace(/\/$/, "");
 
-  return new ImageResponse(
-    createElement(ProfileShareCard, {
-      profile,
-      images,
-      canonicalProfile: displayProfileUrl,
-    }),
-    {
-      width: 1080,
-      height: 1350,
-      headers: {
-        "cache-control": "private, no-store, max-age=0",
-        "content-disposition": `attachment; filename="${filename}"`,
-        "x-content-type-options": "nosniff",
-      },
-    },
-  );
+  try {
+    return await renderCard(profile, images, displayProfileUrl, filename);
+  } catch {
+    // A single upstream image must never make the privacy-allowlisted card
+    // unavailable. The profile text and initials are still useful and do not
+    // require another external fetch.
+    try {
+      return await renderCard(
+        profile,
+        { covers: [] },
+        displayProfileUrl,
+        filename,
+      );
+    } catch {
+      return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+    }
+  }
 }

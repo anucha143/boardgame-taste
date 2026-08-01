@@ -184,6 +184,31 @@ export const en = {
       "Start with your email, then choose what your public player profile should show.",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
+    passwordSignInDescription:
+      "Use your password, an email link, or a connected account to continue.",
+    passwordSignUpDescription:
+      "Create your account with a password or a connected account, then start your player profile.",
+    methodLabel: "Sign-in method",
+    passwordMethod: "Password",
+    emailLinkMethod: "Email link",
+    passwordLabel: "Password",
+    passwordConfirmationLabel: "Confirm password",
+    passwordHint:
+      "Use at least {min} characters with one uppercase letter, one lowercase letter, and one number.",
+    invalidPassword:
+      "Use a stronger password with one uppercase letter, one lowercase letter, one number, and at least 8 characters.",
+    passwordMismatch: "The passwords do not match.",
+    signInWithPassword: "Sign in with password",
+    createWithPassword: "Create profile with password",
+    signingIn: "Signing inâ€¦",
+    creatingProfile: "Creating profileâ€¦",
+    invalidCredentials:
+      "That email and password combination could not be signed in.",
+    passwordError: "We couldnâ€™t sign you in with a password. Try again.",
+    passwordSignUpError:
+      "We couldnâ€™t create your account. Check your details and try again.",
+    emailLinkDescription:
+      "Weâ€™ll send a secure, single-use link. Use only the newest email; older links expire.",
     sendLink: "Email me a secure link",
     sendSignInLink: "Email me a sign-in link",
     sendSignUpLink: "Create profile with email",
@@ -197,6 +222,11 @@ export const en = {
       "A confirmation link is on its way. Open it to create your account and start your profile.",
     emailLinkGuidance:
       "Use only the newest email. Links work once and expire after one hour; opening an older link will show as expired.",
+    confirmEmailTitle: "Confirm your email",
+    confirmEmailDescription:
+      "Your account was created. Confirm your email if this project requires email verification, then use the newest link to continue.",
+    emailConfirmationGuidance:
+      "After confirmation, you will continue to your player profile automatically.",
     resendLink: "Send another link",
     resendCountdown: "Send another link in {seconds}s",
     useDifferentEmail: "Use a different email",
@@ -209,6 +239,12 @@ export const en = {
       "Accept the Terms of Community and Privacy Notice before creating an account.",
     rateLimited:
       "Email sending is temporarily limited. Wait at least one minute, then try once more.",
+    oauthTitle: "Or continue with",
+    google: "Google",
+    facebook: "Facebook",
+    x: "X",
+    oauthError:
+      "That connected-account sign-in is unavailable right now. Try another method.",
     newHere: "New to BoardgameTaste?",
     alreadyRegistered: "Already have a profile?",
     intendedAction: "Sign in to continue what you were doing.",
@@ -353,6 +389,8 @@ export const en = {
     indexedEyebrow: "Indexed from BoardGameGeek",
     indexedDescription:
       "This broad index grows through current BGG games, diverse discovery picks, and every title people search for.",
+    indexExpanding:
+      "Adding more real BoardGameGeek games in the background. Filters apply to the indexed set shown here; title search can reach further.",
     titleMatches: "Title matches from BoardGameGeek",
     indexUnavailableTitle: "The game index is temporarily unavailable",
     indexUnavailableDescription:
