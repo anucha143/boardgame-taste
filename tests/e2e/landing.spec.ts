@@ -53,12 +53,14 @@ test.describe("English-only landing", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sign in with password" }),
+      page.getByRole("button", { name: "Sign in", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Email link", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Email me a sign-in link" }),
-    ).toBeVisible();
+      page.getByRole("button", { name: "Email link", exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Google" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Facebook" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "X", exact: true })).toHaveCount(0);
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);
@@ -72,6 +74,21 @@ test.describe("English-only landing", () => {
         name: /I agree to and acknowledge/i,
       }),
     ).toBeVisible();
+    const consentAfterConfirmation = await page.locator("form").evaluate(
+      (form) => {
+        const confirmation = form.querySelector(
+          "#sign-up-password-confirmation",
+        );
+        const consent = form.querySelector('input[type="checkbox"]');
+        return Boolean(
+          confirmation &&
+            consent &&
+            (confirmation.compareDocumentPosition(consent) &
+              Node.DOCUMENT_POSITION_FOLLOWING),
+        );
+      },
+    );
+    expect(consentAfterConfirmation).toBe(true);
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);

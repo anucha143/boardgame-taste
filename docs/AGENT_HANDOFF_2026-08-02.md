@@ -22,14 +22,14 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 - Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
 - Repository branch: `master`.
-- Current verified Git SHA: `3d86f3d991c5c656dd3d5305068867f5ebf7be04`.
-- Source used for the current deployment: local working tree based on `3d86f3d991c5c656dd3d5305068867f5ebf7be04`; changes remain uncommitted and were not pushed.
+- Current verified Git SHA: `cf9b60540428398f33a5747ca2dfae321e478657`.
+- Current working tree: based on `cf9b60540428398f33a5747ca2dfae321e478657` with uncommitted password-only auth and catalog-copy changes; these changes are not deployed.
 - Latest merged work: PR #7, account hydration and BGG catalog cache race fixes.
 - Latest verified production deployment: `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`, READY on Vercel and mapped to both production aliases.
 - Latest post-merge GitHub Actions run: all jobs passed.
 - BGG application: approved; server-side production token configured.
 - Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
-- Main remaining release risks are owner/operations gates, especially custom SMTP, a real production email-link journey, monitoring, restore testing, legal/operator review, and manual Safari/accessibility verification.
+- Main remaining release risks are owner/operations gates, especially password signup/sign-in verification, monitoring, restore testing, legal/operator review, and manual Safari/accessibility verification.
 - Do not treat production as fully public-beta-ready until those gates have evidence.
 
 ## Product invariants — do not change casually
@@ -52,8 +52,8 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
 | Production branch          | `master`                                                                                                                 |
-| Current SHA                | `3d86f3d991c5c656dd3d5305068867f5ebf7be04`                                                                               |
-| Deployment source          | Local uncommitted working tree based on the current SHA; no push or merge was performed                                   |
+| Current SHA                | `cf9b60540428398f33a5747ca2dfae321e478657`                                                                               |
+| Deployment source          | Current uncommitted working tree is based on this SHA; no push, merge, or new deployment was performed                   |
 | PR #7                      | `https://github.com/anucha143/boardgame-taste/pull/7`                                                                    |
 | PR #7 merge purpose        | Fix account hydration, play-save acknowledgement, account-state conflicts, BGG same-game loads, and taxonomy cache races |
 | PR #7 pre-merge CI         | GitHub Actions run `30550067230`, all jobs passed                                                                        |
@@ -201,8 +201,8 @@ The current release still needs a concise positive deep-health, protected-cron, 
 
 These are not ordinary coding checkboxes. An Agent may prepare instructions, tests, or configuration, but must not mark them complete without real evidence.
 
-1. **Custom SMTP:** Supabase's default sender is still in use. Configure and verify a production-grade custom SMTP provider before public beta.
-2. **Real production magic link:** Test mailbox-to-browser account creation and existing-account sign-in using the newest email. Confirm expiry/retry behavior and redirect URLs.
+1. **Password auth journey:** Test production signup with a valid password, automatic session creation, existing-account sign-in, invalid credentials, and the confirmation-required fallback if enabled.
+2. **Email delivery if confirmation is enabled:** Configure and verify a production-grade custom SMTP provider before relying on confirmation emails in public beta.
 3. **Monitoring and alerts:** Connect uptime, deep health, 5xx, BGG failures, cron freshness, deletion failures, and moderation queue monitoring. Deliver a warning and a critical test alert to named primary and backup operators.
 4. **Backup/restore drill:** Restore database and avatar lifecycle into an isolated project, measure RTO/RPO, run RLS/privacy/deletion checks, then destroy isolated credentials.
 5. **Legal and operations:** Review Terms, Privacy Notice, retention, subprocessors, guardian/age posture, operator identities, secret ownership, and rotation with an appropriate reviewer.
@@ -393,14 +393,16 @@ Before handing work back:
 
 ## Continuation update — 2026-08-02
 
-- Repository verification was repeated: `master` remains at `3d86f3d`, `git pull --ff-only origin master` was already up to date, and no user code changes were discarded. The dirty Graphify outputs and this handoff are preserved.
+- Repository verification for this continuation: `master` is at `cf9b605`, `git pull --ff-only origin master` was already up to date, and the current password-only/catalog-copy changes are intentionally uncommitted. The dirty Graphify outputs and this handoff are preserved.
 - The requested production deployment was completed from the local working tree: Vercel deployment `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` now map to it. No push or merge was performed. The latest known CI run `30550766382` remains green.
 - The live browse endpoint currently returned 181 indexed BGG records. A `Multi-Use Cards` filter returned 24 from that local index; BGG's larger 1,404 linked-game count is not a count the current indexed filter can claim. The UI now states that the index is growing and title search reaches further. This is an intentional bounded-index tradeoff, not a language/runtime limitation.
-- Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. Existing magic-link flows remain available as the Email link method.
-- Added Google, Facebook, and X entry points. Supabase's provider name for X is `twitter`; provider credentials and redirect allowlists remain an owner/external-configuration gate. Immediate password signup login requires Supabase to return a session; when email confirmation is enabled, the app safely uses the confirmation callback instead.
+- Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. The runtime now exposes only email/password; Email link and connected-account controls were removed from the auth pages.
+- The earlier Google, Facebook, and X entry points are no longer shown, so disabled Supabase providers cannot send users to an OAuth error page. The related server endpoints remain only for compatibility/tests. Immediate password signup login still requires Supabase to return a session; when email confirmation is enabled, the app safely uses the confirmation callback instead.
 - Fixed the profile social-card failure path by normalizing private WebP avatars to PNG, materializing the ImageResponse before returning it, and retrying with initials/text when an image cannot be rendered. After deployment, `/api/profiles/shinchan/share-card` returns HTTP 200 with `image/png` on both production aliases; the public profile also returns HTTP 200.
-- Added `docs/AUTH_PROVIDER_SETUP.md` with provider settings and callback requirements; it contains no credentials. Added regression tests for password/OAuth routes, callback sessions, WebP card rendering, and updated the browser auth expectations.
-- Fresh evidence after the changes: `npm.cmd run check` passed (lint, typecheck, 26 Vitest files / 92 tests, production build); the final bounded card-output guard also passed its targeted route test and typecheck; landing/accessibility smoke passed 16/16 across Chromium, Mobile Chrome, Firefox, and WebKit; `graphify update .` rebuilt the graph to 599 nodes / 1,047 edges with refreshed community labels.
+- Updated `docs/AUTH_PROVIDER_SETUP.md` for password-only runtime behavior. Added regression coverage for password auth, consent placement, absence of OAuth/email-link controls, callback sessions, WebP card rendering, and catalog copy behavior.
+- Fresh evidence after the changes: `npm.cmd run check` passed (lint, typecheck, 26 Vitest files / 92 tests, production build); landing/accessibility smoke passed 16/16 across Chromium, Mobile Chrome, Firefox, and WebKit; `graphify update .` rebuilt the graph to 599 nodes / 1,047 edges across 60 communities.
+- Catalog wording now distinguishes the 181-row persistent browse index from the live title-search response capped at 50 matches. Only the first 12 search details may be saved or refreshed in the index; searching Azul does not automatically add all 50 results to the browse total.
+- This continuation was not deployed, did not change Supabase/provider configuration, did not create production test data, and did not invoke maintenance.
 - Post-deployment verification did not retrieve protected secrets, invoke maintenance, create production test data, or change Supabase/provider configuration. Deep health therefore remains an owner/operator evidence gate.
 
 ## Owner-facing note (ภาษาไทย)

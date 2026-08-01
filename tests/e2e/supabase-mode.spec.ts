@@ -27,7 +27,6 @@ const SUPABASE_URL =
   localEnvironment("NEXT_PUBLIC_SUPABASE_URL") ?? "http://127.0.0.1:54321";
 const SERVICE_ROLE_KEY = localEnvironment("SUPABASE_SERVICE_ROLE_KEY");
 const CRON_SECRET = localEnvironment("CRON_SECRET");
-const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 const RUN_SUPABASE_E2E = process.env.RUN_SUPABASE_E2E === "1";
 const GAME_ID = 230802;
 const AVATAR_PNG = Buffer.from(
@@ -75,43 +74,6 @@ interface AccountPayload {
   revision: number;
 }
 
-interface MailpitList {
-  messages: Array<{
-    ID: string;
-    To: Array<{ Address: string }>;
-  }>;
-}
-
-interface MailpitMessage {
-  HTML: string;
-  Text: string;
-}
-
-async function waitForMagicLink(email: string) {
-  const deadline = Date.now() + 20_000;
-  while (Date.now() < deadline) {
-    const response = await fetch(`${MAILPIT_URL}/api/v1/messages`);
-    if (response.ok) {
-      const list = (await response.json()) as MailpitList;
-      const message = list.messages.find((item) =>
-        item.To.some((recipient) => recipient.Address === email),
-      );
-      if (message) {
-        const detailResponse = await fetch(
-          `${MAILPIT_URL}/api/v1/message/${message.ID}`,
-        );
-        const detail = (await detailResponse.json()) as MailpitMessage;
-        const href = detail.HTML.match(/href="([^"]+)"/)?.[1];
-        const textUrl = detail.Text.match(/https?:\/\/[^\s)]+/)?.[0];
-        const link = href?.replaceAll("&amp;", "&") ?? textUrl;
-        if (link) return link;
-      }
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error(`Magic link for ${email} did not reach Mailpit.`);
-}
-
 async function readAccount(page: Page): Promise<{
   status: number;
   payload: AccountPayload | { error?: unknown };
@@ -136,6 +98,7 @@ async function createCompletedUser(
 ): Promise<User> {
   const created = await admin.auth.admin.createUser({
     email,
+    password: "StrongPass1",
     email_confirm: true,
     user_metadata: {
       display_name: displayName,
@@ -164,12 +127,8 @@ async function signInExistingUser(context: BrowserContext, email: string) {
   const page = await context.newPage();
   await page.goto(`${APP_ORIGIN}/en/auth/sign-in`);
   await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Email link", exact: true }).click();
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Check your email" }),
-  ).toBeVisible();
-  await page.goto(await waitForMagicLink(email));
+  await page.getByLabel("Password").fill("StrongPass1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(`${APP_ORIGIN}/en/home`, { timeout: 20_000 });
   return page;
 }
@@ -242,19 +201,10 @@ test.describe("real Supabase member journey", () => {
       await page.waitForURL(`${APP_ORIGIN}/en/auth/sign-up?next=%2Fen%2Fhome`);
       const signUpEmail = page.getByLabel("Email address");
       await signUpEmail.fill(ownerEmail);
+      await page.getByLabel("Password").fill("StrongPass1");
+      await page.getByLabel("Confirm password").fill("StrongPass1");
       await page.getByLabel(/I agree to and acknowledge/).check();
-      await page
-        .getByRole("button", { name: "Email link", exact: true })
-        .click();
-      await expect(signUpEmail).toHaveValue(ownerEmail);
-      await page
-        .getByRole("button", { name: "Create profile with email" })
-        .click();
-      await expect(
-        page.getByRole("heading", { name: "Check your email" }),
-      ).toBeVisible();
-
-      await page.goto(await waitForMagicLink(ownerEmail));
+      await page.getByRole("button", { name: "Create account" }).click();
       await page.waitForURL(`${APP_ORIGIN}/en/onboarding`, { timeout: 20_000 });
 
       const users = await admin.auth.admin.listUsers({

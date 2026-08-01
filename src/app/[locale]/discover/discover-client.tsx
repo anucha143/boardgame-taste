@@ -242,11 +242,14 @@ export function DiscoverClient({
     gameType,
   ].filter((value) => value !== "any").length;
   const visibleResults = results.slice(0, visiblePage * 12);
-  const countMessage =
-    results.length === 1
-      ? m.search.resultCountOne
-      : m.search.resultCountOther.replace("{count}", String(results.length));
   const isSearching = deferredQuery.length >= 2;
+  const countMessage = isSearching
+    ? results.length === 1
+      ? m.search.titleCountOne
+      : m.search.titleCountOther.replace("{count}", String(results.length))
+    : results.length === 1
+      ? m.search.indexedCountOne
+      : m.search.indexedCountOther.replace("{count}", String(results.length));
 
   function clearFilters() {
     setPlayers("any");
@@ -544,6 +547,11 @@ export function DiscoverClient({
                       </p>
                     )}
                   </>
+                )}
+                {isSearching && (
+                  <p className="text-muted mt-1 max-w-3xl text-sm leading-6 text-pretty">
+                    {m.search.titleSearchDescription}
+                  </p>
                 )}
               </div>
             </div>

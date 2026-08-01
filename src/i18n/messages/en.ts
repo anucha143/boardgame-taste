@@ -177,17 +177,16 @@ export const en = {
   },
   auth: {
     signInTitle: "Sign in to BoardgameTaste",
-    signInDescription:
-      "Enter the email for your existing account. We’ll send a secure, single-use sign-in link.",
+    signInDescription: "Sign in with the email and password for your account.",
     signUpTitle: "Create your player profile",
     signUpDescription:
-      "Start with your email, then choose what your public player profile should show.",
+      "Create an account with your email and password, then start your player profile.",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
     passwordSignInDescription:
-      "Use your password, an email link, or a connected account to continue.",
+      "Sign in with your email and password.",
     passwordSignUpDescription:
-      "Create your account with a password or a connected account, then start your player profile.",
+      "Create your BoardgameTaste account with an email and password.",
     methodLabel: "Sign-in method",
     passwordMethod: "Password",
     emailLinkMethod: "Email link",
@@ -198,15 +197,16 @@ export const en = {
     invalidPassword:
       "Use a stronger password with one uppercase letter, one lowercase letter, one number, and at least 8 characters.",
     passwordMismatch: "The passwords do not match.",
-    signInWithPassword: "Sign in with password",
-    createWithPassword: "Create profile with password",
-    signingIn: "Signing inâ€¦",
-    creatingProfile: "Creating profileâ€¦",
+    signInWithPassword: "Sign in",
+    createWithPassword: "Create account",
+    signingIn: "Signing in...",
+    creatingProfile: "Creating account...",
     invalidCredentials:
       "That email and password combination could not be signed in.",
-    passwordError: "We couldnâ€™t sign you in with a password. Try again.",
+    passwordError:
+      "We couldn't sign you in. Check your email and password and try again.",
     passwordSignUpError:
-      "We couldnâ€™t create your account. Check your details and try again.",
+      "We couldn't create your account. Check your details and try again.",
     emailLinkDescription:
       "Weâ€™ll send a secure, single-use link. Use only the newest email; older links expire.",
     sendLink: "Email me a secure link",
@@ -238,7 +238,7 @@ export const en = {
     consentRequired:
       "Accept the Terms of Community and Privacy Notice before creating an account.",
     rateLimited:
-      "Email sending is temporarily limited. Wait at least one minute, then try once more.",
+      "Too many sign-in attempts. Wait a little, then try again.",
     oauthTitle: "Or continue with",
     google: "Google",
     facebook: "Facebook",
@@ -376,7 +376,7 @@ export const en = {
     findYourFitEyebrow: "Start with your table",
     findYourFitTitle: "What kind of game fits tonight?",
     findYourFitDescription:
-      "Choose only what matters to you. Filters explore our growing BGG discovery index, while title search reaches further across BoardGameGeek.",
+      "Use filters to browse the games currently indexed from BoardGameGeek. Search a title to look beyond that index.",
     label: "Game title",
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
@@ -388,10 +388,16 @@ export const en = {
     browseCategories: "Browse popular game categories",
     indexedEyebrow: "Indexed from BoardGameGeek",
     indexedDescription:
-      "This broad index grows through current BGG games, diverse discovery picks, and every title people search for.",
+      "This is the current BoardgameTaste browse index—not the full BoardGameGeek catalog. It grows as refreshes, discovery picks, and selected title-search details are saved.",
     indexExpanding:
-      "Adding more real BoardGameGeek games in the background. Filters apply to the indexed set shown here; title search can reach further.",
-    titleMatches: "Title matches from BoardGameGeek",
+      "The browse index is growing in the background. Filters use the indexed games shown here; title search can return additional live BGG matches.",
+    indexedCountOne: "1 indexed game",
+    indexedCountOther: "{count} indexed games",
+    titleMatches: "Live title matches from BoardGameGeek",
+    titleSearchDescription:
+      "Showing up to 50 live BoardGameGeek title matches. The first 12 may be saved or refreshed in the browse index; the full 50 are not automatically added to its total.",
+    titleCountOne: "1 title match",
+    titleCountOther: "{count} title matches",
     indexUnavailableTitle: "The game index is temporarily unavailable",
     indexUnavailableDescription:
       "Title search may still work. Your personal games and play history are safe.",
