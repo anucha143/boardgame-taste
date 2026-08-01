@@ -56,7 +56,7 @@ describe("POST /api/auth/password", () => {
       error: null,
     });
     mocks.signUp.mockResolvedValue({
-      data: { session: { access_token: "session" } },
+      data: { user: { id: "user-1" }, session: { access_token: "session" } },
       error: null,
     });
   });
@@ -123,9 +123,9 @@ describe("POST /api/auth/password", () => {
     });
   });
 
-  it("reports email confirmation only when Supabase does not return a session", async () => {
+  it("reports email confirmation only when Supabase returns a user without a session", async () => {
     mocks.signUp.mockResolvedValue({
-      data: { session: null },
+      data: { user: { id: "user-1" }, session: null },
       error: null,
     });
 
@@ -145,5 +145,31 @@ describe("POST /api/auth/password", () => {
       ok: true,
       mode: "email-confirmation-required",
     });
+  });
+
+  it("does not claim confirmation succeeded when Supabase rejects signup", async () => {
+    mocks.signUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { status: 503, message: "Error sending confirmation email" },
+    });
+
+    const response = await POST(
+      request({
+        email: "new-player@example.com",
+        locale: "en",
+        intent: "sign-up",
+        password: "StrongPass1",
+        passwordConfirmation: "StrongPass1",
+        agreementsAccepted: true,
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      ok: false,
+      code: "AUTH_SIGNUP_FAILED",
+    });
+    expect(JSON.stringify(body)).not.toContain("Error sending confirmation");
   });
 });

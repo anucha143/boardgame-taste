@@ -206,9 +206,9 @@ export const en = {
     passwordError:
       "We couldn't sign you in. Check your email and password and try again.",
     passwordSignUpError:
-      "We couldn't create your account. Check your details and try again.",
+      "We couldn't create your account or send the confirmation email. Check your details and try again.",
     emailLinkDescription:
-      "Weâ€™ll send a secure, single-use link. Use only the newest email; older links expire.",
+      "We'll send a secure, single-use link. Use only the newest email; older links expire.",
     sendLink: "Email me a secure link",
     sendSignInLink: "Email me a sign-in link",
     sendSignUpLink: "Create profile with email",
@@ -224,9 +224,15 @@ export const en = {
       "Use only the newest email. Links work once and expire after one hour; opening an older link will show as expired.",
     confirmEmailTitle: "Confirm your email",
     confirmEmailDescription:
-      "Your account was created. Confirm your email if this project requires email verification, then use the newest link to continue.",
+      "Your account was created, but email verification is required before you can continue. Check your inbox, spam, or promotions.",
     emailConfirmationGuidance:
-      "After confirmation, you will continue to your player profile automatically.",
+      "Use the newest confirmation link. If no email arrives, request another one below.",
+    resendConfirmation: "Resend confirmation email",
+    resendingConfirmation: "Sending confirmation email...",
+    confirmationResent:
+      "Another confirmation email has been requested. Check your inbox, spam, or promotions.",
+    confirmationResendError:
+      "We couldn't request another confirmation email right now. Try again later.",
     resendLink: "Send another link",
     resendCountdown: "Send another link in {seconds}s",
     useDifferentEmail: "Use a different email",

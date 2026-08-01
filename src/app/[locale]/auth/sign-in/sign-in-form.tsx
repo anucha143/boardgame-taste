@@ -24,7 +24,11 @@ type ErrorTarget =
   | null;
 
 type AuthResponse = {
-  mode?: "fixture" | "authenticated" | "email-confirmation-required";
+  mode?:
+    | "fixture"
+    | "authenticated"
+    | "accepted"
+    | "email-confirmation-required";
   code?: string;
   redirectTo?: string;
 };
@@ -55,6 +59,8 @@ export function EmailAuthForm({
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [emailConfirmationPending, setEmailConfirmationPending] =
     useState(false);
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(initialError ?? "");
   const [errorTarget, setErrorTarget] = useState<ErrorTarget>(
@@ -160,6 +166,31 @@ export function EmailAuthForm({
     void requestPassword();
   }
 
+  async function resendConfirmation() {
+    setResendingConfirmation(true);
+    setError("");
+    setResendMessage("");
+    try {
+      const response = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, locale, next }),
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | AuthResponse
+        | null;
+      if (!response.ok || payload?.mode !== "accepted") {
+        setError(m.auth.confirmationResendError);
+        return;
+      }
+      setResendMessage(m.auth.confirmationResent);
+    } catch {
+      setError(m.common.states.offline);
+    } finally {
+      setResendingConfirmation(false);
+    }
+  }
+
   if (emailConfirmationPending) {
     return (
       <div className="text-center" aria-live="polite">
@@ -178,6 +209,11 @@ export function EmailAuthForm({
         <p className="text-muted mt-4 text-sm leading-6">
           {m.auth.emailConfirmationGuidance}
         </p>
+        {resendMessage && (
+          <p className="text-brand mt-4 text-sm leading-6" role="status">
+            {resendMessage}
+          </p>
+        )}
         {error && (
           <p
             className="bg-danger-soft text-danger mt-4 rounded-xl px-3 py-2 text-sm font-semibold"
@@ -189,9 +225,20 @@ export function EmailAuthForm({
         <div className="mt-5 grid gap-2">
           <button
             type="button"
+            disabled={resendingConfirmation}
+            onClick={() => void resendConfirmation()}
+            className="border-strong text-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl border px-4 font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-70"
+          >
+            {resendingConfirmation
+              ? m.auth.resendingConfirmation
+              : m.auth.resendConfirmation}
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setEmailConfirmationPending(false);
               clearError();
+              setResendMessage("");
             }}
             className="text-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl px-4 font-bold focus-visible:outline-3"
           >

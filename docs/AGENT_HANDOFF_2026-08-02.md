@@ -22,10 +22,10 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 - Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
 - Repository branch: `master`.
-- Current verified Git SHA: `cf9b60540428398f33a5747ca2dfae321e478657`.
-- Current working tree: based on `cf9b60540428398f33a5747ca2dfae321e478657` with uncommitted password-only auth and catalog-copy changes; these changes are not deployed.
-- Latest merged work: PR #7, account hydration and BGG catalog cache race fixes.
-- Latest verified production deployment: `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`, READY on Vercel and mapped to both production aliases.
+- Current verified Git SHA: `d656727909a65c31190a0a7f03eb8d1be27d0aaa`.
+- Current working tree: contains an uncommitted auth-delivery follow-up, its tests/docs, Graphify outputs, and this handoff update. `HEAD` and `origin/master` are both at `d656727909a65c31190a0a7f03eb8d1be27d0aaa`; the follow-up is not deployed.
+- Latest merged work: PR #7, account hydration and BGG catalog cache race fixes; the current pushed release is the password-only/catalog-copy change at `d656727`.
+- Latest verified production deployment: `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`, READY on Vercel and mapped to both production aliases.
 - Latest post-merge GitHub Actions run: all jobs passed.
 - BGG application: approved; server-side production token configured.
 - Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
@@ -52,16 +52,16 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
 | Production branch          | `master`                                                                                                                 |
-| Current SHA                | `cf9b60540428398f33a5747ca2dfae321e478657`                                                                               |
-| Deployment source          | Current uncommitted working tree is based on this SHA; no push, merge, or new deployment was performed                   |
+| Current SHA                | `d656727909a65c31190a0a7f03eb8d1be27d0aaa`                                                                               |
+| Deployment source          | `origin/master` commit `d656727`; deployed with the Vercel CLI after the owner-authorized push                         |
 | PR #7                      | `https://github.com/anucha143/boardgame-taste/pull/7`                                                                    |
 | PR #7 merge purpose        | Fix account hydration, play-save acknowledgement, account-state conflicts, BGG same-game loads, and taxonomy cache races |
 | PR #7 pre-merge CI         | GitHub Actions run `30550067230`, all jobs passed                                                                        |
 | Post-merge CI              | GitHub Actions run `30550766382`, all jobs passed                                                                        |
 | Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
 | Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
-| Latest deployment ID       | `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`                                                                                       |
-| Latest immutable URL       | `boardgame-taste-1gnzw682p-shiniji123s-projects.vercel.app`                                                              |
+| Latest deployment ID       | `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`                                                                                       |
+| Latest immutable URL       | `boardgame-taste-2g7o51t2m-shiniji123s-projects.vercel.app`                                                               |
 | Latest known state         | `READY`, production, region `iad1`                                                                                       |
 | Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
 | Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
@@ -70,12 +70,12 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 ### Primary rollback target
 
-- Deployment ID: `dpl_BAXHeR1Le9QfMuxvvLtyndJ5DYXs`
-- Immutable URL: `boardgame-taste-qnm12gsqp-shiniji123s-projects.vercel.app`
-- Git SHA: `3d86f3d991c5c656dd3d5305068867f5ebf7be04`
-- This was the previous production deployment before the current uncommitted auth/social-card release.
+- Deployment ID: `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`
+- Immutable URL: `boardgame-taste-1gnzw682p-shiniji123s-projects.vercel.app`
+- Git SHA: `cf9b60540428398f33a5747ca2dfae321e478657`
+- This was the previous production deployment before the current pushed password-only/catalog-copy release.
 
-An older fallback exists at deployment `dpl_9VaemHmMsAKNbibfZ5qZ5CrSPNPX`, URL `boardgame-taste-ezc98nml1-shiniji123s-projects.vercel.app`, SHA `bfb2c9554bb063ebe5da9622b50b68208ec38d3d`.
+An older fallback exists at deployment `dpl_BAXHeR1Le9QfMuxvvLtyndJ5DYXs`, URL `boardgame-taste-qnm12gsqp-shiniji123s-projects.vercel.app`, SHA `3d86f3d991c5c656dd3d5305068867f5ebf7be04`. An older fallback remains at deployment `dpl_9VaemHmMsAKNbibfZ5qZ5CrSPNPX`, URL `boardgame-taste-ezc98nml1-shiniji123s-projects.vercel.app`, SHA `bfb2c9554bb063ebe5da9622b50b68208ec38d3d`.
 
 Never execute a rollback only because this document lists a target. First verify the incident, the currently mapped alias, database compatibility, and explicit operator authorization.
 
@@ -173,15 +173,18 @@ Do not quote these results as evidence for a later commit. Re-run the appropriat
 
 ## Production smoke evidence
 
-### Verified on the current production aliases after `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`
+### Verified on the current production aliases after `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`
 
 - `/en/auth/sign-in` loaded with title `Sign in · BoardgameTaste`, heading `Sign in to BoardgameTaste`, and a Create profile link.
 - `/en/auth/sign-up` loaded with title `Create profile · BoardgameTaste`, heading `Create your player profile`, no 18+ checkbox, and Terms/Privacy consent.
 - `/en/auth/sign-in?error=invalid_or_expired` displayed: `This sign-in link has expired. Request a new one to continue.`
-- `/en/auth/sign-in` returned HTTP 200 and included the password method plus Google, Facebook, and X entry points on both production aliases.
-- `/api/profiles/shinchan/share-card` returned HTTP 200 with `image/png` on both production aliases; this replaces the prior HTTP 500 failure.
-- `/en/u/shinchan` returned HTTP 200, and `/api/catalog/browse` returned 181 indexed games with the existing fetched timestamp.
-- `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` both mapped to the new deployment. Shallow health returned HTTP 200.
+- Browser smoke on `/en/auth/sign-in` showed the password form and exactly one `Sign in` button; Email link, Google, Facebook, and X controls were absent.
+- Browser smoke on `/en/auth/sign-up` showed `Create your player profile`; Terms/Privacy consent was present and the checkbox appeared after the confirm-password field. No 18+ checkbox was present.
+- `/api/profiles/shinchan/share-card` returned HTTP 200 with `image/png` and 606,889 bytes on both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app`; `/en/u/shinchan` returned HTTP 200 on both.
+- `/api/catalog/browse` returned HTTP 200 with `cache: indexed`, 181 indexed games, `expanding: false`, and fetched timestamp `2026-08-01T17:43:56.077+00:00`.
+- `/api/catalog/search?q=Azul` returned HTTP 200 with 47 live title matches; this is separate from the 181-row persistent browse index.
+- The Discover browser smoke displayed `181 indexed games` and the updated copy that the browse index is not the full BoardGameGeek catalog.
+- `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` both point to the new deployment. Shallow health returned HTTP 200. Deep health was skipped because `HEALTHCHECK_SECRET` was unavailable; protected maintenance was not invoked.
 
 ### Strong evidence from the immediately previous production release
 
@@ -195,7 +198,7 @@ The previous release passed the following, but these should be rechecked against
 - CSP, `nosniff`, referrer policy, frame protection, and HSTS were present.
 - Twelve browser chunks were scanned with zero sensitive token/key patterns found.
 
-The current release still needs a concise positive deep-health, protected-cron, and browser-bundle smoke if the next task is to close production evidence. A previous attempt to combine environment retrieval and all checks into one very large PowerShell command was blocked by tooling policy; split verification into small commands. This was not an application failure.
+The current release still needs a concise positive deep-health, protected-cron, and browser-bundle smoke if the next task is to close production evidence. The password journey with real owner-approved production credentials and email-delivery verification also remain owner gates. This release verification did not retrieve protected secrets, invoke maintenance, or create production data.
 
 ## Open owner and production gates
 
@@ -393,17 +396,20 @@ Before handing work back:
 
 ## Continuation update — 2026-08-02
 
-- Repository verification for this continuation: `master` is at `cf9b605`, `git pull --ff-only origin master` was already up to date, and the current password-only/catalog-copy changes are intentionally uncommitted. The dirty Graphify outputs and this handoff are preserved.
-- The requested production deployment was completed from the local working tree: Vercel deployment `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` now map to it. No push or merge was performed. The latest known CI run `30550766382` remains green.
-- The live browse endpoint currently returned 181 indexed BGG records. A `Multi-Use Cards` filter returned 24 from that local index; BGG's larger 1,404 linked-game count is not a count the current indexed filter can claim. The UI now states that the index is growing and title search reaches further. This is an intentional bounded-index tradeoff, not a language/runtime limitation.
+- Repository verification for this continuation: `master` is at `d656727909a65c31190a0a7f03eb8d1be27d0aaa`, `git pull --ff-only origin master` was up to date, and `HEAD` matches `origin/master`; the auth-delivery follow-up, docs, Graphify outputs, and handoff evidence are uncommitted. Graphify was queried before focused verification.
+- The owner-authorized production deployment completed from the pushed `origin/master` commit: Vercel deployment `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` map to it. No additional push or merge was performed. Local release check passed.
+- The live browse endpoint returned 181 indexed BGG records with `cache: indexed`; the Discover UI displays `181 indexed games`. The live `Azul` title search returned 47 matches. A title search does not automatically add all matches to the browse total, and the UI now explains that the persistent index is bounded and growing. This is an intentional bounded-index tradeoff, not a language/runtime limitation.
+- Auth-delivery follow-up is local and unreleased: password signup now returns a safe error when Supabase rejects signup or returns no user, rather than falsely showing the confirmation screen; the confirmation screen can request another email through the rate-limited `/api/auth/resend-confirmation` route; and auth copy has a regression check against mojibake.
+- Fresh production browser verification after the owner's screenshots still shows the current deployed password-only UI: Email link, Google, Facebook, and X controls are absent. The screenshots therefore represent the older UI/deployment or a cached page; disabled Supabase OAuth providers are not a current runtime login method.
 - Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. The runtime now exposes only email/password; Email link and connected-account controls were removed from the auth pages.
 - The earlier Google, Facebook, and X entry points are no longer shown, so disabled Supabase providers cannot send users to an OAuth error page. The related server endpoints remain only for compatibility/tests. Immediate password signup login still requires Supabase to return a session; when email confirmation is enabled, the app safely uses the confirmation callback instead.
 - Fixed the profile social-card failure path by normalizing private WebP avatars to PNG, materializing the ImageResponse before returning it, and retrying with initials/text when an image cannot be rendered. After deployment, `/api/profiles/shinchan/share-card` returns HTTP 200 with `image/png` on both production aliases; the public profile also returns HTTP 200.
 - Updated `docs/AUTH_PROVIDER_SETUP.md` for password-only runtime behavior. Added regression coverage for password auth, consent placement, absence of OAuth/email-link controls, callback sessions, WebP card rendering, and catalog copy behavior.
 - Fresh evidence after the changes: `npm.cmd run check` passed (lint, typecheck, 26 Vitest files / 92 tests, production build); landing/accessibility smoke passed 16/16 across Chromium, Mobile Chrome, Firefox, and WebKit; `graphify update .` rebuilt the graph to 599 nodes / 1,047 edges across 60 communities.
 - Catalog wording now distinguishes the 181-row persistent browse index from the live title-search response capped at 50 matches. Only the first 12 search details may be saved or refreshed in the index; searching Azul does not automatically add all 50 results to the browse total.
-- This continuation was not deployed, did not change Supabase/provider configuration, did not create production test data, and did not invoke maintenance.
-- Post-deployment verification did not retrieve protected secrets, invoke maintenance, create production test data, or change Supabase/provider configuration. Deep health therefore remains an owner/operator evidence gate.
+- This release did not change Supabase/provider configuration, did not create production test data, and did not invoke maintenance.
+- The auth-delivery follow-up passed targeted auth tests (7/7) and the full local check (27 test files / 96 tests, lint, typecheck, production build); `graphify update .` rebuilt the code graph to 605 nodes / 1,060 edges across 68 communities. It was not pushed or deployed.
+- Post-deployment verification did not retrieve protected secrets or create production test data. Deep health and protected-cron evidence therefore remain owner/operator gates; maintenance was intentionally not invoked. Real email delivery still requires owner-configured SMTP or intentionally disabled Supabase email confirmation.
 
 ## Owner-facing note (ภาษาไทย)
 

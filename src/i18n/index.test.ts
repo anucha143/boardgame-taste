@@ -7,6 +7,14 @@ describe("i18n", () => {
     expect(getMessages("en").brand.productName).toBe("BoardgameTaste");
   });
 
+  it("keeps auth copy readable and explains confirmation delivery failures", () => {
+    const auth = getMessages("en").auth;
+    expect(auth.signingIn).toBe("Signing in...");
+    expect(auth.passwordSignUpError).toContain("confirmation email");
+    expect(auth.resendConfirmation).toBe("Resend confirmation email");
+    expect(auth.emailLinkDescription).not.toMatch(/[ÃÂâ]/);
+  });
+
   it("interpolates typed parameters", () => {
     expect(translate("en", "dashboard.greeting", { name: "Mai" })).toBe(
       "Hello, Mai",

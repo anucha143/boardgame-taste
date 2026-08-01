@@ -14,7 +14,15 @@ For automatic sign-in immediately after registration, Supabase must return a
 session from `signUp`. In practice, that normally means email confirmation is
 disabled for this project. If confirmation remains enabled, the application
 shows a confirmation screen and continues through the normal email callback;
-it does not bypass verification or expose a password.
+it does not bypass verification or expose a password. The confirmation screen
+can request another message through `/api/auth/resend-confirmation`, subject to
+the application rate limit.
+
+If Supabase rejects signup or cannot send the confirmation email, the
+application now shows a safe signup error instead of falsely claiming that a
+confirmation message was sent. The provider error detail is never returned to
+the browser. A working SMTP configuration is still required for delivery; the
+resend button cannot repair a disabled or misconfigured Supabase mailer.
 
 The Email link and connected-account endpoints remain in the repository only for
 backward-compatible server callbacks and tests. They are not exposed as runtime

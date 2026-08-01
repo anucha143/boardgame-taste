@@ -179,13 +179,14 @@ export async function POST(request: NextRequest) {
       },
     },
   });
-  if (result.error) {
+  if (result.error || !result.data.user) {
     // Keep provider/account state out of the public response. In particular,
     // an existing email must not be distinguishable from another signup
-    // failure by an unauthenticated caller.
+    // failure by an unauthenticated caller. Do not claim that a confirmation
+    // email was sent when Supabase rejected the signup or returned no user.
     return json(
-      { ok: true, mode: "email-confirmation-required", requestId },
-      { headers: { "x-request-id": requestId } },
+      { ok: false, code: "AUTH_SIGNUP_FAILED", requestId },
+      { status: 400, headers: { "x-request-id": requestId } },
       routeClient,
     );
   }
