@@ -1,14 +1,38 @@
-# Password-only authentication setup
+# Authentication provider setup
 
-BoardgameTaste exposes one account method in the product: email plus password.
-Passwords are sent to Supabase Auth over HTTPS and are never stored or logged by
-the application. The application enforces at least 8 characters with one
-uppercase letter, one lowercase letter, and one number.
+BoardgameTaste supports email plus password and optional connected-account sign-in
+through Google, Facebook, and X. Passwords are sent to Supabase Auth over HTTPS
+and are never stored or logged by the application. The application enforces at
+least 8 characters with one uppercase letter, one lowercase letter, and one
+number.
 
 ## Supabase Auth settings
 
 The owner must enable email/password sign-in and sign-up in the Supabase Auth
 dashboard. This repository does not change an external project automatically.
+
+## Connected-account providers
+
+The sign-in and sign-up pages show Google, Facebook, and X as optional methods.
+The application sends X to Supabase's `x` provider for the X / Twitter OAuth 2.0
+flow. The legacy `twitter` provider is not used. The owner must
+enable each provider in Supabase Auth and configure its provider credentials,
+provider callback URL, and Auth redirect allowlist before users can use it. In
+the provider dashboard, use the Supabase callback URL shown for this project
+(it normally ends in `/auth/v1/callback`). In Supabase Auth URL Configuration,
+allow this application callback URL:
+
+`https://boardgame-taste.vercel.app/en/auth/callback`
+
+Add the compatibility alias callback too if users can start login there. Never
+put provider secrets in this repository or browser environment variables. If a
+provider is disabled or misconfigured, the app returns a generic recovery
+message instead of exposing Supabase's raw error.
+
+The application performs a short, read-only provider availability check before
+redirecting. This prevents Supabase's raw `Unsupported provider` JSON page from
+being shown when a provider is still disabled; it does not enable a provider or
+replace the required provider credentials.
 
 For automatic sign-in immediately after registration, Supabase must return a
 session from `signUp`. In practice, that normally means email confirmation is
@@ -24,9 +48,10 @@ confirmation message was sent. The provider error detail is never returned to
 the browser. A working SMTP configuration is still required for delivery; the
 resend button cannot repair a disabled or misconfigured Supabase mailer.
 
-The Email link and connected-account endpoints remain in the repository only for
-backward-compatible server callbacks and tests. They are not exposed as runtime
-login options. The sign-in and sign-up pages show only the password form.
+The Email link endpoint remains in the repository for backward-compatible
+callbacks and recovery, but it is not exposed as a runtime login option. The
+sign-in and sign-up pages show the password form plus the optional connected
+account buttons.
 
 ## Callback behavior
 

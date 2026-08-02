@@ -22,10 +22,10 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 - Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
 - Repository branch: `master`.
-- Current verified Git SHA: `d656727909a65c31190a0a7f03eb8d1be27d0aaa`.
-- Current working tree: contains an uncommitted auth-delivery follow-up, its tests/docs, Graphify outputs, and this handoff update. `HEAD` and `origin/master` are both at `d656727909a65c31190a0a7f03eb8d1be27d0aaa`; the follow-up is not deployed.
-- Latest merged work: PR #7, account hydration and BGG catalog cache race fixes; the current pushed release is the password-only/catalog-copy change at `d656727`.
-- Latest verified production deployment: `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`, READY on Vercel and mapped to both production aliases.
+- Current verified Git SHA: `ef0291659f984b005b922e26a1c8a0c75675d7fb`.
+- Current working tree: contains an uncommitted OAuth UI/preflight follow-up, its tests/docs, the X OAuth 2.0 provider correction, and Graphify outputs. `HEAD` and `origin/master` are both at `ef0291659f984b005b922e26a1c8a0c75675d7fb`; the earlier follow-up was deployed directly from the authorized local working tree and the current X correction is not deployed or pushed.
+- Latest merged work: the auth-delivery follow-up and production push at `ef02916`; the current deployment also contains the authorized OAuth UI/preflight follow-up.
+- Latest verified production deployment: `dpl_AFpy4YK5KwavA592hogZGABgWmSD`, READY on Vercel and mapped to both production aliases.
 - Latest post-merge GitHub Actions run: all jobs passed.
 - BGG application: approved; server-side production token configured.
 - Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
@@ -60,8 +60,8 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 | Post-merge CI              | GitHub Actions run `30550766382`, all jobs passed                                                                        |
 | Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
 | Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
-| Latest deployment ID       | `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`                                                                                       |
-| Latest immutable URL       | `boardgame-taste-2g7o51t2m-shiniji123s-projects.vercel.app`                                                               |
+| Latest deployment ID       | `dpl_AFpy4YK5KwavA592hogZGABgWmSD`                                                                                       |
+| Latest immutable URL       | `boardgame-taste-i0skdrspn-shiniji123s-projects.vercel.app`                                                               |
 | Latest known state         | `READY`, production, region `iad1`                                                                                       |
 | Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
 | Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
@@ -70,10 +70,10 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 ### Primary rollback target
 
-- Deployment ID: `dpl_HrnkccKSDyD3GHyMA48WbGhaMtGh`
-- Immutable URL: `boardgame-taste-1gnzw682p-shiniji123s-projects.vercel.app`
-- Git SHA: `cf9b60540428398f33a5747ca2dfae321e478657`
-- This was the previous production deployment before the current pushed password-only/catalog-copy release.
+- Deployment ID: `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`
+- Immutable URL: `boardgame-taste-2g7o51t2m-shiniji123s-projects.vercel.app`
+- Git SHA: `d656727909a65c31190a0a7f03eb8d1be27d0aaa`
+- This was the previous production deployment before the authorized OAuth UI/preflight follow-up.
 
 An older fallback exists at deployment `dpl_BAXHeR1Le9QfMuxvvLtyndJ5DYXs`, URL `boardgame-taste-qnm12gsqp-shiniji123s-projects.vercel.app`, SHA `3d86f3d991c5c656dd3d5305068867f5ebf7be04`. An older fallback remains at deployment `dpl_9VaemHmMsAKNbibfZ5qZ5CrSPNPX`, URL `boardgame-taste-ezc98nml1-shiniji123s-projects.vercel.app`, SHA `bfb2c9554bb063ebe5da9622b50b68208ec38d3d`.
 
@@ -173,13 +173,14 @@ Do not quote these results as evidence for a later commit. Re-run the appropriat
 
 ## Production smoke evidence
 
-### Verified on the current production aliases after `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`
+### Verified on the current production aliases after `dpl_AFpy4YK5KwavA592hogZGABgWmSD`
 
 - `/en/auth/sign-in` loaded with title `Sign in · BoardgameTaste`, heading `Sign in to BoardgameTaste`, and a Create profile link.
 - `/en/auth/sign-up` loaded with title `Create profile · BoardgameTaste`, heading `Create your player profile`, no 18+ checkbox, and Terms/Privacy consent.
 - `/en/auth/sign-in?error=invalid_or_expired` displayed: `This sign-in link has expired. Request a new one to continue.`
-- Browser smoke on `/en/auth/sign-in` showed the password form and exactly one `Sign in` button; Email link, Google, Facebook, and X controls were absent.
-- Browser smoke on `/en/auth/sign-up` showed `Create your player profile`; Terms/Privacy consent was present and the checkbox appeared after the confirm-password field. No 18+ checkbox was present.
+- Browser smoke on `/en/auth/sign-in` showed the password form, exactly one `Sign in` button, and visible Google, Facebook, and X buttons; Email link was absent.
+- Browser smoke on `/en/auth/sign-up` showed `Create your player profile`, visible Google/Facebook/X buttons, Terms/Privacy consent after the confirm-password field, and no 18+ checkbox.
+- Clicking Google while the production provider remained disabled stayed on BoardgameTaste and displayed the safe connected-account error; it did not expose Supabase's raw 400 JSON page.
 - `/api/profiles/shinchan/share-card` returned HTTP 200 with `image/png` and 606,889 bytes on both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app`; `/en/u/shinchan` returned HTTP 200 on both.
 - `/api/catalog/browse` returned HTTP 200 with `cache: indexed`, 181 indexed games, `expanding: false`, and fetched timestamp `2026-08-01T17:43:56.077+00:00`.
 - `/api/catalog/search?q=Azul` returned HTTP 200 with 47 live title matches; this is separate from the 181-row persistent browse index.
@@ -396,20 +397,29 @@ Before handing work back:
 
 ## Continuation update — 2026-08-02
 
-- Repository verification for this continuation: `master` is at `d656727909a65c31190a0a7f03eb8d1be27d0aaa`, `git pull --ff-only origin master` was up to date, and `HEAD` matches `origin/master`; the auth-delivery follow-up, docs, Graphify outputs, and handoff evidence are uncommitted. Graphify was queried before focused verification.
-- The owner-authorized production deployment completed from the pushed `origin/master` commit: Vercel deployment `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` map to it. No additional push or merge was performed. Local release check passed.
+- Repository verification for this continuation: `master` is at `ef0291659f984b005b922e26a1c8a0c75675d7fb`, `git pull --ff-only origin master` was up to date, and `HEAD` matches `origin/master`; the OAuth UI/preflight follow-up, docs, Graphify outputs, and handoff evidence are uncommitted. Graphify was queried before focused verification.
+- The owner-authorized production deployment completed from the local working tree: Vercel deployment `dpl_AFpy4YK5KwavA592hogZGABgWmSD` is READY and both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` map to it. No additional push or merge was performed. Local release check passed.
 - The live browse endpoint returned 181 indexed BGG records with `cache: indexed`; the Discover UI displays `181 indexed games`. The live `Azul` title search returned 47 matches. A title search does not automatically add all matches to the browse total, and the UI now explains that the persistent index is bounded and growing. This is an intentional bounded-index tradeoff, not a language/runtime limitation.
 - Auth-delivery follow-up is local and unreleased: password signup now returns a safe error when Supabase rejects signup or returns no user, rather than falsely showing the confirmation screen; the confirmation screen can request another email through the rate-limited `/api/auth/resend-confirmation` route; and auth copy has a regression check against mojibake.
-- Fresh production browser verification after the owner's screenshots still shows the current deployed password-only UI: Email link, Google, Facebook, and X controls are absent. The screenshots therefore represent the older UI/deployment or a cached page; disabled Supabase OAuth providers are not a current runtime login method.
-- Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. The runtime now exposes only email/password; Email link and connected-account controls were removed from the auth pages.
-- The earlier Google, Facebook, and X entry points are no longer shown, so disabled Supabase providers cannot send users to an OAuth error page. The related server endpoints remain only for compatibility/tests. Immediate password signup login still requires Supabase to return a session; when email confirmation is enabled, the app safely uses the confirmation callback instead.
+- Fresh production browser verification after the owner's screenshots shows password sign-in plus Google, Facebook, and X options; Email link remains absent. With the current Supabase provider configuration, a Google click is safely handled in-app because the provider is disabled; the raw Supabase error page is no longer exposed.
+- Implemented password authentication with server-side Supabase Auth, rate limiting, uppercase/lowercase/number validation, consent metadata, automatic callback routing, and privacy-preserving generic signup failures. The runtime exposes password auth plus optional connected-account buttons; Email link remains unavailable as a runtime method.
+- Restored Google, Facebook, and X entry points using the existing OAuth route, initially mapping X to Supabase's legacy `twitter` provider. The OAuth route now performs a bounded read-only provider availability probe so disabled or incomplete providers produce an in-app generic error instead of a raw Supabase page. The 2026-08-03 continuation corrects X to Supabase's `x` OAuth 2.0 provider; actual provider login still requires owner-configured Supabase credentials and redirect allowlists.
 - Fixed the profile social-card failure path by normalizing private WebP avatars to PNG, materializing the ImageResponse before returning it, and retrying with initials/text when an image cannot be rendered. After deployment, `/api/profiles/shinchan/share-card` returns HTTP 200 with `image/png` on both production aliases; the public profile also returns HTTP 200.
-- Updated `docs/AUTH_PROVIDER_SETUP.md` for password-only runtime behavior. Added regression coverage for password auth, consent placement, absence of OAuth/email-link controls, callback sessions, WebP card rendering, and catalog copy behavior.
-- Fresh evidence after the changes: `npm.cmd run check` passed (lint, typecheck, 26 Vitest files / 92 tests, production build); landing/accessibility smoke passed 16/16 across Chromium, Mobile Chrome, Firefox, and WebKit; `graphify update .` rebuilt the graph to 599 nodes / 1,047 edges across 60 communities.
+- Updated `docs/AUTH_PROVIDER_SETUP.md` for password and optional connected-account behavior. Added regression coverage for password auth, consent placement, visible OAuth controls, safe provider-unavailable handling, callback sessions, WebP card rendering, and catalog copy behavior.
+- Fresh evidence after the changes: targeted OAuth tests passed 3/3; `npm.cmd run check` passed (lint, typecheck, 27 Vitest files / 97 tests, production build); production browser smoke verified visible OAuth controls, consent order, and safe disabled-provider handling; `graphify update .` rebuilt the graph to 606 nodes / 1,062 edges across 60 communities.
 - Catalog wording now distinguishes the 181-row persistent browse index from the live title-search response capped at 50 matches. Only the first 12 search details may be saved or refreshed in the index; searching Azul does not automatically add all 50 results to the browse total.
 - This release did not change Supabase/provider configuration, did not create production test data, and did not invoke maintenance.
-- The auth-delivery follow-up passed targeted auth tests (7/7) and the full local check (27 test files / 96 tests, lint, typecheck, production build); `graphify update .` rebuilt the code graph to 605 nodes / 1,060 edges across 68 communities. It was not pushed or deployed.
+- The earlier auth-delivery follow-up passed targeted auth tests (7/7) and was included in `ef02916`; the current OAuth follow-up was deployed from the authorized local working tree without changing Supabase provider configuration.
 - Post-deployment verification did not retrieve protected secrets or create production test data. Deep health and protected-cron evidence therefore remain owner/operator gates; maintenance was intentionally not invoked. Real email delivery still requires owner-configured SMTP or intentionally disabled Supabase email confirmation.
+
+## Continuation update — 2026-08-03
+
+- Repository verification: `master` and `origin/master` remain at `ef0291659f984b005b922e26a1c8a0c75675d7fb`; `git pull --ff-only origin master` was up to date. Existing user changes were preserved. Graphify was queried before focused source inspection.
+- Live, read-only provider probes returned HTTP 302 for Google, Facebook, and X OAuth 2.0 (`x`), while the legacy `twitter` provider returned HTTP 400. This confirms why the deployed X button was unavailable: the local UI was still converting X to `twitter`.
+- Corrected the runtime and API schema to send `x`, updated the OAuth regression test and provider setup documentation, and upgraded `@supabase/supabase-js`/`@supabase/auth-js` to `2.111.0`, whose provider type includes X OAuth 2.0.
+- The Google consent screenshot's Supabase project name is external Google OAuth branding. It must be changed in Google Cloud's Auth Platform > Branding (app name/logo/homepage/privacy/terms); no external provider configuration was changed by this continuation. Google may still localize its consent text according to the user's Google account/browser.
+- Verification: targeted OAuth tests passed 3/3; `npm.cmd run check` passed (lint, typecheck, 27 Vitest files / 97 tests, production build); `graphify update .` rebuilt 606 nodes / 1,062 edges across 59 communities.
+- This continuation did not push, merge, deploy, change Supabase/Google/X configuration, create production test data, or invoke maintenance. The X correction is ready for an explicitly authorized deployment after the owner completes provider setup.
 
 ## Owner-facing note (ภาษาไทย)
 

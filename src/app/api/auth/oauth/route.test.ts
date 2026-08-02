@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   consumeRateLimit: vi.fn(),
   isSameOriginMutation: vi.fn(),
   signInWithOAuth: vi.fn(),
+  fetch: vi.fn(),
   applyTo: vi.fn((response: Response) => response),
 }));
 
@@ -28,18 +29,17 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST } from "./route";
 
+vi.stubGlobal("fetch", mocks.fetch);
+
 function request(body: unknown) {
-  return new NextRequest(
-    "https://boardgame-taste.vercel.app/api/auth/oauth",
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        origin: "https://boardgame-taste.vercel.app",
-      },
-      body: JSON.stringify(body),
+  return new NextRequest("https://boardgame-taste.vercel.app/api/auth/oauth", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://boardgame-taste.vercel.app",
     },
-  );
+    body: JSON.stringify(body),
+  });
 }
 
 describe("POST /api/auth/oauth", () => {
@@ -51,21 +51,22 @@ describe("POST /api/auth/oauth", () => {
       data: { url: "https://provider.example/oauth" },
       error: null,
     });
+    mocks.fetch.mockResolvedValue({ status: 302 });
   });
 
-  it("maps the X label to Supabase's Twitter provider and keeps next scoped", async () => {
+  it("passes the X label to Supabase's OAuth 2.0 provider and keeps next scoped", async () => {
     const response = await POST(
       request({
         locale: "en",
         intent: "sign-in",
-        provider: "twitter",
+        provider: "x",
         next: "/en/settings",
       }),
     );
 
     expect(response.status).toBe(200);
     expect(mocks.signInWithOAuth).toHaveBeenCalledWith({
-      provider: "twitter",
+      provider: "x",
       options: {
         redirectTo:
           "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
@@ -89,5 +90,23 @@ describe("POST /api/auth/oauth", () => {
 
     expect(response.status).toBe(400);
     expect(mocks.signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("keeps disabled providers inside the app with a safe error", async () => {
+    mocks.fetch.mockResolvedValue({ status: 400 });
+
+    const response = await POST(
+      request({
+        locale: "en",
+        intent: "sign-in",
+        provider: "google",
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      code: "OAUTH_UNAVAILABLE",
+    });
   });
 });

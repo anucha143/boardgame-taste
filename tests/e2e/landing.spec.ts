@@ -58,9 +58,11 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("button", { name: "Email link", exact: true }),
     ).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Google" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Facebook" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "X", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Facebook" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "X", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);
@@ -74,20 +76,25 @@ test.describe("English-only landing", () => {
         name: /I agree to and acknowledge/i,
       }),
     ).toBeVisible();
-    const consentAfterConfirmation = await page.locator("form").evaluate(
-      (form) => {
+    await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Facebook" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "X", exact: true }),
+    ).toBeVisible();
+    const consentAfterConfirmation = await page
+      .locator("form")
+      .evaluate((form) => {
         const confirmation = form.querySelector(
           "#sign-up-password-confirmation",
         );
         const consent = form.querySelector('input[type="checkbox"]');
         return Boolean(
           confirmation &&
-            consent &&
-            (confirmation.compareDocumentPosition(consent) &
-              Node.DOCUMENT_POSITION_FOLLOWING),
+          consent &&
+          confirmation.compareDocumentPosition(consent) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
         );
-      },
-    );
+      });
     expect(consentAfterConfirmation).toBe(true);
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),

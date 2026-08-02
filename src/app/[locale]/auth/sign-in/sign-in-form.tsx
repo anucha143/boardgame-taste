@@ -1,10 +1,13 @@
 "use client";
 
 import {
+  AtSign,
   CheckCircle2,
+  Globe2,
   KeyRound,
   LoaderCircle,
   LogIn,
+  MessageCircle,
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,22 +18,20 @@ import { isValidPassword, PASSWORD_MIN_LENGTH } from "@/modules/auth/password";
 import type { DataMode } from "@/modules/demo/store";
 
 type AuthIntent = "sign-in" | "sign-up";
+type OAuthProvider = "google" | "facebook" | "x";
 type ErrorTarget =
-  | "email"
-  | "password"
-  | "password-confirmation"
-  | "consent"
-  | "form"
-  | null;
+  "email" | "password" | "password-confirmation" | "consent" | "form" | null;
 
 type AuthResponse = {
   mode?:
     | "fixture"
     | "authenticated"
     | "accepted"
+    | "redirect"
     | "email-confirmation-required";
   code?: string;
   redirectTo?: string;
+  url?: string;
 };
 
 function authHref(locale: Locale, path: string, next?: string) {
@@ -62,6 +63,7 @@ export function EmailAuthForm({
   const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<OAuthProvider | null>(null);
   const [error, setError] = useState(initialError ?? "");
   const [errorTarget, setErrorTarget] = useState<ErrorTarget>(
     initialError ? "form" : null,
@@ -120,9 +122,9 @@ export function EmailAuthForm({
           ...(signingUp ? { passwordConfirmation, agreementsAccepted } : {}),
         }),
       });
-      const payload = (await response.json().catch(() => null)) as
-        | AuthResponse
-        | null;
+      const payload = (await response
+        .json()
+        .catch(() => null)) as AuthResponse | null;
       if (!response.ok) {
         setError(
           response.status === 429
@@ -176,9 +178,9 @@ export function EmailAuthForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, locale, next }),
       });
-      const payload = (await response.json().catch(() => null)) as
-        | AuthResponse
-        | null;
+      const payload = (await response
+        .json()
+        .catch(() => null)) as AuthResponse | null;
       if (!response.ok || payload?.mode !== "accepted") {
         setError(m.auth.confirmationResendError);
         return;
@@ -188,6 +190,55 @@ export function EmailAuthForm({
       setError(m.common.states.offline);
     } finally {
       setResendingConfirmation(false);
+    }
+  }
+
+  async function startOAuth(provider: OAuthProvider) {
+    if (signingUp && !agreementsAccepted) {
+      setError(m.auth.consentRequired);
+      setErrorTarget("consent");
+      return;
+    }
+
+    setBusyProvider(provider);
+    clearError();
+    try {
+      const response = await fetch("/api/auth/oauth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          locale,
+          intent,
+          next,
+          provider,
+          ...(signingUp ? { agreementsAccepted } : {}),
+        }),
+      });
+      const payload = (await response
+        .json()
+        .catch(() => null)) as AuthResponse | null;
+      if (!response.ok) {
+        setError(
+          response.status === 429 ? m.auth.rateLimited : m.auth.oauthError,
+        );
+        setErrorTarget("form");
+        return;
+      }
+      if (payload?.mode === "fixture") {
+        window.location.assign(fixtureDestination());
+        return;
+      }
+      if (payload?.mode === "redirect" && typeof payload.url === "string") {
+        window.location.assign(payload.url);
+        return;
+      }
+      setError(m.auth.oauthError);
+      setErrorTarget("form");
+    } catch {
+      setError(m.common.states.offline);
+      setErrorTarget("form");
+    } finally {
+      setBusyProvider(null);
     }
   }
 
@@ -406,7 +457,7 @@ export function EmailAuthForm({
       )}
       <button
         type="submit"
-        disabled={sending}
+        disabled={sending || busyProvider !== null}
         className="bg-brand hover:bg-brand-hover focus-visible:outline-brand mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
       >
         {sending ? (
@@ -427,6 +478,45 @@ export function EmailAuthForm({
             ? m.auth.createWithPassword
             : m.auth.signInWithPassword}
       </button>
+
+      <div className="mt-7">
+        <div className="text-muted flex items-center gap-3 text-xs font-black tracking-[0.12em] uppercase">
+          <span className="bg-line h-px flex-1" />
+          <span>{m.auth.oauthTitle}</span>
+          <span className="bg-line h-px flex-1" />
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {(
+            [
+              { provider: "google", label: m.auth.google, icon: Globe2 },
+              {
+                provider: "facebook",
+                label: m.auth.facebook,
+                icon: MessageCircle,
+              },
+              { provider: "x", label: m.auth.x, icon: AtSign },
+            ] as const
+          ).map(({ provider, label, icon: Icon }) => (
+            <button
+              key={provider}
+              type="button"
+              disabled={sending || busyProvider !== null}
+              onClick={() => void startOAuth(provider)}
+              className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-60"
+            >
+              {busyProvider === provider ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <Icon aria-hidden="true" className="size-4" />
+              )}
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <p className="text-muted mt-5 text-center text-sm leading-6">
         {signingUp ? m.auth.alreadyRegistered : m.auth.newHere}{" "}
