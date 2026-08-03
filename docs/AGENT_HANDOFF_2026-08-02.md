@@ -22,11 +22,11 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 - Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
 - Repository branch: `master`.
-- Current verified Git SHA: `ef0291659f984b005b922e26a1c8a0c75675d7fb`.
-- Current working tree: contains an uncommitted OAuth UI/preflight follow-up, its tests/docs, the X OAuth 2.0 provider correction, and Graphify outputs. `HEAD` and `origin/master` are both at `ef0291659f984b005b922e26a1c8a0c75675d7fb`; the earlier follow-up was deployed directly from the authorized local working tree and the current X correction is not deployed or pushed.
-- Latest merged work: the auth-delivery follow-up and production push at `ef02916`; the current deployment also contains the authorized OAuth UI/preflight follow-up.
-- Latest verified production deployment: `dpl_AFpy4YK5KwavA592hogZGABgWmSD`, READY on Vercel and mapped to both production aliases.
-- Latest post-merge GitHub Actions run: all jobs passed.
+- Current verified Git SHA: `6cb2cfe63fc196de9795318f7a205fc1d4aca256`.
+- Application working tree: contains user-owned handoff/Graphify changes, the full-catalog plan and Phase 0 spike artifacts; none were discarded. `HEAD` and `origin/master` are both at `6cb2cfe` and the X OAuth 2.0 correction is deployed to the production aliases.
+- Latest merged work: `6cb2cfe` (`google_x_fb`), including the X OAuth 2.0 provider correction, dependency update, tests, and handoff evidence.
+- Latest verified production deployment: `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`, READY on Vercel and mapped to both production aliases.
+- Latest observed GitHub Actions run: `30773001568` for `6cb2cfe` failed in `npm ci` before tests because the lockfile is missing `@emnapi/runtime@1.11.3`, `@emnapi/core@1.11.3`, and `@emnapi/wasi-threads@1.2.3`; the last known successful post-merge run remains `30550766382`.
 - BGG application: approved; server-side production token configured.
 - Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
 - Main remaining release risks are owner/operations gates, especially password signup/sign-in verification, monitoring, restore testing, legal/operator review, and manual Safari/accessibility verification.
@@ -52,16 +52,16 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
 | Production branch          | `master`                                                                                                                 |
-| Current SHA                | `d656727909a65c31190a0a7f03eb8d1be27d0aaa`                                                                               |
-| Deployment source          | `origin/master` commit `d656727`; deployed with the Vercel CLI after the owner-authorized push                         |
+| Current SHA                | `6cb2cfe63fc196de9795318f7a205fc1d4aca256`                                                                               |
+| Deployment source          | `origin/master` commit `6cb2cfe`; deployed with the Vercel CLI after the owner-authorized request                     |
 | PR #7                      | `https://github.com/anucha143/boardgame-taste/pull/7`                                                                    |
 | PR #7 merge purpose        | Fix account hydration, play-save acknowledgement, account-state conflicts, BGG same-game loads, and taxonomy cache races |
 | PR #7 pre-merge CI         | GitHub Actions run `30550067230`, all jobs passed                                                                        |
 | Post-merge CI              | GitHub Actions run `30550766382`, all jobs passed                                                                        |
 | Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
 | Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
-| Latest deployment ID       | `dpl_AFpy4YK5KwavA592hogZGABgWmSD`                                                                                       |
-| Latest immutable URL       | `boardgame-taste-i0skdrspn-shiniji123s-projects.vercel.app`                                                               |
+| Latest deployment ID       | `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`                                                                                       |
+| Latest immutable URL       | `boardgame-taste-36wo2f8ei-shiniji123s-projects.vercel.app`                                                               |
 | Latest known state         | `READY`, production, region `iad1`                                                                                       |
 | Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
 | Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
@@ -173,7 +173,7 @@ Do not quote these results as evidence for a later commit. Re-run the appropriat
 
 ## Production smoke evidence
 
-### Verified on the current production aliases after `dpl_AFpy4YK5KwavA592hogZGABgWmSD`
+### Verified on the current production aliases after `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`
 
 - `/en/auth/sign-in` loaded with title `Sign in · BoardgameTaste`, heading `Sign in to BoardgameTaste`, and a Create profile link.
 - `/en/auth/sign-up` loaded with title `Create profile · BoardgameTaste`, heading `Create your player profile`, no 18+ checkbox, and Terms/Privacy consent.
@@ -182,9 +182,9 @@ Do not quote these results as evidence for a later commit. Re-run the appropriat
 - Browser smoke on `/en/auth/sign-up` showed `Create your player profile`, visible Google/Facebook/X buttons, Terms/Privacy consent after the confirm-password field, and no 18+ checkbox.
 - Clicking Google while the production provider remained disabled stayed on BoardgameTaste and displayed the safe connected-account error; it did not expose Supabase's raw 400 JSON page.
 - `/api/profiles/shinchan/share-card` returned HTTP 200 with `image/png` and 606,889 bytes on both `boardgame-taste.vercel.app` and `meeple-mate.vercel.app`; `/en/u/shinchan` returned HTTP 200 on both.
-- `/api/catalog/browse` returned HTTP 200 with `cache: indexed`, 181 indexed games, `expanding: false`, and fetched timestamp `2026-08-01T17:43:56.077+00:00`.
+- A fresh read-only `/api/catalog/browse` request returned HTTP 200 with `cache: indexed`, 193 indexed games, `expanding: false`, and fetched timestamp `2026-08-03T01:17:32.406+00:00`; the response measured 195,361 UTF-8 bytes locally and took 3.6–5.7 seconds across two observations.
 - `/api/catalog/search?q=Azul` returned HTTP 200 with 47 live title matches; this is separate from the 181-row persistent browse index.
-- The Discover browser smoke displayed `181 indexed games` and the updated copy that the browse index is not the full BoardGameGeek catalog.
+- The earlier Discover browser smoke displayed `181 indexed games`; no new browser smoke was run in the Phase 0 continuation, so the UI count still needs a separate browser verification.
 - `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` both point to the new deployment. Shallow health returned HTTP 200. Deep health was skipped because `HEALTHCHECK_SECRET` was unavailable; protected maintenance was not invoked.
 
 ### Strong evidence from the immediately previous production release
@@ -414,12 +414,42 @@ Before handing work back:
 
 ## Continuation update — 2026-08-03
 
-- Repository verification: `master` and `origin/master` remain at `ef0291659f984b005b922e26a1c8a0c75675d7fb`; `git pull --ff-only origin master` was up to date. Existing user changes were preserved. Graphify was queried before focused source inspection.
+- Repository verification: `master` and `origin/master` are at `6cb2cfe63fc196de9795318f7a205fc1d4aca256`; `git pull --ff-only origin master` was up to date. The working tree was clean. Graphify was queried before focused source inspection.
 - Live, read-only provider probes returned HTTP 302 for Google, Facebook, and X OAuth 2.0 (`x`), while the legacy `twitter` provider returned HTTP 400. This confirms why the deployed X button was unavailable: the local UI was still converting X to `twitter`.
 - Corrected the runtime and API schema to send `x`, updated the OAuth regression test and provider setup documentation, and upgraded `@supabase/supabase-js`/`@supabase/auth-js` to `2.111.0`, whose provider type includes X OAuth 2.0.
 - The Google consent screenshot's Supabase project name is external Google OAuth branding. It must be changed in Google Cloud's Auth Platform > Branding (app name/logo/homepage/privacy/terms); no external provider configuration was changed by this continuation. Google may still localize its consent text according to the user's Google account/browser.
 - Verification: targeted OAuth tests passed 3/3; `npm.cmd run check` passed (lint, typecheck, 27 Vitest files / 97 tests, production build); `graphify update .` rebuilt 606 nodes / 1,062 edges across 59 communities.
-- This continuation did not push, merge, deploy, change Supabase/Google/X configuration, create production test data, or invoke maintenance. The X correction is ready for an explicitly authorized deployment after the owner completes provider setup.
+- Vercel deployment `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL` completed successfully from `6cb2cfe`. Both `https://boardgame-taste.vercel.app` and `https://meeple-mate.vercel.app` were explicitly aliased to the new deployment after the CLI's default aliases did not move them automatically.
+- Post-deployment smoke returned HTTP 200 for both production sign-in pages. The production OAuth preflight returned `200 / redirect` for `x` and Google; the legacy `twitter` value is rejected with `AUTH_INPUT_INVALID` by design.
+- This continuation did not change Supabase/Google/X provider configuration, create production test data, or invoke maintenance. No new push or merge was needed because the owner-provided `6cb2cfe` was already on `origin/master`.
+
+## Continuation update — 2026-08-03 (Phase 0 full-catalog feasibility spike)
+
+- Repository truth was re-established with `git status --short --branch`, `git pull --ff-only origin master`, and `git log -5`: `master` and `origin/master` remain at `6cb2cfe63fc196de9795318f7a205fc1d4aca256`. Existing user-owned documentation and Graphify changes were preserved.
+- Graphify was queried before focused source inspection. After the spike files were added, `graphify update .` completed successfully with 642 nodes, 1,128 edges, and 60 communities.
+- The official BGG CSV contract was rechecked: BGG identifies `bg_ranks` as the preferred source for all game names, IDs, ranks, and average ratings; an approved application and `Authorization: Bearer` token are required for the all-games CSV. The local shell did not have `BGG_APPLICATION_TOKEN`, and an unauthenticated `HEAD` returned HTTP 403. No token was read, printed, stored, or requested in chat.
+- Added a read-only streaming feasibility inspector at `scripts/inspect-bgg-catalog-dump.mjs`, a synthetic CSV fixture, a 3-test Node test suite, and `docs/BGG_CATALOG_FEASIBILITY_SPIKE_2026-08-03_EN.md`. The tool supports a local file or the official URL, enforces a byte limit, records SHA-256, reports actual headers/mapping, validates duplicate/invalid IDs and rank/rating coverage, and estimates only the proposed lightweight heap plus two B-tree indexes. It does not write to Supabase, schedule a job, or commit dump contents.
+- Verification passed locally: `npm.cmd run test:catalog-spike` (3/3), `npm.cmd run lint`, and `npm.cmd run check` (lint, typecheck, 27 Vitest files / 97 tests, production build).
+- A fresh read-only production browse baseline returned 193 indexed games, `cache: indexed`, `expanding: false`, and a 195,361-byte UTF-8 response measured locally. Shallow health returned HTTP 200; deep health remained skipped without `HEALTHCHECK_SECRET`, and maintenance was not invoked. Canonical and compatibility aliases still point to the `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL` deployment.
+- Current external CI evidence supersedes the older “all jobs passed” summary for this SHA: run `30773001568` failed before tests because `npm ci` detected the lockfile was missing `@emnapi/runtime@1.11.3`, `@emnapi/core@1.11.3`, and `@emnapi/wasi-threads@1.2.3`. This is a separate release blocker and was not changed in the Phase 0 spike.
+- Repaired the lockfile locally by adding those optional `@emnapi` entries. Exact `npm ci --no-audit --no-fund` completed successfully with install scripts enabled, and the full local check passed afterward. The remote run `30773001568` remains failed until an authorized push or pull request triggers a new CI run; no push was performed.
+- Phase 0 evidence is now complete as a read-only feasibility gate. The owner supplied a real BGG `bg_ranks` download, and the redacted report records the headers/schema, row count, checksum, ranked and unranked coverage, and lightweight capacity estimate. This does not authorize a production migration, importer, cron, or claim of full-catalog production coverage by itself.
+
+## Verification update — 2026-08-04
+
+- The lockfile repair was verified from a clean install path: `npm.cmd ci --no-audit --no-fund` completed with install scripts enabled, and `npm.cmd run check` exited 0 (lint, typecheck, 27 Vitest files / 97 tests, and the production build). The feasibility regression suite remains green at 3/3, and `git diff --check` reports no whitespace errors.
+- Read-only external verification remains unchanged in substance: `master` and `origin/master` still point to `6cb2cfe63fc196de9795318f7a205fc1d4aca256`; GitHub Actions still shows run `30773001568` as the latest failed run for that SHA because it predates the local lockfile repair; no push or pull request was made.
+- `node scripts/verify-production.mjs` observed shallow production health HTTP 200 at `2026-08-03T19:43:33.220Z`. Deep health was skipped because `HEALTHCHECK_SECRET` was unavailable, and protected maintenance was skipped because `RUN_PRODUCTION_MAINTENANCE` was not set. No production write, migration, test data, configuration change, or maintenance invocation occurred.
+- The next safe gate is Phase 1 schema/API design review based on the real dump evidence. Production migration, importer, cron, and `/api/catalog/browse` changes remain intentionally unexecuted until that design is reviewed.
+
+## Actual BGG dump evidence — 2026-08-04
+
+- The approved token returned HTTP 200 for the small `xmlapi2/thing?id=1` probe. The token-bearing `bg_ranks` URL still returned HTTP 403, so the owner used the approved logged-in BGG browser download. The token was not read, printed, stored, or committed; the dump remains outside the repository.
+- The real file `boardgames_ranks.csv` has 11,236,448 source/CSV bytes and SHA-256 `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9`. Headers include `id`, `name`, `yearpublished`, `rank`, `bayesaverage`, `average`, `usersrated`, `is_expansion`, and category-rank columns.
+- Inspection found 179,619 rows, all valid and distinct, with zero invalid rows and zero duplicate rows; ID range is 1–476,171. Ranked/unranked coverage is 31,059 / 148,560, and all 179,619 rows have a numeric `average` value.
+- The inspector initially did not recognize the real `average` header, so the rating alias and regression test were corrected. `npm.cmd run test:catalog-spike` now passes 4/4, and the re-inspection maps average rating to `average` correctly. Graphify was updated afterward to 642 nodes, 1,128 edges, and 60 communities.
+- After the alias/ADR/documentation changes, `npm.cmd run check` exited 0: lint, typecheck, 27 Vitest files / 97 tests, and the production build all passed.
+- The lightweight estimate is 44,136,694 bytes (about 44.14 MB decimal) under the documented rough assumptions; it excludes trigram indexes, TOAST, replicas, WAL, and Supabase platform overhead. The sample also exposes `yearpublished`, `bayesaverage`, `usersrated`, `is_expansion`, and category-specific ranks for the Phase 1 field-selection decision.
 
 ## Owner-facing note (ภาษาไทย)
 

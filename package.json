@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:catalog-spike": "node --test scripts/inspect-bgg-catalog-dump.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:cross-browser": "playwright test --project=firefox --project=webkit",

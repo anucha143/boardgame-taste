@@ -1,0 +1,8 @@
+id,name,rank,average_rating
+1,"Fixture Base Game",1,8.50
+2,"Fixture, With Comma",,7.20
+2,"Fixture Duplicate",2,7.10
+bad,"Invalid ID",3,6.00
+3,"Unranked Fixture",N/A,
+4,"Multiline
+Fixture",4,5.50

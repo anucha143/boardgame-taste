@@ -27,6 +27,14 @@
     "mtime": 1783815635.6310453,
     "hash": "44cc85623265033eaa27cae53120dff1"
   },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\inspect-bgg-catalog-dump.mjs": {
+    "mtime": 1785793308.4930449,
+    "hash": "47767f7c838f953be66da2be6cfed2d8"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\inspect-bgg-catalog-dump.test.mjs": {
+    "mtime": 1785793329.2859817,
+    "hash": "a3212eaebd3da7ea37d2aff662e7b5ae"
+  },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\verify-production.mjs": {
     "mtime": 1785348726.107,
     "hash": "a7860b41f0f306a3c4be4b2eda30350e"
@@ -868,8 +876,8 @@
     "hash": "ef8238795d1d76b212bfc6b567678f9a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AGENT_HANDOFF_2026-08-02.md": {
-    "mtime": 1785625174.3238478,
-    "hash": "15e9f6853057b335b9579ae8b64a81f6"
+    "mtime": 1785786246.644848,
+    "hash": "2327776ab20bd0d037795775ea0a57ac"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\ARCHITECTURE.md": {
     "mtime": 1783814674.8417175,
@@ -879,9 +887,21 @@
     "mtime": 1785713879.20217,
     "hash": "7125b0f3200a2efe43016dfd6cd59608"
   },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_CATALOG_FEASIBILITY_SPIKE_2026-08-03_EN.md": {
+    "mtime": 1785785970.4557962,
+    "hash": "551a6f37a887a11135bcd8e555c6c7fc"
+  },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_COMPLIANCE.md": {
     "mtime": 1784463672.9712589,
     "hash": "82d6239c3fbd05a0eaff898f82600537"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03.md": {
+    "mtime": 1785721196.8808653,
+    "hash": "6b43d2368bb7dc8bffc525f013792df1"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03_EN.md": {
+    "mtime": 1785723322.9201863,
+    "hash": "aa94bdd57a4142142ba1b16400be60a5"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\DATA_MODEL.md": {
     "mtime": 1783814674.842939,
