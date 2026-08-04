@@ -1,7 +1,7 @@
 # BoardgameTaste — Full-Catalog Discovery and Layout Options Plan
 
 > Prepared: 2026-08-03 (Asia/Bangkok)  
-> Status: Phase 0 evidence complete; Phase 1 local rehearsal, P0 repeatability, and concurrency remediation complete; Phase 2 API implementation pending reviewable commits/fresh CI; no production schema or runtime changes have been made
+> Status: Phase 0 and Phase 1 complete on PR #8 with fresh green CI run 30875858359; Phase 2 API implementation may begin after normal PR/merge coordination; no production schema or runtime changes have been made
 > Goal: Enable users to search a much broader portion of the BGG game database and choose how results are displayed while preserving performance, reliability, BGG compliance, and BoardgameTaste's distinct identity
 
 ## 1. Short answer
@@ -265,7 +265,7 @@ Add `ETag` or snapshot-aware caching for anonymous catalog queries that contain 
 
 **Exit criteria:** Re-importing the same snapshot is idempotent, rollback can switch back to the prior snapshot, and malformed or unexpectedly shrunken dumps cannot damage the active catalog.
 
-The Phase 1 exit criteria are satisfied in local rehearsal. The remediation changes still require reviewable commits and a fresh green remote CI run before Plan 2 entry. Production readiness remains open until the server-side `bg_ranks` delivery path is authorized and reliable, operational ownership is reviewed, and a production change is explicitly approved. No linked/production schema or runtime behavior has changed.
+The Phase 1 exit criteria are satisfied. PR #8 contains the reviewable lifecycle, E2E, and documentation commits, and GitHub Actions run `30875858359` passed the quality, browser, and Supabase jobs. Plan 2 may begin after normal PR/merge coordination. Production readiness remains open until the server-side `bg_ranks` delivery path is authorized and reliable, operational ownership is reviewed, and a production change is explicitly approved. No linked/production schema or runtime behavior has changed.
 
 ### Phase 2 — Server-side search, filters, and pagination (P0)
 

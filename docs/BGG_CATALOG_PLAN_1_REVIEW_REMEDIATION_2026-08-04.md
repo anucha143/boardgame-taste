@@ -1,14 +1,14 @@
 # BGG Catalog Plan 1 Review and Plan 2 Readiness Remediation
 
 **Review date:** 2026-08-04 (Asia/Bangkok)  
-**Verdict:** **P0 remediation complete locally; Plan 2 still gated on reviewable commits and fresh CI**
+**Verdict:** **Plan 1 complete on PR #8; Plan 2 entry gates are satisfied on this branch**
 **Scope:** Finish and prove the Phase 1 catalog foundation before implementing the discovery repository or `/api/catalog/discover`.
 
 ## 1. Executive decision
 
-Most Plan 1 local gates now pass, including the previously failing pgTAP repeatability, clean-Linux dependency installation, and the newly required multi-session lifecycle regression. The concurrency risk is remediated locally with a shared transaction advisory lock. The current remediation changes are still uncommitted and have no fresh GitHub Actions run.
+Plan 1 gates pass, including the previously failing pgTAP repeatability, clean-Linux dependency installation, and the newly required multi-session lifecycle regression. The concurrency risk is remediated with a shared transaction advisory lock. The implementation is split into reviewable commits on PR #8, and GitHub Actions run `30875858359` passed all quality, browser, and Supabase jobs.
 
-Do not start Plan 2 implementation until the current remediation is committed for review and a fresh remote CI run is green. Production migration/import/cron/deployment remains separately owner-authorized.
+Plan 2 may begin from the reviewed branch after normal PR/merge coordination. Production migration/import/cron/deployment remains separately owner-authorized.
 
 ## 2. Evidence independently re-verified
 
@@ -222,3 +222,15 @@ Plan 2 may begin only when all of these are true:
 - no production operation has been inferred from this approval.
 
 Only then start the server-only discovery repository and `/api/catalog/discover`. Production migration/import/cron/deployment remains a separate owner-authorized operation and is not authorized by completing this plan.
+
+### Closure evidence — 2026-08-04
+
+- Pull request: [#8 — Harden BGG catalog lifecycle and CI verification](https://github.com/anucha143/boardgame-taste/pull/8)
+- Reviewable implementation commits:
+  - `64c08ed` — `fix(catalog): serialize snapshot lifecycle`
+  - `82fbc87` — `test(e2e): stabilize Supabase member journey`
+  - `f487c03` — `docs: record catalog hardening evidence`
+- Fresh GitHub Actions run: [30875858359](https://github.com/anucha143/boardgame-taste/actions/runs/30875858359)
+- Green jobs: `quality`, `browser`, and `supabase`.
+- The Supabase job passed schema lint, 127 pgTAP assertions, deterministic multi-session catalog concurrency coverage, generated-type reproducibility, and the real Supabase browser journey.
+- No production schema, import, cron, configuration, or deployment operation was performed.
