@@ -1,0 +1,146 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+import { logger } from "@/lib/logger";
+import { consumeRateLimit } from "@/lib/rate-limit.server";
+import {
+  CatalogDiscoveryRequestSchema,
+  CatalogDiscoveryResultSchema,
+} from "@/modules/catalog/discovery-contract";
+import {
+  CatalogDiscoveryUnavailableError,
+  getCatalogDiscoveryRepository,
+} from "@/modules/catalog/discovery-repository.server";
+import { CatalogDiscoveryCursorError } from "@/modules/catalog/discovery-cursor.server";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+export async function GET(request: NextRequest) {
+  const requestId = requestIdFrom(request);
+  const parsedRequest = CatalogDiscoveryRequestSchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams.entries()),
+  );
+  if (!parsedRequest.success) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "CATALOG_INPUT_INVALID",
+          message: "The catalog discovery query is invalid.",
+        },
+        requestId,
+      },
+      { status: 400, headers: { "x-request-id": requestId } },
+    );
+  }
+
+  try {
+    if (!(await consumeRateLimit(request, "catalog-discover", 60, 60_000))) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many catalog queries. Try again shortly.",
+          },
+          requestId,
+        },
+        {
+          status: 429,
+          headers: {
+            "cache-control": "no-store",
+            "retry-after": "60",
+            "x-request-id": requestId,
+          },
+        },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      {
+        error: {
+          code: "RATE_LIMIT_UNAVAILABLE",
+          message: "Catalog discovery is temporarily unavailable.",
+        },
+        requestId,
+      },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
+    );
+  }
+
+  const startedAt = performance.now();
+  try {
+    const payload = await getCatalogDiscoveryRepository().discover(
+      parsedRequest.data,
+    );
+    const response = CatalogDiscoveryResultSchema.parse({
+      ...payload,
+      requestId,
+    });
+    logger.info("catalog.discover.completed", {
+      requestId,
+      route: "/api/catalog/discover",
+      queryLength: parsedRequest.data.q.length,
+      sort: parsedRequest.data.sort,
+      limit: parsedRequest.data.limit,
+      resultCount: response.resultCount ?? undefined,
+      catalogSnapshotAt: response.catalogSnapshotAt,
+      cacheStatus: "snapshot",
+      durationMs: Math.round(performance.now() - startedAt),
+    });
+    return NextResponse.json(response, {
+      headers: {
+        "cache-control":
+          "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        "x-request-id": requestId,
+      },
+    });
+  } catch (error) {
+    if (error instanceof CatalogDiscoveryCursorError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "CATALOG_INPUT_INVALID",
+            message: "The catalog discovery cursor is invalid or expired.",
+          },
+          requestId,
+        },
+        { status: 400, headers: { "x-request-id": requestId } },
+      );
+    }
+
+    logger.error("catalog.discover.failed", {
+      requestId,
+      route: "/api/catalog/discover",
+      queryLength: parsedRequest.data.q.length,
+      sort: parsedRequest.data.sort,
+      durationMs: Math.round(performance.now() - startedAt),
+      error: error instanceof Error ? error.message : "unknown",
+    });
+    return NextResponse.json(
+      {
+        error: {
+          code:
+            error instanceof CatalogDiscoveryUnavailableError
+              ? "CATALOG_DISCOVERY_UNAVAILABLE"
+              : "CATALOG_DISCOVERY_FAILED",
+          message: "Game discovery is temporarily unavailable.",
+        },
+        requestId,
+      },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
+    );
+  }
+}
+
+function requestIdFrom(request: NextRequest) {
+  const candidate = request.headers.get("x-request-id");
+  return candidate && z.uuid().safeParse(candidate).success
+    ? candidate
+    : crypto.randomUUID();
+}
