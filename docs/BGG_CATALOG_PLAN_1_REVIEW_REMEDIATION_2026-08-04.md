@@ -1,40 +1,42 @@
 # BGG Catalog Plan 1 Review and Plan 2 Readiness Remediation
 
 **Review date:** 2026-08-04 (Asia/Bangkok)  
-**Verdict:** **Not ready for Plan 2 yet**  
+**Verdict:** **P0 remediation complete locally; Plan 2 still gated on reviewable commits and fresh CI**
 **Scope:** Finish and prove the Phase 1 catalog foundation before implementing the discovery repository or `/api/catalog/discover`.
 
 ## 1. Executive decision
 
-Most Plan 1 local gates now pass, including the previously failing pgTAP repeatability and clean-Linux dependency installation. However, review found an unresolved concurrency correctness risk in snapshot activation/restore, and the complete Phase 1 change set is still uncommitted with no fresh GitHub Actions run.
+Most Plan 1 local gates now pass, including the previously failing pgTAP repeatability, clean-Linux dependency installation, and the newly required multi-session lifecycle regression. The concurrency risk is remediated locally with a shared transaction advisory lock. The current remediation changes are still uncommitted and have no fresh GitHub Actions run.
 
-Do not start Plan 2 implementation until the required remediation in this document is complete.
+Do not start Plan 2 implementation until the current remediation is committed for review and a fresh remote CI run is green. Production migration/import/cron/deployment remains separately owner-authorized.
 
 ## 2. Evidence independently re-verified
 
 The reviewer verified the following from the current worktree:
 
 - Branch: `master`
-- Local `HEAD`: `03a2e2a170b00230a885e0f4fd59906783121b70`
+- Local `HEAD`: `dbd1762ae0c8a4508900bea8607f3517a4d31889`
 - Local `origin/master`: the same SHA
 - Remote `refs/heads/master`: the same SHA
 - The complete Plan 1 implementation is still modified/untracked work; none of it is present in `HEAD`.
-- Latest remote CI for `HEAD`: GitHub Actions run `30857774944`, failed at the old clean-Linux `npm ci` step. There is no remote run containing the current fixes.
+- Latest remote CI for `HEAD`: GitHub Actions run `30870558162`, failed in the existing Supabase E2E flow because the signup password locator matched both password fields. The local selector/auth-flow fix and all later remediation changes are not pushed, so there is no fresh remote run for the current worktree.
 - `npm.cmd run test:catalog-spike`: 4/4 passed.
 - `npm.cmd run test:catalog-import`: 7/7 passed.
 - `npm.cmd run check`: passed lint, typecheck, 29 Vitest files / 101 tests, and production build.
 - Local Supabase CLI version: 2.109.1.
 - Local schema lint: no schema errors.
 - `supabase test db` through the pinned local CLI: 127/127 passed twice consecutively.
+- `npm.cmd run test:catalog-concurrency`: three consecutive passes against the clean disposable database.
+- The targeted localhost Chromium Supabase E2E passed 1/1; its marker report and moderation audit cleanup left zero matching rows, and the populated `db:test` suite passed 127/127 twice afterward.
 - The populated active snapshot remained unchanged after both pgTAP runs:
   - snapshot ID: `32d21d6c-27a6-48b5-9893-b3a2f310bb7a`
   - rows: 179,619
   - SHA-256: `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9`
-- A clean read-only Linux container using Node 24.10.0 and npm 11.17.0 completed `npm ci` and the full `npm run check` successfully.
+- A clean read-only Linux container using Node 24.10.0 and npm 11.17.0 completed `npm ci`. Its default full `npm run check` was attempted, but Docker resource limits caused Vitest worker-start timeouts after lint/typecheck and most tests; no assertion failure was reported. A fresh GitHub runner still needs to confirm the full Linux check.
 - `git diff --check` passed. The only output was existing CRLF/LF conversion warnings for generated Graphify files.
 - No production migration, import, cron, deployment, push, or production mutation was performed during this review.
 
-The clean Linux install emitted a non-fatal npm warning that `unrs-resolver@1.12.2` has a postinstall script not yet covered by `allowScripts`. The full lint/typecheck/test/build sequence still passed. Track this warning as dependency-policy follow-up; it is not the primary Plan 2 blocker.
+The clean Linux install emitted a non-fatal npm warning that `unrs-resolver@1.12.2` has a postinstall script not yet covered by `allowScripts`. Track this warning as dependency-policy follow-up; it is not the primary Plan 2 blocker. The clean Linux full check remains a runner-confirmation item because the local Docker attempt was resource-limited.
 
 ## 3. Blocking finding: activation is not fully serialized
 
@@ -101,30 +103,32 @@ Prefer a small Node integration test using two independent PostgreSQL connection
 
 Update ADR-004 to describe the stable shared transaction lock, the remaining partial unique-index protection, and the verified behavior. Do not retain the current row-lock serialization claim if the implementation has not yet changed.
 
+### 4.4 Local resolution evidence — 2026-08-04
+
+- `public.activate_bgg_catalog_snapshot` and `public.restore_bgg_catalog_snapshot` now acquire the same fixed `pg_catalog.pg_advisory_xact_lock(20260804, 1)` before lifecycle reads; existing row locks and the partial unique index remain defense in depth.
+- `tests/integration/catalog-lifecycle-concurrency.test.mjs` uses four independent PostgreSQL sessions, waits for the second session to appear as an ungranted advisory lock waiter, and covers complete activation, shrink rejection/auditability, and activation-versus-restore ordering.
+- The integration test passed three consecutive times against a clean disposable Supabase database. Every scenario ended with exactly one active snapshot and consistent predecessor/metric metadata.
+- ADR-004 was updated only after this regression passed.
+
 ## 5. Required reproducibility cleanup
 
 ### 5.1 Standardize local Supabase commands
 
-In the review shell, calling `supabase` directly failed because the executable was not globally available. The pinned project binary worked:
+The repository now exposes cross-platform npm entry points backed by the pinned project-local Supabase CLI:
 
 ```powershell
-.\node_modules\.bin\supabase.cmd --version
-.\node_modules\.bin\supabase.cmd db lint --local --level warning
-.\node_modules\.bin\supabase.cmd test db
+npm.cmd run db:lint
+npm.cmd run db:test
+npm.cmd run db:types
+npm.cmd run test:catalog-concurrency
 ```
 
-Avoid documentation that assumes a global executable. Prefer package scripts such as `db:lint`, `db:test`, and `db:types`, or explicitly invoke the project-local binary. The next-agent instructions and CI/local verification commands should use one consistent, cross-platform path.
+Avoid documentation that assumes a global executable. The next-agent instructions and CI/local verification commands now use the same package-script path.
 
 ### 5.2 Make generated-type invocation context explicit
 
-`npm.cmd run db:types` is the supported local entry point because npm adds `node_modules/.bin` to `PATH`. Directly running `node scripts/generate-database-types.mjs` on this Windows shell failed when no global `supabase.cmd` was present.
+`npm.cmd run db:types` remains the documented entry point. The helper now resolves and executes the pinned project-local Supabase binary on every platform, so direct invocation is also deterministic when run from the repository root. CI uses `npm run db:types`, and two consecutive generations must produce no diff in `src/types/database.generated.ts`.
 
-Choose one robust contract:
-
-- have the helper resolve and execute the pinned project-local Supabase binary on every platform; or
-- require invocation through `npm run db:types` everywhere, including CI, and document that direct Node invocation is unsupported.
-
-Use the same command in CI and local verification. Confirm that running it twice produces no diff in `src/types/database.generated.ts`.
 
 ### 5.3 Review npm install-script policy
 
@@ -147,7 +151,7 @@ After the concurrency remediation and all tests pass:
 6. Do not push without explicit owner authorization.
 7. Once push/PR authorization is provided, obtain a fresh GitHub Actions run for the exact Phase 1 commit and require all jobs to pass.
 
-The historical failed run `30857774944` is not evidence against the local fix, but it also cannot serve as green evidence for uncommitted code.
+The historical failed run `30857774944` and the latest remote run `30870558162` are not evidence against the local fixes, but neither can serve as green evidence for uncommitted code.
 
 ## 7. Exact next-agent starting sequence
 
@@ -179,10 +183,11 @@ Use the project-local Supabase CLI or standardized package scripts:
 ```powershell
 npm.cmd run test:catalog-spike
 npm.cmd run test:catalog-import
+npm.cmd run test:catalog-concurrency
 npm.cmd run check
-.\node_modules\.bin\supabase.cmd db lint --local --level warning
-.\node_modules\.bin\supabase.cmd test db
-.\node_modules\.bin\supabase.cmd test db
+npm.cmd run db:lint
+npm.cmd run db:test
+npm.cmd run db:test
 npm.cmd run db:types
 git diff --check
 graphify update .
@@ -194,9 +199,11 @@ Additional required checks:
 - Run the new concurrency integration test repeatedly with deterministic orchestration.
 - Confirm the real populated active snapshot is identical before and after pgTAP/integration tests.
 - Confirm the clean/disposable-database test case still passes.
-- Run clean Linux Node 24.10.0 + npm 11.17.0 `npm ci` followed by `npm run check`.
+- Run clean Linux Node 24.10.0 + npm 11.17.0 `npm ci` followed by `npm run check`; local `npm ci` passed, while the Docker full-check attempt was resource-limited and therefore remains unconfirmed.
 - Run generated-type verification twice and confirm the second run produces no diff.
 - Inspect all failure logs for secrets, raw authorization values, or protected CSV content.
+
+The concurrency test refuses non-local connections and refuses to run against a database with a pre-existing active snapshot; use the disposable database for that test when the populated rehearsal database is active.
 
 ## 9. Plan 2 entry gate
 
@@ -207,7 +214,7 @@ Plan 2 may begin only when all of these are true:
 - pgTAP passes twice against the populated local database and once in a clean disposable database;
 - the populated active snapshot remains unchanged after tests;
 - importer/spike/full application checks pass;
-- clean Linux `npm ci` and `npm run check` pass;
+- clean Linux `npm ci` passes and a runner confirms `npm run check`;
 - database types regenerate reproducibly through the documented command;
 - ADR and handoff claims match the tested implementation;
 - Phase 1 exists in reviewable commits;

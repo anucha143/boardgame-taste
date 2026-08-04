@@ -1,7 +1,7 @@
 # BoardgameTaste — Full-Catalog Discovery and Layout Options Plan
 
 > Prepared: 2026-08-03 (Asia/Bangkok)  
-> Status: Phase 0 evidence complete; Phase 1 local rehearsal and P0 repeatability gates complete; Phase 2 API implementation pending; no production schema or runtime changes have been made
+> Status: Phase 0 evidence complete; Phase 1 local rehearsal, P0 repeatability, and concurrency remediation complete; Phase 2 API implementation pending reviewable commits/fresh CI; no production schema or runtime changes have been made
 > Goal: Enable users to search a much broader portion of the BGG game database and choose how results are displayed while preserving performance, reliability, BGG compliance, and BoardgameTaste's distinct identity
 
 ## 1. Short answer
@@ -261,10 +261,11 @@ Add `ETag` or snapshot-aware caching for anonymous catalog queries that contain 
 - Import into local Supabase and preview before production. **Done locally:** schema lint passed, all 127 local pgTAP assertions passed, the real 179,619-row file activated successfully, and an identical second `--apply` returned `already-active` without creating another active snapshot. The server-side BGG delivery path remains unresolved.
 - Restore repeatability and toolchain gates. **Done locally:** the pgTAP fixture now isolates any pre-existing active snapshot inside its transaction and passes in both populated and clean disposable databases; Node 24.10.0 with npm 11.17.0 passes clean Linux `npm ci`; Supabase CLI 2.109.1 and generated types are pinned/reproducible.
 - Harden failure boundaries. **Done locally:** parse, partial-batch, and activation-failure tests verify failed-state recording and temporary JSONL cleanup; JS/TypeScript name normalization shares golden fixtures; staging/failed/retired evidence has an explicit review-retention policy with no automatic purge.
+- Serialize lifecycle races. **Done locally:** activation and restore share `pg_catalog.pg_advisory_xact_lock(20260804, 1)`; a deterministic four-session regression passed complete activation ordering, shrink rejection/auditability, and activation-versus-restore ordering against a disposable database.
 
 **Exit criteria:** Re-importing the same snapshot is idempotent, rollback can switch back to the prior snapshot, and malformed or unexpectedly shrunken dumps cannot damage the active catalog.
 
-The Phase 1 exit criteria are satisfied in local rehearsal. Production readiness remains open until the server-side `bg_ranks` delivery path is authorized and reliable, operational ownership is reviewed, and a production change is explicitly approved. No linked/production schema or runtime behavior has changed.
+The Phase 1 exit criteria are satisfied in local rehearsal. The remediation changes still require reviewable commits and a fresh green remote CI run before Plan 2 entry. Production readiness remains open until the server-side `bg_ranks` delivery path is authorized and reliable, operational ownership is reviewed, and a production change is explicitly approved. No linked/production schema or runtime behavior has changed.
 
 ### Phase 2 — Server-side search, filters, and pagination (P0)
 

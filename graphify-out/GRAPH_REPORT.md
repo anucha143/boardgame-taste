@@ -1,16 +1,16 @@
 # Graph Report - Boardgame  (2026-08-04)
 
 ## Corpus Check
-- 226 files · ~148,747 words
+- 227 files · ~152,925 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 666 nodes · 1172 edges · 20 communities detected
+- 685 nodes · 1193 edges · 22 communities detected
 - Extraction: 79% EXTRACTED · 21% INFERRED · 0% AMBIGUOUS · INFERRED: 247 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `03a2e2a1`
+- Built from commit: `82fbc870`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,9 @@
 - [[_COMMUNITY_Community 16|Community 16]]
 - [[_COMMUNITY_Community 17|Community 17]]
 - [[_COMMUNITY_Community 18|Community 18]]
+- [[_COMMUNITY_Community 19|Community 19]]
 - [[_COMMUNITY_Community 20|Community 20]]
+- [[_COMMUNITY_Community 22|Community 22]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `isLocale()` - 43 edges
@@ -60,23 +62,23 @@
 - `GET()` --calls--> `hydrateDiscoveryCatalog()`  [INFERRED]
   src/app/api/catalog/browse/route.ts → src/modules/catalog/discovery-index.server.ts
 
-## Communities (65 total, 3 thin omitted)
+## Communities (67 total, 3 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
 Nodes (51): GuidelinesPage(), AuthLayout(), Brand(), OfflineStatus(), SkipLink(), getLegalDocuments(), SourcesPage(), DiscoverPage() (+43 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.06
-Nodes (46): DELETE(), avatarPath(), DELETE(), errorResponse(), GET(), POST(), signedAvatarUrl(), context() (+38 more)
+Cohesion: 0.05
+Nodes (29): generateMetadata(), parseBggId(), getComplexityBand(), useCatalogGames(), BggAttribution(), CatalogFreshness(), ComplexityBadge(), DeletePlayDialog() (+21 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.06
-Nodes (24): generateMetadata(), parseBggId(), getComplexityBand(), useCatalogGames(), BggAttribution(), CatalogFreshness(), ComplexityBadge(), DeletePlayDialog() (+16 more)
+Nodes (46): DELETE(), avatarPath(), DELETE(), errorResponse(), GET(), POST(), signedAvatarUrl(), context() (+38 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.06
-Nodes (20): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, boundedInteger(), ConcurrencyGate, discardResponse(), normalizedRandom(), parseBaseUrl() (+12 more)
+Cohesion: 0.07
+Nodes (19): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, boundedInteger(), ConcurrencyGate, discardResponse(), normalizedRandom(), parseBaseUrl() (+11 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.09
@@ -107,26 +109,34 @@ Cohesion: 0.09
 Nodes (5): MemoryCatalogCache, createSearchCacheKey(), CatalogService, SingleFlight, write()
 
 ### Community 11 - "Community 11"
-Cohesion: 0.12
-Nodes (12): GET(), secretsMatch(), normalizeBggText(), listIndexedGames(), mapIndexedGame(), nullableNumber(), selectTaxonomies(), hydrateDiscoveryCatalog() (+4 more)
+Cohesion: 0.13
+Nodes (5): insertSnapshot(), runSerializedRace(), sleep(), sourceSha(), waitForAdvisoryWait()
 
 ### Community 12 - "Community 12"
-Cohesion: 0.12
-Nodes (15): getDemoGame(), addParticipant(), discardDraft(), draftKey(), initialDraft(), removeParticipant(), submit(), todayInTimeZone() (+7 more)
+Cohesion: 0.15
+Nodes (9): GET(), secretsMatch(), listIndexedGames(), mapIndexedGame(), nullableNumber(), selectTaxonomies(), hydrateDiscoveryCatalog(), BggConfigurationError (+1 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.16
 Nodes (7): parseAccountState(), Providers(), AccountSyncError, currentLocale(), DemoProvider(), parsePersistedState(), redirectToSignIn()
 
 ### Community 14 - "Community 14"
+Cohesion: 0.32
+Nodes (4): normalizeBggText(), dates(), requireSuccess(), SupabaseCatalogCache
+
+### Community 15 - "Community 15"
+Cohesion: 0.35
+Nodes (10): addParticipant(), discardDraft(), draftKey(), initialDraft(), removeParticipant(), submit(), todayInTimeZone(), update() (+2 more)
+
+### Community 16 - "Community 16"
 Cohesion: 0.33
 Nodes (5): errorResponse(), GET(), imageDataUrl(), isAllowedImageUrl(), renderCard()
 
-### Community 15 - "Community 15"
+### Community 17 - "Community 17"
 Cohesion: 0.36
 Nodes (4): matchingNames(), rangesOverlap(), rankGamesForPreferences(), scorePreferenceMatch()
 
-### Community 18 - "Community 18"
+### Community 20 - "Community 20"
 Cohesion: 0.83
 Nodes (3): createTimeoutSignal(), readJson(), requestJson()
 
@@ -138,12 +148,12 @@ Nodes (3): createTimeoutSignal(), readJson(), requestJson()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `getMessages()` connect `Community 0` to `Community 2`, `Community 6`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
-- **Why does `useDemoStore()` connect `Community 2` to `Community 9`, `Community 12`, `Community 13`, `Community 6`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
-- **Why does `BggGameNotFoundError` connect `Community 5` to `Community 2`, `Community 3`, `Community 7`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+- **Why does `getMessages()` connect `Community 0` to `Community 1`, `Community 6`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `useDemoStore()` connect `Community 1` to `Community 9`, `Community 13`, `Community 6`, `Community 15`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `BggGameNotFoundError` connect `Community 5` to `Community 1`, `Community 3`, `Community 7`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 40 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 34 inferred relationships involving `getMessages()` (e.g. with `generateMetadata()` and `LocaleLayout()`) actually correct?**
