@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:catalog-spike": "node --test scripts/inspect-bgg-catalog-dump.test.mjs",
     "test:catalog-import": "node --test scripts/import-bgg-catalog-snapshot.test.mjs",
+    "test:catalog-concurrency": "node --test tests/integration/catalog-lifecycle-concurrency.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:cross-browser": "playwright test --project=firefox --project=webkit",
@@ -23,6 +24,8 @@
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
+    "db:lint": "supabase db lint --local --level warning",
+    "db:test": "supabase test db",
     "db:types": "node scripts/generate-database-types.mjs"
   },
   "keywords": [
@@ -66,6 +69,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.10",
     "jsdom": "^29.1.1",
+    "pg": "^8.22.0",
     "prettier": "^3.9.5",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "supabase": "^2.109.1",

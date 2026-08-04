@@ -56,12 +56,13 @@ jobs:
           github-token: ${{ github.token }}
       - run: npm ci
       - run: supabase start
-      - run: supabase db lint --local --level warning
-      - run: supabase test db
+      - run: npm run db:lint
+      - run: npm run db:test
+      - run: npm run test:catalog-concurrency
       - name: Verify generated database types
-        run: |
-          node scripts/generate-database-types.mjs
-          git diff --ignore-space-at-eol --ignore-blank-lines --exit-code -- src/types/database.generated.ts
+        run: npm run db:types
+      - name: Check generated database types
+        run: git diff --ignore-space-at-eol --ignore-blank-lines --exit-code -- src/types/database.generated.ts
       - name: Export local integration environment
         run: |
           supabase status -o env \

@@ -1,13 +1,29 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 
 const isWindows = process.platform === "win32";
-const command = isWindows ? process.env.ComSpec ?? "cmd.exe" : "supabase";
+const localBinary = resolve(
+  "node_modules",
+  ".bin",
+  isWindows ? "supabase.cmd" : "supabase",
+);
+if (!existsSync(localBinary)) {
+  throw new Error(
+    `project-local Supabase CLI not found at ${localBinary}; run npm ci first`,
+  );
+}
+
+const command = isWindows ? process.env.ComSpec ?? "cmd.exe" : localBinary;
 const commandArgs = isWindows
-  ? ["/d", "/s", "/c", "supabase.cmd gen types typescript --local"]
+  ? [
+      "/d",
+      "/s",
+      "/c",
+      `${relative(process.cwd(), localBinary)} gen types typescript --local`,
+    ]
   : ["gen", "types", "typescript", "--local"];
 const generated = execFileSync(
   command,

@@ -127,6 +127,12 @@ declare
   updated_rows bigint := 0;
   retired_rows bigint := 0;
 begin
+  -- Serialize every catalog lifecycle mutation on one stable, transaction-
+  -- scoped key. The first int4 is the BoardgameTaste BGG-catalog namespace;
+  -- the second identifies lifecycle operations. Keep this pair identical in
+  -- activate and restore so different snapshot IDs cannot bypass the lock.
+  perform pg_catalog.pg_advisory_xact_lock(20260804, 1);
+
   if p_max_shrink_percent < 0 or p_max_shrink_percent > 100 then
     raise exception using errcode = '22023', message = 'invalid shrink percentage';
   end if;
@@ -244,6 +250,11 @@ declare
   current_active public.bgg_catalog_snapshots%rowtype;
   item_count bigint;
 begin
+  -- Use the same transaction-scoped lifecycle lock as activation. A session
+  -- lock would be unsafe with pooled connections and a candidate-ID lock would
+  -- fail to serialize the cross-snapshot race this function must prevent.
+  perform pg_catalog.pg_advisory_xact_lock(20260804, 1);
+
   select * into target
   from public.bgg_catalog_snapshots
   where id = p_snapshot_id
