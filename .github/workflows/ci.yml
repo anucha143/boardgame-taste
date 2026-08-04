@@ -20,8 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.10.0
           cache: npm
+      - run: npm install --global npm@11.17.0 --no-audit --no-fund
       - run: npm ci
       - run: npm run check
 
@@ -32,8 +33,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.10.0
           cache: npm
+      - run: npm install --global npm@11.17.0 --no-audit --no-fund
       - run: npm ci
       - run: npx playwright install --with-deps chrome firefox webkit
       - run: npm run test:e2e
@@ -45,10 +47,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.10.0
           cache: npm
-      - uses: supabase/setup-cli@v2
+      - run: npm install --global npm@11.17.0 --no-audit --no-fund
+      - uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf # v2
         with:
+          version: 2.109.1
           github-token: ${{ github.token }}
       - run: npm ci
       - run: supabase start
@@ -56,7 +60,7 @@ jobs:
       - run: supabase test db
       - name: Verify generated database types
         run: |
-          supabase gen types typescript --local > src/types/database.generated.ts
+          node scripts/generate-database-types.mjs
           git diff --ignore-space-at-eol --ignore-blank-lines --exit-code -- src/types/database.generated.ts
       - name: Export local integration environment
         run: |

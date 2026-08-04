@@ -1,7 +1,7 @@
 # BoardgameTaste — Full-Catalog Discovery and Layout Options Plan
 
 > Prepared: 2026-08-03 (Asia/Bangkok)  
-> Status: Phase 0 evidence complete; Phase 1 design pending; no production, schema, or runtime changes have been made  
+> Status: Phase 0 evidence complete; Phase 1 local rehearsal and P0 repeatability gates complete; Phase 2 API implementation pending; no production schema or runtime changes have been made
 > Goal: Enable users to search a much broader portion of the BGG game database and choose how results are displayed while preserving performance, reliability, BGG compliance, and BoardgameTaste's distinct identity
 
 ## 1. Short answer
@@ -254,17 +254,21 @@ Add `ETag` or snapshot-aware caching for anonymous catalog queries that contain 
 
 ### Phase 1 — Full lightweight catalog importer (P0)
 
-- Add a forward-only migration for catalog snapshots, staging, and indexes.
-- Implement streaming import, validation, a shrink guard, idempotency, and metrics.
-- Add a small fixture dump for tests.
-- Provide a manual or admin command before scheduling the job. Do not attach it to the production cron until a rehearsal passes.
-- Import into local Supabase and preview before production.
+- Add a forward-only migration for catalog snapshots, staging, and indexes. **Done locally:** `202608040001_bgg_catalog_snapshots.sql` applied and linted in local Supabase; it remains unapplied to linked/production.
+- Implement streaming import, validation, a shrink guard, idempotency, and metrics. **Done locally:** the importer is stream-to-temporary-JSONL, rejects duplicate IDs/excess invalid rows, verifies optional checksums, records import duration, and activates through an explicit transactional RPC only with `--apply`. The migration records additions, updates, retirements, and exposes a service-role-only rollback RPC; local pgTAP covers the safety paths.
+- Add a small fixture dump for tests. **Done:** the existing fixture and importer tests pass.
+- Provide a manual or admin command before scheduling the job. **Done locally:** `scripts/import-bgg-catalog-snapshot.mjs` defaults to dry-run; it is not attached to the production cron.
+- Import into local Supabase and preview before production. **Done locally:** schema lint passed, all 127 local pgTAP assertions passed, the real 179,619-row file activated successfully, and an identical second `--apply` returned `already-active` without creating another active snapshot. The server-side BGG delivery path remains unresolved.
+- Restore repeatability and toolchain gates. **Done locally:** the pgTAP fixture now isolates any pre-existing active snapshot inside its transaction and passes in both populated and clean disposable databases; Node 24.10.0 with npm 11.17.0 passes clean Linux `npm ci`; Supabase CLI 2.109.1 and generated types are pinned/reproducible.
+- Harden failure boundaries. **Done locally:** parse, partial-batch, and activation-failure tests verify failed-state recording and temporary JSONL cleanup; JS/TypeScript name normalization shares golden fixtures; staging/failed/retired evidence has an explicit review-retention policy with no automatic purge.
 
 **Exit criteria:** Re-importing the same snapshot is idempotent, rollback can switch back to the prior snapshot, and malformed or unexpectedly shrunken dumps cannot damage the active catalog.
 
+The Phase 1 exit criteria are satisfied in local rehearsal. Production readiness remains open until the server-side `bg_ranks` delivery path is authorized and reliable, operational ownership is reviewed, and a production change is explicitly approved. No linked/production schema or runtime behavior has changed.
+
 ### Phase 2 — Server-side search, filters, and pagination (P0)
 
-- Add the repository and query layer and `/api/catalog/discover`.
+- Add the repository and query layer and `/api/catalog/discover`. **Contract drafted locally:** bounded `q`/sort/limit/cursor input, snapshot/detail freshness, coverage, and page metadata are defined in `src/modules/catalog/discovery-contract.ts`; route integration is the next Phase 2 item.
 - Implement exact, prefix, and trigram ranking with cursor pagination.
 - Optionally join hydrated details without removing records that lack details from title-search results.
 - Migrate the Discover client from full-array fetch and filtering to URL-driven paginated queries.

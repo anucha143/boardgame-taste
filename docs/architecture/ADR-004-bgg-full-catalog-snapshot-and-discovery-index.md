@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed — Phase 1 design gate
+Proposed — local rehearsal complete; production review gate open
 
 ## Date
 
@@ -49,7 +49,7 @@ apply a migration as part of this ADR.
 
 `bgg_catalog_snapshots` records immutable import evidence and lifecycle state:
 
-- snapshot ID and status (`staging`, `active`, or `failed`);
+- snapshot ID and status (`staging`, `active`, `retired`, or `failed`);
 - source URL, fetched/imported timestamps, source bytes, row counts, and
   SHA-256;
 - valid, invalid, duplicate, ranked, and unranked counts;
@@ -78,6 +78,14 @@ smaller file. The production path must resolve the server-side `bg_ranks`
 download authorization before a cron or worker is added; a browser-downloaded
 file is Phase 0 evidence only.
 
+Activation is serialized by the row lock on the active snapshot and protected
+by the single-active partial unique index. Concurrent candidates therefore
+either observe the newly active snapshot or fail atomically; a failed attempt
+remains auditable instead of replacing the active data. Phase 1 keeps staging,
+failed, and retired snapshot evidence and items for operator review. There is
+no automatic purge yet; any future purge must be introduced by a new
+forward-only migration after backup/restore and retention review.
+
 ### Search and API boundary
 
 The first catalog query API should return bounded pages from the lightweight
@@ -103,10 +111,13 @@ Positive:
 Costs and open gates:
 
 - A migration, staging workflow, and server-only importer are still required.
+- The local draft records import duration and additions/updates/retirements, rejects duplicate active checksums, and provides a service-role-only restore RPC. Local Supabase schema lint and 127 pgTAP assertions passed, including the real 179,619-row importer activation and repeated-import no-op; this ADR still does not authorize linked/production migration.
 - The CSV endpoint's server-side 403 must be resolved or an explicitly
   authorized production delivery path must be documented.
-- Exact index choice, snapshot retention, and Supabase capacity require a
-  staging/load test; the Phase 0 estimate excludes platform overhead.
+- Exact index choice and Supabase capacity require a staging/load test; the
+  Phase 0 estimate excludes platform overhead. The initial retention policy is
+  reviewable evidence retention with no automatic purge of staging, failed, or
+  retired snapshots.
 - BGG attribution, license scope, `Powered by BGG` presentation, and the
   prohibition on AI/LLM training remain release requirements.
 

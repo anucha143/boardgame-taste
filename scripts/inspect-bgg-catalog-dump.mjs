@@ -362,7 +362,7 @@ export function resolveColumns(headers, requested = {}) {
   return { id, name, rank, rating };
 }
 
-function parsePositiveInteger(value) {
+export function parsePositiveInteger(value) {
   const normalized = value?.trim() ?? "";
   if (/^[1-9]\d*$/.test(normalized)) {
     const parsed = Number(normalized);
@@ -371,7 +371,7 @@ function parsePositiveInteger(value) {
   return { value: null, error: "invalid" };
 }
 
-function parseNullablePositiveInteger(value) {
+export function parseNullablePositiveInteger(value) {
   const normalized = value?.trim().toLowerCase() ?? "";
   if (
     normalized === "" ||
@@ -386,7 +386,7 @@ function parseNullablePositiveInteger(value) {
   return parsePositiveInteger(normalized);
 }
 
-function parseNullableRating(value) {
+export function parseNullableRating(value) {
   const normalized = value?.trim() ?? "";
   if (normalized === "" || normalized.toLowerCase() === "n/a") {
     return { value: null, error: null };
@@ -448,13 +448,21 @@ export async function inspectStream(
     maxBytes = DEFAULT_MAX_BYTES,
     gzip = false,
     sampleRows = DEFAULT_SAMPLE_ROWS,
+    onRow,
   },
 ) {
   const startedAt = performance.now();
   const rawMeter = new MeasuredStream({ maxBytes, hash: true });
   const csvMeter = new MeasuredStream();
   const accumulator = new InspectionAccumulator({ columns, sampleRows });
-  const parser = new CsvRowSink((row) => accumulator.add(row));
+  const parser = new CsvRowSink((row) => {
+    accumulator.add(row);
+    onRow?.(row, {
+      headers: accumulator.headers,
+      mapping: accumulator.mapping,
+      dataRows: accumulator.rows,
+    });
+  });
   const stages = [input, rawMeter];
   if (gzip) stages.push(createGunzip());
   stages.push(csvMeter, parser);

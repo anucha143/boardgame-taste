@@ -1,0 +1,18 @@
+[
+  {
+    "input": "  Dune:\u00a0 Imperium\u2013 Uprising  ",
+    "expected": "dune: imperium\u2013 uprising"
+  },
+  {
+    "input": "Caf\u00e9  Society",
+    "expected": "caf\u00e9 society"
+  },
+  {
+    "input": "Cafe\u0301 Society",
+    "expected": "caf\u00e9 society"
+  },
+  {
+    "input": "  WILD\t CARD\n",
+    "expected": "wild card"
+  }
+]

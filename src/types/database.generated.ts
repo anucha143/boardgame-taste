@@ -208,6 +208,142 @@ export type Database = {
           },
         ]
       }
+      bgg_catalog_items: {
+        Row: {
+          average_rating: number | null
+          bgg_id: number
+          created_at: string
+          game_rank: number | null
+          normalized_name: string
+          primary_name: string
+          snapshot_id: string
+          source_fetched_at: string
+        }
+        Insert: {
+          average_rating?: number | null
+          bgg_id: number
+          created_at?: string
+          game_rank?: number | null
+          normalized_name: string
+          primary_name: string
+          snapshot_id: string
+          source_fetched_at: string
+        }
+        Update: {
+          average_rating?: number | null
+          bgg_id?: number
+          created_at?: string
+          game_rank?: number | null
+          normalized_name?: string
+          primary_name?: string
+          snapshot_id?: string
+          source_fetched_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bgg_catalog_items_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "bgg_catalog_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bgg_catalog_snapshots: {
+        Row: {
+          activated_at: string | null
+          added_row_count: number
+          created_at: string
+          csv_bytes: number
+          distinct_id_count: number
+          duplicate_row_count: number
+          failure_code: string | null
+          id: string
+          import_duration_ms: number
+          imported_at: string | null
+          importer_version: string
+          invalid_row_count: number
+          previous_snapshot_id: string | null
+          ranked_row_count: number
+          rated_row_count: number
+          retired_row_count: number
+          row_count: number
+          source_bytes: number
+          source_fetched_at: string
+          source_sha256: string
+          source_url: string
+          status: string
+          unranked_row_count: number
+          updated_at: string
+          updated_row_count: number
+          valid_row_count: number
+        }
+        Insert: {
+          activated_at?: string | null
+          added_row_count?: number
+          created_at?: string
+          csv_bytes: number
+          distinct_id_count: number
+          duplicate_row_count: number
+          failure_code?: string | null
+          id?: string
+          import_duration_ms?: number
+          imported_at?: string | null
+          importer_version: string
+          invalid_row_count: number
+          previous_snapshot_id?: string | null
+          ranked_row_count: number
+          rated_row_count: number
+          retired_row_count?: number
+          row_count: number
+          source_bytes: number
+          source_fetched_at: string
+          source_sha256: string
+          source_url?: string
+          status?: string
+          unranked_row_count: number
+          updated_at?: string
+          updated_row_count?: number
+          valid_row_count: number
+        }
+        Update: {
+          activated_at?: string | null
+          added_row_count?: number
+          created_at?: string
+          csv_bytes?: number
+          distinct_id_count?: number
+          duplicate_row_count?: number
+          failure_code?: string | null
+          id?: string
+          import_duration_ms?: number
+          imported_at?: string | null
+          importer_version?: string
+          invalid_row_count?: number
+          previous_snapshot_id?: string | null
+          ranked_row_count?: number
+          rated_row_count?: number
+          retired_row_count?: number
+          row_count?: number
+          source_bytes?: number
+          source_fetched_at?: string
+          source_sha256?: string
+          source_url?: string
+          status?: string
+          unranked_row_count?: number
+          updated_at?: string
+          updated_row_count?: number
+          valid_row_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bgg_catalog_snapshots_previous_snapshot_id_fkey"
+            columns: ["previous_snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "bgg_catalog_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bgg_hot_cache: {
         Row: {
           fresh_until: string
@@ -1256,6 +1392,10 @@ export type Database = {
       }
     }
     Functions: {
+      activate_bgg_catalog_snapshot: {
+        Args: { p_max_shrink_percent?: number; p_snapshot_id: string }
+        Returns: undefined
+      }
       claim_account_state_revision: {
         Args: { p_expected_revision: number; p_user_id: string }
         Returns: number
@@ -1325,6 +1465,10 @@ export type Database = {
       resolve_profile_report: {
         Args: { p_report_id: string; p_resolution?: string; p_status: string }
         Returns: Json
+      }
+      restore_bgg_catalog_snapshot: {
+        Args: { p_snapshot_id: string }
+        Returns: undefined
       }
       save_account_state: {
         Args: {
