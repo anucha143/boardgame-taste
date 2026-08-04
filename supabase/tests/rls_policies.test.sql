@@ -125,10 +125,12 @@ values
     now(), now() + interval '1 day', now() + interval '7 days'
   );
 
+-- Namespace fixture names so populated local catalogs cannot create duplicate
+-- taxonomy matches during the atomic snapshot assertions.
 insert into public.taxonomies (id, bgg_id, taxonomy_type, name)
 values
-  ('a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1', 2001, 'mechanic', 'Tile Placement'),
-  ('b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2', 2002, 'category', 'Puzzle');
+  ('a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1', 2001, 'mechanic', 'RLS Tile Placement'),
+  ('b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2', 2002, 'category', 'RLS Puzzle');
 
 insert into public.user_games (
   user_id, game_id, personal_rating, private_note, pinned, pin_position
@@ -449,8 +451,8 @@ as $$
       'preferredPlayers', jsonb_build_array(2, 4),
       'preferredDuration', jsonb_build_array(30, 90),
       'preferredComplexity', jsonb_build_array(1.5, 3.5),
-      'favoriteMechanics', jsonb_build_array('Tile Placement'),
-      'favoriteCategories', jsonb_build_array('Puzzle')
+      'favoriteMechanics', jsonb_build_array('RLS Tile Placement'),
+      'favoriteCategories', jsonb_build_array('RLS Puzzle')
     ),
     'library', jsonb_build_array(jsonb_build_object(
       'gameId', 1002,

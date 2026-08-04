@@ -123,6 +123,44 @@ async function createCompletedUser(
   return created.data.user;
 }
 
+const E2E_REPORT_DETAILS = "Automated end-to-end moderation proof";
+
+async function cleanupE2EModerationArtifacts(admin: SupabaseClient) {
+  const reports = await admin
+    .from("profile_reports")
+    .select("id")
+    .eq("details", E2E_REPORT_DETAILS);
+  if (reports.error) throw reports.error;
+
+  const reportIds = (reports.data ?? []).map((report) => report.id);
+  if (reportIds.length === 0) return;
+
+  const auditIds: number[] = [];
+  for (const reportId of reportIds) {
+    const audit = await admin
+      .from("audit_events")
+      .select("id")
+      .eq("event_type", "moderation.report.dismiss")
+      .filter("metadata->>reportId", "eq", reportId);
+    if (audit.error) throw audit.error;
+    auditIds.push(...(audit.data ?? []).map((event) => event.id));
+  }
+
+  if (auditIds.length > 0) {
+    const removeAuditEvents = await admin
+      .from("audit_events")
+      .delete()
+      .in("id", auditIds);
+    if (removeAuditEvents.error) throw removeAuditEvents.error;
+  }
+
+  const removeReports = await admin
+    .from("profile_reports")
+    .delete()
+    .in("id", reportIds);
+  if (removeReports.error) throw removeReports.error;
+}
+
 async function signInExistingUser(context: BrowserContext, email: string) {
   const page = await context.newPage();
   await page.goto(`${APP_ORIGIN}/en/auth/sign-in`);
@@ -174,11 +212,7 @@ test.describe("real Supabase member journey", () => {
       .delete()
       .eq("bucket", "magic-link");
     if (resetMagicLinkLimit.error) throw resetMagicLinkLimit.error;
-    const removeStaleReports = await admin
-      .from("profile_reports")
-      .delete()
-      .eq("details", "Automated end-to-end moderation proof");
-    if (removeStaleReports.error) throw removeStaleReports.error;
+    await cleanupE2EModerationArtifacts(admin);
     const suffix = `${Date.now().toString(36)}${testInfo.workerIndex}`;
     const ownerEmail = `owner-${suffix}@example.com`;
     const otherEmail = `other-${suffix}@example.com`;
@@ -201,11 +235,50 @@ test.describe("real Supabase member journey", () => {
       await page.waitForURL(`${APP_ORIGIN}/en/auth/sign-up?next=%2Fen%2Fhome`);
       const signUpEmail = page.getByLabel("Email address");
       await signUpEmail.fill(ownerEmail);
-      await page.getByLabel("Password").fill("StrongPass1");
+      await page.locator("#sign-up-password").fill("StrongPass1");
       await page.getByLabel("Confirm password").fill("StrongPass1");
       await page.getByLabel(/I agree to and acknowledge/).check();
       await page.getByRole("button", { name: "Create account" }).click();
-      await page.waitForURL(`${APP_ORIGIN}/en/onboarding`, { timeout: 20_000 });
+      const emailConfirmation = page.getByRole("heading", {
+        name: "Confirm your email",
+        exact: true,
+      });
+      await expect
+        .poll(
+          async () =>
+            page.url().includes("/en/onboarding") ||
+            (await emailConfirmation.isVisible()),
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+
+      if (await emailConfirmation.isVisible()) {
+        const pendingUsers = await admin.auth.admin.listUsers({
+          page: 1,
+          perPage: 1_000,
+        });
+        if (pendingUsers.error) throw pendingUsers.error;
+        const pendingOwner = pendingUsers.data.users.find(
+          (user) => user.email === ownerEmail,
+        );
+        if (!pendingOwner) {
+          throw new Error("The pending signup owner account was not created.");
+        }
+        const confirmedOwner = await admin.auth.admin.updateUserById(
+          pendingOwner.id,
+          { email_confirm: true },
+        );
+        if (confirmedOwner.error) throw confirmedOwner.error;
+
+        await page.goto(`${APP_ORIGIN}/en/auth/sign-in?next=%2Fen%2Fhome`);
+        await page.getByLabel("Email address").fill(ownerEmail);
+        await page.locator("#sign-in-password").fill("StrongPass1");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      }
+
+      await expect(page).toHaveURL(`${APP_ORIGIN}/en/onboarding`, {
+        timeout: 20_000,
+      });
 
       const users = await admin.auth.admin.listUsers({
         page: 1,
@@ -608,7 +681,7 @@ test.describe("real Supabase member journey", () => {
       await otherPage.getByLabel("Spam or phishing").check();
       await otherPage
         .getByLabel(/Additional details/)
-        .fill("Automated end-to-end moderation proof");
+        .fill(E2E_REPORT_DETAILS);
       await otherPage.getByRole("button", { name: "Submit report" }).click();
       await expect(
         otherPage.getByRole("heading", { name: "Report received" }),
@@ -781,6 +854,7 @@ test.describe("real Supabase member journey", () => {
       createdUserIds.splice(createdUserIds.indexOf(other.id), 1);
       expect(browserErrors).toEqual([]);
     } finally {
+      await cleanupE2EModerationArtifacts(admin);
       await Promise.all(extraContexts.map((context) => context.close()));
       for (const userId of createdUserIds.reverse()) {
         await admin.storage.from("avatars").remove([`${userId}/avatar.webp`]);
