@@ -10,6 +10,7 @@ import {
 } from "@/modules/catalog/errors";
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
 import { getActiveCatalogIndexGame } from "@/modules/catalog/index-item.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
@@ -70,11 +71,14 @@ export async function GET(
     const bggId = Number(rawId);
     const service = getCatalogService();
     const admin = createAdminClient();
+    const demandHydrationEnabled = isCatalogFeatureEnabled(
+      "catalog_demand_hydration",
+    );
     const result =
-      env.APP_DATA_MODE === "supabase"
+      env.APP_DATA_MODE === "supabase" && demandHydrationEnabled
         ? await service.getCachedGame({ bggId })
         : await service.getGame({ bggId });
-    if (!result && admin) {
+    if (!result && admin && demandHydrationEnabled) {
       const game = await getActiveCatalogIndexGame(admin, bggId);
       if (!game) throw new BggGameNotFoundError();
       scheduleDetailHydration(admin, bggId, requestId);
@@ -96,7 +100,7 @@ export async function GET(
       );
     }
     if (!result) throw new Error("Catalog storage is unavailable.");
-    if (result.cache === "stale" && admin) {
+    if (result.cache === "stale" && admin && demandHydrationEnabled) {
       scheduleDetailHydration(admin, bggId, requestId);
     }
     logger.info("catalog.game.completed", {

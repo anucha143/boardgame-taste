@@ -1436,6 +1436,33 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      claim_bgg_legacy_sync_jobs: {
+        Args: { p_limit?: number; p_worker_id: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          external_key: string
+          game_id: string | null
+          id: string
+          job_type: string
+          last_error_code: string | null
+          last_requested_at: string
+          locked_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          next_run_at: string
+          priority: number
+          request_source: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "bgg_sync_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_bgg_sync_jobs: {
         Args: { p_limit?: number; p_worker_id: string }
         Returns: {
@@ -1536,6 +1563,23 @@ export type Database = {
       enqueue_bgg_detail_hydration: {
         Args: { p_bgg_ids: number[]; p_priority: number; p_source: string }
         Returns: number
+      }
+      get_bgg_catalog_rollout_metrics: {
+        Args: never
+        Returns: {
+          active_snapshot_id: string
+          queue_depth: number
+          queue_failed: number
+          queue_max_attempts: number
+          queue_oldest_age_seconds: number
+          queue_pending: number
+          queue_retryable: number
+          queue_running: number
+          snapshot_age_seconds: number
+          snapshot_rows: number
+          snapshot_source_fetched_at: string
+          snapshot_status: string
+        }[]
       }
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }

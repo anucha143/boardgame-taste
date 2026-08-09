@@ -3,15 +3,21 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { createAdminClient } from "@/lib/supabase/admin.server";
+import { LEGACY_CATALOG_RESPONSE_HEADERS } from "@/modules/catalog/compatibility";
 import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { getCatalogErrorTelemetry } from "@/modules/catalog/errors";
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 import {
   buildPreviewResult,
   DISCOVERY_ENRICHMENT_LIMIT,
   rankSearchResults,
 } from "@/modules/catalog/search-preview";
+import {
+  bucketCatalogQueryLength,
+  bucketCatalogResultCount,
+} from "@/modules/catalog/telemetry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,7 +34,13 @@ export async function GET(request: NextRequest) {
         },
         requestId,
       },
-      { status: 400, headers: { "x-request-id": requestId } },
+      {
+        status: 400,
+        headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
+          "x-request-id": requestId,
+        },
+      },
     );
   }
 
@@ -45,6 +57,7 @@ export async function GET(request: NextRequest) {
         {
           status: 429,
           headers: {
+            ...LEGACY_CATALOG_RESPONSE_HEADERS,
             "cache-control": "no-store",
             "retry-after": "60",
             "x-request-id": requestId,
@@ -63,7 +76,11 @@ export async function GET(request: NextRequest) {
       },
       {
         status: 503,
-        headers: { "cache-control": "no-store", "x-request-id": requestId },
+        headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
+          "cache-control": "no-store",
+          "x-request-id": requestId,
+        },
       },
     );
   }
@@ -79,17 +96,28 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
     let details: CatalogGameDetail[] = [];
     try {
-      if (admin) {
+      if (admin && isCatalogFeatureEnabled("catalog_demand_hydration")) {
         details = (
           await service.getCachedGames(hydrationIds.map((bggId) => ({ bggId })))
         ).map((cached) => cached.data);
         after(async () => {
           try {
-            await fulfillCatalogHydrationDemand({
+            const hydration = await fulfillCatalogHydrationDemand({
               admin,
               service,
               bggIds: hydrationIds,
               source: "discover_first_page",
+            });
+            logger.info("catalog.search.background_hydration", {
+              requestId,
+              queued: hydration.queued,
+              claimed: hydration.worker?.claimed ?? 0,
+              succeeded: hydration.worker?.succeeded ?? 0,
+              retryable: hydration.worker?.retryable ?? 0,
+              failed: hydration.worker?.failed ?? 0,
+              freshCacheHits: hydration.worker?.freshCacheHits ?? 0,
+              refreshedDetails: hydration.worker?.refreshedDetails ?? 0,
+              staleFallbacks: hydration.worker?.staleFallbacks ?? 0,
             });
           } catch (error) {
             logger.warn("catalog.search.background_hydration_failed", {
@@ -117,11 +145,17 @@ export async function GET(request: NextRequest) {
       route: "/api/catalog/search",
       durationMs: Math.round(performance.now() - startedAt),
       cache: result.cache,
+      matchMode: "legacy-title-search",
+      queryLengthBucket: bucketCatalogQueryLength(query.length),
+      resultCountBucket: bucketCatalogResultCount(data.games.length),
+      noResults: data.games.length === 0,
+      compatibility: "legacy",
     });
     return NextResponse.json(
       { ...result, data, requestId },
       {
         headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
           "cache-control": "private, no-store",
           "x-request-id": requestId,
         },
@@ -133,6 +167,8 @@ export async function GET(request: NextRequest) {
       requestId,
       route: "/api/catalog/search",
       durationMs: Math.round(performance.now() - startedAt),
+      queryLengthBucket: bucketCatalogQueryLength(query.length),
+      compatibility: "legacy",
       ...telemetry,
     });
     return NextResponse.json(
@@ -145,7 +181,11 @@ export async function GET(request: NextRequest) {
       },
       {
         status: 503,
-        headers: { "cache-control": "no-store", "x-request-id": requestId },
+        headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
+          "cache-control": "no-store",
+          "x-request-id": requestId,
+        },
       },
     );
   }

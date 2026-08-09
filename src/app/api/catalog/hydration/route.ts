@@ -6,6 +6,7 @@ import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { isSameOriginMutation } from "@/lib/request-security";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
@@ -22,6 +23,9 @@ export async function POST(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   if (!isSameOriginMutation(request)) {
     return response("HYDRATION_ORIGIN_REJECTED", 403, requestId);
+  }
+  if (!isCatalogFeatureEnabled("catalog_demand_hydration")) {
+    return response("CATALOG_HYDRATION_DISABLED", 404, requestId);
   }
 
   try {
@@ -66,6 +70,9 @@ export async function POST(request: NextRequest) {
           succeeded: hydration.worker?.succeeded ?? 0,
           retryable: hydration.worker?.retryable ?? 0,
           failed: hydration.worker?.failed ?? 0,
+          freshCacheHits: hydration.worker?.freshCacheHits ?? 0,
+          refreshedDetails: hydration.worker?.refreshedDetails ?? 0,
+          staleFallbacks: hydration.worker?.staleFallbacks ?? 0,
         });
       } catch (error) {
         logger.warn("catalog.library.background_hydration_failed", {

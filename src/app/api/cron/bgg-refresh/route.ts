@@ -6,6 +6,11 @@ import { createAdminClient } from "@/lib/supabase/admin.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { processCatalogHydrationQueue } from "@/modules/catalog/hydration-queue.server";
+import { getCatalogRolloutMetrics } from "@/modules/catalog/rollout-observability.server";
+import {
+  getCatalogFeatureFlags,
+  isCatalogFeatureEnabled,
+} from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
@@ -96,6 +101,7 @@ export async function GET(request: NextRequest) {
       admin,
       service,
       workerId,
+      excludeGameDetails: !isCatalogFeatureEnabled("catalog_demand_hydration"),
     });
   } catch (error) {
     logger.error("cron.bgg_job_claim_failed", {
@@ -152,6 +158,28 @@ export async function GET(request: NextRequest) {
     new Set(indexed.games.map((game) => game.bggId)),
     3,
   );
+  let catalogRolloutMetrics = null;
+  try {
+    catalogRolloutMetrics = await getCatalogRolloutMetrics(admin);
+    logger.info("catalog.rollout.health", {
+      snapshotStatus: catalogRolloutMetrics.snapshot.status,
+      snapshotAgeSeconds:
+        catalogRolloutMetrics.snapshot.ageSeconds ?? undefined,
+      snapshotRows: catalogRolloutMetrics.snapshot.rows ?? undefined,
+      queueDepth: catalogRolloutMetrics.queue.depth,
+      queueOldestAgeSeconds:
+        catalogRolloutMetrics.queue.oldestAgeSeconds ?? undefined,
+      queuePending: catalogRolloutMetrics.queue.pending,
+      queueRunning: catalogRolloutMetrics.queue.running,
+      queueRetryable: catalogRolloutMetrics.queue.retryable,
+      queueFailed: catalogRolloutMetrics.queue.failed,
+      queueMaxAttempts: catalogRolloutMetrics.queue.maxAttempts,
+    });
+  } catch {
+    logger.warn("catalog.rollout.health_unavailable", {
+      code: "CATALOG_ROLLOUT_METRICS_UNAVAILABLE",
+    });
+  }
   return NextResponse.json(
     {
       ok: true,
@@ -159,6 +187,10 @@ export async function GET(request: NextRequest) {
       cache: result.cache,
       discovery,
       jobs,
+      catalog: {
+        flags: getCatalogFeatureFlags(),
+        metrics: catalogRolloutMetrics,
+      },
       accountDeletions: {
         purged: accountsPurged,
         failed: accountPurgeFailures,

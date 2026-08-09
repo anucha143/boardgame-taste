@@ -5,10 +5,12 @@ import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
+import { LEGACY_CATALOG_RESPONSE_HEADERS } from "@/modules/catalog/compatibility";
 import { DemoCatalogSource } from "@/modules/catalog/demo-source";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 import { toPreview } from "@/modules/catalog/search-preview";
+import { bucketCatalogResultCount } from "@/modules/catalog/telemetry";
 import { DEMO_GAMES } from "@/modules/demo/data";
 
 export const runtime = "nodejs";
@@ -29,6 +31,7 @@ export async function GET(request: NextRequest) {
         {
           status: 429,
           headers: {
+            ...LEGACY_CATALOG_RESPONSE_HEADERS,
             "cache-control": "no-store",
             "retry-after": "60",
             "x-request-id": requestId,
@@ -47,7 +50,11 @@ export async function GET(request: NextRequest) {
       },
       {
         status: 503,
-        headers: { "cache-control": "no-store", "x-request-id": requestId },
+        headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
+          "cache-control": "no-store",
+          "x-request-id": requestId,
+        },
       },
     );
   }
@@ -90,7 +97,9 @@ export async function GET(request: NextRequest) {
     logger.info("catalog.browse.completed", {
       requestId,
       route: "/api/catalog/browse",
-      resultCount: games.length,
+      resultCountBucket: bucketCatalogResultCount(games.length),
+      noResults: games.length === 0,
+      compatibility: "legacy",
       durationMs: Math.round(performance.now() - startedAt),
     });
     return NextResponse.json(
@@ -102,6 +111,7 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
           "cache-control": "private, no-store",
           "x-request-id": requestId,
         },
@@ -112,7 +122,8 @@ export async function GET(request: NextRequest) {
       requestId,
       route: "/api/catalog/browse",
       durationMs: Math.round(performance.now() - startedAt),
-      error: error instanceof Error ? error.message : "unknown",
+      compatibility: "legacy",
+      code: error instanceof Error ? error.name : "unknown",
     });
     return NextResponse.json(
       {
@@ -124,7 +135,11 @@ export async function GET(request: NextRequest) {
       },
       {
         status: 503,
-        headers: { "cache-control": "no-store", "x-request-id": requestId },
+        headers: {
+          ...LEGACY_CATALOG_RESPONSE_HEADERS,
+          "cache-control": "no-store",
+          "x-request-id": requestId,
+        },
       },
     );
   }

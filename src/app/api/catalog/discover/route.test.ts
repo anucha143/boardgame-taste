@@ -13,6 +13,10 @@ const mocks = vi.hoisted(() => {
     loggerInfo: vi.fn(),
     loggerWarn: vi.fn(),
     loggerError: vi.fn(),
+    flags: {
+      catalog_v2_search: true,
+      catalog_demand_hydration: true,
+    } as Record<string, boolean>,
     CatalogDiscoveryUnavailableError: MockCatalogDiscoveryUnavailableError,
   };
 });
@@ -30,6 +34,9 @@ vi.mock("@/lib/logger", () => ({
     warn: mocks.loggerWarn,
     error: mocks.loggerError,
   },
+}));
+vi.mock("@/modules/catalog/rollout.server", () => ({
+  isCatalogFeatureEnabled: (feature: string) => mocks.flags[feature] ?? false,
 }));
 
 import { GET } from "./route";
@@ -90,10 +97,26 @@ describe("GET /api/catalog/discover", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.consumeRateLimit.mockResolvedValue(true);
+    mocks.flags.catalog_v2_search = true;
+    mocks.flags.catalog_demand_hydration = true;
     mocks.getCatalogDiscoveryRepository.mockReturnValue({
       discover: mocks.discover,
     });
     mocks.discover.mockResolvedValue(repositoryResult);
+  });
+
+  it("fails closed without touching the repository when v2 search is disabled", async () => {
+    mocks.flags.catalog_v2_search = false;
+
+    const response = await GET(request("?q=azul"));
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toMatchObject({
+      error: { code: "CATALOG_V2_DISABLED" },
+    });
+    expect(mocks.consumeRateLimit).not.toHaveBeenCalled();
+    expect(mocks.discover).not.toHaveBeenCalled();
   });
 
   it("returns a bounded discovery payload with a request ID", async () => {
@@ -116,7 +139,7 @@ describe("GET /api/catalog/discover", () => {
         catalogSnapshotId: "00000000-0000-4000-8000-000000000002",
         pageType: "first-page",
         cacheStrategy: "immutable-snapshot",
-        queryLength: 4,
+        queryLengthBucket: "4-10",
       }),
     );
     expect(JSON.stringify(mocks.loggerInfo.mock.calls)).not.toContain("azul");
@@ -147,7 +170,7 @@ describe("GET /api/catalog/discover", () => {
     expect(mocks.loggerWarn).toHaveBeenCalledWith(
       "catalog.discover.cursor_rejected",
       expect.objectContaining({
-        queryLength: 4,
+        queryLengthBucket: "4-10",
         sort: "relevance",
         limit: 12,
         durationMs: expect.any(Number),

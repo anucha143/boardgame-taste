@@ -44,6 +44,17 @@ async function withIsolatedTemp(callback) {
   }
 }
 
+async function withCatalogImportEnabled(callback) {
+  const previousFlag = process.env.CATALOG_DUMP_IMPORT;
+  process.env.CATALOG_DUMP_IMPORT = "on";
+  try {
+    return await callback();
+  } finally {
+    if (previousFlag === undefined) delete process.env.CATALOG_DUMP_IMPORT;
+    else process.env.CATALOG_DUMP_IMPORT = previousFlag;
+  }
+}
+
 function assertNoTemporaryJsonl(directory) {
   assert.deepEqual(
     readdirSync(directory).filter((entry) => entry.endsWith(".jsonl")),
@@ -172,9 +183,7 @@ test("removes the temporary JSONL file after a parse failure", async () => {
     const invalidPath = join(directory, "invalid.csv");
     writeFileSync(invalidPath, 'id,name\n1,"unterminated\n', "utf8");
 
-    await assert.rejects(
-      runImport(["--file", invalidPath, "--min-rows", "1"]),
-    );
+    await assert.rejects(runImport(["--file", invalidPath, "--min-rows", "1"]));
     assertNoTemporaryJsonl(directory);
   });
 });
@@ -182,67 +191,90 @@ test("removes the temporary JSONL file after a parse failure", async () => {
 test("marks a partial batch upload as failed and cleans up temporary data", async () => {
   const admin = makeAdmin({ batchError: "simulated batch upload failure" });
 
-  await withIsolatedTemp(async (directory) => {
-    const validPath = join(directory, "valid.csv");
-    writeFileSync(
-      validPath,
-      "id,name,rank,average\n1,Alpha,1,8.5\n2,Beta,,7.5\n",
-      "utf8",
-    );
-    await assert.rejects(
-      runImport(
-        [
-          "--file",
-          validPath,
-          "--apply",
-          "--min-rows",
-          "1",
-          "--max-invalid-ratio",
-          "1",
-          "--batch-size",
-          "1",
-        ],
-        { adminClient: admin },
-      ),
-      /simulated batch upload failure/,
-    );
-    assert.equal(
-      admin.updates.some((payload) => payload.status === "failed"),
-      true,
-    );
-    assertNoTemporaryJsonl(directory);
-  });
+  await withCatalogImportEnabled(() =>
+    withIsolatedTemp(async (directory) => {
+      const validPath = join(directory, "valid.csv");
+      writeFileSync(
+        validPath,
+        "id,name,rank,average\n1,Alpha,1,8.5\n2,Beta,,7.5\n",
+        "utf8",
+      );
+      await assert.rejects(
+        runImport(
+          [
+            "--file",
+            validPath,
+            "--apply",
+            "--min-rows",
+            "1",
+            "--max-invalid-ratio",
+            "1",
+            "--batch-size",
+            "1",
+          ],
+          { adminClient: admin },
+        ),
+        /simulated batch upload failure/,
+      );
+      assert.equal(
+        admin.updates.some((payload) => payload.status === "failed"),
+        true,
+      );
+      assertNoTemporaryJsonl(directory);
+    }),
+  );
 });
 
 test("marks an activation failure as failed and cleans up temporary data", async () => {
   const admin = makeAdmin({ activationError: "simulated activation failure" });
 
+  await withCatalogImportEnabled(() =>
+    withIsolatedTemp(async (directory) => {
+      const validPath = join(directory, "valid.csv");
+      writeFileSync(
+        validPath,
+        "id,name,rank,average\n1,Alpha,1,8.5\n2,Beta,,7.5\n",
+        "utf8",
+      );
+      await assert.rejects(
+        runImport(
+          [
+            "--file",
+            validPath,
+            "--apply",
+            "--min-rows",
+            "1",
+            "--max-invalid-ratio",
+            "1",
+          ],
+          { adminClient: admin },
+        ),
+        /simulated activation failure/,
+      );
+      assert.equal(
+        admin.updates.some((payload) => payload.status === "failed"),
+        true,
+      );
+      assertNoTemporaryJsonl(directory);
+    }),
+  );
+});
+
+test("blocks apply mode while the catalog dump rollout flag is off", async () => {
   await withIsolatedTemp(async (directory) => {
     const validPath = join(directory, "valid.csv");
-    writeFileSync(
-      validPath,
-      "id,name,rank,average\n1,Alpha,1,8.5\n2,Beta,,7.5\n",
-      "utf8",
-    );
-    await assert.rejects(
-      runImport(
-        [
-          "--file",
-          validPath,
-          "--apply",
-          "--min-rows",
-          "1",
-          "--max-invalid-ratio",
-          "1",
-        ],
-        { adminClient: admin },
-      ),
-      /simulated activation failure/,
-    );
-    assert.equal(
-      admin.updates.some((payload) => payload.status === "failed"),
-      true,
-    );
+    writeFileSync(validPath, "id,name\n1,Alpha\n", "utf8");
+    const previousFlag = process.env.CATALOG_DUMP_IMPORT;
+    process.env.CATALOG_DUMP_IMPORT = "off";
+    try {
+      await assert.rejects(
+        runImport(["--file", validPath, "--apply", "--min-rows", "1"]),
+        /CATALOG_DUMP_IMPORT=on/,
+      );
+    } finally {
+      if (previousFlag === undefined) delete process.env.CATALOG_DUMP_IMPORT;
+      else process.env.CATALOG_DUMP_IMPORT = previousFlag;
+    }
     assertNoTemporaryJsonl(directory);
   });
 });

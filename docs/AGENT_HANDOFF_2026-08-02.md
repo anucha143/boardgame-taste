@@ -48,25 +48,25 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 ## Release identity and rollback
 
-| Item                       | Current verified value                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
-| Production branch          | `master`                                                                                                                 |
-| Current SHA                | `963ea303b59075d543520d52ef5d7287232ae2b5`                                                                               |
-| Deployment source          | `origin/master` merge commit `963ea30`; owner-authorized Vercel redeploy of that exact Git source                        |
-| PR #8                      | `https://github.com/anucha143/boardgame-taste/pull/8`                                                                    |
-| PR #8 merge purpose        | Phase 1 catalog hardening and Plan 2 discovery correctness, cursor security, performance, telemetry, and verification   |
-| PR #8 pre-merge CI         | GitHub Actions run `31322510755`, all jobs passed for head `87834b2`                                                     |
-| Post-merge CI              | GitHub Actions run `31323955789`, all jobs passed for merge SHA `963ea30`                                                |
-| Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
-| Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
-| Latest deployment ID       | `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`                                                                                       |
-| Latest immutable URL       | `boardgame-taste-96xgr5yxw-shiniji123s-projects.vercel.app`                                                               |
-| Latest known state         | `READY`, production, region `iad1`                                                                                       |
-| Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
-| Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
-| Supabase project ref       | `zdmoirbonaweohfihgxh`                                                                                                   |
-| Public support email       | `anucha.sae.work@gmail.com`                                                                                              |
+| Item                       | Current verified value                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| GitHub repository          | `anucha143/boardgame-taste`                                                                                           |
+| Production branch          | `master`                                                                                                              |
+| Current SHA                | `963ea303b59075d543520d52ef5d7287232ae2b5`                                                                            |
+| Deployment source          | `origin/master` merge commit `963ea30`; owner-authorized Vercel redeploy of that exact Git source                     |
+| PR #8                      | `https://github.com/anucha143/boardgame-taste/pull/8`                                                                 |
+| PR #8 merge purpose        | Phase 1 catalog hardening and Plan 2 discovery correctness, cursor security, performance, telemetry, and verification |
+| PR #8 pre-merge CI         | GitHub Actions run `31322510755`, all jobs passed for head `87834b2`                                                  |
+| Post-merge CI              | GitHub Actions run `31323955789`, all jobs passed for merge SHA `963ea30`                                             |
+| Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                    |
+| Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                       |
+| Latest deployment ID       | `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`                                                                                    |
+| Latest immutable URL       | `boardgame-taste-96xgr5yxw-shiniji123s-projects.vercel.app`                                                           |
+| Latest known state         | `READY`, production, region `iad1`                                                                                    |
+| Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                  |
+| Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                      |
+| Supabase project ref       | `zdmoirbonaweohfihgxh`                                                                                                |
+| Public support email       | `anucha.sae.work@gmail.com`                                                                                           |
 
 ### Primary rollback target
 
@@ -563,7 +563,7 @@ Before handing work back:
 
 ## Continuation update — 2026-08-10 (Plan 4 demand-driven detail hydration)
 
-- Continued on local branch `codex/bgg-catalog-plan3-discover-ui` at Plan 3 commit `18a18a54c7a1a01871ef4215560de96f40b92551`, which currently matches local `master` and `origin/master`. The Plan 4 changes remain local, uncommitted, and unpushed. No Plan 4 pull request, deployment, hosted migration, production import, environment change, maintenance invocation, or production BGG load test was performed.
+- Continued on local branch `codex/bgg-catalog-plan3-discover-ui` at Plan 3 commit `18a18a54c7a1a01871ef4215560de96f40b92551`. Plan 4 was subsequently committed as `09eac9f` (`plan 4`), which now matches local `master` and `origin/master`. No Plan 4 pull request, deployment, hosted migration, production import, environment change, maintenance invocation, or production BGG load test was performed during the implementation turn.
 - Added forward-only local migration `202608100001_bgg_detail_hydration_queue.sql`. The existing durable `bgg_sync_jobs` table now records bounded priority, an allowlisted non-user request source, and last-request time. Active `game_detail` jobs remain deduplicated by BGG ID, may be reprioritized, preserve retry backoff when demand repeats, and use the existing `failed` state as the dead-letter state. Only IDs in the active lightweight snapshot are eligible, fresh details are skipped, and the enqueue/claim RPCs remain service-role-only.
 - Request-driven workers use a dedicated detail-only claim RPC capped at 12 jobs, so a page request cannot drain unrelated legacy search/hot jobs. The regular protected cron still processes the general durable queue in bounded claims. Detail batches reuse `CatalogService.hydrateGames()`; fresh/refreshed IDs complete, while a failed revalidation can continue serving stale cache and still retain the safe 202/429/5xx error code for jittered exponential retry. Retry delay is capped at 60 minutes, attempts remain bounded by the row, and non-retryable/exhausted jobs move to `failed`.
 - `/api/catalog/discover`, the compatibility search endpoint, and the hot endpoint now return local/cached previews before background detail work. Discover schedules only the first non-cursor page and advertises a bounded `detailHydration` state; the client polls only scheduled pages and replaces only cards whose hydrated record becomes available. Catalog-only labels now read `Details loading`, while fixed cover geometry remains unchanged.
@@ -571,6 +571,20 @@ Before handing work back:
 - Add-to-library is an explicit signal through same-origin, rate-limited `POST /api/catalog/hydration`. The authoritative account-state save also enqueues missing IDs and hydrates them in batches of at most 12 before satisfying the existing `user_games` foreign key. The browser signal is fire-and-forget and never places BGG work on the title-search critical path.
 - Local Supabase was deliberately reset while validating the forward migration. The current local database contains the repository seed/schema rather than the previously imported 179,619-row rehearsal snapshot; production and the external dump were not touched. Recreate that local rehearsal by rerunning the reviewed importer against the external dump if full-snapshot performance work resumes.
 - Verification for this exact dirty tree: local migration reset succeeded; `db:test` passed 173/173 pgTAP assertions; generated types include both hydration RPCs and queue metadata; `npm.cmd run check` passed lint, typecheck, 35 Vitest files / 135 tests, and the production build; and focused Discover/status/axe Playwright coverage passed 24/24 across Chromium, 320px mobile, Firefox, and WebKit. `graphify update .` rebuilt the graph to 800 nodes, 1,414 edges, and 72 communities.
+
+## Continuation update — 2026-08-10 (Plan 5 safe rollout and cleanup)
+
+- Created local branch `codex/bgg-catalog-plan5-safe-rollout` from released Plan 4 commit `09eac9f`. Plan 5 changes remain local, uncommitted, and unpushed. No preview/production deployment, hosted migration, hosted catalog import, environment mutation, traffic split, maintenance invocation, or production BGG request/load test was performed.
+- Added the four server-only Plan 5 switches: `CATALOG_DUMP_IMPORT`, `CATALOG_V2_SEARCH`, `CATALOG_LAYOUT_SWITCHER`, and `CATALOG_DEMAND_HYDRATION`. Local/test defaults preserve Plan 4 except that dump apply remains off; production builds must explicitly set every flag to `off` or `on`. None use `NEXT_PUBLIC_` or enter the browser bundle.
+- `catalog_v2_search=off` restores the pre-Plan-3 Discover client and retains `/api/catalog/browse` plus `/api/catalog/search`; direct `/api/catalog/discover` calls fail closed with a safe no-store 404. `catalog_layout_switcher=off` keeps v2 search but forces list rendering without changing or deleting the existing `meeplemate-catalog-layout` key. `catalog_demand_hydration=off` restores synchronous detail/search enrichment and prevents demand enqueue/partial-detail work. The cron uses a new service-role-only legacy claim RPC so search/hot jobs continue while game-detail jobs remain untouched.
+- Importer `--apply` now requires `CATALOG_DUMP_IMPORT=on` in addition to the existing explicit CLI and service-role gates. Dry-run behavior is unchanged. The flag must be returned to `off` after every authorized import attempt.
+- Added forward-only local migration `202608100002_bgg_catalog_rollout_metrics.sql`. Its service-role-only aggregate RPC exposes active snapshot status/identity/source age/rows and detail queue depth/oldest age/status counts/max attempts without raw query, BGG payload, token, user identity, library state, or job contents. Protected deep health now includes database latency, boolean rollout flags, snapshot freshness, and queue aggregates; shallow health remains unchanged. Protected cron emits `catalog.rollout.health` and hydration cache-hit/refreshed/stale-fallback counters.
+- Discovery/search/hot/browse telemetry now uses allowlisted query-length/result-count buckets, no-result flags, match mode, cache/snapshot age, BGG status categories, and bounded queue summaries. Exact raw search text/cursors remain absent. The old browse route no longer logs raw error messages.
+- Completed the compatibility inventory in `docs/BGG_CATALOG_PLAN_5_SAFE_ROLLOUT_2026-08-10.md`. Browse/search now send `Deprecation: true`, a successor link to `/api/catalog/discover`, and `x-catalog-compatibility: legacy`, but deliberately have no `Sunset` date and were not removed because onboarding and rollback still consume them. Removal requires a production-started 30-day window, 14 consecutive zero-uninventoried-consumer days, consumer migration, and a later reviewed release.
+- Local database reset, migration application, generated-type reproduction, schema lint, and pgTAP all passed; the final database suite is 189/189. The local reset again leaves only repository schema/seed, not the external 179,619-row rehearsal snapshot; production and the external dump were untouched.
+- Final code verification used a process-only cryptographically random cursor secret and explicit local rollout settings. `npm.cmd run check` passed lint, typecheck, 41 Vitest files / 148 tests, and the production build. The normal v2 Discover/status/layout/cursor/axe slice passed 24/24 across Chromium, 320px mobile, Firefox, and WebKit. Two dedicated Chromium rollout rehearsals passed: all catalog flags off restored legacy browse/search with deprecation headers and zero Discover-v2 requests; v2 on plus layout off retained bounded search while forcing list view. Import-off and hydration-off API tests fail closed before write/queue work.
+- `graphify update .` completed after the final code changes and rebuilt the graph to 828 nodes, 1,470 edges, and 78 communities.
+- Plan 5 is code-ready and locally rehearsed, not production-complete. Remaining owner/operator gates are preview/production flag configuration, additive hosted migration/import approval, full-size preview load evidence, provider dashboards for SLO/no-result/DB/queue/BGG/cache/snapshot signals, named primary and backup alert delivery, a small production traffic split and observation window, attribution audit, and the same-SHA rollback rehearsal. Rollback must keep active/retired snapshots and forward-only migrations intact.
 
 ## Owner-facing note (ภาษาไทย)
 

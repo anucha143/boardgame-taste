@@ -27,6 +27,7 @@ import {
   getActiveCatalogIndexGame,
   type CatalogIndexGame,
 } from "@/modules/catalog/index-item.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 import { GameActions } from "./game-actions";
@@ -42,6 +43,16 @@ const loadGame = cache(async (bggId: number) => {
     if (env.APP_DATA_MODE === "supabase") {
       const admin = createAdminClient();
       if (!admin) throw new Error("Catalog storage is unavailable.");
+      if (!isCatalogFeatureEnabled("catalog_demand_hydration")) {
+        const result = await service.getGame({ bggId });
+        logger.info("catalog.game.completed", {
+          requestId,
+          route: "/[locale]/games/[bggId]",
+          durationMs: Math.round(performance.now() - startedAt),
+          cache: result.cache,
+        });
+        return { status: "ready" as const, result };
+      }
       const cached = await service.getCachedGame({ bggId });
       if (!cached) {
         const game = await getActiveCatalogIndexGame(admin, bggId);
