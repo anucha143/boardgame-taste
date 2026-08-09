@@ -1442,6 +1442,58 @@ export type Database = {
         }
         Returns: boolean
       }
+      discover_bgg_catalog: {
+        Args: {
+          p_after_bgg_id?: number
+          p_after_complexity?: number
+          p_after_name?: string
+          p_after_rank?: number
+          p_after_rating?: number
+          p_after_score?: number
+          p_after_year?: number
+          p_category?: string
+          p_complexity_max?: number
+          p_complexity_min?: number
+          p_game_type?: string
+          p_include_metadata?: boolean
+          p_limit?: number
+          p_max_minutes?: number
+          p_mechanic?: string
+          p_players?: number
+          p_query?: string
+          p_snapshot_id: string
+          p_sort?: string
+        }
+        Returns: {
+          average_rating: number
+          bgg_id: number
+          bgg_rating: number
+          categories: Json
+          complexity_key: number
+          complexity_weight: number
+          detail_available: boolean
+          detail_count: number
+          detail_newest_at: string
+          detail_source_fetched_at: string
+          game_rank: number
+          game_type: string
+          image_url: string
+          max_players: number
+          max_playtime_minutes: number
+          mechanics: Json
+          min_players: number
+          min_playtime_minutes: number
+          name_key: string
+          primary_name: string
+          rank_key: number
+          rating_key: number
+          result_count: number
+          sort_score: number
+          thumbnail_url: string
+          year_key: number
+          year_published: number
+        }[]
+      }
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }

@@ -16,7 +16,7 @@
 - [ ] ตรวจ Terms, Privacy Notice, retention และ subprocessors กับผู้เชี่ยวชาญที่เหมาะสม
 - [ ] ผ่าน release checklist ในหัวข้อ 2 จาก commit เดียวกับที่จะ deploy
 
-Production build มี fail-closed validation: ต้องใช้ Supabase mode, live BGG adapter, BGG token, rate-limit secret, cron secret, health-check secret และ support email
+Production build มี fail-closed validation: ต้องใช้ Supabase mode, live BGG adapter, BGG token, rate-limit secret, catalog discovery cursor secret, cron secret, health-check secret และ support email
 
 ## 2. Release checklist
 
@@ -59,17 +59,18 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 
 ## 3. Required environment and secret ownership
 
-| Variable                               | Exposure            | Rotation trigger                          |
-| -------------------------------------- | ------------------- | ----------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน              |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                           |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                      |
-| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                     |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation |
-| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation          |
-| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว           |
-| `CRON_SECRET`                          | Server only         | สงสัยรั่วหรือ scheduled rotation          |
-| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว              |
+| Variable                               | Exposure            | Rotation trigger                                       |
+| -------------------------------------- | ------------------- | ------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                           |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                   |
+| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                                  |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation              |
+| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation                       |
+| `CATALOG_DISCOVERY_CURSOR_SECRET`      | Server only         | สงสัยรั่ว, cursor invalidation หรือ scheduled rotation |
+| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว                        |
+| `CRON_SECRET`                          | Server only         | สงสัยรั่วหรือ scheduled rotation                       |
+| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว                           |
 
 หลักปฏิบัติ:
 
@@ -78,6 +79,11 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 3. หมุน secret ทีละตัว อัปเดต consumer แล้วตรวจ health ก่อนเพิกถอนค่าก่อนหน้า
 4. หลัง rotation ตรวจ auth, cron, rate limit, deep health และ BGG request
 5. หากสงสัยรั่ว ให้ rotate ทันที แล้วค้น log จาก request ID โดยไม่คัดลอกข้อมูลส่วนบุคคล
+
+สำหรับ `CATALOG_DISCOVERY_CURSOR_SECRET` ให้สร้างค่าใหม่จาก random bytes อย่างน้อย 32 bytes
+(เช่น `node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"`)
+เก็บเฉพาะใน server-side secret manager/environment และห้ามใส่ `NEXT_PUBLIC_*`, browser bundle,
+log หรือ chat การเปลี่ยนค่านี้จะทำให้ cursor เดิมใช้ต่อไม่ได้ตามนโยบาย bounded lifetime
 
 ## 4. Health checks, monitoring, and alerts
 
