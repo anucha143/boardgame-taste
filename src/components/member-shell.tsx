@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
+import { CurrentUserAvatar } from "@/components/current-user-avatar";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
@@ -130,10 +131,15 @@ export function MemberShell({
             ) : signedIn ? (
               <Link
                 href={localizedPath(locale, "/profile")}
-                className="border-line bg-accent-soft text-accent hover:border-accent focus-visible:outline-brand grid size-11 place-items-center rounded-full border text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                className="hover:ring-brand/25 focus-visible:outline-brand rounded-full hover:ring-3 focus-visible:outline-3 focus-visible:outline-offset-2"
                 aria-label={m.navigation.profile}
               >
-                {profile.displayName.slice(0, 2).toLocaleUpperCase()}
+                <CurrentUserAvatar
+                  authenticated={authenticated}
+                  dataMode={dataMode}
+                  displayName={profile.displayName}
+                  hydrated={hydrated}
+                />
               </Link>
             ) : (
               <Link

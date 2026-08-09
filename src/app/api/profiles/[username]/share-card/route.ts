@@ -159,7 +159,7 @@ export async function GET(
 
   const [avatar, ...covers] = await Promise.all([
     imageDataUrl(profile.avatarUrl),
-    ...profile.games.slice(0, 4).map((game) => imageDataUrl(game.thumbnailUrl)),
+    ...profile.games.slice(0, 3).map((game) => imageDataUrl(game.thumbnailUrl)),
   ]);
   const images: ShareCardImages = { avatar, covers };
   const filename = `${profile.username}-boardgame-taste.png`;

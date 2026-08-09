@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
+import { notifyAvatarChanged } from "@/modules/profiles/avatar-events";
 
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
@@ -169,6 +170,7 @@ export function AvatarUploader({
       }
       mutationVersion.current += 1;
       updateUrl(payload.avatarUrl ?? null);
+      notifyAvatarChanged(payload.avatarUrl ?? null);
       clearPreview();
       setSaved(true);
     } catch (uploadError) {
@@ -196,6 +198,7 @@ export function AvatarUploader({
       mutationVersion.current += 1;
       clearPreview();
       updateUrl(null);
+      notifyAvatarChanged(null);
     } catch {
       setError(m.avatar.removeError);
     } finally {
@@ -260,6 +263,9 @@ export function AvatarUploader({
             </span>
             <span className="text-muted mt-0.5 text-xs">
               {m.avatar.dropDescription}
+            </span>
+            <span className="border-line bg-canvas mt-3 rounded-xl border px-3 py-2 text-xs font-bold">
+              {m.avatar.upload}
             </span>
             <input
               ref={inputRef}

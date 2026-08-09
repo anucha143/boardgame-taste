@@ -5,6 +5,7 @@ import { Brand } from "@/components/brand";
 import { ProfileView } from "@/components/profile-view";
 import { isLocale } from "@/i18n";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
+import { buildProfileShareDescription } from "@/modules/profiles/share-copy";
 
 export async function generateMetadata({
   params,
@@ -15,16 +16,17 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const projection = await loadPublicProfile(username);
   if (!projection) return {};
+  const description = buildProfileShareDescription(projection);
   return {
-    title: `${projection.displayName} (@${projection.username})`,
-    description: projection.bio,
+    title: `${projection.displayName}’s board game taste`,
+    description,
     robots: {
       index: projection.visibility === "public",
       follow: projection.visibility === "public",
     },
     openGraph: {
-      title: `${projection.displayName} · BoardgameTaste`,
-      description: projection.bio,
+      title: `${projection.displayName}’s board game taste | BoardgameTaste`,
+      description,
       type: "profile",
     },
   };

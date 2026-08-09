@@ -273,7 +273,9 @@ test.describe("real Supabase member journey", () => {
         await page.goto(`${APP_ORIGIN}/en/auth/sign-in?next=%2Fen%2Fhome`);
         await page.getByLabel("Email address").fill(ownerEmail);
         await page.locator("#sign-in-password").fill("StrongPass1");
-        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
       }
 
       await expect(page).toHaveURL(`${APP_ORIGIN}/en/onboarding`, {
@@ -315,6 +317,64 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("img", { name: "Integration Owner" }).locator("img"),
       ).toBeVisible();
+      await expect
+        .poll(async () => {
+          const profile = await admin
+            .from("profiles")
+            .select("avatar_path")
+            .eq("user_id", owner.id)
+            .single();
+          if (profile.error) throw profile.error;
+          return profile.data.avatar_path;
+        })
+        .toMatch(new RegExp(`^${owner.id}/avatar-[0-9a-f-]{36}\\.webp$`));
+      const firstAvatar = await admin
+        .from("profiles")
+        .select("avatar_path")
+        .eq("user_id", owner.id)
+        .single();
+      if (firstAvatar.error || !firstAvatar.data.avatar_path) {
+        throw firstAvatar.error ?? new Error("The first avatar was not saved.");
+      }
+      const firstAvatarPath = firstAvatar.data.avatar_path;
+      await page.getByLabel("Profile image").setInputFiles({
+        name: "replacement-avatar.png",
+        mimeType: "image/png",
+        buffer: AVATAR_PNG,
+      });
+      await expect
+        .poll(async () => {
+          const profile = await admin
+            .from("profiles")
+            .select("avatar_path")
+            .eq("user_id", owner.id)
+            .single();
+          if (profile.error) throw profile.error;
+          return profile.data.avatar_path;
+        })
+        .not.toBe(firstAvatarPath);
+      const replacementAvatar = await admin
+        .from("profiles")
+        .select("avatar_path")
+        .eq("user_id", owner.id)
+        .single();
+      if (replacementAvatar.error || !replacementAvatar.data.avatar_path) {
+        throw (
+          replacementAvatar.error ??
+          new Error("The replacement avatar was not saved.")
+        );
+      }
+      const replacementAvatarPath = replacementAvatar.data.avatar_path;
+      expect(replacementAvatarPath).toMatch(
+        new RegExp(`^${owner.id}/avatar-[0-9a-f-]{36}\\.webp$`),
+      );
+      await expect
+        .poll(async () => {
+          const objects = await admin.storage.from("avatars").list(owner.id);
+          if (objects.error) throw objects.error;
+          return objects.data.map((object) => `${owner.id}/${object.name}`);
+        })
+        .toEqual([replacementAvatarPath]);
       await page.getByRole("button", { name: "Continue" }).click();
       await expect
         .poll(
@@ -394,16 +454,16 @@ test.describe("real Supabase member journey", () => {
       ]);
 
       await page.goto(`${APP_ORIGIN}/en/settings`);
-      await page.getByRole("button", { name: "Add contact link" }).click();
-      await page.getByLabel("Link label").fill("Table group");
+      await page.getByRole("button", { name: "Add a public link" }).click();
+      await page.getByLabel("Link name").fill("Table group");
       await page
-        .getByLabel("Full link URL")
+        .getByLabel("Public profile or group URL")
         .fill("https://example.test/table-group");
       await page.getByRole("button", { name: "Save", exact: true }).click();
       await page
         .getByRole("button", { name: "Privacy and visibility" })
         .click();
-      await page.getByLabel("Contact options").check();
+      await page.getByLabel("Ways to connect").check();
       await page.getByLabel("Play preferences and interests").check();
       await page.getByLabel("Pinned, favorite, and want-to-play games").check();
       await page.getByLabel("Recent plays").check();
@@ -449,7 +509,7 @@ test.describe("real Supabase member journey", () => {
 
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
-      await page.getByRole("button", { name: "8 / 10" }).click();
+      await page.getByRole("button", { name: "4 stars" }).click();
       await page.getByLabel("Private note").fill("owner-only strategy note");
       await page.getByLabel("Pinned to profile").check();
 
@@ -679,9 +739,7 @@ test.describe("real Supabase member journey", () => {
       await otherPage.goto(`${APP_ORIGIN}/en/u/${ownerUsername}`);
       await otherPage.getByRole("link", { name: "Report profile" }).click();
       await otherPage.getByLabel("Spam or phishing").check();
-      await otherPage
-        .getByLabel(/Additional details/)
-        .fill(E2E_REPORT_DETAILS);
+      await otherPage.getByLabel(/Additional details/).fill(E2E_REPORT_DETAILS);
       await otherPage.getByRole("button", { name: "Submit report" }).click();
       await expect(
         otherPage.getByRole("heading", { name: "Report received" }),
@@ -857,7 +915,12 @@ test.describe("real Supabase member journey", () => {
       await cleanupE2EModerationArtifacts(admin);
       await Promise.all(extraContexts.map((context) => context.close()));
       for (const userId of createdUserIds.reverse()) {
-        await admin.storage.from("avatars").remove([`${userId}/avatar.webp`]);
+        const avatars = await admin.storage.from("avatars").list(userId);
+        if (!avatars.error && avatars.data.length > 0) {
+          await admin.storage
+            .from("avatars")
+            .remove(avatars.data.map((avatar) => `${userId}/${avatar.name}`));
+        }
         await admin.auth.admin.deleteUser(userId);
       }
     }

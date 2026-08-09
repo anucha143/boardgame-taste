@@ -194,8 +194,9 @@ export function LegacyDiscoverClient({
         players === "any" ||
         Boolean(
           game.players &&
-          game.players[0] <= playerCount &&
-          game.players[1] >= playerCount,
+          (playerCount === 9
+            ? game.players[1] >= 9
+            : game.players[0] <= playerCount && game.players[1] >= playerCount),
         );
       const matchesDuration =
         duration === "any" ||
@@ -365,11 +366,13 @@ export function LegacyDiscoverClient({
               }}
               options={[
                 ["any", "Any group size"],
-                ...[1, 2, 3, 4, 5, 6, 7, 8].map(
+                ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(
                   (count) =>
                     [
                       String(count),
-                      `${count} ${count === 1 ? "player" : "players"}`,
+                      count === 9
+                        ? m.search.playersNinePlus
+                        : `${count} ${count === 1 ? "player" : "players"}`,
                     ] as const,
                 ),
               ]}
@@ -538,6 +541,9 @@ export function LegacyDiscoverClient({
                 </h2>
                 {!isSearching && (
                   <>
+                    <p className="border-warning-strong/30 bg-warning-soft text-warning-ink mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-bold">
+                      {m.search.partialCatalogStatus}
+                    </p>
                     <p className="text-muted mt-1 text-sm">
                       {m.search.indexedDescription}
                     </p>

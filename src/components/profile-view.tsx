@@ -22,6 +22,7 @@ import { formatDate, formatDuration, formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { getDemoGame } from "@/modules/demo/data";
 import type { PublicProfileProjection } from "@/modules/profiles/privacy";
+import { buildProfileShareDescription } from "@/modules/profiles/share-copy";
 
 export function ProfileView({
   locale,
@@ -43,6 +44,7 @@ export function ProfileView({
         unspecified: m.onboarding.playStyleUnspecified,
       }[profile.playStyle]
     : undefined;
+  const shareDescription = buildProfileShareDescription(profile);
 
   return (
     <div>
@@ -125,7 +127,8 @@ export function ProfileView({
                   <ShareProfile
                     locale={locale}
                     url={canonicalUrl}
-                    title={`${profile.displayName} · BoardgameTaste`}
+                    title={`${profile.displayName}’s board game taste`}
+                    description={shareDescription}
                     username={profile.username}
                   />
                 )}

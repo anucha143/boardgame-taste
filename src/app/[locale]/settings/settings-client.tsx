@@ -281,7 +281,7 @@ export function SettingsClient({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-black">{m.settings.contactVisibility}</h3>
-                  <p className="text-muted mt-1 max-w-2xl text-sm leading-6">
+                  <p className="text-muted mt-1 max-w-2xl text-sm leading-6 text-pretty">
                     {m.settings.contactDescription}
                   </p>
                 </div>
@@ -313,6 +313,7 @@ export function SettingsClient({
                           value={contact.label}
                           required
                           maxLength={40}
+                          placeholder={m.settings.contactLabelPlaceholder}
                           onChange={(event) =>
                             update(
                               "contactLinks",
@@ -333,7 +334,7 @@ export function SettingsClient({
                           value={contact.url}
                           required
                           maxLength={500}
-                          placeholder="https://"
+                          placeholder={m.settings.contactUrlPlaceholder}
                           onChange={(event) =>
                             update(
                               "contactLinks",
@@ -375,7 +376,14 @@ export function SettingsClient({
                   }
                   className="accent-brand mt-1 size-4"
                 />
-                <span className="font-bold">{m.onboarding.openToInvites}</span>
+                <span>
+                  <span className="block font-bold">
+                    {m.onboarding.openToInvites}
+                  </span>
+                  <span className="text-muted mt-1 block text-sm leading-6 text-pretty">
+                    {m.settings.inviteDescription}
+                  </span>
+                </span>
               </label>
             </div>
           </section>

@@ -8,6 +8,10 @@ update public.bgg_catalog_snapshots
 set status = 'retired'
 where status = 'active';
 
+-- Keep aggregate queue assertions deterministic even when the local database
+-- contains a previously imported full-catalog hydration queue.
+delete from public.bgg_sync_jobs;
+
 insert into public.bgg_catalog_snapshots (
   id, importer_version, source_fetched_at, imported_at, activated_at, status,
   source_bytes, csv_bytes, source_sha256, row_count, valid_row_count,

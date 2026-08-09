@@ -22,11 +22,13 @@ export function ShareProfile({
   locale,
   url,
   title,
+  description,
   username,
 }: {
   locale: Locale;
   url: string;
   title: string;
+  description: string;
   username: string;
 }) {
   const m = getMessages(locale);
@@ -66,7 +68,7 @@ export function ShareProfile({
 
   async function nativeShare() {
     if (navigator.share) {
-      await navigator.share({ title, url });
+      await navigator.share({ title, text: description, url });
       trackShare("native");
     } else {
       await copy();

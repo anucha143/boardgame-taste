@@ -73,7 +73,11 @@ export function GameActions({
                   updateLibraryEntry(gameId, { personalRating: value })
                 }
                 className="border-line hover:border-accent hover:bg-accent-soft focus-visible:outline-brand grid size-11 place-items-center rounded-xl border focus-visible:outline-3"
-                aria-label={`${value} / 10`}
+                aria-label={
+                  score === 1
+                    ? m.game.ratingStarOne
+                    : m.game.ratingStarOther.replace("{count}", String(score))
+                }
                 aria-pressed={entry?.personalRating === value}
               >
                 <Star
@@ -88,12 +92,12 @@ export function GameActions({
           })}
         </div>
         {entry?.personalRating && (
-          <p
-            className="text-muted mt-2 text-sm font-semibold"
-            aria-live="polite"
-          >
-            {entry.personalRating} / 10 · {m.common.states.saved}
-          </p>
+          <span className="sr-only" aria-live="polite">
+            {m.game.ratingSaved.replace(
+              "{count}",
+              String(entry.personalRating / 2),
+            )}
+          </span>
         )}
       </fieldset>
       <label className="border-line mt-6 grid gap-2 border-t pt-5 text-sm font-bold">

@@ -10,9 +10,7 @@ const { Pool } = pg;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.CATALOG_VERIFY_PORT ?? 3198);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const EXPECTED_SNAPSHOT_ID =
-  process.env.CATALOG_VERIFY_SNAPSHOT_ID ??
-  "32d21d6c-27a6-48b5-9893-b3a2f310bb7a";
+let expectedSnapshotId = process.env.CATALOG_VERIFY_SNAPSHOT_ID;
 const EXPECTED_ROW_COUNT = Number(
   process.env.CATALOG_VERIFY_EXPECTED_ROWS ?? 179619,
 );
@@ -129,15 +127,16 @@ async function readSnapshot() {
   }
   const snapshot = result.rows[0];
   if (
-    snapshot.id !== EXPECTED_SNAPSHOT_ID ||
+    (expectedSnapshotId && snapshot.id !== expectedSnapshotId) ||
     snapshot.valid_row_count !== EXPECTED_ROW_COUNT ||
     snapshot.item_count !== EXPECTED_ROW_COUNT ||
     snapshot.source_sha256 !== EXPECTED_SOURCE_SHA256
   ) {
     throw new Error(
-      "The active local snapshot does not match the expected rehearsal identity/count/checksum.",
+      "The active local snapshot does not match the expected count/checksum or requested identity.",
     );
   }
+  expectedSnapshotId ??= snapshot.id;
   return snapshot;
 }
 
@@ -310,7 +309,7 @@ async function readReferenceRows(sort, offset, limit, query = "") {
       order by ${referenceOrder(sort)}
       limit $2 offset $3
     `,
-    [EXPECTED_SNAPSHOT_ID, limit, offset, normalizedQuery],
+    [expectedSnapshotId, limit, offset, normalizedQuery],
   );
   return result.rows;
 }
@@ -417,7 +416,7 @@ async function verifyQueriedRelevancePagination() {
 
 function rpcValues(sort, anchor) {
   return [
-    EXPECTED_SNAPSHOT_ID,
+    expectedSnapshotId,
     sort,
     PAGE_LIMIT,
     anchor.bgg_id,

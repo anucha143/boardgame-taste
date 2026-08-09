@@ -495,8 +495,10 @@ function matchesDemoFilters(
     (request.players === undefined ||
       (item.minPlayers !== null &&
         item.maxPlayers !== null &&
-        item.minPlayers <= request.players &&
-        item.maxPlayers >= request.players)) &&
+        (request.players === 9
+          ? item.maxPlayers >= 9
+          : item.minPlayers <= request.players &&
+            item.maxPlayers >= request.players))) &&
     (request.maxMinutes === undefined ||
       (item.maxPlaytimeMinutes !== null &&
         item.maxPlaytimeMinutes <= request.maxMinutes)) &&

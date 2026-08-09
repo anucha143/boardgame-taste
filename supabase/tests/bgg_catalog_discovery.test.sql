@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(28);
+select extensions.plan(29);
 
 set local role service_role;
 
@@ -507,6 +507,29 @@ select extensions.is(
   ),
   false,
   'a title without hydrated detail is still returned by search'
+);
+
+insert into public.games (
+  id, bgg_id, game_type, primary_name, year_published,
+  min_players, max_players, min_playtime_minutes, max_playtime_minutes,
+  bgg_rating, complexity_weight, source_fetched_at, fresh_until, stale_until
+)
+values (
+  '50000000-0000-4000-8000-000000000010', 900001006, 'boardgame',
+  'Catan event edition', 2026, 10, 12, 60, 90, 7.50, 2.50, now(),
+  now() + interval '1 day', now() + interval '2 days'
+);
+
+select extensions.is(
+  (
+    select string_agg(primary_name, '|' order by bgg_id)
+    from public.discover_bgg_catalog(
+      '50000000-0000-4000-8000-000000000005', '', 'rank', 48,
+      null, null, null, null, null, null, null, 9
+    )
+  ),
+  'Catan',
+  'the 9+ player bucket includes games whose supported range starts above nine'
 );
 
 set local role anon;

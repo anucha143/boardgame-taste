@@ -388,10 +388,11 @@ select extensions.throws_ok(
 );
 select extensions.lives_ok(
   $$update public.profiles
-      set avatar_path = auth.uid()::text || '/avatar.webp'
+      set avatar_path = auth.uid()::text ||
+        '/avatar-11111111-1111-4111-8111-111111111111.webp'
       where user_id = auth.uid();
     update public.profiles set avatar_path = null where user_id = auth.uid()$$,
-  'owner can attach and remove only their canonical avatar path'
+  'owner can attach and remove only a versioned avatar in their folder'
 );
 select extensions.is(
   (select count(*) from public.profile_reports),

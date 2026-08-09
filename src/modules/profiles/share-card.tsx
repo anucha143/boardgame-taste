@@ -30,11 +30,22 @@ export function ProfileShareCard({
   images: ShareCardImages;
   canonicalProfile: string;
 }) {
-  const games = profile.games.slice(0, 4);
+  const games = profile.games.slice(0, 3);
   const tasteTags = [
     ...profile.favoriteCategories,
     ...profile.favoriteMechanics,
-  ].slice(0, 6);
+  ].slice(0, 5);
+  const highlights = [
+    ...(profile.preferredPlayers
+      ? [
+          `${profile.preferredPlayers[0]}–${profile.preferredPlayers[1]} players`,
+        ]
+      : []),
+    ...(profile.preferredDuration
+      ? [`${profile.preferredDuration[0]}–${profile.preferredDuration[1]} min`]
+      : []),
+    ...(profile.openToInvites ? ["Open to game invites"] : []),
+  ];
   const stats = profile.publicStats;
 
   return (
@@ -44,10 +55,9 @@ export function ProfileShareCard({
         height: 1350,
         display: "flex",
         flexDirection: "column",
-        background:
-          "linear-gradient(145deg, #f9f6ef 0%, #fffefa 58%, #dcefe9 100%)",
+        background: "#fffefa",
         color: "#17231e",
-        padding: 72,
+        padding: 64,
         fontFamily: "Arial, sans-serif",
       }}
     >
@@ -62,7 +72,7 @@ export function ProfileShareCard({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 18,
+            gap: 16,
             fontSize: 34,
             fontWeight: 800,
           }}
@@ -77,26 +87,36 @@ export function ProfileShareCard({
               justifyContent: "center",
               background: "#17231e",
               color: "#fffefa",
-              fontSize: 34,
             }}
           >
-            B
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 32 32"
+              width="40"
+              height="40"
+              fill="none"
+            >
+              <circle cx="16" cy="7" r="4" fill="currentColor" />
+              <path
+                d="M10.5 13.2c1.5-1.4 3.3-2.2 5.5-2.2s4 .8 5.5 2.2l3.7 3.7c.8.8.8 2 0 2.8-.7.7-1.9.8-2.7.1l-2-1.7V25a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-6.9l-2 1.7c-.8.7-2 .6-2.7-.1a2 2 0 0 1 0-2.8l3.7-3.7Z"
+                fill="currentColor"
+              />
+            </svg>
           </div>
           BoardgameTaste
         </div>
         <div
           style={{
             display: "flex",
-            padding: "12px 20px",
+            padding: "11px 18px",
             borderRadius: 999,
             background: "#dcefe9",
             color: "#116f5c",
-            fontSize: 20,
+            fontSize: 19,
             fontWeight: 800,
-            letterSpacing: 2,
           }}
         >
-          PLAYER PROFILE
+          MY BOARD GAME TASTE
         </div>
       </div>
 
@@ -104,23 +124,22 @@ export function ProfileShareCard({
         style={{
           display: "flex",
           alignItems: "center",
-          marginTop: 68,
-          gap: 34,
+          marginTop: 54,
+          gap: 30,
         }}
       >
         <div
           style={{
-            width: 160,
-            height: 160,
-            borderRadius: 52,
+            width: 150,
+            height: 150,
+            borderRadius: 48,
             overflow: "hidden",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             background: "#f8ddcf",
-            border: "8px solid #fffefa",
-            boxShadow: "0 16px 36px rgba(23, 35, 30, 0.16)",
-            fontSize: 52,
+            border: "7px solid #f4f1e9",
+            fontSize: 50,
             fontWeight: 900,
             color: "#a74a2c",
           }}
@@ -131,8 +150,8 @@ export function ProfileShareCard({
             <img
               src={images.avatar}
               alt=""
-              width={160}
-              height={160}
+              width={150}
+              height={150}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (
@@ -143,32 +162,64 @@ export function ProfileShareCard({
           style={{
             display: "flex",
             flexDirection: "column",
-            width: 680,
+            flex: 1,
             minWidth: 0,
           }}
         >
           <div
             style={{
               display: "flex",
-              fontSize: 64,
+              fontSize: 60,
               fontWeight: 900,
-              letterSpacing: -3,
-              lineHeight: 1.02,
+              lineHeight: 1.04,
             }}
           >
-            {compactText(profile.displayName, 28)}
+            {compactText(profile.displayName, 27)}
           </div>
           <div
             style={{
               display: "flex",
-              marginTop: 12,
-              fontSize: 28,
+              marginTop: 8,
+              fontSize: 27,
               color: "#65736d",
               fontWeight: 700,
             }}
           >
             @{profile.username}
           </div>
+          {highlights.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 10,
+                marginTop: 20,
+              }}
+            >
+              {highlights.map((highlight) => (
+                <div
+                  key={highlight}
+                  style={{
+                    display: "flex",
+                    padding: "9px 14px",
+                    borderRadius: 999,
+                    background:
+                      highlight === "Open to game invites"
+                        ? "#116f5c"
+                        : "#edf1ed",
+                    color:
+                      highlight === "Open to game invites"
+                        ? "#fffefa"
+                        : "#4d5d56",
+                    fontSize: 18,
+                    fontWeight: 800,
+                  }}
+                >
+                  {highlight}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -176,53 +227,51 @@ export function ProfileShareCard({
         <div
           style={{
             display: "flex",
-            marginTop: 40,
+            marginTop: 30,
             maxWidth: 900,
             color: "#4d5d56",
-            fontSize: 28,
-            lineHeight: 1.45,
+            fontSize: 26,
+            lineHeight: 1.42,
           }}
         >
-          {compactText(profile.bio, 180)}
+          {compactText(profile.bio, 150)}
         </div>
       )}
 
       <div
         style={{
           display: "flex",
-          marginTop: 50,
-          fontSize: 22,
+          marginTop: 46,
+          fontSize: 21,
           fontWeight: 900,
-          letterSpacing: 2,
           color: "#116f5c",
         }}
       >
-        GAMES THAT DEFINE MY TASTE
+        FAVORITES ON MY SHELF
       </div>
 
-      <div style={{ display: "flex", gap: 20, marginTop: 22 }}>
+      <div style={{ display: "flex", gap: 22, marginTop: 18 }}>
         {games.length > 0 ? (
           games.map((game, index) => (
             <div
               key={game.bggId}
               style={{
-                width: 218,
+                width: 296,
                 display: "flex",
                 flexDirection: "column",
               }}
             >
               <div
                 style={{
-                  width: 218,
-                  height: 276,
+                  width: 296,
+                  height: 348,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   overflow: "hidden",
-                  borderRadius: 24,
+                  borderRadius: 26,
                   background: index % 2 === 0 ? "#315b49" : "#1d596b",
-                  border: "5px solid #fffefa",
-                  boxShadow: "0 14px 30px rgba(23, 35, 30, 0.13)",
+                  border: "5px solid #f4f1e9",
                   color: "#f4d6a0",
                   fontWeight: 900,
                   fontSize: 38,
@@ -235,8 +284,8 @@ export function ProfileShareCard({
                   <img
                     src={images.covers[index]}
                     alt=""
-                    width={218}
-                    height={276}
+                    width={296}
+                    height={348}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -251,12 +300,12 @@ export function ProfileShareCard({
                 style={{
                   display: "flex",
                   marginTop: 12,
-                  fontSize: 20,
-                  lineHeight: 1.2,
+                  fontSize: 21,
+                  lineHeight: 1.25,
                   fontWeight: 800,
                 }}
               >
-                {compactText(game.title, 34)}
+                {compactText(game.title, 40)}
               </div>
             </div>
           ))
@@ -265,17 +314,17 @@ export function ProfileShareCard({
             style={{
               display: "flex",
               width: "100%",
-              minHeight: 230,
+              minHeight: 330,
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: 30,
+              borderRadius: 28,
               background: "#edf1ed",
               color: "#65736d",
-              fontSize: 28,
+              fontSize: 27,
               fontWeight: 700,
             }}
           >
-            My taste shelf is just getting started.
+            Favorite games coming soon.
           </div>
         )}
       </div>
@@ -283,111 +332,114 @@ export function ProfileShareCard({
       <div
         style={{
           display: "flex",
+          flexDirection: "column",
           marginTop: "auto",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          gap: 30,
+          borderRadius: 30,
+          background: "#edf5f1",
+          padding: "26px 30px",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          {tasteTags.length > 0 && (
-            <>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 20,
-                  fontWeight: 900,
-                  letterSpacing: 2,
-                  color: "#65736d",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                MY TABLE LIKES
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 10,
-                  marginTop: 14,
-                }}
-              >
-                {tasteTags.map((tag) => (
-                  <div
-                    key={tag}
-                    style={{
-                      display: "flex",
-                      padding: "10px 16px",
-                      borderRadius: 999,
-                      background: "#dcefe9",
-                      color: "#185c4d",
-                      fontSize: 18,
-                      fontWeight: 800,
-                    }}
-                  >
-                    {compactText(tag, 24)}
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          <div
-            style={{
-              display: "flex",
-              marginTop: 30,
-              color: "#65736d",
-              fontSize: 20,
-              fontWeight: 700,
-            }}
-          >
-            {canonicalProfile}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: 26,
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 19,
+                fontWeight: 900,
+                color: "#116f5c",
+              }}
+            >
+              MY FAVORITE STYLES
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 9,
+                marginTop: 13,
+              }}
+            >
+              {(tasteTags.length > 0
+                ? tasteTags
+                : ["Building my taste profile"]
+              ).map((tag) => (
+                <div
+                  key={tag}
+                  style={{
+                    display: "flex",
+                    padding: "9px 14px",
+                    borderRadius: 999,
+                    background: "#fffefa",
+                    color: "#185c4d",
+                    fontSize: 17,
+                    fontWeight: 800,
+                  }}
+                >
+                  {compactText(tag, 25)}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {stats && (
-          <div
-            style={{
-              minWidth: 240,
-              display: "flex",
-              gap: 24,
-              padding: "22px 26px",
-              borderRadius: 28,
-              background: "#17231e",
-              color: "#fffefa",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", fontSize: 38, fontWeight: 900 }}>
-                {stats.totalSessions}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 16,
-                  color: "#b8c5bf",
-                  fontWeight: 700,
-                }}
-              >
-                PLAYS
-              </div>
+          {stats && (
+            <div
+              style={{
+                minWidth: 260,
+                display: "flex",
+                gap: 26,
+                padding: "18px 22px",
+                borderRadius: 24,
+                background: "#17231e",
+                color: "#fffefa",
+              }}
+            >
+              <ShareStat value={stats.totalSessions} label="PLAYS LOGGED" />
+              <ShareStat value={stats.uniqueGames} label="GAMES PLAYED" />
             </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", fontSize: 38, fontWeight: 900 }}>
-                {stats.uniqueGames}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 16,
-                  color: "#b8c5bf",
-                  fontWeight: 700,
-                }}
-              >
-                GAMES
-              </div>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 22,
+            paddingTop: 18,
+            borderTop: "2px solid #d7e5de",
+            color: "#65736d",
+            fontSize: 18,
+            fontWeight: 700,
+          }}
+        >
+          {compactText(canonicalProfile.replace(/^https?:\/\//, ""), 78)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShareStat({ value, label }: { value: number; label: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", fontSize: 34, fontWeight: 900 }}>
+        {value}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          maxWidth: 90,
+          fontSize: 13,
+          lineHeight: 1.15,
+          color: "#b8c5bf",
+          fontWeight: 700,
+        }}
+      >
+        {label}
       </div>
     </div>
   );

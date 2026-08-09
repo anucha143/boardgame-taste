@@ -487,11 +487,13 @@ export function DiscoverClient({
               }
               options={[
                 ["any", "Any group size"],
-                ...[1, 2, 3, 4, 5, 6, 7, 8].map(
+                ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(
                   (count) =>
                     [
                       String(count),
-                      `${count} ${count === 1 ? "player" : "players"}`,
+                      count === 9
+                        ? m.search.playersNinePlus
+                        : `${count} ${count === 1 ? "player" : "players"}`,
                     ] as const,
                 ),
               ]}
@@ -643,6 +645,9 @@ export function DiscoverClient({
                     {countMessage}
                   </span>
                 </h2>
+                <p className="border-brand/20 bg-brand-soft text-brand-ink mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-bold">
+                  {m.search.fullCatalogStatus}
+                </p>
                 <p className="text-muted mt-1 max-w-3xl text-sm leading-6 text-pretty">
                   {m.search.catalogDescription}
                 </p>

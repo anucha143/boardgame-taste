@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
 import { logger } from "@/lib/logger";
@@ -21,7 +22,7 @@ const responseHeaders = {
 };
 
 function avatarPath(userId: string) {
-  return `${userId}/avatar.webp`;
+  return `${userId}/avatar-${randomUUID()}.webp`;
 }
 
 function errorResponse(code: string, message: string, status: number) {
@@ -49,7 +50,11 @@ export async function GET() {
   }
   const admin = createAdminClient();
   if (!admin) {
-    return errorResponse("AVATAR_UNAVAILABLE", "Profile image is unavailable.", 503);
+    return errorResponse(
+      "AVATAR_UNAVAILABLE",
+      "Profile image is unavailable.",
+      503,
+    );
   }
   const profile = await auth.supabase
     .from("profiles")
@@ -61,7 +66,11 @@ export async function GET() {
       userId: auth.user.id,
       code: profile.error.code,
     });
-    return errorResponse("AVATAR_UNAVAILABLE", "Profile image is unavailable.", 503);
+    return errorResponse(
+      "AVATAR_UNAVAILABLE",
+      "Profile image is unavailable.",
+      503,
+    );
   }
   if (!profile.data.avatar_path) {
     return NextResponse.json({ avatarUrl: null }, { headers: responseHeaders });
@@ -79,17 +88,29 @@ export async function GET() {
           ? String(error.statusCode)
           : "UNKNOWN",
     });
-    return errorResponse("AVATAR_UNAVAILABLE", "Profile image is unavailable.", 503);
+    return errorResponse(
+      "AVATAR_UNAVAILABLE",
+      "Profile image is unavailable.",
+      503,
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
-    return errorResponse("ORIGIN_REJECTED", "Request origin was rejected.", 403);
+    return errorResponse(
+      "ORIGIN_REJECTED",
+      "Request origin was rejected.",
+      403,
+    );
   }
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > MAX_MULTIPART_BYTES) {
-    return errorResponse("AVATAR_TOO_LARGE", "Choose an image smaller than 2 MB.", 413);
+    return errorResponse(
+      "AVATAR_TOO_LARGE",
+      "Choose an image smaller than 2 MB.",
+      413,
+    );
   }
   const auth = await getAuthenticatedUser();
   if (!auth) {
@@ -97,11 +118,20 @@ export async function POST(request: NextRequest) {
   }
   const admin = createAdminClient();
   if (!admin) {
-    return errorResponse("AVATAR_UNAVAILABLE", "Profile image upload is unavailable.", 503);
+    return errorResponse(
+      "AVATAR_UNAVAILABLE",
+      "Profile image upload is unavailable.",
+      503,
+    );
   }
 
   try {
-    const allowed = await consumeRateLimit(request, "avatar-upload", 20, 60 * 60 * 1_000);
+    const allowed = await consumeRateLimit(
+      request,
+      "avatar-upload",
+      20,
+      60 * 60 * 1_000,
+    );
     if (!allowed) {
       return NextResponse.json(
         { error: { code: "AVATAR_RATE_LIMITED", message: "Try again later." } },
@@ -116,7 +146,11 @@ export async function POST(request: NextRequest) {
       userId: auth.user.id,
       error: error instanceof Error ? error.message : "unknown",
     });
-    return errorResponse("AVATAR_UNAVAILABLE", "Profile image upload is unavailable.", 503);
+    return errorResponse(
+      "AVATAR_UNAVAILABLE",
+      "Profile image upload is unavailable.",
+      503,
+    );
   }
 
   let file: File | null = null;
@@ -131,7 +165,11 @@ export async function POST(request: NextRequest) {
     return errorResponse("AVATAR_REQUIRED", "Choose an image file.", 400);
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return errorResponse("AVATAR_TOO_LARGE", "Choose an image smaller than 2 MB.", 413);
+    return errorResponse(
+      "AVATAR_TOO_LARGE",
+      "Choose an image smaller than 2 MB.",
+      413,
+    );
   }
 
   let sanitized: Buffer;
@@ -164,21 +202,48 @@ export async function POST(request: NextRequest) {
       .webp({ quality: 82, effort: 4 })
       .toBuffer();
   } catch {
-    return errorResponse("AVATAR_INVALID", "The image could not be processed safely.", 400);
+    return errorResponse(
+      "AVATAR_INVALID",
+      "The image could not be processed safely.",
+      400,
+    );
+  }
+
+  const currentProfile = await auth.supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("user_id", auth.user.id)
+    .single();
+  if (currentProfile.error) {
+    logger.error("avatar.profile_load_before_upload_failed", {
+      userId: auth.user.id,
+      code: currentProfile.error.code,
+    });
+    return errorResponse(
+      "AVATAR_UPLOAD_FAILED",
+      "Profile image could not be saved.",
+      503,
+    );
   }
 
   const path = avatarPath(auth.user.id);
-  const upload = await admin.storage.from(AVATAR_BUCKET).upload(path, sanitized, {
-    cacheControl: "3600",
-    contentType: "image/webp",
-    upsert: true,
-  });
+  const upload = await admin.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, sanitized, {
+      cacheControl: "31536000",
+      contentType: "image/webp",
+      upsert: false,
+    });
   if (upload.error) {
     logger.error("avatar.upload_failed", {
       userId: auth.user.id,
       code: upload.error.statusCode,
     });
-    return errorResponse("AVATAR_UPLOAD_FAILED", "Profile image could not be saved.", 503);
+    return errorResponse(
+      "AVATAR_UPLOAD_FAILED",
+      "Profile image could not be saved.",
+      503,
+    );
   }
 
   const profile = await auth.supabase
@@ -191,7 +256,23 @@ export async function POST(request: NextRequest) {
       userId: auth.user.id,
       code: profile.error.code,
     });
-    return errorResponse("AVATAR_UPLOAD_FAILED", "Profile image could not be saved.", 503);
+    return errorResponse(
+      "AVATAR_UPLOAD_FAILED",
+      "Profile image could not be saved.",
+      503,
+    );
+  }
+
+  if (currentProfile.data.avatar_path) {
+    const remove = await admin.storage
+      .from(AVATAR_BUCKET)
+      .remove([currentProfile.data.avatar_path]);
+    if (remove.error) {
+      logger.warn("avatar.previous_object_cleanup_failed", {
+        userId: auth.user.id,
+        code: remove.error.statusCode,
+      });
+    }
   }
 
   try {
@@ -217,7 +298,11 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
-    return errorResponse("ORIGIN_REJECTED", "Request origin was rejected.", 403);
+    return errorResponse(
+      "ORIGIN_REJECTED",
+      "Request origin was rejected.",
+      403,
+    );
   }
   const auth = await getAuthenticatedUser();
   if (!auth) {
@@ -225,7 +310,11 @@ export async function DELETE(request: NextRequest) {
   }
   const admin = createAdminClient();
   if (!admin) {
-    return errorResponse("AVATAR_REMOVE_FAILED", "Profile image could not be removed.", 503);
+    return errorResponse(
+      "AVATAR_REMOVE_FAILED",
+      "Profile image could not be removed.",
+      503,
+    );
   }
   const profile = await auth.supabase
     .from("profiles")
@@ -233,7 +322,11 @@ export async function DELETE(request: NextRequest) {
     .eq("user_id", auth.user.id)
     .single();
   if (profile.error) {
-    return errorResponse("AVATAR_REMOVE_FAILED", "Profile image could not be removed.", 503);
+    return errorResponse(
+      "AVATAR_REMOVE_FAILED",
+      "Profile image could not be removed.",
+      503,
+    );
   }
   const clear = await auth.supabase
     .from("profiles")
@@ -244,7 +337,11 @@ export async function DELETE(request: NextRequest) {
       userId: auth.user.id,
       code: clear.error.code,
     });
-    return errorResponse("AVATAR_REMOVE_FAILED", "Profile image could not be removed.", 503);
+    return errorResponse(
+      "AVATAR_REMOVE_FAILED",
+      "Profile image could not be removed.",
+      503,
+    );
   }
   if (profile.data.avatar_path) {
     const remove = await admin.storage
