@@ -8,6 +8,11 @@ create index if not exists bgg_catalog_items_normalized_name_trgm_idx
   on public.bgg_catalog_items
   using gin (normalized_name extensions.gin_trgm_ops);
 
+drop function if exists public.discover_bgg_catalog(
+  uuid, text, text, integer, integer, integer, integer, numeric, text,
+  integer, numeric, integer, integer, numeric, numeric, text, text, text
+);
+
 create or replace function public.discover_bgg_catalog(
   p_snapshot_id uuid,
   p_query text default '',
@@ -26,7 +31,8 @@ create or replace function public.discover_bgg_catalog(
   p_complexity_max numeric default null,
   p_game_type text default null,
   p_category text default null,
-  p_mechanic text default null
+  p_mechanic text default null,
+  p_include_metadata boolean default true
 )
 returns table (
   bgg_id integer,
@@ -63,9 +69,21 @@ set search_path = public, extensions
 as $$
 declare
   normalized_query text := lower(trim(regexp_replace(coalesce(p_query, ''), '[[:space:]]+', ' ', 'g')));
+  result_count_value bigint;
+  detail_count_value bigint;
+  detail_newest_at_value timestamptz;
 begin
   if p_snapshot_id is null then
     raise exception using errcode = '22023', message = 'catalog snapshot is required';
+  end if;
+
+  if not exists (
+    select 1
+    from public.bgg_catalog_snapshots s
+    where s.id = p_snapshot_id
+      and s.status in ('active', 'retired')
+  ) then
+    raise exception using errcode = '22023', message = 'catalog snapshot is not usable';
   end if;
 
   if p_sort is null or p_sort not in ('relevance', 'rank', 'rating', 'name', 'year', 'complexity') then
@@ -93,6 +111,10 @@ begin
     raise exception using errcode = '22023', message = 'complexity filter is invalid';
   end if;
 
+  if (p_complexity_min is null) <> (p_complexity_max is null) then
+    raise exception using errcode = '22023', message = 'complexity filter is incomplete';
+  end if;
+
   if p_game_type is not null and p_game_type not in ('boardgame', 'boardgameexpansion') then
     raise exception using errcode = '22023', message = 'game type filter is invalid';
   end if;
@@ -106,6 +128,92 @@ begin
     or p_after_complexity is null
   ) then
     raise exception using errcode = '22023', message = 'catalog cursor is incomplete';
+  end if;
+
+  -- The first page owns authoritative counts/freshness. Cursor pages carry
+  -- signed metadata from that first page and skip these full-result scans.
+  if p_after_bgg_id is null and coalesce(p_include_metadata, true) then
+    if normalized_query = ''
+      and p_players is null
+      and p_max_minutes is null
+      and p_complexity_min is null
+      and p_complexity_max is null
+      and p_game_type is null
+      and p_category is null
+      and p_mechanic is null then
+      select coalesce(s.valid_row_count, 0)::bigint
+      into result_count_value
+      from public.bgg_catalog_snapshots s
+      where s.id = p_snapshot_id;
+
+      select
+        count(*)::bigint,
+        max(g.source_fetched_at)
+      into detail_count_value, detail_newest_at_value
+      from public.games g
+      join public.bgg_catalog_items i
+        on i.snapshot_id = p_snapshot_id
+        and i.bgg_id = g.bgg_id;
+    else
+      with matched_metadata as (
+        select
+          (g.bgg_id is not null) as detail_available,
+          g.source_fetched_at as detail_source_fetched_at
+        from public.bgg_catalog_items i
+        left join public.games g on g.bgg_id = i.bgg_id
+        where i.snapshot_id = p_snapshot_id
+          and (
+            normalized_query = ''
+            or i.normalized_name = normalized_query
+            or i.normalized_name like normalized_query || '%'
+            or i.normalized_name % normalized_query
+          )
+          and (
+            p_players is null
+            or (g.min_players is not null and g.max_players is not null
+              and g.min_players <= p_players and g.max_players >= p_players)
+          )
+          and (
+            p_max_minutes is null
+            or (g.max_playtime_minutes is not null and g.max_playtime_minutes <= p_max_minutes)
+          )
+          and (
+            p_complexity_min is null
+            or (g.complexity_weight is not null
+              and g.complexity_weight >= p_complexity_min
+              and g.complexity_weight <= p_complexity_max)
+          )
+          and (p_game_type is null or g.game_type = p_game_type)
+          and (
+            p_category is null
+            or exists (
+              select 1
+              from public.game_taxonomies gt
+              join public.taxonomies t on t.id = gt.taxonomy_id
+              where gt.game_id = g.id
+                and t.taxonomy_type = 'category'
+                and lower(t.name) = lower(trim(p_category))
+            )
+          )
+          and (
+            p_mechanic is null
+            or exists (
+              select 1
+              from public.game_taxonomies gt
+              join public.taxonomies t on t.id = gt.taxonomy_id
+              where gt.game_id = g.id
+                and t.taxonomy_type = 'mechanic'
+                and lower(t.name) = lower(trim(p_mechanic))
+            )
+          )
+      )
+      select
+        count(*)::bigint,
+        count(*) filter (where matched_metadata.detail_available)::bigint,
+        max(matched_metadata.detail_source_fetched_at)
+      into result_count_value, detail_count_value, detail_newest_at_value
+      from matched_metadata;
+    end if;
   end if;
 
   return query
@@ -186,93 +294,86 @@ begin
             and lower(t.name) = lower(trim(p_mechanic))
         )
       )
-  ), counted as (
-    select
-      matched.*,
-      count(*) over () as result_count,
-      count(*) filter (where matched.detail_available) over () as detail_count,
-      max(matched.detail_source_fetched_at) over () as detail_newest_at
-    from matched
   ), paged as materialized (
-    select counted.*
-    from counted
+    select matched.*
+    from matched
     where p_after_bgg_id is null
       or case p_sort
         when 'relevance' then
-          counted.sort_score < p_after_score
-          or (counted.sort_score = p_after_score and (
-            counted.rank_key > p_after_rank
-            or (counted.rank_key = p_after_rank and (
-              counted.rating_key < p_after_rating
-              or (counted.rating_key = p_after_rating and (
-                counted.name_key > p_after_name
-                or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.sort_score < p_after_score
+          or (matched.sort_score = p_after_score and (
+            matched.rank_key > p_after_rank
+            or (matched.rank_key = p_after_rank and (
+              matched.rating_key < p_after_rating
+              or (matched.rating_key = p_after_rating and (
+                matched.name_key > p_after_name
+                or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
               ))
             ))
           ))
         when 'rank' then
-          counted.rank_key > p_after_rank
-          or (counted.rank_key = p_after_rank and (
-            counted.rating_key < p_after_rating
-            or (counted.rating_key = p_after_rating and (
-              counted.name_key > p_after_name
-              or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.rank_key > p_after_rank
+          or (matched.rank_key = p_after_rank and (
+            matched.rating_key < p_after_rating
+            or (matched.rating_key = p_after_rating and (
+              matched.name_key > p_after_name
+              or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
             ))
           ))
         when 'rating' then
-          counted.rating_key < p_after_rating
-          or (counted.rating_key = p_after_rating and (
-            counted.rank_key > p_after_rank
-            or (counted.rank_key = p_after_rank and (
-              counted.name_key > p_after_name
-              or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.rating_key < p_after_rating
+          or (matched.rating_key = p_after_rating and (
+            matched.rank_key > p_after_rank
+            or (matched.rank_key = p_after_rank and (
+              matched.name_key > p_after_name
+              or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
             ))
           ))
         when 'name' then
-          counted.name_key > p_after_name
-          or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.name_key > p_after_name
+          or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
         when 'year' then
-          counted.year_key < p_after_year
-          or (counted.year_key = p_after_year and (
-            counted.rank_key > p_after_rank
-            or (counted.rank_key = p_after_rank and (
-              counted.rating_key < p_after_rating
-              or (counted.rating_key = p_after_rating and (
-                counted.name_key > p_after_name
-                or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.year_key < p_after_year
+          or (matched.year_key = p_after_year and (
+            matched.rank_key > p_after_rank
+            or (matched.rank_key = p_after_rank and (
+              matched.rating_key < p_after_rating
+              or (matched.rating_key = p_after_rating and (
+                matched.name_key > p_after_name
+                or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
               ))
             ))
           ))
         when 'complexity' then
-          counted.complexity_key > p_after_complexity
-          or (counted.complexity_key = p_after_complexity and (
-            counted.rank_key > p_after_rank
-            or (counted.rank_key = p_after_rank and (
-              counted.rating_key < p_after_rating
-              or (counted.rating_key = p_after_rating and (
-                counted.name_key > p_after_name
-                or (counted.name_key = p_after_name and counted.bgg_id > p_after_bgg_id)
+          matched.complexity_key > p_after_complexity
+          or (matched.complexity_key = p_after_complexity and (
+            matched.rank_key > p_after_rank
+            or (matched.rank_key = p_after_rank and (
+              matched.rating_key < p_after_rating
+              or (matched.rating_key = p_after_rating and (
+                matched.name_key > p_after_name
+                or (matched.name_key = p_after_name and matched.bgg_id > p_after_bgg_id)
               ))
             ))
           ))
       end
     order by
-      case when p_sort = 'relevance' then counted.sort_score end desc nulls last,
-      case when p_sort = 'relevance' then counted.rank_key end asc nulls last,
-      case when p_sort = 'relevance' then counted.rating_key end desc nulls last,
-      case when p_sort = 'rank' then counted.rank_key end asc nulls last,
-      case when p_sort = 'rank' then counted.rating_key end desc nulls last,
-      case when p_sort = 'rating' then counted.rating_key end desc nulls last,
-      case when p_sort = 'rating' then counted.rank_key end asc nulls last,
-      case when p_sort = 'name' then counted.name_key end asc nulls last,
-      case when p_sort = 'year' then counted.year_key end desc nulls last,
-      case when p_sort = 'year' then counted.rank_key end asc nulls last,
-      case when p_sort = 'year' then counted.rating_key end desc nulls last,
-      case when p_sort = 'complexity' then counted.complexity_key end asc nulls last,
-      case when p_sort = 'complexity' then counted.rank_key end asc nulls last,
-      case when p_sort = 'complexity' then counted.rating_key end desc nulls last,
-      counted.name_key asc,
-      counted.bgg_id asc
+      case when p_sort = 'relevance' then matched.sort_score end desc nulls last,
+      case when p_sort = 'relevance' then matched.rank_key end asc nulls last,
+      case when p_sort = 'relevance' then matched.rating_key end desc nulls last,
+      case when p_sort = 'rank' then matched.rank_key end asc nulls last,
+      case when p_sort = 'rank' then matched.rating_key end desc nulls last,
+      case when p_sort = 'rating' then matched.rating_key end desc nulls last,
+      case when p_sort = 'rating' then matched.rank_key end asc nulls last,
+      case when p_sort = 'name' then matched.name_key end asc nulls last,
+      case when p_sort = 'year' then matched.year_key end desc nulls last,
+      case when p_sort = 'year' then matched.rank_key end asc nulls last,
+      case when p_sort = 'year' then matched.rating_key end desc nulls last,
+      case when p_sort = 'complexity' then matched.complexity_key end asc nulls last,
+      case when p_sort = 'complexity' then matched.rank_key end asc nulls last,
+      case when p_sort = 'complexity' then matched.rating_key end desc nulls last,
+      matched.name_key asc,
+      matched.bgg_id asc
     limit p_limit
   )
   select
@@ -312,9 +413,9 @@ begin
     ), '[]'::jsonb),
     paged.detail_available::boolean,
     paged.detail_source_fetched_at::timestamptz,
-    paged.result_count::bigint,
-    paged.detail_count::bigint,
-    paged.detail_newest_at::timestamptz,
+    result_count_value::bigint,
+    detail_count_value::bigint,
+    detail_newest_at_value::timestamptz,
     paged.sort_score::integer,
     paged.rank_key::integer,
     paged.rating_key::numeric,
@@ -345,15 +446,18 @@ $$;
 
 revoke all on function public.discover_bgg_catalog(
   uuid, text, text, integer, integer, integer, integer, numeric, text,
-  integer, numeric, integer, integer, numeric, numeric, text, text, text
+  integer, numeric, integer, integer, numeric, numeric, text, text, text,
+  boolean
 ) from public;
 grant execute on function public.discover_bgg_catalog(
   uuid, text, text, integer, integer, integer, integer, numeric, text,
-  integer, numeric, integer, integer, numeric, numeric, text, text, text
+  integer, numeric, integer, integer, numeric, numeric, text, text, text,
+  boolean
 ) to service_role;
 
 comment on function public.discover_bgg_catalog(
   uuid, text, text, integer, integer, integer, integer, numeric, text,
-  integer, numeric, integer, integer, numeric, numeric, text, text, text
+  integer, numeric, integer, integer, numeric, numeric, text, text, text,
+  boolean
 ) is
-  'Server-only bounded cursor query over an immutable BGG catalog snapshot with optional hydrated-detail filters.';
+  'Server-only bounded cursor query over an immutable BGG catalog snapshot with optional hydrated-detail filters; cursor pages skip full-result metadata recounts.';

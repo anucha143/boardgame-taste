@@ -72,11 +72,11 @@ export async function GET(request: NextRequest) {
 
   const startedAt = performance.now();
   try {
-    const payload = await getCatalogDiscoveryRepository().discover(
+    const repositoryResult = await getCatalogDiscoveryRepository().discover(
       parsedRequest.data,
     );
     const response = CatalogDiscoveryResultSchema.parse({
-      ...payload,
+      ...repositoryResult.payload,
       requestId,
     });
     logger.info("catalog.discover.completed", {
@@ -86,8 +86,10 @@ export async function GET(request: NextRequest) {
       sort: parsedRequest.data.sort,
       limit: parsedRequest.data.limit,
       resultCount: response.resultCount ?? undefined,
+      catalogSnapshotId: repositoryResult.snapshotId,
       catalogSnapshotAt: response.catalogSnapshotAt,
-      cacheStatus: "snapshot",
+      pageType: repositoryResult.pageType,
+      cacheStrategy: repositoryResult.cacheStrategy,
       durationMs: Math.round(performance.now() - startedAt),
     });
     return NextResponse.json(response, {
@@ -117,7 +119,16 @@ export async function GET(request: NextRequest) {
       queryLength: parsedRequest.data.q.length,
       sort: parsedRequest.data.sort,
       durationMs: Math.round(performance.now() - startedAt),
-      error: error instanceof Error ? error.message : "unknown",
+      catalogSnapshotId:
+        error instanceof CatalogDiscoveryUnavailableError
+          ? error.snapshotId
+          : undefined,
+      pageType: parsedRequest.data.cursor ? "cursor-page" : "first-page",
+      cacheStrategy: "immutable-snapshot",
+      errorCode:
+        error instanceof CatalogDiscoveryUnavailableError
+          ? "CATALOG_DISCOVERY_UNAVAILABLE"
+          : "CATALOG_DISCOVERY_FAILED",
     });
     return NextResponse.json(
       {

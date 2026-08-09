@@ -17,6 +17,7 @@ import {
 import { CatalogTaxonomySchema } from "./dto";
 import {
   CatalogDiscoveryCursorError,
+  CATALOG_DISCOVERY_CURSOR_TTL_SECONDS,
   createDiscoveryQueryFingerprint,
   decodeDiscoveryCursor,
   encodeDiscoveryCursor,
@@ -44,12 +45,24 @@ const DEMO_SNAPSHOT_AT = "2026-08-04T00:00:00.000Z";
 
 export type CatalogDiscoveryPayload = Omit<CatalogDiscoveryResult, "requestId">;
 
+export type CatalogDiscoveryRepositoryResult = {
+  payload: CatalogDiscoveryPayload;
+  snapshotId: string;
+  pageType: "first-page" | "cursor-page";
+  cacheStrategy: "immutable-snapshot";
+};
+
 export interface CatalogDiscoveryRepository {
-  discover(request: CatalogDiscoveryRequest): Promise<CatalogDiscoveryPayload>;
+  discover(
+    request: CatalogDiscoveryRequest,
+  ): Promise<CatalogDiscoveryRepositoryResult>;
 }
 
 export class CatalogDiscoveryUnavailableError extends Error {
-  constructor(message = "Catalog discovery is unavailable.") {
+  constructor(
+    message = "Catalog discovery is unavailable.",
+    readonly snapshotId?: string,
+  ) {
     super(message);
     this.name = "CatalogDiscoveryUnavailableError";
   }
@@ -97,7 +110,7 @@ export class SupabaseCatalogDiscoveryRepository implements CatalogDiscoveryRepos
 
   async discover(
     input: CatalogDiscoveryRequest,
-  ): Promise<CatalogDiscoveryPayload> {
+  ): Promise<CatalogDiscoveryRepositoryResult> {
     const request = normalizeRequest(input);
     const cursor = request.cursor
       ? decodeDiscoveryCursor(request.cursor)
@@ -114,6 +127,7 @@ export class SupabaseCatalogDiscoveryRepository implements CatalogDiscoveryRepos
         p_query: request.q,
         p_sort: request.sort,
         p_limit: request.limit + 1,
+        p_include_metadata: !cursor,
       };
     if (cursor) {
       args.p_after_bgg_id = cursor.position.bggId;
@@ -141,6 +155,7 @@ export class SupabaseCatalogDiscoveryRepository implements CatalogDiscoveryRepos
     if (result.error) {
       throw new CatalogDiscoveryUnavailableError(
         `discovery query failed: ${result.error.message}`,
+        snapshot.id,
       );
     }
 
@@ -162,40 +177,47 @@ export class SupabaseCatalogDiscoveryRepository implements CatalogDiscoveryRepos
     if (!catalogSnapshotAt) {
       throw new CatalogDiscoveryUnavailableError(
         "Catalog snapshot freshness metadata is invalid.",
+        snapshot.id,
       );
     }
     const items = visibleRows.map(mapDiscoveryRow);
     const nextCursor = hasNextPage
       ? encodeDiscoveryCursor({
-          v: 1,
+          v: 2,
           snapshotId: snapshot.id,
           fingerprint,
           resultCount,
           detailCount,
           detailNewestAt,
+          ...cursorLifetime(),
           sort: request.sort,
           position: positionFromRow(visibleRows[visibleRows.length - 1]),
         })
       : null;
 
-    return CatalogDiscoveryResultSchema.omit({ requestId: true }).parse({
-      items,
-      pageInfo: { nextCursor, hasNextPage },
-      resultCount,
-      catalogSnapshotAt,
-      detailFreshness: {
-        newestAt: detailNewestAt,
-        coverage:
-          detailCount === 0
-            ? "none"
-            : detailCount >= resultCount
-              ? "full"
-              : "partial",
-      },
-      coverage: hasHydratedFilters(request)
-        ? "hydrated-subset"
-        : "full-title-index",
-    });
+    return {
+      payload: CatalogDiscoveryResultSchema.omit({ requestId: true }).parse({
+        items,
+        pageInfo: { nextCursor, hasNextPage },
+        resultCount,
+        catalogSnapshotAt,
+        detailFreshness: {
+          newestAt: detailNewestAt,
+          coverage:
+            detailCount === 0
+              ? "none"
+              : resultCount !== null && detailCount >= resultCount
+                ? "full"
+                : "partial",
+        },
+        coverage: hasHydratedFilters(request)
+          ? "hydrated-subset"
+          : "full-title-index",
+      }),
+      snapshotId: snapshot.id,
+      pageType: cursor ? "cursor-page" : "first-page",
+      cacheStrategy: "immutable-snapshot",
+    };
   }
 
   private async loadSnapshot(snapshotId?: string): Promise<SnapshotRow> {
@@ -236,7 +258,7 @@ export class DemoCatalogDiscoveryRepository implements CatalogDiscoveryRepositor
 
   async discover(
     input: CatalogDiscoveryRequest,
-  ): Promise<CatalogDiscoveryPayload> {
+  ): Promise<CatalogDiscoveryRepositoryResult> {
     const request = normalizeRequest(input);
     const cursor = request.cursor
       ? decodeDiscoveryCursor(request.cursor)
@@ -298,29 +320,35 @@ export class DemoCatalogDiscoveryRepository implements CatalogDiscoveryRepositor
     const newestAt = this.now().toISOString();
     const nextCursor = hasNextPage
       ? encodeDiscoveryCursor({
-          v: 1,
+          v: 2,
           snapshotId: DEMO_SNAPSHOT_ID,
           fingerprint,
           resultCount,
           detailCount: resultCount,
           detailNewestAt: newestAt,
+          ...cursorLifetime(),
           sort: request.sort,
           position: visibleRows[visibleRows.length - 1].position,
         })
       : null;
 
     return {
-      items: visibleRows.map((row) => row.item),
-      pageInfo: { nextCursor, hasNextPage },
-      resultCount,
-      catalogSnapshotAt: DEMO_SNAPSHOT_AT,
-      detailFreshness: {
-        newestAt,
-        coverage: resultCount > 0 ? "full" : "none",
+      payload: {
+        items: visibleRows.map((row) => row.item),
+        pageInfo: { nextCursor, hasNextPage },
+        resultCount,
+        catalogSnapshotAt: DEMO_SNAPSHOT_AT,
+        detailFreshness: {
+          newestAt,
+          coverage: resultCount > 0 ? "full" : "none",
+        },
+        coverage: hasHydratedFilters(request)
+          ? "hydrated-subset"
+          : "full-title-index",
       },
-      coverage: hasHydratedFilters(request)
-        ? "hydrated-subset"
-        : "full-title-index",
+      snapshotId: DEMO_SNAPSHOT_ID,
+      pageType: cursor ? "cursor-page" : "first-page",
+      cacheStrategy: "immutable-snapshot",
     };
   }
 }
@@ -351,6 +379,14 @@ function normalizeRequest(
   input: CatalogDiscoveryRequest,
 ): CatalogDiscoveryRequest {
   return normalizeCatalogDiscoveryRequest(input);
+}
+
+function cursorLifetime() {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  return {
+    issuedAt,
+    expiresAt: issuedAt + CATALOG_DISCOVERY_CURSOR_TTL_SECONDS,
+  };
 }
 
 function positionFromRow(row: DiscoveryRpcRow): DiscoveryCursorPosition {

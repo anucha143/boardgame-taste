@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => {
     consumeRateLimit: vi.fn(),
     discover: vi.fn(),
     getCatalogDiscoveryRepository: vi.fn(),
+    loggerInfo: vi.fn(),
+    loggerError: vi.fn(),
     CatalogDiscoveryUnavailableError: MockCatalogDiscoveryUnavailableError,
   };
 });
@@ -20,6 +22,12 @@ vi.mock("@/lib/rate-limit.server", () => ({
 vi.mock("@/modules/catalog/discovery-repository.server", () => ({
   CatalogDiscoveryUnavailableError: mocks.CatalogDiscoveryUnavailableError,
   getCatalogDiscoveryRepository: mocks.getCatalogDiscoveryRepository,
+}));
+vi.mock("@/lib/logger", () => ({
+  logger: {
+    info: mocks.loggerInfo,
+    error: mocks.loggerError,
+  },
 }));
 
 import { GET } from "./route";
@@ -69,6 +77,13 @@ const payload = {
   coverage: "hydrated-subset" as const,
 };
 
+const repositoryResult = {
+  payload,
+  snapshotId: "00000000-0000-4000-8000-000000000002",
+  pageType: "first-page" as const,
+  cacheStrategy: "immutable-snapshot" as const,
+};
+
 describe("GET /api/catalog/discover", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -76,7 +91,7 @@ describe("GET /api/catalog/discover", () => {
     mocks.getCatalogDiscoveryRepository.mockReturnValue({
       discover: mocks.discover,
     });
-    mocks.discover.mockResolvedValue(payload);
+    mocks.discover.mockResolvedValue(repositoryResult);
   });
 
   it("returns a bounded discovery payload with a request ID", async () => {
@@ -87,10 +102,22 @@ describe("GET /api/catalog/discover", () => {
       "00000000-0000-4000-8000-000000000009",
     );
     expect(response.headers.get("cache-control")).toContain("s-maxage=60");
-    expect(await response.json()).toMatchObject({
+    const responseBody = await response.json();
+    expect(responseBody).toMatchObject({
       requestId: "00000000-0000-4000-8000-000000000009",
       resultCount: 1,
     });
+    expect(responseBody).not.toHaveProperty("catalogSnapshotId");
+    expect(mocks.loggerInfo).toHaveBeenCalledWith(
+      "catalog.discover.completed",
+      expect.objectContaining({
+        catalogSnapshotId: "00000000-0000-4000-8000-000000000002",
+        pageType: "first-page",
+        cacheStrategy: "immutable-snapshot",
+        queryLength: 4,
+      }),
+    );
+    expect(JSON.stringify(mocks.loggerInfo.mock.calls)).not.toContain("azul");
     expect(mocks.discover).toHaveBeenCalledWith({
       q: "azul",
       sort: "relevance",
@@ -139,5 +166,8 @@ describe("GET /api/catalog/discover", () => {
     expect(response.status).toBe(503);
     const body = await response.json();
     expect(body.error.message).not.toContain("snapshot connection secret");
+    expect(JSON.stringify(mocks.loggerError.mock.calls)).not.toContain(
+      "snapshot connection secret",
+    );
   });
 });

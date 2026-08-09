@@ -1455,6 +1455,7 @@ export type Database = {
           p_complexity_max?: number
           p_complexity_min?: number
           p_game_type?: string
+          p_include_metadata?: boolean
           p_limit?: number
           p_max_minutes?: number
           p_mechanic?: string

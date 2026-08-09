@@ -23,6 +23,7 @@ const EnvSchema = z
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString,
     SUPABASE_SERVICE_ROLE_KEY: optionalString,
     RATE_LIMIT_SECRET: optionalString,
+    CATALOG_DISCOVERY_CURSOR_SECRET: optionalString,
     BGG_APPLICATION_TOKEN: optionalString,
     BGG_ADAPTER_MODE: z.enum(["fixture", "live"]).default("fixture"),
     CRON_SECRET: optionalString,
@@ -38,7 +39,8 @@ const EnvSchema = z
       context.addIssue({
         code: "custom",
         path: ["NEXT_PUBLIC_SUPABASE_URL"],
-        message: "Supabase URL and publishable key must be configured together.",
+        message:
+          "Supabase URL and publishable key must be configured together.",
       });
     }
 
@@ -54,7 +56,35 @@ const EnvSchema = z
       });
     }
 
-    if (value.VERCEL_ENV === "production" && value.APP_DATA_MODE !== "supabase") {
+    if (
+      value.APP_DATA_MODE === "supabase" &&
+      !value.CATALOG_DISCOVERY_CURSOR_SECRET
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["CATALOG_DISCOVERY_CURSOR_SECRET"],
+        message:
+          "Supabase data mode requires a server-only catalog discovery cursor secret.",
+      });
+    }
+
+    if (
+      value.CATALOG_DISCOVERY_CURSOR_SECRET &&
+      new TextEncoder().encode(value.CATALOG_DISCOVERY_CURSOR_SECRET).length <
+        32
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["CATALOG_DISCOVERY_CURSOR_SECRET"],
+        message:
+          "Catalog discovery cursor secret must contain at least 32 bytes.",
+      });
+    }
+
+    if (
+      value.VERCEL_ENV === "production" &&
+      value.APP_DATA_MODE !== "supabase"
+    ) {
       context.addIssue({
         code: "custom",
         path: ["APP_DATA_MODE"],
@@ -97,12 +127,14 @@ const EnvSchema = z
 
 const parsed = EnvSchema.safeParse(process.env);
 if (!parsed.success) {
-  throw new Error(`Invalid environment configuration: ${z.prettifyError(parsed.error)}`);
+  throw new Error(
+    `Invalid environment configuration: ${z.prettifyError(parsed.error)}`,
+  );
 }
 
 export const env = parsed.data;
 export const isSupabaseConfigured = Boolean(
   env.APP_DATA_MODE === "supabase" &&
-    env.NEXT_PUBLIC_SUPABASE_URL &&
-    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  env.NEXT_PUBLIC_SUPABASE_URL &&
+  env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );

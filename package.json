@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:catalog-spike": "node --test scripts/inspect-bgg-catalog-dump.test.mjs",
     "test:catalog-import": "node --test scripts/import-bgg-catalog-snapshot.test.mjs",
+    "test:catalog-discovery-local": "node scripts/verify-catalog-discovery-local.mjs",
     "test:catalog-concurrency": "node --test tests/integration/catalog-lifecycle-concurrency.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
