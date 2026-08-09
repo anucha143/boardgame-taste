@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import {
   CatalogDiscoveryRequestSchema,
   CatalogDiscoveryResultSchema,
@@ -12,6 +13,8 @@ import {
   getCatalogDiscoveryRepository,
 } from "@/modules/catalog/discovery-repository.server";
 import { CatalogDiscoveryCursorError } from "@/modules/catalog/discovery-cursor.server";
+import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
+import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -111,8 +114,19 @@ export async function GET(request: NextRequest) {
     const repositoryResult = await getCatalogDiscoveryRepository().discover(
       parsedRequest.data,
     );
+    const hydrationIds = parsedRequest.data.cursor
+      ? []
+      : repositoryResult.payload.items
+          .filter((item) => !item.detailAvailable)
+          .slice(0, 12)
+          .map((item) => item.bggId);
+    const admin = hydrationIds.length > 0 ? createAdminClient() : null;
     const response = CatalogDiscoveryResultSchema.parse({
       ...repositoryResult.payload,
+      detailHydration: {
+        status: admin ? "scheduled" : "idle",
+        candidateIds: admin ? hydrationIds : [],
+      },
       requestId,
     });
     logger.info("catalog.discover.completed", {
@@ -132,6 +146,31 @@ export async function GET(request: NextRequest) {
       repositoryResult.pageType === "cursor-page"
         ? "private, no-store"
         : "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+    if (admin) {
+      after(async () => {
+        try {
+          const hydration = await fulfillCatalogHydrationDemand({
+            admin,
+            service: getCatalogService(),
+            bggIds: hydrationIds,
+            source: "discover_first_page",
+          });
+          logger.info("catalog.discover.background_hydration", {
+            requestId,
+            queued: hydration.queued,
+            claimed: hydration.worker?.claimed ?? 0,
+            succeeded: hydration.worker?.succeeded ?? 0,
+            retryable: hydration.worker?.retryable ?? 0,
+            failed: hydration.worker?.failed ?? 0,
+          });
+        } catch (error) {
+          logger.warn("catalog.discover.background_hydration_failed", {
+            requestId,
+            code: error instanceof Error ? error.name : "unknown",
+          });
+        }
+      });
+    }
     return NextResponse.json(response, {
       headers: {
         "cache-control": cacheControl,

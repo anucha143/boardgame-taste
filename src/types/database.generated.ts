@@ -413,10 +413,13 @@ export type Database = {
           id: string
           job_type: string
           last_error_code: string | null
+          last_requested_at: string
           locked_at: string | null
           locked_by: string | null
           max_attempts: number
           next_run_at: string
+          priority: number
+          request_source: string | null
           status: string
           updated_at: string
         }
@@ -428,10 +431,13 @@ export type Database = {
           id?: string
           job_type: string
           last_error_code?: string | null
+          last_requested_at?: string
           locked_at?: string | null
           locked_by?: string | null
           max_attempts?: number
           next_run_at?: string
+          priority?: number
+          request_source?: string | null
           status?: string
           updated_at?: string
         }
@@ -443,10 +449,13 @@ export type Database = {
           id?: string
           job_type?: string
           last_error_code?: string | null
+          last_requested_at?: string
           locked_at?: string | null
           locked_by?: string | null
           max_attempts?: number
           next_run_at?: string
+          priority?: number
+          request_source?: string | null
           status?: string
           updated_at?: string
         }
@@ -1400,6 +1409,33 @@ export type Database = {
         Args: { p_expected_revision: number; p_user_id: string }
         Returns: number
       }
+      claim_bgg_detail_hydration_jobs: {
+        Args: { p_limit?: number; p_worker_id: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          external_key: string
+          game_id: string | null
+          id: string
+          job_type: string
+          last_error_code: string | null
+          last_requested_at: string
+          locked_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          next_run_at: string
+          priority: number
+          request_source: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "bgg_sync_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_bgg_sync_jobs: {
         Args: { p_limit?: number; p_worker_id: string }
         Returns: {
@@ -1410,10 +1446,13 @@ export type Database = {
           id: string
           job_type: string
           last_error_code: string | null
+          last_requested_at: string
           locked_at: string | null
           locked_by: string | null
           max_attempts: number
           next_run_at: string
+          priority: number
+          request_source: string | null
           status: string
           updated_at: string
         }[]
@@ -1493,6 +1532,10 @@ export type Database = {
           year_key: number
           year_published: number
         }[]
+      }
+      enqueue_bgg_detail_hydration: {
+        Args: { p_bgg_ids: number[]; p_priority: number; p_source: string }
+        Returns: number
       }
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }

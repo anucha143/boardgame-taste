@@ -119,4 +119,61 @@ describe("CatalogService", () => {
 
     expect(getGames).toHaveBeenCalledTimes(1);
   });
+
+  it("reports a failed batch revalidation while preserving stale fallback data", async () => {
+    let now = new Date("2026-07-01T00:00:00.000Z");
+    const upstreamError = new Error("upstream unavailable");
+    const catalogSource = source(vi.fn());
+    catalogSource.getGames = vi
+      .fn()
+      .mockResolvedValueOnce([detail])
+      .mockRejectedValueOnce(upstreamError);
+    const service = new CatalogService(
+      catalogSource,
+      new MemoryCatalogCache(),
+      () => now,
+    );
+
+    await service.getGames([{ bggId: detail.bggId }]);
+    now = new Date("2026-07-09T00:00:00.000Z");
+    const hydration = await service.hydrateGames([{ bggId: detail.bggId }]);
+
+    expect(hydration.games).toEqual([detail]);
+    expect(hydration.staleFallbackIds).toEqual(new Set([detail.bggId]));
+    expect(hydration.loadError).toBe(upstreamError);
+    await expect(service.getGames([{ bggId: detail.bggId }])).resolves.toEqual([
+      detail,
+    ]);
+  });
+
+  it("reads fresh and stale detail entries without calling upstream", async () => {
+    let now = new Date("2026-07-01T00:00:00.000Z");
+    const catalogSource = source(vi.fn());
+    catalogSource.getGame = vi.fn().mockResolvedValue(detail);
+    const service = new CatalogService(
+      catalogSource,
+      new MemoryCatalogCache(),
+      () => now,
+    );
+
+    await service.getGame({ bggId: detail.bggId });
+    await expect(
+      service.getCachedGame({ bggId: detail.bggId }),
+    ).resolves.toMatchObject({
+      cache: "fresh",
+      data: detail,
+    });
+    now = new Date("2026-07-09T00:00:00.000Z");
+    await expect(
+      service.getCachedGame({ bggId: detail.bggId }),
+    ).resolves.toMatchObject({
+      cache: "stale",
+      data: detail,
+    });
+    now = new Date("2026-08-01T00:00:00.000Z");
+    await expect(
+      service.getCachedGame({ bggId: detail.bggId }),
+    ).resolves.toBeNull();
+    expect(catalogSource.getGame).toHaveBeenCalledTimes(1);
+  });
 });

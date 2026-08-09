@@ -28,6 +28,15 @@ export interface CatalogServiceResult<T> {
   fetchedAt: string;
 }
 
+export interface CatalogBatchHydrationResult {
+  games: CatalogGameDetail[];
+  freshIds: Set<number>;
+  refreshedIds: Set<number>;
+  staleFallbackIds: Set<number>;
+  missingIds: Set<number>;
+  loadError?: unknown;
+}
+
 export class CatalogService {
   private readonly singleFlight = new SingleFlight();
 
@@ -64,7 +73,23 @@ export class CatalogService {
     );
   }
 
-  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+  async getCachedGame(
+    request: CatalogGameRequest,
+  ): Promise<CatalogServiceResult<CatalogGameDetail> | null> {
+    const entry = await this.cache.getGame(request.bggId);
+    const now = this.now();
+    if (!entry || entry.staleUntil <= now) return null;
+
+    return {
+      data: entry.value,
+      cache: entry.freshUntil > now ? "fresh" : "stale",
+      fetchedAt: entry.fetchedAt.toISOString(),
+    };
+  }
+
+  async getCachedGames(
+    requests: CatalogGameRequest[],
+  ): Promise<CatalogServiceResult<CatalogGameDetail>[]> {
     const uniqueIds = [
       ...new Set(
         requests
@@ -72,7 +97,40 @@ export class CatalogService {
           .filter((bggId) => Number.isSafeInteger(bggId) && bggId > 0),
       ),
     ];
-    if (uniqueIds.length === 0) return [];
+    const cached = await Promise.all(
+      uniqueIds.map((bggId) => this.getCachedGame({ bggId })),
+    );
+    return cached.filter(
+      (result): result is CatalogServiceResult<CatalogGameDetail> =>
+        result !== null,
+    );
+  }
+
+  async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
+    const result = await this.hydrateGames(requests);
+    if (result.games.length === 0 && result.loadError) throw result.loadError;
+    return result.games;
+  }
+
+  async hydrateGames(
+    requests: CatalogGameRequest[],
+  ): Promise<CatalogBatchHydrationResult> {
+    const uniqueIds = [
+      ...new Set(
+        requests
+          .map((request) => request.bggId)
+          .filter((bggId) => Number.isSafeInteger(bggId) && bggId > 0),
+      ),
+    ];
+    if (uniqueIds.length === 0) {
+      return {
+        games: [],
+        freshIds: new Set(),
+        refreshedIds: new Set(),
+        staleFallbackIds: new Set(),
+        missingIds: new Set(),
+      };
+    }
     if (uniqueIds.length > 20) {
       throw new RangeError("Catalog detail batches are limited to 20 games.");
     }
@@ -85,11 +143,15 @@ export class CatalogService {
       })),
     );
     const resolved = new Map<number, CatalogGameDetail>();
+    const freshIds = new Set<number>();
+    const refreshedIds = new Set<number>();
+    const staleFallbackIds = new Set<number>();
     const pendingIds: number[] = [];
 
     for (const item of cached) {
       if (item.entry && item.entry.freshUntil > now) {
         resolved.set(item.bggId, item.entry.value);
+        freshIds.add(item.bggId);
       } else {
         pendingIds.push(item.bggId);
       }
@@ -102,17 +164,24 @@ export class CatalogService {
           pendingIds.map((bggId) => ({ bggId })),
         );
         const fetchedAt = this.now();
-        await Promise.all(
+        const writes = await Promise.allSettled(
           loaded.map(async (game) => {
-            resolved.set(game.bggId, game);
+            if (!pendingIds.includes(game.bggId)) return;
             await this.cache.putGame(game.bggId, {
               value: game,
               fetchedAt,
               freshUntil: new Date(fetchedAt.getTime() + GAME_FRESH_MS),
               staleUntil: new Date(fetchedAt.getTime() + GAME_STALE_MS),
             });
+            resolved.set(game.bggId, game);
+            refreshedIds.add(game.bggId);
           }),
         );
+        const failedWrite = writes.find(
+          (write): write is PromiseRejectedResult =>
+            write.status === "rejected",
+        );
+        if (failedWrite) loadError = failedWrite.reason;
       } catch (error) {
         loadError = error;
       }
@@ -125,14 +194,24 @@ export class CatalogService {
         item.entry.staleUntil > now
       ) {
         resolved.set(item.bggId, item.entry.value);
+        staleFallbackIds.add(item.bggId);
       }
     }
 
     const ordered = uniqueIds
       .map((bggId) => resolved.get(bggId))
       .filter((game): game is CatalogGameDetail => Boolean(game));
-    if (ordered.length === 0 && loadError) throw loadError;
-    return ordered;
+    const missingIds = new Set(
+      uniqueIds.filter((bggId) => !resolved.has(bggId)),
+    );
+    return {
+      games: ordered,
+      freshIds,
+      refreshedIds,
+      staleFallbackIds,
+      missingIds,
+      ...(loadError === undefined ? {} : { loadError }),
+    };
   }
 
   async hot(

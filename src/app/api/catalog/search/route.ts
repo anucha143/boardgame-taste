@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { getCatalogErrorTelemetry } from "@/modules/catalog/errors";
+import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 import {
   buildPreviewResult,
@@ -12,6 +14,7 @@ import {
 } from "@/modules/catalog/search-preview";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
@@ -70,13 +73,36 @@ export async function GET(request: NextRequest) {
     const service = getCatalogService();
     const result = await service.search({ query, exact: false });
     const ranked = rankSearchResults(result.data.games, query).slice(0, 50);
+    const hydrationIds = ranked
+      .slice(0, DISCOVERY_ENRICHMENT_LIMIT)
+      .map((game) => game.bggId);
+    const admin = createAdminClient();
     let details: CatalogGameDetail[] = [];
     try {
-      details = await service.getGames(
-        ranked
-          .slice(0, DISCOVERY_ENRICHMENT_LIMIT)
-          .map((game) => ({ bggId: game.bggId })),
-      );
+      if (admin) {
+        details = (
+          await service.getCachedGames(hydrationIds.map((bggId) => ({ bggId })))
+        ).map((cached) => cached.data);
+        after(async () => {
+          try {
+            await fulfillCatalogHydrationDemand({
+              admin,
+              service,
+              bggIds: hydrationIds,
+              source: "discover_first_page",
+            });
+          } catch (error) {
+            logger.warn("catalog.search.background_hydration_failed", {
+              requestId,
+              code: error instanceof Error ? error.name : "unknown",
+            });
+          }
+        });
+      } else {
+        details = await service.getGames(
+          hydrationIds.map((bggId) => ({ bggId })),
+        );
+      }
     } catch (error) {
       const telemetry = getCatalogErrorTelemetry(error);
       logger.warn("catalog.search.enrichment_failed", {

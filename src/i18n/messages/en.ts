@@ -435,6 +435,7 @@ export const en = {
       "Browse the lightweight BoardGameGeek catalog. Some results have not yet been enriched with complete BoardgameTaste details.",
     catalogCountUnknown: "Catalog games",
     catalogOnly: "Catalog only",
+    detailsLoading: "Details loading",
     layoutLabel: "Result layout",
     layoutCards: "Cards",
     layoutList: "List",
@@ -466,6 +467,13 @@ export const en = {
   },
   game: {
     backToResults: "Back to results",
+    hydrationPending: "Loading game details from BoardGameGeekâ€¦",
+    hydrationDelayed:
+      "The title is ready, but full details are taking longer than usual. You can keep browsing or add this game now.",
+    hydrationPartial:
+      "This game is available from the local title index. Its cover, player count, play time, description, categories, and mechanics will appear after background hydration finishes.",
+    catalogEntry: "Catalog entry",
+    bggRank: "BGG rank #{rank}",
     detailsTitle: "About this game",
     players: "{min}–{max} players",
     playersSingle: "{count} player",

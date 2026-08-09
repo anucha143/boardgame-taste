@@ -1,14 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
+import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import {
   BggGameNotFoundError,
   getCatalogErrorTelemetry,
 } from "@/modules/catalog/errors";
+import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
+import { getActiveCatalogIndexGame } from "@/modules/catalog/index-item.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(
   request: NextRequest,
@@ -62,7 +67,38 @@ export async function GET(
   }
   const startedAt = performance.now();
   try {
-    const result = await getCatalogService().getGame({ bggId: Number(rawId) });
+    const bggId = Number(rawId);
+    const service = getCatalogService();
+    const admin = createAdminClient();
+    const result =
+      env.APP_DATA_MODE === "supabase"
+        ? await service.getCachedGame({ bggId })
+        : await service.getGame({ bggId });
+    if (!result && admin) {
+      const game = await getActiveCatalogIndexGame(admin, bggId);
+      if (!game) throw new BggGameNotFoundError();
+      scheduleDetailHydration(admin, bggId, requestId);
+      logger.info("catalog.game.hydration_pending", {
+        requestId,
+        route: "/api/catalog/games/[bggId]",
+        durationMs: Math.round(performance.now() - startedAt),
+      });
+      return NextResponse.json(
+        { status: "hydrating", data: game, requestId },
+        {
+          status: 202,
+          headers: {
+            "cache-control": "private, no-store",
+            "retry-after": "2",
+            "x-request-id": requestId,
+          },
+        },
+      );
+    }
+    if (!result) throw new Error("Catalog storage is unavailable.");
+    if (result.cache === "stale" && admin) {
+      scheduleDetailHydration(admin, bggId, requestId);
+    }
     logger.info("catalog.game.completed", {
       requestId,
       route: "/api/catalog/games/[bggId]",
@@ -103,4 +139,26 @@ export async function GET(
       },
     );
   }
+}
+
+function scheduleDetailHydration(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  bggId: number,
+  requestId: string,
+) {
+  after(async () => {
+    try {
+      await fulfillCatalogHydrationDemand({
+        admin,
+        service: getCatalogService(),
+        bggIds: [bggId],
+        source: "detail_open",
+      });
+    } catch (error) {
+      logger.warn("catalog.game.background_hydration_failed", {
+        requestId,
+        code: error instanceof Error ? error.name : "unknown",
+      });
+    }
+  });
 }

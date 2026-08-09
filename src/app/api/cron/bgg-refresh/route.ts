@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
+import { processCatalogHydrationQueue } from "@/modules/catalog/hydration-queue.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 export const runtime = "nodejs";
@@ -35,8 +36,6 @@ export async function GET(request: NextRequest) {
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
-  let succeeded = 0;
-  let failed = 0;
   const workerId = `cron-${crypto.randomUUID()}`;
   let accountsPurged = 0;
   let accountPurgeFailures = 0;
@@ -91,71 +90,21 @@ export async function GET(request: NextRequest) {
     accountPurgeFailures += 1;
   }
 
-  const claim = await admin.rpc("claim_bgg_sync_jobs", {
-    p_worker_id: workerId,
-    p_limit: 20,
-  });
-  if (claim.error) {
+  let jobs;
+  try {
+    jobs = await processCatalogHydrationQueue({
+      admin,
+      service,
+      workerId,
+    });
+  } catch (error) {
+    logger.error("cron.bgg_job_claim_failed", {
+      code: error instanceof Error ? error.message.slice(0, 100) : "unknown",
+    });
     return NextResponse.json(
       { error: { code: "CRON_JOB_CLAIM_FAILED" } },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
-  }
-  for (const job of claim.data ?? []) {
-    try {
-      if (job.job_type === "game_detail") {
-        const bggId = Number(job.external_key);
-        if (!Number.isInteger(bggId) || bggId < 1)
-          throw new Error("invalid game job");
-        await service.getGame({ bggId });
-      } else if (job.job_type === "hot") {
-        await service.hot({
-          type:
-            job.external_key === "boardgameexpansion"
-              ? "boardgameexpansion"
-              : "boardgame",
-        });
-      } else {
-        const [query, exactValue] = String(job.external_key).split("|exact=");
-        if (!query) throw new Error("invalid search job");
-        await service.search({ query, exact: exactValue === "1" });
-      }
-      const completion = await admin
-        .from("bgg_sync_jobs")
-        .update({
-          status: "succeeded",
-          locked_at: null,
-          locked_by: null,
-          last_error_code: null,
-        })
-        .eq("id", job.id)
-        .eq("locked_by", workerId);
-      if (completion.error) throw new Error("job completion update failed");
-      succeeded += 1;
-    } catch (error) {
-      const exhausted = Number(job.attempts) >= Number(job.max_attempts);
-      const retry = await admin
-        .from("bgg_sync_jobs")
-        .update({
-          status: exhausted ? "failed" : "retryable",
-          locked_at: null,
-          locked_by: null,
-          last_error_code:
-            error instanceof Error ? error.name.slice(0, 100) : "unknown",
-          next_run_at: new Date(
-            Date.now() + Math.min(60, 2 ** Number(job.attempts)) * 60_000,
-          ).toISOString(),
-        })
-        .eq("id", job.id)
-        .eq("locked_by", workerId);
-      if (retry.error) {
-        logger.error("cron.bgg_job_status_failed", {
-          jobId: job.id,
-          code: retry.error.code,
-        });
-      }
-      failed += 1;
-    }
   }
 
   const now = new Date();
@@ -190,7 +139,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: { code: "CRON_MAINTENANCE_FAILED" },
-        jobs: { succeeded, failed },
+        jobs,
       },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
@@ -209,7 +158,7 @@ export async function GET(request: NextRequest) {
       refreshed: result.data.games.length,
       cache: result.cache,
       discovery,
-      jobs: { succeeded, failed },
+      jobs,
       accountDeletions: {
         purged: accountsPurged,
         failed: accountPurgeFailures,

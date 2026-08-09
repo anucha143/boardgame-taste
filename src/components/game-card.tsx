@@ -51,7 +51,7 @@ export function GameCard({
             <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
             {game.detailAvailable === false && (
               <span className="bg-warning-soft text-warning-ink rounded-full px-2 py-0.5 text-[0.68rem] font-black tracking-wide uppercase">
-                {m.search.catalogOnly}
+                {m.search.detailsLoading}
               </span>
             )}
           </div>
@@ -133,7 +133,7 @@ export function GameCard({
           <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
           {game.detailAvailable === false && (
             <span className="bg-warning-soft text-warning-ink rounded-full px-2 py-0.5 text-[0.68rem] font-black tracking-wide uppercase">
-              {m.search.catalogOnly}
+              {m.search.detailsLoading}
             </span>
           )}
         </div>

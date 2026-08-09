@@ -123,7 +123,7 @@ function DiscoveryTable({
                       </Link>
                       {item.detailAvailable === false && (
                         <span className="bg-warning-soft text-warning-ink mt-1 block w-fit rounded-full px-2 py-0.5 text-[0.65rem] font-black tracking-wide uppercase">
-                          {m.search.catalogOnly}
+                          {m.search.detailsLoading}
                         </span>
                       )}
                     </div>

@@ -58,6 +58,7 @@ export function StatusButton({
       aria-pressed={active}
       aria-label={compact ? labels[status] : undefined}
       onClick={() => {
+        if (!active) requestLibraryHydration(gameId);
         toggleStatus(gameId, status);
         onToggle?.(!active);
       }}
@@ -77,4 +78,13 @@ export function StatusButton({
       {active && <Check aria-hidden="true" className="size-3.5" />}
     </button>
   );
+}
+
+function requestLibraryHydration(bggId: number) {
+  void fetch("/api/catalog/hydration", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bggId, source: "library" }),
+    keepalive: true,
+  }).catch(() => undefined);
 }

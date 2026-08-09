@@ -211,6 +211,68 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
     };
   }, [fetchKey, replaceUrlState, requestKey, urlState.page]);
 
+  const firstPageLimit = Number(requestParams.get("limit") ?? 24);
+  const pendingFirstPageKey = items
+    .slice(0, firstPageLimit)
+    .filter((item) => !item.detailAvailable)
+    .map((item) => item.bggId)
+    .join(",");
+
+  useEffect(() => {
+    if (
+      loadState !== "success" ||
+      !pendingFirstPageKey ||
+      result?.detailHydration?.status !== "scheduled"
+    ) {
+      return;
+    }
+    const controller = new AbortController();
+    const delays = [2_500, 5_000, 9_000] as const;
+    let timer: number | undefined;
+
+    async function refreshHydratedCards(attempt: number) {
+      try {
+        const payload = await fetchDiscoveryPage(
+          new URLSearchParams(requestKey),
+          controller.signal,
+        );
+        const hydratedById = new Map(
+          payload.items
+            .filter((item) => item.detailAvailable)
+            .map((item) => [item.bggId, item]),
+        );
+        if (hydratedById.size > 0) {
+          setPageState((current) =>
+            current.fetchKey === fetchKey
+              ? {
+                  ...current,
+                  items: current.items.map(
+                    (item) => hydratedById.get(item.bggId) ?? item,
+                  ),
+                }
+              : current,
+          );
+        }
+      } catch (error) {
+        if (isAbortError(error)) return;
+      }
+
+      const delay = delays[attempt + 1];
+      if (delay !== undefined) {
+        timer = window.setTimeout(
+          () => void refreshHydratedCards(attempt + 1),
+          delay,
+        );
+      }
+    }
+
+    timer = window.setTimeout(() => void refreshHydratedCards(0), delays[0]);
+    return () => {
+      controller.abort();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [fetchKey, loadState, pendingFirstPageKey, requestKey, result]);
+
   const categoryOptions = useMemo(
     () =>
       uniqueSorted([
@@ -304,7 +366,10 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
               ...current,
               fetchKey: nextFetchKey,
               items: mergeUniqueItems(current.items, payload.items),
-              result: payload,
+              result: {
+                ...payload,
+                detailHydration: current.result?.detailHydration,
+              },
             }
           : current,
       );

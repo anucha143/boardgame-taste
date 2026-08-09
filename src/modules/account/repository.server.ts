@@ -1,13 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { assertServerOnly } from "@/modules/catalog/server-only-guard";
+import {
+  CATALOG_HYDRATION_BATCH_SIZE,
+  enqueueCatalogDetailHydration,
+} from "@/modules/catalog/hydration-queue.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import type { AccountState } from "@/modules/account/state";
-import {
-  ContactLinksSchema,
-  parseAccountState,
-} from "@/modules/account/state";
+import { ContactLinksSchema, parseAccountState } from "@/modules/account/state";
 import type { Database } from "@/types/database.generated";
 import { DEMO_GAMES } from "@/modules/demo/data";
 
@@ -34,7 +35,9 @@ function assertResult(
   operation: string,
 ) {
   if (result.error) {
-    throw new Error(`${operation}: ${result.error.code ?? "DATABASE_ERROR"}: ${result.error.message}`);
+    throw new Error(
+      `${operation}: ${result.error.code ?? "DATABASE_ERROR"}: ${result.error.message}`,
+    );
   }
 }
 
@@ -44,8 +47,14 @@ async function persistTaxonomies(
   detail: CatalogGameDetail,
 ) {
   const items = [
-    ...detail.categories.map((item) => ({ ...item, taxonomyType: "category" as const })),
-    ...detail.mechanics.map((item) => ({ ...item, taxonomyType: "mechanic" as const })),
+    ...detail.categories.map((item) => ({
+      ...item,
+      taxonomyType: "category" as const,
+    })),
+    ...detail.mechanics.map((item) => ({
+      ...item,
+      taxonomyType: "mechanic" as const,
+    })),
   ];
   if (items.length === 0) return;
 
@@ -62,7 +71,10 @@ async function persistTaxonomies(
     .select("id,bgg_id,taxonomy_type");
   assertResult(upsert, "persist catalog taxonomies");
 
-  const replace = await admin.from("game_taxonomies").delete().eq("game_id", gameId);
+  const replace = await admin
+    .from("game_taxonomies")
+    .delete()
+    .eq("game_id", gameId);
   assertResult(replace, "replace game taxonomies");
 
   const links = (upsert.data ?? []).map((taxonomy) => ({
@@ -70,12 +82,10 @@ async function persistTaxonomies(
     taxonomy_id: taxonomy.id as string,
   }));
   if (links.length > 0) {
-    const insert = await admin
-      .from("game_taxonomies")
-      .upsert(links, {
-        onConflict: "game_id,taxonomy_id",
-        ignoreDuplicates: true,
-      });
+    const insert = await admin.from("game_taxonomies").upsert(links, {
+      onConflict: "game_id,taxonomy_id",
+      ignoreDuplicates: true,
+    });
     assertResult(insert, "link game taxonomies");
   }
 }
@@ -105,8 +115,12 @@ async function persistCatalogGame(
         bayes_rating: detail.bayesRating,
         complexity_weight: detail.complexityWeight,
         source_fetched_at: fetchedAt.toISOString(),
-        fresh_until: new Date(fetchedAt.getTime() + 7 * 86_400_000).toISOString(),
-        stale_until: new Date(fetchedAt.getTime() + 30 * 86_400_000).toISOString(),
+        fresh_until: new Date(
+          fetchedAt.getTime() + 7 * 86_400_000,
+        ).toISOString(),
+        stale_until: new Date(
+          fetchedAt.getTime() + 30 * 86_400_000,
+        ).toISOString(),
       },
       { onConflict: "bgg_id" },
     )
@@ -126,7 +140,10 @@ async function persistCatalogGame(
   ];
   const namesResult = await admin
     .from("game_names")
-    .upsert(names, { onConflict: "game_id,name,name_type", ignoreDuplicates: true });
+    .upsert(names, {
+      onConflict: "game_id,name,name_type",
+      ignoreDuplicates: true,
+    });
   assertResult(namesResult, "persist game names");
   await persistTaxonomies(admin, gameId, detail);
   return gameId;
@@ -139,19 +156,38 @@ async function ensureCatalogGames(
   const uniqueIds = [...new Set(bggIds)];
   if (uniqueIds.length === 0) return new Map();
 
-  const existing = await admin.from("games").select("id,bgg_id").in("bgg_id", uniqueIds);
+  const existing = await admin
+    .from("games")
+    .select("id,bgg_id")
+    .in("bgg_id", uniqueIds);
   assertResult(existing, "load catalog game ids");
   const result = new Map<number, string>(
-    (existing.data ?? []).map((game) => [Number(game.bgg_id), game.id as string]),
+    (existing.data ?? []).map((game) => [
+      Number(game.bgg_id),
+      game.id as string,
+    ]),
   );
   const missing = uniqueIds.filter((bggId) => !result.has(bggId));
   if (missing.length > 50) {
     throw new Error("Too many uncached catalog games in one update.");
   }
 
-  for (const bggId of missing) {
-    const response = await getCatalogService().getGame({ bggId });
-    result.set(bggId, await persistCatalogGame(admin, response.data));
+  for (
+    let offset = 0;
+    offset < missing.length;
+    offset += CATALOG_HYDRATION_BATCH_SIZE
+  ) {
+    const batch = missing.slice(offset, offset + CATALOG_HYDRATION_BATCH_SIZE);
+    await enqueueCatalogDetailHydration(admin, batch, "library");
+    const details = await getCatalogService().getGames(
+      batch.map((bggId) => ({ bggId })),
+    );
+    const detailById = new Map(details.map((detail) => [detail.bggId, detail]));
+    for (const bggId of batch) {
+      const detail = detailById.get(bggId);
+      if (!detail) throw new Error("Catalog game detail is unavailable.");
+      result.set(bggId, await persistCatalogGame(admin, detail));
+    }
   }
   return result;
 }
@@ -220,31 +256,46 @@ export async function loadAccountState(
   client: SupabaseClient<Database>,
   userId: string,
 ): Promise<AccountState> {
-  const [profileResult, privacyResult, preferencesResult, libraryResult, playsResult, taxonomyResult, hiddenResult] =
-    await Promise.all([
-      client.from("profiles").select("*").eq("user_id", userId).single(),
-      client.from("profile_privacy_settings").select("*").eq("user_id", userId).single(),
-      client.from("user_preferences").select("*").eq("user_id", userId).single(),
-      client
-        .from("user_games")
-        .select("personal_rating,private_note,pinned,pin_position,created_at,updated_at,games!inner(bgg_id),user_game_statuses(status)")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
-      client
-        .from("play_sessions")
-        .select("id,played_on,duration_minutes,player_count,broad_location,result_summary,private_note,games!inner(bgg_id),play_participants(id,guest_name,result,is_winner,profiles(username,display_name))")
-        .eq("user_id", userId)
-        .order("played_on", { ascending: false })
-        .order("created_at", { ascending: false }),
-      client
-        .from("user_taxonomy_preferences")
-        .select("preference,taxonomies!inner(name,taxonomy_type)")
-        .eq("user_id", userId),
-      client
-        .from("user_hidden_recommendations")
-        .select("games!inner(bgg_id)")
-        .eq("user_id", userId),
-    ]);
+  const [
+    profileResult,
+    privacyResult,
+    preferencesResult,
+    libraryResult,
+    playsResult,
+    taxonomyResult,
+    hiddenResult,
+  ] = await Promise.all([
+    client.from("profiles").select("*").eq("user_id", userId).single(),
+    client
+      .from("profile_privacy_settings")
+      .select("*")
+      .eq("user_id", userId)
+      .single(),
+    client.from("user_preferences").select("*").eq("user_id", userId).single(),
+    client
+      .from("user_games")
+      .select(
+        "personal_rating,private_note,pinned,pin_position,created_at,updated_at,games!inner(bgg_id),user_game_statuses(status)",
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false }),
+    client
+      .from("play_sessions")
+      .select(
+        "id,played_on,duration_minutes,player_count,broad_location,result_summary,private_note,games!inner(bgg_id),play_participants(id,guest_name,result,is_winner,profiles(username,display_name))",
+      )
+      .eq("user_id", userId)
+      .order("played_on", { ascending: false })
+      .order("created_at", { ascending: false }),
+    client
+      .from("user_taxonomy_preferences")
+      .select("preference,taxonomies!inner(name,taxonomy_type)")
+      .eq("user_id", userId),
+    client
+      .from("user_hidden_recommendations")
+      .select("games!inner(bgg_id)")
+      .eq("user_id", userId),
+  ]);
 
   for (const [operation, result] of [
     ["load profile", profileResult],
@@ -279,11 +330,15 @@ export async function loadAccountState(
   const taxonomyByType = (type: "mechanic" | "category") =>
     preferredTaxonomies
       .filter((item) => {
-        const taxonomy = Array.isArray(item.taxonomies) ? item.taxonomies[0] : item.taxonomies;
+        const taxonomy = Array.isArray(item.taxonomies)
+          ? item.taxonomies[0]
+          : item.taxonomies;
         return taxonomy?.taxonomy_type === type;
       })
       .map((item) => {
-        const taxonomy = Array.isArray(item.taxonomies) ? item.taxonomies[0] : item.taxonomies;
+        const taxonomy = Array.isArray(item.taxonomies)
+          ? item.taxonomies[0]
+          : item.taxonomies;
         return String(taxonomy?.name ?? "");
       })
       .filter(Boolean);
@@ -305,7 +360,10 @@ export async function loadAccountState(
       showRecentPlays: privacy.recent_plays_visibility !== "private",
       showContactLinks: privacy.contact_visibility !== "private",
       contactLinks: parsedContactLinks.success ? parsedContactLinks.data : [],
-      preferredPlayers: [Number(preferences.min_players), Number(preferences.max_players)],
+      preferredPlayers: [
+        Number(preferences.min_players),
+        Number(preferences.max_players),
+      ],
       preferredDuration: [
         Number(preferences.min_duration_minutes),
         Number(preferences.max_duration_minutes),
@@ -322,12 +380,17 @@ export async function loadAccountState(
       return {
         gameId: Number(game?.bgg_id),
         statuses: (entry.user_game_statuses ?? [])
-          .map((item: { status: string }) =>
-            DATABASE_TO_UI_STATUS[item.status as keyof typeof DATABASE_TO_UI_STATUS],
+          .map(
+            (item: { status: string }) =>
+              DATABASE_TO_UI_STATUS[
+                item.status as keyof typeof DATABASE_TO_UI_STATUS
+              ],
           )
           .filter(Boolean),
         personalRating:
-          entry.personal_rating === null ? undefined : Number(entry.personal_rating),
+          entry.personal_rating === null
+            ? undefined
+            : Number(entry.personal_rating),
         note: entry.private_note ?? undefined,
         pinned: entry.pinned || undefined,
         pinPosition: entry.pin_position ?? undefined,

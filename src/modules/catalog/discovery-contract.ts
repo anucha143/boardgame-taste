@@ -64,6 +64,13 @@ export const CatalogDiscoveryResultSchema = z
       })
       .strict(),
     coverage: CatalogDiscoveryCoverageSchema,
+    detailHydration: z
+      .object({
+        status: z.enum(["idle", "scheduled"]),
+        candidateIds: z.array(z.number().int().positive().safe()).max(12),
+      })
+      .strict()
+      .optional(),
     requestId: z.uuid(),
   })
   .strict();
