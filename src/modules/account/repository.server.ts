@@ -5,6 +5,7 @@ import {
   CATALOG_HYDRATION_BATCH_SIZE,
   enqueueCatalogDetailHydration,
 } from "@/modules/catalog/hydration-queue.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import type { AccountState } from "@/modules/account/state";
@@ -138,12 +139,10 @@ async function persistCatalogGame(
       name_type: "alternate",
     })),
   ];
-  const namesResult = await admin
-    .from("game_names")
-    .upsert(names, {
-      onConflict: "game_id,name,name_type",
-      ignoreDuplicates: true,
-    });
+  const namesResult = await admin.from("game_names").upsert(names, {
+    onConflict: "game_id,name,name_type",
+    ignoreDuplicates: true,
+  });
   assertResult(namesResult, "persist game names");
   await persistTaxonomies(admin, gameId, detail);
   return gameId;
@@ -178,7 +177,9 @@ async function ensureCatalogGames(
     offset += CATALOG_HYDRATION_BATCH_SIZE
   ) {
     const batch = missing.slice(offset, offset + CATALOG_HYDRATION_BATCH_SIZE);
-    await enqueueCatalogDetailHydration(admin, batch, "library");
+    if (isCatalogFeatureEnabled("catalog_demand_hydration")) {
+      await enqueueCatalogDetailHydration(admin, batch, "library");
+    }
     const details = await getCatalogService().getGames(
       batch.map((bggId) => ({ bggId })),
     );

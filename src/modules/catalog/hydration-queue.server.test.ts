@@ -39,7 +39,8 @@ function adminWithJobs(jobs: ReturnType<typeof job>[]) {
     rpc: vi.fn().mockImplementation((name: string) => {
       if (
         name === "claim_bgg_sync_jobs" ||
-        name === "claim_bgg_detail_hydration_jobs"
+        name === "claim_bgg_detail_hydration_jobs" ||
+        name === "claim_bgg_legacy_sync_jobs"
       ) {
         return Promise.resolve({ data: jobs, error: null });
       }
@@ -100,6 +101,26 @@ describe("catalog hydration queue", () => {
     );
   });
 
+  it("uses the legacy-only claim path when demand hydration is disabled", async () => {
+    const { admin } = adminWithJobs([]);
+
+    await processCatalogHydrationQueue({
+      admin: admin as never,
+      service: {} as never,
+      workerId: "legacy-worker",
+      excludeGameDetails: true,
+    });
+
+    expect(admin.rpc).toHaveBeenCalledWith("claim_bgg_legacy_sync_jobs", {
+      p_worker_id: "legacy-worker",
+      p_limit: 12,
+    });
+    expect(admin.rpc).not.toHaveBeenCalledWith(
+      "claim_bgg_sync_jobs",
+      expect.anything(),
+    );
+  });
+
   it("hydrates claimed game details in one bounded batch", async () => {
     const jobs = [
       job(),
@@ -122,7 +143,14 @@ describe("catalog hydration queue", () => {
         service: service as never,
         workerId: "test-worker",
       }),
-    ).resolves.toMatchObject({ claimed: 2, succeeded: 2, failed: 0 });
+    ).resolves.toMatchObject({
+      claimed: 2,
+      succeeded: 2,
+      failed: 0,
+      freshCacheHits: 0,
+      refreshedDetails: 2,
+      staleFallbacks: 0,
+    });
     expect(service.hydrateGames).toHaveBeenCalledTimes(1);
     expect(service.hydrateGames).toHaveBeenCalledWith([
       { bggId: 230802 },
@@ -156,7 +184,11 @@ describe("catalog hydration queue", () => {
         now: () => now,
         random: () => 0.5,
       }),
-    ).resolves.toMatchObject({ retryable: 1, failed: 0 });
+    ).resolves.toMatchObject({
+      retryable: 1,
+      failed: 0,
+      staleFallbacks: 1,
+    });
     expect(updates[0]).toMatchObject({
       status: "retryable",
       last_error_code: "BGG_RATE_LIMITED",

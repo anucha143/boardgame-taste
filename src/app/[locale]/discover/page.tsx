@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { MemberShell } from "@/components/member-shell";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
+import { getCatalogFeatureFlags } from "@/modules/catalog/rollout.server";
 
 import { DiscoverClient } from "./discover-client";
+import { LegacyDiscoverClient } from "./legacy-discover-client";
 
 export async function generateMetadata({
   params,
@@ -26,6 +28,7 @@ export default async function DiscoverPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = getMessages(locale);
+  const catalogFlags = getCatalogFeatureFlags();
   return (
     <MemberShell locale={locale}>
       <main
@@ -36,7 +39,14 @@ export default async function DiscoverPage({
         <Suspense
           fallback={<div className="mt-8 min-h-96" aria-hidden="true" />}
         >
-          <DiscoverClient locale={locale} />
+          {catalogFlags.catalog_v2_search ? (
+            <DiscoverClient
+              locale={locale}
+              layoutSwitcherEnabled={catalogFlags.catalog_layout_switcher}
+            />
+          ) : (
+            <LegacyDiscoverClient locale={locale} />
+          )}
         </Suspense>
       </main>
     </MemberShell>

@@ -24,6 +24,10 @@ const EnvSchema = z
     SUPABASE_SERVICE_ROLE_KEY: optionalString,
     RATE_LIMIT_SECRET: optionalString,
     CATALOG_DISCOVERY_CURSOR_SECRET: optionalString,
+    CATALOG_DUMP_IMPORT: z.enum(["off", "on"]).optional(),
+    CATALOG_V2_SEARCH: z.enum(["off", "on"]).optional(),
+    CATALOG_LAYOUT_SWITCHER: z.enum(["off", "on"]).optional(),
+    CATALOG_DEMAND_HYDRATION: z.enum(["off", "on"]).optional(),
     BGG_APPLICATION_TOKEN: optionalString,
     BGG_ADAPTER_MODE: z.enum(["fixture", "live"]).default("fixture"),
     CRON_SECRET: optionalString,
@@ -104,6 +108,20 @@ const EnvSchema = z
             code: "custom",
             path: [key],
             message: `${key} is required for production readiness.`,
+          });
+        }
+      }
+      for (const key of [
+        "CATALOG_DUMP_IMPORT",
+        "CATALOG_V2_SEARCH",
+        "CATALOG_LAYOUT_SWITCHER",
+        "CATALOG_DEMAND_HYDRATION",
+      ] as const) {
+        if (!value[key]) {
+          context.addIssue({
+            code: "custom",
+            path: [key],
+            message: `${key} must be explicitly set to off or on in production.`,
           });
         }
       }

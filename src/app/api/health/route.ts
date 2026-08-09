@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin.server";
+import { getCatalogRolloutMetrics } from "@/modules/catalog/rollout-observability.server";
+import { getCatalogFeatureFlags } from "@/modules/catalog/rollout.server";
 
 export const dynamic = "force-dynamic";
 
@@ -48,15 +50,35 @@ export async function GET(request: NextRequest) {
           .select("user_id", { count: "exact", head: true })
       : { error: new Error("admin client unavailable") };
     const databaseLatencyMs = Math.round(performance.now() - startedAt);
-    const healthy = !database.error;
+    let catalogMetrics = null;
+    let catalogMetricsAvailable = false;
+    if (admin && !database.error) {
+      try {
+        catalogMetrics = await getCatalogRolloutMetrics(admin);
+        catalogMetricsAvailable = true;
+      } catch {
+        catalogMetricsAvailable = false;
+      }
+    }
+    const flags = getCatalogFeatureFlags();
+    const catalogReady =
+      catalogMetricsAvailable &&
+      (!flags.catalog_v2_search ||
+        catalogMetrics?.snapshot.status === "active");
+    const healthy = !database.error && catalogReady;
     return NextResponse.json(
       {
         ...base,
         status: healthy ? "ok" : "degraded",
         dependencies: {
           database: {
-            status: healthy ? "ok" : "error",
+            status: database.error ? "error" : "ok",
             latencyMs: databaseLatencyMs,
+          },
+          catalog: {
+            status: catalogReady ? "ok" : "error",
+            flags,
+            metrics: catalogMetrics,
           },
         },
       },

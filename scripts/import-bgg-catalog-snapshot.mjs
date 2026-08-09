@@ -450,6 +450,11 @@ export async function runImport(
     printHelp();
     return null;
   }
+  if (args.apply && process.env.CATALOG_DUMP_IMPORT !== "on") {
+    throw new Error(
+      "--apply requires the server-only CATALOG_DUMP_IMPORT=on rollout flag.",
+    );
+  }
 
   const snapshotId = randomUUID();
   const sourceFetchedAt = new Date().toISOString();

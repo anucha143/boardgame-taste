@@ -115,9 +115,22 @@ Alert ต้องถึง primary และ backup operator พร้อม en
 
 - success: `catalog.search.completed`, `catalog.game.completed`, `catalog.hot.completed`
 - failure: `catalog.search.failed`, `catalog.game.failed`, `catalog.hot.failed`
+- full-catalog success/failure: `catalog.discover.completed`, `catalog.discover.failed`
+- rollout health: `catalog.rollout.health`; ใช้ protected aggregate snapshot/queue RPC เท่านั้น
 - ฟิลด์มาตรฐาน: `timestamp`, `level`, `requestId`, `route`, `durationMs`
 - success เพิ่ม `cache` (`miss`, `fresh`, `stale`)
 - failure เพิ่ม `code`, `retryable` และ `upstreamStatus` เมื่อทราบค่า เช่น BGG `202`, `429` หรือ HTTP `5xx`
+- discovery เพิ่มเฉพาะ `queryLengthBucket`, `resultCountBucket`, `matchMode`, `noResults`, page/cache strategy และ snapshot age; ห้ามเพิ่ม raw query/cursor
+- hydration เพิ่ม queue depth/age/status counts, cache-hit/refreshed/stale-fallback counts และ attempt/status category โดยไม่เก็บ BGG ID ใน aggregate dashboard
+
+Protected `GET /api/health?deep=1` ส่ง database latency, boolean catalog rollout flags, active snapshot freshness/rows และ aggregate detail queue health ค่าเหล่านี้ห้ามเพิ่มลง shallow public health response
+
+### Catalog Plan 5 flags และ rollback
+
+- production ต้องตั้ง `CATALOG_DUMP_IMPORT`, `CATALOG_V2_SEARCH`, `CATALOG_LAYOUT_SWITCHER` และ `CATALOG_DEMAND_HYDRATION` เป็น `off` หรือ `on` อย่างชัดเจน
+- ปิด dump import ก่อนเสมอ จากนั้นปิด demand hydration/layout/v2 search ตามลำดับเหตุการณ์
+- การปิด v2 search ต้องกลับไป `/api/catalog/browse` และ `/api/catalog/search`; ทั้งสอง route มี `Deprecation: true` และ successor link แต่ยังไม่มี `Sunset`
+- ห้ามลบ snapshot หรือย้อน migration ระหว่าง flag rollback ดู consumer inventory และ release gates ใน `BGG_CATALOG_PLAN_5_SAFE_ROLLOUT_2026-08-10.md`
 
 ห้ามเพิ่ม raw search query, response body, BGG token, email, private note หรือข้อมูลผู้ใช้ลง telemetry contract นี้ การมี log contract ใน repository ยังไม่ถือว่า P0.2 ผ่านจนกว่าจะเชื่อม provider จริง ส่ง warning/critical test alert ถึง operator ทั้งสองคน และเก็บหลักฐานตาม release candidate เดียวกัน
 

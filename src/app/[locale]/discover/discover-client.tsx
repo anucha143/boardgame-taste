@@ -46,7 +46,13 @@ type DiscoveryPageState = {
 const EMPTY_DISCOVERY_ITEMS: CatalogDiscoveryItem[] = [];
 const CATALOG_LAYOUT_STORAGE_KEY = "meeplemate-catalog-layout";
 
-export function DiscoverClient({ locale }: { locale: Locale }) {
+export function DiscoverClient({
+  locale,
+  layoutSwitcherEnabled = true,
+}: {
+  locale: Locale;
+  layoutSwitcherEnabled?: boolean;
+}) {
   const m = getMessages(locale);
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -54,6 +60,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
     () => parseCatalogDiscoveryUrlState(searchParams),
     [searchParams],
   );
+  const activeLayout = layoutSwitcherEnabled ? urlState.layout : "list";
   const requestParams = useMemo(
     () => toCatalogDiscoveryRequestSearchParams(urlState),
     [urlState],
@@ -114,6 +121,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
   );
 
   useEffect(() => {
+    if (!layoutSwitcherEnabled) return;
     if (searchParams.get("layout")) return;
     const savedLayout = window.localStorage.getItem(CATALOG_LAYOUT_STORAGE_KEY);
     if (
@@ -134,7 +142,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
     }
     window.addEventListener("load", applySavedLayout, { once: true });
     return () => window.removeEventListener("load", applySavedLayout);
-  }, [replaceUrlState, searchParams, urlState.layout]);
+  }, [layoutSwitcherEnabled, replaceUrlState, searchParams, urlState.layout]);
 
   useEffect(() => {
     const normalized = queryInput.trim().slice(0, 100);
@@ -343,6 +351,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
   }
 
   function changeLayout(layout: CatalogDiscoveryLayout) {
+    if (!layoutSwitcherEnabled) return;
     window.localStorage.setItem(CATALOG_LAYOUT_STORAGE_KEY, layout);
     replaceUrlState({ layout });
   }
@@ -613,11 +622,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
 
       <section className="mt-8">
         {loadState === "loading" || queryPending ? (
-          <LoadingResults
-            slow={isSlow}
-            locale={locale}
-            layout={urlState.layout}
-          />
+          <LoadingResults slow={isSlow} locale={locale} layout={activeLayout} />
         ) : loadState === "error" ? (
           <ErrorState
             title={m.search.unavailableTitle}
@@ -642,11 +647,13 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
                   {m.search.catalogDescription}
                 </p>
               </div>
-              <LayoutSelector
-                locale={locale}
-                value={urlState.layout}
-                onChange={changeLayout}
-              />
+              {layoutSwitcherEnabled && (
+                <LayoutSelector
+                  locale={locale}
+                  value={urlState.layout}
+                  onChange={changeLayout}
+                />
+              )}
             </div>
 
             {snapshotRefreshed && (
@@ -672,7 +679,7 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
               <>
                 <DiscoveryResults
                   items={items}
-                  layout={urlState.layout}
+                  layout={activeLayout}
                   locale={locale}
                 />
                 {result?.pageInfo.hasNextPage && (

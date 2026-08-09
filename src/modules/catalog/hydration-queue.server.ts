@@ -30,6 +30,9 @@ export interface CatalogHydrationWorkerResult {
   retryable: number;
   failed: number;
   statusUpdateFailures: number;
+  freshCacheHits: number;
+  refreshedDetails: number;
+  staleFallbacks: number;
 }
 
 export interface CatalogHydrationDemandResult {
@@ -92,6 +95,7 @@ export async function processCatalogHydrationQueue({
   now = () => new Date(),
   random = Math.random,
   detailOnly = false,
+  excludeGameDetails = false,
 }: {
   admin: AdminClient;
   service: CatalogService;
@@ -99,16 +103,22 @@ export async function processCatalogHydrationQueue({
   now?: () => Date;
   random?: () => number;
   detailOnly?: boolean;
+  excludeGameDetails?: boolean;
 }): Promise<CatalogHydrationWorkerResult> {
   const claim = detailOnly
     ? await admin.rpc("claim_bgg_detail_hydration_jobs", {
         p_worker_id: workerId,
         p_limit: CATALOG_HYDRATION_BATCH_SIZE,
       })
-    : await admin.rpc("claim_bgg_sync_jobs", {
-        p_worker_id: workerId,
-        p_limit: CATALOG_HYDRATION_BATCH_SIZE,
-      });
+    : excludeGameDetails
+      ? await admin.rpc("claim_bgg_legacy_sync_jobs", {
+          p_worker_id: workerId,
+          p_limit: CATALOG_HYDRATION_BATCH_SIZE,
+        })
+      : await admin.rpc("claim_bgg_sync_jobs", {
+          p_worker_id: workerId,
+          p_limit: CATALOG_HYDRATION_BATCH_SIZE,
+        });
   if (claim.error) {
     throw new Error(`Catalog hydration claim failed: ${claim.error.code}`);
   }
@@ -120,6 +130,9 @@ export async function processCatalogHydrationQueue({
     retryable: 0,
     failed: 0,
     statusUpdateFailures: 0,
+    freshCacheHits: 0,
+    refreshedDetails: 0,
+    staleFallbacks: 0,
   };
   const gameJobs = jobs.filter((job) => job.job_type === "game_detail");
   if (gameJobs.length > 0) {
@@ -193,6 +206,9 @@ async function processGameDetailBatch({
     const hydration = await service.hydrateGames(
       validJobs.map((job) => ({ bggId: Number(job.external_key) })),
     );
+    result.freshCacheHits += hydration.freshIds.size;
+    result.refreshedDetails += hydration.refreshedIds.size;
+    result.staleFallbacks += hydration.staleFallbackIds.size;
     for (const job of validJobs) {
       const bggId = Number(job.external_key);
       const completed =

@@ -14,7 +14,13 @@ import {
 } from "@/modules/catalog/discovery-repository.server";
 import { CatalogDiscoveryCursorError } from "@/modules/catalog/discovery-cursor.server";
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
+import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
+import {
+  bucketCatalogQueryLength,
+  bucketCatalogResultCount,
+  catalogSnapshotAgeSeconds,
+} from "@/modules/catalog/telemetry";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -22,6 +28,25 @@ export const maxDuration = 30;
 export async function GET(request: NextRequest) {
   const requestStartedAt = performance.now();
   const requestId = requestIdFrom(request);
+  if (!isCatalogFeatureEnabled("catalog_v2_search")) {
+    logger.info("catalog.discover.disabled", {
+      requestId,
+      route: "/api/catalog/discover",
+    });
+    return NextResponse.json(
+      {
+        error: {
+          code: "CATALOG_V2_DISABLED",
+          message: "Catalog discovery is not enabled for this deployment.",
+        },
+        requestId,
+      },
+      {
+        status: 404,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
+    );
+  }
   const parsedRequest = CatalogDiscoveryRequestSchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams.entries()),
   );
@@ -43,7 +68,9 @@ export async function GET(request: NextRequest) {
       logger.warn("catalog.discover.cursor_rejected", {
         requestId,
         route: "/api/catalog/discover",
-        queryLength: (request.nextUrl.searchParams.get("q") ?? "").length,
+        queryLengthBucket: bucketCatalogQueryLength(
+          (request.nextUrl.searchParams.get("q") ?? "").length,
+        ),
         sort: safeSort ?? "relevance",
         pageType: "cursor-page",
         cacheStrategy: "private-no-store",
@@ -120,7 +147,11 @@ export async function GET(request: NextRequest) {
           .filter((item) => !item.detailAvailable)
           .slice(0, 12)
           .map((item) => item.bggId);
-    const admin = hydrationIds.length > 0 ? createAdminClient() : null;
+    const admin =
+      hydrationIds.length > 0 &&
+      isCatalogFeatureEnabled("catalog_demand_hydration")
+        ? createAdminClient()
+        : null;
     const response = CatalogDiscoveryResultSchema.parse({
       ...repositoryResult.payload,
       detailHydration: {
@@ -132,14 +163,18 @@ export async function GET(request: NextRequest) {
     logger.info("catalog.discover.completed", {
       requestId,
       route: "/api/catalog/discover",
-      queryLength: parsedRequest.data.q.length,
+      queryLengthBucket: bucketCatalogQueryLength(parsedRequest.data.q.length),
+      matchMode: parsedRequest.data.q ? "title-search" : "browse",
       sort: parsedRequest.data.sort,
       limit: parsedRequest.data.limit,
-      resultCount: response.resultCount ?? undefined,
+      resultCountBucket: bucketCatalogResultCount(response.resultCount),
+      noResults: response.resultCount === 0,
       catalogSnapshotId: repositoryResult.snapshotId,
       catalogSnapshotAt: response.catalogSnapshotAt,
+      snapshotAgeSeconds: catalogSnapshotAgeSeconds(response.catalogSnapshotAt),
       pageType: repositoryResult.pageType,
       cacheStrategy: repositoryResult.cacheStrategy,
+      hydrationScheduled: Boolean(admin),
       durationMs: Math.round(performance.now() - startedAt),
     });
     const cacheControl =
@@ -162,6 +197,9 @@ export async function GET(request: NextRequest) {
             succeeded: hydration.worker?.succeeded ?? 0,
             retryable: hydration.worker?.retryable ?? 0,
             failed: hydration.worker?.failed ?? 0,
+            freshCacheHits: hydration.worker?.freshCacheHits ?? 0,
+            refreshedDetails: hydration.worker?.refreshedDetails ?? 0,
+            staleFallbacks: hydration.worker?.staleFallbacks ?? 0,
           });
         } catch (error) {
           logger.warn("catalog.discover.background_hydration_failed", {
@@ -182,7 +220,9 @@ export async function GET(request: NextRequest) {
       logger.warn("catalog.discover.cursor_rejected", {
         requestId,
         route: "/api/catalog/discover",
-        queryLength: parsedRequest.data.q.length,
+        queryLengthBucket: bucketCatalogQueryLength(
+          parsedRequest.data.q.length,
+        ),
         sort: parsedRequest.data.sort,
         limit: parsedRequest.data.limit,
         pageType: "cursor-page",
@@ -208,7 +248,7 @@ export async function GET(request: NextRequest) {
     logger.error("catalog.discover.failed", {
       requestId,
       route: "/api/catalog/discover",
-      queryLength: parsedRequest.data.q.length,
+      queryLengthBucket: bucketCatalogQueryLength(parsedRequest.data.q.length),
       sort: parsedRequest.data.sort,
       durationMs: Math.round(performance.now() - startedAt),
       catalogSnapshotId:
