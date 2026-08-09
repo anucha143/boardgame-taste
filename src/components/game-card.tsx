@@ -19,6 +19,7 @@ interface GameCardGame {
   thumbnailUrl?: string | null;
   categories?: readonly string[];
   mechanics?: readonly string[];
+  detailAvailable?: boolean;
   cover?: { background: string; foreground: string };
 }
 
@@ -39,16 +40,25 @@ export function GameCard({
       <article className="border-line bg-surface grid grid-cols-[5.25rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5 sm:p-4">
         <Link
           href={detailsHref}
+          prefetch={game.detailAvailable === false ? false : undefined}
           className="focus-visible:outline-brand rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={`${m.common.actions.view} ${game.title}`}
         >
           <GameCover game={game} />
         </Link>
         <div className="min-w-0 self-center">
-          <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
+            {game.detailAvailable === false && (
+              <span className="bg-warning-soft text-warning-ink rounded-full px-2 py-0.5 text-[0.68rem] font-black tracking-wide uppercase">
+                {m.search.catalogOnly}
+              </span>
+            )}
+          </div>
           <h2 className="mt-0.5 text-xl font-black tracking-[-0.03em] sm:text-2xl">
             <Link
               href={detailsHref}
+              prefetch={game.detailAvailable === false ? false : undefined}
               className="hover:text-brand focus-visible:outline-brand rounded focus-visible:outline-3"
             >
               {game.title}
@@ -112,16 +122,25 @@ export function GameCard({
     <article className="group border-line bg-surface hover:shadow-card rounded-3xl border p-3 shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 motion-reduce:transform-none">
       <Link
         href={detailsHref}
+        prefetch={game.detailAvailable === false ? false : undefined}
         className="focus-visible:outline-brand block rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-3"
         aria-label={`${m.common.actions.view} ${game.title}`}
       >
         <GameCover game={game} />
       </Link>
       <div className="px-1 pt-4 pb-1">
-        <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-muted text-xs font-bold">{game.year ?? "BGG"}</p>
+          {game.detailAvailable === false && (
+            <span className="bg-warning-soft text-warning-ink rounded-full px-2 py-0.5 text-[0.68rem] font-black tracking-wide uppercase">
+              {m.search.catalogOnly}
+            </span>
+          )}
+        </div>
         <h3 className="mt-0.5 truncate text-xl font-black tracking-[-0.03em]">
           <Link
             href={detailsHref}
+            prefetch={game.detailAvailable === false ? false : undefined}
             className="hover:text-brand focus-visible:outline-brand rounded focus-visible:outline-3"
           >
             {game.title}

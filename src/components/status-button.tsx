@@ -56,12 +56,13 @@ export function StatusButton({
     <button
       type="button"
       aria-pressed={active}
+      aria-label={compact ? labels[status] : undefined}
       onClick={() => {
         toggleStatus(gameId, status);
         onToggle?.(!active);
       }}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        "focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2",
         active
           ? "border-brand bg-brand-soft text-brand-ink"
           : "border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft",

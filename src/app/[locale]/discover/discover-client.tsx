@@ -1,272 +1,324 @@
 "use client";
 
-import { Database, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  Database,
+  Grid2X2,
+  List,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  TableProperties,
+  X,
+} from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BggAttribution } from "@/components/bgg-attribution";
 import { CatalogFreshness } from "@/components/catalog-freshness";
-import { GameCard } from "@/components/game-card";
 import { getMessages, type Locale } from "@/i18n";
 import { trackProductEvent } from "@/lib/product-events.client";
-import { getComplexityBand } from "@/modules/catalog/complexity";
-import type { CatalogGamePreview } from "@/modules/catalog/dto";
-import { getDemoGame } from "@/modules/demo/data";
+import type {
+  CatalogDiscoveryItem,
+  CatalogDiscoveryResult,
+} from "@/modules/catalog/discovery-contract";
+import {
+  CatalogDiscoveryLayoutValues,
+  MAX_RESTORABLE_DISCOVERY_PAGES,
+  type CatalogDiscoveryLayout,
+  type CatalogDiscoveryUrlState,
+  parseCatalogDiscoveryUrlState,
+  toCatalogDiscoveryRequestSearchParams,
+  toCatalogDiscoveryUrlSearchParams,
+} from "@/modules/catalog/discovery-url-state";
+
+import { DiscoveryResults } from "./discovery-results";
 
 type LoadState = "loading" | "success" | "error";
-type SearchState = "initial" | "loading" | "success" | "cached" | "error";
-type SortValue = "relevance" | "rating" | "name" | "year" | "complexity";
+type LoadMoreState = "idle" | "loading" | "error";
+type DiscoveryPageState = {
+  fetchKey: string;
+  items: CatalogDiscoveryItem[];
+  result: CatalogDiscoveryResult | null;
+  loadState: LoadState;
+  isSlow: boolean;
+};
 
-interface DisplayGame {
-  bggId: number;
-  type: "boardgame" | "boardgameexpansion";
-  title: string;
-  year: number | null;
-  imageUrl?: string | null;
-  thumbnailUrl?: string | null;
-  players?: readonly [number, number];
-  playtime?: readonly [number, number];
-  bggRating?: number | null;
-  complexity?: number | null;
-  categories: string[];
-  mechanics: string[];
-  cover?: { background: string; foreground: string };
-}
+const EMPTY_DISCOVERY_ITEMS: CatalogDiscoveryItem[] = [];
+const CATALOG_LAYOUT_STORAGE_KEY = "meeplemate-catalog-layout";
 
-export function DiscoverClient({
-  locale,
-  initialCategory = "any",
-  initialMechanic = "any",
-}: {
-  locale: Locale;
-  initialCategory?: string;
-  initialMechanic?: string;
-}) {
+export function DiscoverClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
-  const [query, setQuery] = useState("");
-  const [players, setPlayers] = useState("any");
-  const [duration, setDuration] = useState("any");
-  const [complexity, setComplexity] = useState("any");
-  const [category, setCategory] = useState(initialCategory);
-  const [mechanic, setMechanic] = useState(initialMechanic);
-  const [gameType, setGameType] = useState("any");
-  const [sort, setSort] = useState<SortValue>("relevance");
-  const [indexedGames, setIndexedGames] = useState<CatalogGamePreview[]>([]);
-  const [indexState, setIndexState] = useState<LoadState>("loading");
-  const [indexExpanding, setIndexExpanding] = useState(false);
-  const [expansionRefreshes, setExpansionRefreshes] = useState(0);
-  const [remoteGames, setRemoteGames] = useState<CatalogGamePreview[] | null>(
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const urlState = useMemo(
+    () => parseCatalogDiscoveryUrlState(searchParams),
+    [searchParams],
+  );
+  const requestParams = useMemo(
+    () => toCatalogDiscoveryRequestSearchParams(urlState),
+    [urlState],
+  );
+  const requestKey = requestParams.toString();
+  const [retryNonce, setRetryNonce] = useState(0);
+  const fetchKey = discoveryFetchKey(requestKey, urlState.page, retryNonce);
+  const [queryDraft, setQueryDraft] = useState({
+    source: urlState.q,
+    value: urlState.q,
+  });
+  const [pageState, setPageState] = useState<DiscoveryPageState>({
+    fetchKey,
+    items: [],
+    result: null,
+    loadState: "loading",
+    isSlow: false,
+  });
+  const [loadMoreRequest, setLoadMoreRequest] = useState<{
+    fetchKey: string;
+    status: LoadMoreState;
+  }>({ fetchKey, status: "idle" });
+  const [snapshotNoticeKey, setSnapshotNoticeKey] = useState<string | null>(
     null,
   );
-  const [retryNonce, setRetryNonce] = useState(0);
-  const [visiblePage, setVisiblePage] = useState(1);
-  const [fetchedAt, setFetchedAt] = useState<string | null>(null);
-  const [isSlow, setIsSlow] = useState(false);
-  const [searchState, setSearchState] = useState<SearchState>("initial");
-  const deferredQuery = useDeferredValue(query.trim());
+  const hydratedFetchKey = useRef<string | null>(null);
+
+  if (queryDraft.source !== urlState.q) {
+    setQueryDraft({ source: urlState.q, value: urlState.q });
+  }
+
+  const queryInput = queryDraft.value;
+  const pageIsCurrent = pageState.fetchKey === fetchKey;
+  const items = pageIsCurrent ? pageState.items : EMPTY_DISCOVERY_ITEMS;
+  const result = pageIsCurrent ? pageState.result : null;
+  const loadState = pageIsCurrent ? pageState.loadState : "loading";
+  const isSlow = pageIsCurrent ? pageState.isSlow : false;
+  const loadMoreState =
+    loadMoreRequest.fetchKey === fetchKey ? loadMoreRequest.status : "idle";
+  const snapshotRefreshed = snapshotNoticeKey === requestKey;
+
+  const replaceUrlState = useCallback(
+    (patch: Partial<CatalogDiscoveryUrlState>) => {
+      const resetsPagination = Object.keys(patch).some(
+        (key) => key !== "layout" && key !== "page",
+      );
+      const nextState = {
+        ...urlState,
+        ...patch,
+        ...(resetsPagination && patch.page === undefined ? { page: 1 } : {}),
+      };
+      const nextParams = toCatalogDiscoveryUrlSearchParams(nextState);
+      const queryString = nextParams.toString();
+      const nextHref = queryString ? `${pathname}?${queryString}` : pathname;
+      window.history.replaceState(null, "", nextHref);
+    },
+    [pathname, urlState],
+  );
 
   useEffect(() => {
+    if (searchParams.get("layout")) return;
+    const savedLayout = window.localStorage.getItem(CATALOG_LAYOUT_STORAGE_KEY);
+    if (
+      !savedLayout ||
+      !CatalogDiscoveryLayoutValues.includes(
+        savedLayout as CatalogDiscoveryLayout,
+      ) ||
+      savedLayout === urlState.layout
+    ) {
+      return;
+    }
+    const applySavedLayout = () => {
+      replaceUrlState({ layout: savedLayout as CatalogDiscoveryLayout });
+    };
+    if (document.readyState === "complete") {
+      applySavedLayout();
+      return;
+    }
+    window.addEventListener("load", applySavedLayout, { once: true });
+    return () => window.removeEventListener("load", applySavedLayout);
+  }, [replaceUrlState, searchParams, urlState.layout]);
+
+  useEffect(() => {
+    const normalized = queryInput.trim().slice(0, 100);
+    if (normalized === urlState.q) return;
+    const timer = window.setTimeout(() => {
+      replaceUrlState({ q: normalized });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [queryInput, replaceUrlState, urlState.q]);
+
+  useEffect(() => {
+    if (hydratedFetchKey.current === fetchKey) return;
     const controller = new AbortController();
-    void fetch("/api/catalog/browse", {
-      signal: controller.signal,
-      headers: { accept: "application/json" },
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("catalog index failed");
-        return (await response.json()) as {
-          data: { games: CatalogGamePreview[]; expanding?: boolean };
-          fetchedAt: string;
+    const slowTimer = window.setTimeout(() => {
+      setPageState((current) => {
+        if (current.fetchKey === fetchKey && current.loadState !== "loading") {
+          return current;
+        }
+        return {
+          fetchKey,
+          items: [],
+          result: null,
+          loadState: "loading",
+          isSlow: true,
         };
-      })
+      });
+    }, 1_500);
+
+    void fetchDiscoveryPages(
+      new URLSearchParams(requestKey),
+      urlState.page,
+      controller.signal,
+    )
       .then((payload) => {
-        setIndexedGames(payload.data.games);
-        setFetchedAt(payload.fetchedAt);
-        setIndexExpanding(
-          Boolean(payload.data.expanding) && expansionRefreshes < 3,
-        );
-        setIndexState("success");
+        hydratedFetchKey.current = fetchKey;
+        setPageState({
+          fetchKey,
+          items: payload.items,
+          result: payload,
+          loadState: "success",
+          isSlow: false,
+        });
+        trackProductEvent("search_completed", {
+          resultCount: payload.resultCount ?? payload.items.length,
+          cache: "snapshot",
+        });
       })
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
+        if (isAbortError(error)) return;
+        if (
+          error instanceof DiscoveryRequestError &&
+          error.status === 400 &&
+          urlState.page > 1
+        ) {
+          setSnapshotNoticeKey(requestKey);
+          replaceUrlState({ page: 1 });
           return;
-        setIndexState("error");
-      });
-    return () => controller.abort();
-  }, [expansionRefreshes, retryNonce]);
-
-  useEffect(() => {
-    if (!indexExpanding) return;
-    const timer = window.setTimeout(() => {
-      setIndexExpanding(false);
-      setExpansionRefreshes((current) => current + 1);
-    }, 7_000);
-    return () => window.clearTimeout(timer);
-  }, [indexExpanding]);
-
-  useEffect(() => {
-    if (deferredQuery.length < 2) return;
-
-    const controller = new AbortController();
-    let slowTimer: number | undefined;
-    const clearSlowTimer = () => {
-      if (slowTimer !== undefined) window.clearTimeout(slowTimer);
-      slowTimer = undefined;
-    };
-    const timer = window.setTimeout(() => {
-      setIsSlow(false);
-      setSearchState("loading");
-      slowTimer = window.setTimeout(() => setIsSlow(true), 2_500);
-      void fetch(`/api/catalog/search?q=${encodeURIComponent(deferredQuery)}`, {
-        signal: controller.signal,
-        headers: { accept: "application/json" },
-      })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("search failed");
-          return (await response.json()) as {
-            data: { games: CatalogGamePreview[] };
-            cache: "miss" | "fresh" | "stale";
-            fetchedAt: string;
-          };
-        })
-        .then((payload) => {
-          clearSlowTimer();
-          setRemoteGames(payload.data.games);
-          setFetchedAt(payload.fetchedAt);
-          setIsSlow(false);
-          setSearchState(payload.cache === "stale" ? "cached" : "success");
-          trackProductEvent("search_completed", {
-            resultCount: payload.data.games.length,
-            cache: payload.cache,
-          });
-        })
-        .catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError")
-            return;
-          clearSlowTimer();
-          setRemoteGames(null);
-          setIsSlow(false);
-          setSearchState("error");
+        }
+        setPageState({
+          fetchKey,
+          items: [],
+          result: null,
+          loadState: "error",
+          isSlow: false,
         });
-    }, 320);
+      })
+      .finally(() => {
+        window.clearTimeout(slowTimer);
+      });
 
     return () => {
-      window.clearTimeout(timer);
-      clearSlowTimer();
       controller.abort();
+      window.clearTimeout(slowTimer);
     };
-  }, [deferredQuery, retryNonce]);
+  }, [fetchKey, replaceUrlState, requestKey, urlState.page]);
 
-  const indexedDisplayGames = useMemo(
-    () => indexedGames.map(toDisplayGame),
-    [indexedGames],
-  );
-  const searchGames = useMemo(
-    () => (remoteGames ?? []).map(toDisplayGame),
-    [remoteGames],
-  );
-  const optionGames = useMemo(
-    () => mergeGames(indexedDisplayGames, searchGames),
-    [indexedDisplayGames, searchGames],
-  );
   const categoryOptions = useMemo(
-    () => uniqueSorted(optionGames.flatMap((game) => game.categories)),
-    [optionGames],
+    () =>
+      uniqueSorted([
+        ...(urlState.category ? [urlState.category] : []),
+        ...items.flatMap((item) =>
+          item.categories.map((category) => category.name),
+        ),
+      ]),
+    [items, urlState.category],
   );
   const mechanicOptions = useMemo(
-    () => uniqueSorted(optionGames.flatMap((game) => game.mechanics)),
-    [optionGames],
+    () =>
+      uniqueSorted([
+        ...(urlState.mechanic ? [urlState.mechanic] : []),
+        ...items.flatMap((item) =>
+          item.mechanics.map((mechanic) => mechanic.name),
+        ),
+      ]),
+    [items, urlState.mechanic],
   );
   const featuredCategories = useMemo(
     () =>
       topValues(
-        indexedDisplayGames.flatMap((game) => game.categories),
+        items.flatMap((item) =>
+          item.categories.map((category) => category.name),
+        ),
         12,
       ),
-    [indexedDisplayGames],
+    [items],
   );
 
-  const baseGames =
-    deferredQuery.length >= 2 ? searchGames : indexedDisplayGames;
-  const results = useMemo(() => {
-    const playerCount = Number(players);
-    const maxDuration = Number(duration);
-    const filtered = baseGames.filter((game) => {
-      const matchesPlayers =
-        players === "any" ||
-        Boolean(
-          game.players &&
-          game.players[0] <= playerCount &&
-          game.players[1] >= playerCount,
-        );
-      const matchesDuration =
-        duration === "any" ||
-        Boolean(game.playtime && game.playtime[1] <= maxDuration);
-      const matchesComplexity =
-        complexity === "any" ||
-        Boolean(
-          game.complexity != null &&
-          getComplexityBand(game.complexity).level === complexity,
-        );
-      const matchesCategory =
-        category === "any" || game.categories.includes(category);
-      const matchesMechanic =
-        mechanic === "any" || game.mechanics.includes(mechanic);
-      const matchesType = gameType === "any" || game.type === gameType;
-      return (
-        matchesPlayers &&
-        matchesDuration &&
-        matchesComplexity &&
-        matchesCategory &&
-        matchesMechanic &&
-        matchesType
-      );
-    });
-    return sortGames(filtered, sort, deferredQuery.length >= 2);
-  }, [
-    baseGames,
-    category,
-    complexity,
-    deferredQuery.length,
-    duration,
-    gameType,
-    mechanic,
-    players,
-    sort,
-  ]);
-
   const activeFilterCount = [
-    players,
-    duration,
-    complexity,
-    category,
-    mechanic,
-    gameType,
-  ].filter((value) => value !== "any").length;
-  const visibleResults = results.slice(0, visiblePage * 12);
-  const isSearching = deferredQuery.length >= 2;
-  const countMessage = isSearching
-    ? results.length === 1
-      ? m.search.titleCountOne
-      : m.search.titleCountOther.replace("{count}", String(results.length))
-    : results.length === 1
-      ? m.search.indexedCountOne
-      : m.search.indexedCountOther.replace("{count}", String(results.length));
+    urlState.players,
+    urlState.maxMinutes,
+    urlState.complexity,
+    urlState.category,
+    urlState.mechanic,
+    urlState.type,
+  ].filter((value) => value !== null).length;
+  const isSearching = urlState.q.length >= 2;
+  const queryPending =
+    queryInput.trim() !== urlState.q &&
+    (queryInput.trim().length === 0 || queryInput.trim().length >= 2);
+  const countMessage =
+    result?.resultCount === null || result?.resultCount === undefined
+      ? m.search.catalogCountUnknown
+      : result.resultCount === 1
+        ? m.search.resultCountOne
+        : m.search.resultCountOther.replace(
+            "{count}",
+            String(result.resultCount),
+          );
 
   function clearFilters() {
-    setPlayers("any");
-    setDuration("any");
-    setComplexity("any");
-    setCategory("any");
-    setMechanic("any");
-    setGameType("any");
-    setVisiblePage(1);
+    replaceUrlState({
+      players: null,
+      maxMinutes: null,
+      complexity: null,
+      category: null,
+      mechanic: null,
+      type: null,
+    });
   }
 
   function resetSearch() {
-    setQuery("");
-    setRemoteGames(null);
-    setIsSlow(false);
-    setVisiblePage(1);
-    setSearchState("initial");
+    setQueryDraft((current) => ({ ...current, value: "" }));
+    replaceUrlState({ q: "" });
+  }
+
+  function changeLayout(layout: CatalogDiscoveryLayout) {
+    window.localStorage.setItem(CATALOG_LAYOUT_STORAGE_KEY, layout);
+    replaceUrlState({ layout });
+  }
+
+  async function loadMore() {
+    const cursor = result?.pageInfo.nextCursor;
+    if (!cursor || loadMoreState === "loading") return;
+    setLoadMoreRequest({ fetchKey, status: "loading" });
+    try {
+      const payload = await fetchDiscoveryPage(
+        toCatalogDiscoveryRequestSearchParams(urlState, cursor),
+      );
+      const nextPage = Math.min(
+        urlState.page + 1,
+        MAX_RESTORABLE_DISCOVERY_PAGES,
+      );
+      const nextFetchKey = discoveryFetchKey(requestKey, nextPage, retryNonce);
+      setPageState((current) =>
+        current.fetchKey === fetchKey
+          ? {
+              ...current,
+              fetchKey: nextFetchKey,
+              items: mergeUniqueItems(current.items, payload.items),
+              result: payload,
+            }
+          : current,
+      );
+      hydratedFetchKey.current = nextFetchKey;
+      setLoadMoreRequest({ fetchKey: nextFetchKey, status: "idle" });
+      replaceUrlState({ page: nextPage });
+    } catch (error) {
+      if (error instanceof DiscoveryRequestError && error.status === 400) {
+        setSnapshotNoticeKey(requestKey);
+        setRetryNonce((current) => current + 1);
+        return;
+      }
+      setLoadMoreRequest({ fetchKey, status: "error" });
+    }
   }
 
   return (
@@ -303,21 +355,18 @@ export function DiscoverClient({
             id="game-search"
             type="search"
             autoComplete="off"
-            value={query}
-            onChange={(event) => {
-              const nextQuery = event.target.value;
-              setQuery(nextQuery);
-              setRemoteGames(null);
-              setIsSlow(false);
-              setVisiblePage(1);
-              setSearchState(
-                nextQuery.trim().length >= 2 ? "loading" : "initial",
-              );
-            }}
+            maxLength={100}
+            value={queryInput}
+            onChange={(event) =>
+              setQueryDraft((current) => ({
+                ...current,
+                value: event.target.value,
+              }))
+            }
             placeholder={m.search.placeholder}
             className="border-strong bg-canvas text-ink placeholder:text-subtle focus:border-brand focus:ring-brand/18 min-h-14 w-full appearance-none rounded-2xl border pr-12 pl-12 text-base transition-colors outline-none focus:ring-3 [&::-webkit-search-cancel-button]:hidden"
           />
-          {query && (
+          {queryInput && (
             <button
               type="button"
               onClick={resetSearch}
@@ -328,7 +377,7 @@ export function DiscoverClient({
             </button>
           )}
         </div>
-        {query.trim().length === 1 && (
+        {queryInput.trim().length === 1 && (
           <p className="text-muted mt-2 text-sm">
             {m.search.minCharacters.replace("{min}", "2")}
           </p>
@@ -358,11 +407,10 @@ export function DiscoverClient({
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <FilterSelect
               label={m.search.playersFilter}
-              value={players}
-              onChange={(value) => {
-                setPlayers(value);
-                setVisiblePage(1);
-              }}
+              value={valueOrAny(urlState.players)}
+              onChange={(value) =>
+                replaceUrlState({ players: numberOrNull(value) })
+              }
               options={[
                 ["any", "Any group size"],
                 ...[1, 2, 3, 4, 5, 6, 7, 8].map(
@@ -376,11 +424,10 @@ export function DiscoverClient({
             />
             <FilterSelect
               label={m.search.timeFilter}
-              value={duration}
-              onChange={(value) => {
-                setDuration(value);
-                setVisiblePage(1);
-              }}
+              value={valueOrAny(urlState.maxMinutes)}
+              onChange={(value) =>
+                replaceUrlState({ maxMinutes: numberOrNull(value) })
+              }
               options={[
                 ["any", "Any length"],
                 ...[20, 30, 45, 60, 90, 120, 180].map(
@@ -391,11 +438,15 @@ export function DiscoverClient({
             />
             <FilterSelect
               label={m.search.complexityFilter}
-              value={complexity}
-              onChange={(value) => {
-                setComplexity(value);
-                setVisiblePage(1);
-              }}
+              value={urlState.complexity ?? "any"}
+              onChange={(value) =>
+                replaceUrlState({
+                  complexity:
+                    value === "any"
+                      ? null
+                      : (value as CatalogDiscoveryUrlState["complexity"]),
+                })
+              }
               options={[
                 ["any", "Any complexity"],
                 ["light", "Light · up to 1.5"],
@@ -407,11 +458,15 @@ export function DiscoverClient({
             />
             <FilterSelect
               label={m.search.typeFilter}
-              value={gameType}
-              onChange={(value) => {
-                setGameType(value);
-                setVisiblePage(1);
-              }}
+              value={urlState.type ?? "any"}
+              onChange={(value) =>
+                replaceUrlState({
+                  type:
+                    value === "any"
+                      ? null
+                      : (value as CatalogDiscoveryUrlState["type"]),
+                })
+              }
               options={[
                 ["any", "All game types"],
                 ["boardgame", "Base games"],
@@ -420,50 +475,41 @@ export function DiscoverClient({
             />
             <FilterSelect
               label={m.search.categoryFilter}
-              value={category}
-              onChange={(value) => {
-                setCategory(value);
-                setVisiblePage(1);
-              }}
+              value={urlState.category ?? "any"}
+              onChange={(value) =>
+                replaceUrlState({ category: value === "any" ? null : value })
+              }
               options={[
                 ["any", "Any category"],
-                ...(category !== "any" && !categoryOptions.includes(category)
-                  ? ([[category, category]] as const)
-                  : []),
                 ...categoryOptions.map((option) => [option, option] as const),
               ]}
             />
             <FilterSelect
               label={m.search.mechanicFilter}
-              value={mechanic}
-              onChange={(value) => {
-                setMechanic(value);
-                setVisiblePage(1);
-              }}
+              value={urlState.mechanic ?? "any"}
+              onChange={(value) =>
+                replaceUrlState({ mechanic: value === "any" ? null : value })
+              }
               options={[
                 ["any", "Any mechanic"],
-                ...(mechanic !== "any" && !mechanicOptions.includes(mechanic)
-                  ? ([[mechanic, mechanic]] as const)
-                  : []),
                 ...mechanicOptions.map((option) => [option, option] as const),
               ]}
             />
             <FilterSelect
               label={m.search.sortLabel}
-              value={sort}
-              onChange={(value) => {
-                setSort(value as SortValue);
-                setVisiblePage(1);
-              }}
+              value={urlState.sort}
+              onChange={(value) =>
+                replaceUrlState({
+                  sort: value as CatalogDiscoveryUrlState["sort"],
+                })
+              }
               options={[
-                [
-                  "relevance",
-                  isSearching ? m.search.sortRelevance : "Top rated",
-                ],
-                ["rating", "BGG rating"],
+                ["relevance", m.search.sortRelevance],
+                ["rank", m.search.sortRank],
+                ["rating", m.search.sortRating],
                 ["name", m.search.sortName],
                 ["year", m.search.sortYearNewest],
-                ["complexity", "Complexity: light to heavy"],
+                ["complexity", m.search.sortComplexity],
               ]}
             />
           </div>
@@ -475,22 +521,24 @@ export function DiscoverClient({
               {m.search.browseCategories}
             </p>
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-              {featuredCategories.map((item) => (
+              {featuredCategories.map((category) => (
                 <button
-                  key={item}
+                  key={category}
                   type="button"
-                  aria-pressed={category === item}
-                  onClick={() => {
-                    setCategory(category === item ? "any" : item);
-                    setVisiblePage(1);
-                  }}
+                  aria-pressed={urlState.category === category}
+                  onClick={() =>
+                    replaceUrlState({
+                      category:
+                        urlState.category === category ? null : category,
+                    })
+                  }
                   className={`focus-visible:outline-brand min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-bold focus-visible:outline-3 ${
-                    category === item
+                    urlState.category === category
                       ? "border-brand bg-brand text-white"
                       : "border-line bg-canvas text-muted hover:border-brand hover:text-ink"
                   }`}
                 >
-                  {item}
+                  {category}
                 </button>
               ))}
             </div>
@@ -498,95 +546,94 @@ export function DiscoverClient({
         )}
       </section>
 
-      <section className="mt-8" aria-live="polite" aria-atomic="true">
-        {searchState === "loading" ? (
-          <LoadingResults slow={isSlow} locale={locale} />
-        ) : searchState === "error" && isSearching ? (
+      <section className="mt-8">
+        {loadState === "loading" || queryPending ? (
+          <LoadingResults
+            slow={isSlow}
+            locale={locale}
+            layout={urlState.layout}
+          />
+        ) : loadState === "error" ? (
           <ErrorState
             title={m.search.unavailableTitle}
             description={m.search.unavailableDescription}
             retryLabel={m.common.actions.retry}
-            onRetry={() => {
-              setSearchState("loading");
-              setRetryNonce((current) => current + 1);
-            }}
-          />
-        ) : indexState === "loading" && !isSearching ? (
-          <LoadingResults slow={false} locale={locale} />
-        ) : indexState === "error" && !isSearching ? (
-          <ErrorState
-            title={m.search.indexUnavailableTitle}
-            description={m.search.indexUnavailableDescription}
-            retryLabel={m.common.actions.retry}
-            onRetry={() => {
-              setIndexState("loading");
-              setRetryNonce((current) => current + 1);
-            }}
+            onRetry={() => setRetryNonce((current) => current + 1)}
           />
         ) : (
           <>
-            <div className="mb-4">
+            <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-brand inline-flex items-center gap-2 text-sm font-black">
                   <Database aria-hidden="true" className="size-4" />
-                  {isSearching
-                    ? m.search.titleMatches
-                    : m.search.indexedEyebrow}
+                  {m.search.catalogEyebrow}
                 </p>
                 <h2 className="mt-1 text-2xl font-black tracking-[-0.035em]">
-                  {countMessage}
+                  <span role="status" aria-live="polite" aria-atomic="true">
+                    {countMessage}
+                  </span>
                 </h2>
-                {!isSearching && (
-                  <>
-                    <p className="text-muted mt-1 text-sm">
-                      {m.search.indexedDescription}
-                    </p>
-                    {indexExpanding && (
-                      <p className="text-brand mt-2 text-sm font-semibold" role="status">
-                        {m.search.indexExpanding}
-                      </p>
-                    )}
-                  </>
-                )}
-                {isSearching && (
-                  <p className="text-muted mt-1 max-w-3xl text-sm leading-6 text-pretty">
-                    {m.search.titleSearchDescription}
-                  </p>
-                )}
+                <p className="text-muted mt-1 max-w-3xl text-sm leading-6 text-pretty">
+                  {m.search.catalogDescription}
+                </p>
               </div>
+              <LayoutSelector
+                locale={locale}
+                value={urlState.layout}
+                onChange={changeLayout}
+              />
             </div>
 
-            {fetchedAt && (
+            {snapshotRefreshed && (
+              <p
+                className="border-warning-strong/30 bg-warning-soft text-warning-ink mb-4 rounded-2xl border px-4 py-3 text-sm font-semibold"
+                role="status"
+              >
+                {m.search.snapshotRefreshed}
+              </p>
+            )}
+
+            {result && (
               <div className="mb-4">
                 <CatalogFreshness
-                  cache={searchState === "cached" ? "stale" : "fresh"}
-                  fetchedAt={fetchedAt}
+                  cache="fresh"
+                  fetchedAt={result.catalogSnapshotAt}
                   locale={locale}
                 />
               </div>
             )}
 
-            {visibleResults.length > 0 ? (
+            {items.length > 0 ? (
               <>
-                <div className="grid gap-3">
-                  {visibleResults.map((game) => (
-                    <GameCard
-                      key={game.bggId}
-                      locale={locale}
-                      game={game}
-                      layout="list"
-                    />
-                  ))}
-                </div>
-                {visibleResults.length < results.length && (
+                <DiscoveryResults
+                  items={items}
+                  layout={urlState.layout}
+                  locale={locale}
+                />
+                {result?.pageInfo.hasNextPage && (
                   <div className="mt-5 text-center">
                     <button
                       type="button"
-                      onClick={() => setVisiblePage((current) => current + 1)}
-                      className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl border px-5 font-bold focus-visible:outline-3"
+                      onClick={() => void loadMore()}
+                      disabled={loadMoreState === "loading"}
+                      className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl border px-5 font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-70"
                     >
-                      {m.common.actions.loadMore}
+                      {loadMoreState === "loading"
+                        ? m.search.loadingMore
+                        : m.common.actions.loadMore}
                     </button>
+                    {loadMoreState === "error" && (
+                      <p className="text-warning-ink mt-2 text-sm" role="alert">
+                        {m.search.loadMoreError}{" "}
+                        <button
+                          type="button"
+                          className="focus-visible:outline-brand font-black underline underline-offset-2 focus-visible:outline-3"
+                          onClick={() => void loadMore()}
+                        >
+                          {m.common.actions.retry}
+                        </button>
+                      </p>
+                    )}
                   </div>
                 )}
               </>
@@ -594,7 +641,10 @@ export function DiscoverClient({
               <div className="border-line bg-surface rounded-3xl border px-5 py-14 text-center">
                 <h2 className="text-2xl font-black tracking-[-0.03em]">
                   {isSearching
-                    ? m.search.noResultsTitle.replace("{query}", query.trim())
+                    ? m.search.noResultsTitle.replace(
+                        "{query}",
+                        urlState.q.trim(),
+                      )
                     : m.search.noFilteredGamesTitle}
                 </h2>
                 <p className="text-muted mx-auto mt-2 max-w-lg leading-7 text-pretty">
@@ -615,6 +665,60 @@ export function DiscoverClient({
         )}
       </section>
     </>
+  );
+}
+
+function LayoutSelector({
+  locale,
+  value,
+  onChange,
+}: {
+  locale: Locale;
+  value: CatalogDiscoveryLayout;
+  onChange: (layout: CatalogDiscoveryLayout) => void;
+}) {
+  const m = getMessages(locale);
+  const options = [
+    { value: "cards" as const, label: m.search.layoutCards, icon: Grid2X2 },
+    { value: "list" as const, label: m.search.layoutList, icon: List },
+    {
+      value: "table" as const,
+      label: m.search.layoutTable,
+      icon: TableProperties,
+    },
+  ];
+  return (
+    <div>
+      <p className="text-muted mb-1.5 text-xs font-black tracking-wide uppercase">
+        {m.search.layoutLabel}
+      </p>
+      <div
+        className="border-line bg-surface inline-flex rounded-xl border p-1"
+        role="group"
+        aria-label={m.search.layoutLabel}
+      >
+        {options.map((option) => {
+          const Icon = option.icon;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={value === option.value}
+              onClick={() => onChange(option.value)}
+              className={`focus-visible:outline-brand inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold focus-visible:outline-3 ${
+                value === option.value
+                  ? "bg-brand text-white"
+                  : "text-muted hover:bg-brand-soft hover:text-ink"
+              }`}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">{option.label}</span>
+              <span className="sr-only sm:hidden">{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -647,26 +751,42 @@ function FilterSelect({
   );
 }
 
-function LoadingResults({ slow, locale }: { slow: boolean; locale: Locale }) {
+function LoadingResults({
+  slow,
+  locale,
+  layout,
+}: {
+  slow: boolean;
+  locale: Locale;
+  layout: CatalogDiscoveryLayout;
+}) {
   const m = getMessages(locale);
   return (
-    <div className="grid gap-3" role="status" aria-busy="true">
-      <div>
-        <p className="text-muted text-sm font-bold">
-          {slow ? m.search.slowTitle : m.search.searching}
+    <div role="status" aria-busy="true">
+      <p className="text-muted text-sm font-bold">
+        {slow ? m.search.slowTitle : m.search.searching}
+      </p>
+      {slow && (
+        <p className="text-muted mt-1 text-sm leading-6 text-pretty">
+          {m.search.slowDescription}
         </p>
-        {slow && (
-          <p className="text-muted mt-1 text-sm leading-6 text-pretty">
-            {m.search.slowDescription}
-          </p>
-        )}
+      )}
+      <div
+        className={`mt-3 grid gap-3 ${
+          layout === "cards" ? "sm:grid-cols-2 lg:grid-cols-3" : ""
+        }`}
+      >
+        {[0, 1, 2, 3, 4, 5].map((item) => (
+          <div
+            key={item}
+            className={`bg-surface-strong animate-pulse motion-reduce:animate-none ${
+              layout === "cards"
+                ? "aspect-[4/5] rounded-3xl"
+                : "h-32 rounded-2xl"
+            }`}
+          />
+        ))}
       </div>
-      {[0, 1, 2].map((item) => (
-        <div
-          key={item}
-          className="bg-surface-strong h-32 animate-pulse rounded-2xl motion-reduce:animate-none"
-        />
-      ))}
     </div>
   );
 }
@@ -683,7 +803,10 @@ function ErrorState({
   onRetry: () => void;
 }) {
   return (
-    <div className="border-warning-strong/30 bg-warning-soft rounded-3xl border px-5 py-8">
+    <div
+      className="border-warning-strong/30 bg-warning-soft rounded-3xl border px-5 py-8"
+      role="alert"
+    >
       <h2 className="text-warning-ink text-xl font-black">{title}</h2>
       <p className="text-warning-ink/80 mt-2 leading-7">{description}</p>
       <button
@@ -697,71 +820,92 @@ function ErrorState({
   );
 }
 
-function toDisplayGame(game: CatalogGamePreview): DisplayGame {
-  const fallback = getDemoGame(game.bggId);
-  return {
-    bggId: game.bggId,
-    type: game.type,
-    title: game.primaryName,
-    year: game.yearPublished,
-    imageUrl: game.imageUrl,
-    thumbnailUrl: game.thumbnailUrl,
-    ...(game.minPlayers != null && game.maxPlayers != null
-      ? { players: [game.minPlayers, game.maxPlayers] as const }
-      : fallback
-        ? { players: fallback.players as readonly [number, number] }
-        : {}),
-    ...(game.minPlaytimeMinutes != null && game.maxPlaytimeMinutes != null
-      ? {
-          playtime: [game.minPlaytimeMinutes, game.maxPlaytimeMinutes] as const,
-        }
-      : fallback
-        ? { playtime: fallback.playtime as readonly [number, number] }
-        : {}),
-    bggRating: game.bggRating ?? fallback?.bggRating ?? null,
-    complexity: game.complexityWeight ?? fallback?.complexity ?? null,
-    categories:
-      game.categories.length > 0
-        ? game.categories.map((item) => item.name)
-        : (fallback?.categories ?? []),
-    mechanics:
-      game.mechanics.length > 0
-        ? game.mechanics.map((item) => item.name)
-        : (fallback?.mechanics ?? []),
-    ...(fallback ? { cover: fallback.cover } : {}),
-  };
+async function fetchDiscoveryPage(
+  params: URLSearchParams,
+  signal?: AbortSignal,
+): Promise<CatalogDiscoveryResult> {
+  const response = await fetch(`/api/catalog/discover?${params.toString()}`, {
+    signal,
+    headers: { accept: "application/json" },
+  });
+  const payload = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) {
+    throw new DiscoveryRequestError(response.status);
+  }
+  if (!isDiscoveryResult(payload)) {
+    throw new DiscoveryRequestError(502);
+  }
+  return payload;
 }
 
-function mergeGames(
-  primary: DisplayGame[],
-  secondary: DisplayGame[],
-): DisplayGame[] {
-  const merged = new Map(primary.map((game) => [game.bggId, game]));
-  secondary.forEach((game) => merged.set(game.bggId, game));
+async function fetchDiscoveryPages(
+  firstPageParams: URLSearchParams,
+  targetPage: number,
+  signal?: AbortSignal,
+): Promise<CatalogDiscoveryResult> {
+  const items: CatalogDiscoveryItem[] = [];
+  const params = new URLSearchParams(firstPageParams);
+  let currentPage = 1;
+  let latest: CatalogDiscoveryResult | null = null;
+
+  while (currentPage <= targetPage) {
+    latest = await fetchDiscoveryPage(params, signal);
+    items.push(...latest.items);
+    const cursor = latest.pageInfo.nextCursor;
+    if (currentPage === targetPage || !cursor) break;
+    params.set("cursor", cursor);
+    currentPage += 1;
+  }
+
+  if (!latest) throw new DiscoveryRequestError(502);
+  return { ...latest, items: mergeUniqueItems([], items) };
+}
+
+class DiscoveryRequestError extends Error {
+  constructor(readonly status: number) {
+    super("Catalog discovery request failed");
+  }
+}
+
+function isDiscoveryResult(value: unknown): value is CatalogDiscoveryResult {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<CatalogDiscoveryResult>;
+  return (
+    Array.isArray(candidate.items) &&
+    Boolean(candidate.pageInfo) &&
+    typeof candidate.pageInfo?.hasNextPage === "boolean" &&
+    typeof candidate.catalogSnapshotAt === "string" &&
+    typeof candidate.requestId === "string"
+  );
+}
+
+function isAbortError(error: unknown) {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+function mergeUniqueItems(
+  current: CatalogDiscoveryItem[],
+  next: CatalogDiscoveryItem[],
+) {
+  const merged = new Map(current.map((item) => [item.bggId, item]));
+  next.forEach((item) => merged.set(item.bggId, item));
   return [...merged.values()];
 }
 
-function sortGames(
-  games: DisplayGame[],
-  sort: SortValue,
-  titleSearch: boolean,
-): DisplayGame[] {
-  if (sort === "relevance" && titleSearch) return games;
-  return [...games].sort((left, right) => {
-    if (sort === "name") {
-      return left.title.localeCompare(right.title, "en", {
-        sensitivity: "base",
-      });
-    }
-    if (sort === "year") return (right.year ?? 0) - (left.year ?? 0);
-    if (sort === "complexity") {
-      return (left.complexity ?? 99) - (right.complexity ?? 99);
-    }
-    return (
-      (right.bggRating ?? -1) - (left.bggRating ?? -1) ||
-      left.title.localeCompare(right.title, "en", { sensitivity: "base" })
-    );
-  });
+function discoveryFetchKey(
+  requestKey: string,
+  page: number,
+  retryNonce: number,
+) {
+  return `${requestKey}:page=${page}:retry=${retryNonce}`;
+}
+
+function valueOrAny(value: number | null) {
+  return value === null ? "any" : String(value);
+}
+
+function numberOrNull(value: string) {
+  return value === "any" ? null : Number(value);
 }
 
 function uniqueSorted(values: string[]): string[] {

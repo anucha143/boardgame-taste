@@ -8,21 +8,21 @@ test.describe("core member journeys", () => {
     await page.goto("/en/discover", { waitUntil: "networkidle" });
     const responsePromise = page.waitForResponse(
       (response) =>
-        response.url().includes("/api/catalog/search") &&
+        response.url().includes("/api/catalog/discover") &&
+        response.url().includes("q=Azul") &&
         response.status() === 200,
     );
     await page.getByRole("searchbox", { name: "Game title" }).fill("Azul");
     const response = await responsePromise;
     const payload = (await response.json()) as {
-      data: {
-        games: Array<{
-          primaryName: string;
-          categories: Array<{ name: string }>;
-        }>;
-      };
+      items: Array<{
+        primaryName: string;
+        categories: Array<{ name: string }>;
+      }>;
     };
-    expect(payload.data.games[0]?.primaryName).toBe("Azul");
-    expect(payload.data.games[0]?.categories.length).toBeGreaterThan(0);
+    expect(payload.items[0]?.primaryName).toBe("Azul");
+    expect(payload.items[0]?.categories.length).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/\/en\/discover\?q=Azul/);
 
     const result = page
       .getByRole("article")
@@ -40,6 +40,226 @@ test.describe("core member journeys", () => {
 
     await page.goto("/en/library");
     await expect(page.getByText("Azul", { exact: true }).first()).toBeVisible();
+  });
+
+  test("discover persists filters and layouts without refetching catalog data", async ({
+    isMobile,
+    page,
+  }) => {
+    let discoveryRequests = 0;
+    page.on("request", (request) => {
+      if (request.url().includes("/api/catalog/discover")) {
+        discoveryRequests += 1;
+      }
+    });
+
+    await page.goto("/en/discover?category=Animals", {
+      waitUntil: "commit",
+    });
+    await expect(page.getByLabel("Category")).toHaveValue("Animals");
+    await expect(
+      page.getByText("Cascadia", { exact: true }).first(),
+    ).toBeVisible();
+    const initialRequests = discoveryRequests;
+
+    await page.getByRole("button", { name: "Cards" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/category=Animals/);
+    await expect(page).toHaveURL(/layout=cards/);
+    await expect(page.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await page.getByRole("button", { name: "Compact table" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/layout=table/);
+    const table = page.getByRole("table", { name: "Compact table" });
+    const mobileResult = page
+      .getByRole("article")
+      .filter({ hasText: "Cascadia" });
+    if (isMobile) {
+      await expect(table).toBeHidden();
+      await expect(mobileResult).toBeVisible();
+    } else {
+      await expect(table).toBeVisible();
+    }
+    expect(discoveryRequests).toBe(initialRequests);
+
+    const detailLink = isMobile
+      ? mobileResult.getByRole("link", { name: "Cascadia", exact: true })
+      : table.getByRole("link", { name: "Cascadia", exact: true });
+    await detailLink.click();
+    await expect(page).toHaveURL(/\/en\/games\/295947$/);
+    await page.goBack({ waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/category=Animals/);
+    await expect(page).toHaveURL(/layout=table/);
+    await expect(isMobile ? mobileResult : table).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        window.localStorage.getItem("meeplemate-catalog-layout"),
+      ),
+    ).toBe("table");
+  });
+
+  test("discover appends a signed cursor page without downloading a full catalog", async ({
+    page,
+  }) => {
+    let cursorRequest = false;
+    let catalogOnlyDetailRequests = 0;
+    page.on("request", (request) => {
+      if (/\/en\/games\/20000[12]/.test(request.url())) {
+        catalogOnlyDetailRequests += 1;
+      }
+    });
+    await page.route("**/api/catalog/discover?**", async (route) => {
+      const url = new URL(route.request().url());
+      const cursor = url.searchParams.get("cursor");
+      cursorRequest ||= cursor === "signed-page-2";
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            discoveryItem(
+              cursor ? 200002 : 200001,
+              cursor ? "Second cursor game" : "First cursor game",
+            ),
+          ],
+          pageInfo: cursor
+            ? { nextCursor: null, hasNextPage: false }
+            : { nextCursor: "signed-page-2", hasNextPage: true },
+          resultCount: 2,
+          catalogSnapshotAt: "2026-08-09T00:00:00.000Z",
+          detailFreshness: { newestAt: null, coverage: "none" },
+          coverage: "full-title-index",
+          requestId: "00000000-0000-4000-8000-000000000099",
+        }),
+      });
+    });
+
+    await page.goto("/en/discover");
+    await expect(
+      page.getByRole("heading", { name: "First cursor game", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Second cursor game", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "First cursor game", exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/page=2/);
+    expect(cursorRequest).toBe(true);
+    await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(
+      0,
+    );
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      page.getByRole("heading", { name: "Second cursor game", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "First cursor game", exact: true }),
+    ).toBeVisible();
+    expect(catalogOnlyDetailRequests).toBe(0);
+  });
+
+  test("discover refreshes the latest snapshot when a cursor expires", async ({
+    page,
+  }) => {
+    let firstPageRequests = 0;
+    await page.route("**/api/catalog/discover?**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.has("cursor")) {
+        await route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "invalid_cursor" }),
+        });
+        return;
+      }
+
+      firstPageRequests += 1;
+      const refreshed = firstPageRequests > 1;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            discoveryItem(
+              refreshed ? 200004 : 200003,
+              refreshed ? "Refreshed snapshot game" : "Initial snapshot game",
+            ),
+          ],
+          pageInfo: refreshed
+            ? { nextCursor: null, hasNextPage: false }
+            : { nextCursor: "expired-cursor", hasNextPage: true },
+          resultCount: 1,
+          catalogSnapshotAt: refreshed
+            ? "2026-08-10T00:00:00.000Z"
+            : "2026-08-09T00:00:00.000Z",
+          detailFreshness: { newestAt: null, coverage: "none" },
+          coverage: "full-title-index",
+          requestId: "00000000-0000-4000-8000-000000000098",
+        }),
+      });
+    });
+
+    await page.goto("/en/discover");
+    await expect(
+      page.getByRole("heading", { name: "Initial snapshot game" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Refreshed snapshot game" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/results were refreshed from the latest snapshot/i),
+    ).toBeVisible();
+    expect(firstPageRequests).toBe(2);
+  });
+
+  test("discover falls back to page one when a restored cursor expires", async ({
+    page,
+  }) => {
+    let firstPageRequests = 0;
+    await page.route("**/api/catalog/discover?**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.has("cursor")) {
+        await route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "expired_cursor" }),
+        });
+        return;
+      }
+
+      firstPageRequests += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [discoveryItem(200005, "Restored first-page game")],
+          pageInfo: { nextCursor: "expired-cursor", hasNextPage: true },
+          resultCount: 2,
+          catalogSnapshotAt: "2026-08-10T00:00:00.000Z",
+          detailFreshness: { newestAt: null, coverage: "none" },
+          coverage: "full-title-index",
+          requestId: "00000000-0000-4000-8000-000000000097",
+        }),
+      });
+    });
+
+    await page.goto("/en/discover?layout=list&page=2");
+    await expect(
+      page.getByRole("heading", { name: "Restored first-page game" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/results were refreshed from the latest snapshot/i),
+    ).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("page")).toBeNull();
+    expect(firstPageRequests).toBe(2);
   });
 
   test("quick log validates, saves once, and updates history", async ({
@@ -184,3 +404,26 @@ test.describe("core member journeys", () => {
     ).toEqual([]);
   });
 });
+
+function discoveryItem(bggId: number, primaryName: string) {
+  return {
+    bggId,
+    type: "boardgame",
+    primaryName,
+    yearPublished: 2026,
+    thumbnailUrl: null,
+    imageUrl: null,
+    minPlayers: null,
+    maxPlayers: null,
+    minPlaytimeMinutes: null,
+    maxPlaytimeMinutes: null,
+    bggRating: null,
+    complexityWeight: null,
+    categories: [],
+    mechanics: [],
+    bggUrl: `https://boardgamegeek.com/boardgame/${bggId}`,
+    gameRank: null,
+    averageRating: null,
+    detailAvailable: false,
+  };
+}
