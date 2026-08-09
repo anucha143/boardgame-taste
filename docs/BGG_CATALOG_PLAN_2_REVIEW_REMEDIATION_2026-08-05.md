@@ -2,7 +2,7 @@
 
 > Date: 2026-08-05 (Asia/Bangkok)
 > Audience: the next AI coding agent
-> Status: remediation is implemented locally; Plan 2 acceptance still requires fresh green CI for the pushed exact SHA
+> Status: remediation is accepted for review/merge coordination; code SHA `23f5e6a` has fresh green CI run `31322160271`
 > Scope: correctness, cursor integrity, query performance, telemetry, and completion of the Phase 2 verification gate
 > Out of scope: Phase 3 Discover UI, production schema changes, production imports, and BGG scheduling
 
@@ -13,6 +13,7 @@
 - The full-snapshot harness compares HTTP and deep RPC pages with an independent table query, covers six sort families at offsets including ranked/unranked transition, 100,000, and the final rows, independently verifies nonempty relevance scoring/cursor continuity, records `EXPLAIN (ANALYZE, BUFFERS)` summaries, and enforces 20-sample warm p95 thresholds (title <= 300 ms; browse/filter <= 400 ms). HTTP samples use two honest rate-limit windows rather than bypassing the public limit.
 - pgTAP cursor tests now exhaust the eight-row fixture for all six sorts, including duplicate names/ranks/ratings and null/sentinel tails.
 - `npm.cmd run check` passed locally on 2026-08-09: lint, typecheck, 32 Vitest files / 121 tests, and production build. Schema lint and 155/155 pgTAP assertions passed. The revised 179,619-row harness passed 89 HTTP requests across two rate-limit windows plus independent deep RPC checks: warm HTTP p95 was 272.31 ms for exact title search, 237.35 ms for rank cursor browse, and 70.46 ms for the representative hydrated filter. Rank RPC p95 decreased from 204.91 ms shallow to 57.40 ms at the final offset; snapshot identity/count/checksum were unchanged.
+- Independent re-review found no remaining Critical or Important issues. PR #8 code head `23f5e6a9251757805e97fb749238a1ddfe83f048` passed GitHub Actions run `31322160271`: `quality`, `browser`, and `supabase`, including the real local-Supabase browser journey. Vercel preview checks also passed. This evidence does not authorize migration/import/deployment.
 
 ## 1. Required starting sequence
 
