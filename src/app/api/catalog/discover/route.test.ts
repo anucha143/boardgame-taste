@@ -148,7 +148,9 @@ describe("GET /api/catalog/discover", () => {
       "catalog.discover.cursor_rejected",
       expect.objectContaining({
         queryLength: 4,
+        sort: "relevance",
         limit: 12,
+        durationMs: expect.any(Number),
         errorCode: "CATALOG_CURSOR_INVALID",
       }),
     );

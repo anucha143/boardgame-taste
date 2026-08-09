@@ -17,6 +17,7 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function GET(request: NextRequest) {
+  const requestStartedAt = performance.now();
   const requestId = requestIdFrom(request);
   const parsedRequest = CatalogDiscoveryRequestSchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams.entries()),
@@ -25,10 +26,22 @@ export async function GET(request: NextRequest) {
     const cursorRequest = request.nextUrl.searchParams.has("cursor");
     if (cursorRequest) {
       const rawLimit = Number(request.nextUrl.searchParams.get("limit"));
+      const rawSort = request.nextUrl.searchParams.get("sort");
+      const safeSort = [
+        "relevance",
+        "rank",
+        "rating",
+        "name",
+        "year",
+        "complexity",
+      ].includes(rawSort ?? "")
+        ? rawSort
+        : "relevance";
       logger.warn("catalog.discover.cursor_rejected", {
         requestId,
         route: "/api/catalog/discover",
         queryLength: (request.nextUrl.searchParams.get("q") ?? "").length,
+        sort: safeSort ?? "relevance",
         pageType: "cursor-page",
         cacheStrategy: "private-no-store",
         limit:
@@ -36,6 +49,7 @@ export async function GET(request: NextRequest) {
             ? rawLimit
             : undefined,
         errorCode: "CATALOG_CURSOR_INVALID",
+        durationMs: Math.round(performance.now() - requestStartedAt),
       });
     }
     return NextResponse.json(

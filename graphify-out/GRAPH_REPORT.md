@@ -1,7 +1,7 @@
 # Graph Report - Boardgame  (2026-08-09)
 
 ## Corpus Check
-- 236 files · ~168,270 words
+- 236 files · ~168,307 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d77ed8eb`
+- Built from commit: `0ec7a797`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -70,7 +70,7 @@
 - `POST()` --calls--> `isSameOriginMutation()`  [INFERRED]
   src/app/api/auth/sign-out/route.ts → src/lib/request-security.ts
 
-## Communities (74 total, 2 thin omitted)
+## Communities (75 total, 2 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -129,7 +129,7 @@ Cohesion: 0.13
 Nodes (5): insertSnapshot(), runSerializedRace(), sleep(), sourceSha(), waitForAdvisoryWait()
 
 ### Community 14 - "Community 14"
-Cohesion: 0.24
+Cohesion: 0.3
 Nodes (5): useCatalogGames(), RecommendationCard(), StatusButton(), useDemoStore(), usePersonalizedRecommendations()
 
 ### Community 15 - "Community 15"
@@ -146,35 +146,35 @@ Nodes (4): TaxonomyPreferencePicker(), finish(), goToStep(), next()
 
 ### Community 18 - "Community 18"
 Cohesion: 0.22
-Nodes (4): getDemoGame(), clearFilters(), resetSearch(), projectPublicProfile()
+Nodes (3): MotionReveal(), cn(), getInitials()
 
 ### Community 19 - "Community 19"
 Cohesion: 0.22
-Nodes (3): MotionReveal(), cn(), getInitials()
+Nodes (4): getDemoGame(), clearFilters(), resetSearch(), projectPublicProfile()
 
 ### Community 20 - "Community 20"
 Cohesion: 0.33
 Nodes (5): errorResponse(), GET(), imageDataUrl(), isAllowedImageUrl(), renderCard()
 
 ### Community 21 - "Community 21"
-Cohesion: 0.28
-Nodes (3): deriveTasteSignalWeights(), normalize(), rankRecommendations()
-
-### Community 22 - "Community 22"
 Cohesion: 0.33
 Nodes (4): CatalogFreshness(), getLocaleTag(), formatDate(), formatRelativeDate()
 
-### Community 23 - "Community 23"
+### Community 22 - "Community 22"
 Cohesion: 0.5
 Nodes (7): canvasToWebp(), clearPreview(), handleDrop(), prepareAvatar(), remove(), updateUrl(), upload()
 
-### Community 24 - "Community 24"
+### Community 23 - "Community 23"
 Cohesion: 0.36
 Nodes (4): matchingNames(), rangesOverlap(), rankGamesForPreferences(), scorePreferenceMatch()
 
-### Community 25 - "Community 25"
+### Community 24 - "Community 24"
 Cohesion: 0.25
 Nodes (3): DeletePlayDialog(), StatCard(), calculatePlayStatistics()
+
+### Community 25 - "Community 25"
+Cohesion: 0.32
+Nodes (3): deriveTasteSignalWeights(), normalize(), rankRecommendations()
 
 ### Community 27 - "Community 27"
 Cohesion: 0.57
@@ -194,9 +194,9 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `assertServerOnly()` connect `Community 2` to `Community 0`, `Community 4`, `Community 5`, `Community 6`, `Community 8`, `Community 15`?**
   _High betweenness centrality (0.147) - this node is a cross-community bridge._
-- **Why does `getMessages()` connect `Community 1` to `Community 10`, `Community 11`, `Community 14`, `Community 17`, `Community 22`, `Community 25`?**
+- **Why does `getMessages()` connect `Community 1` to `Community 10`, `Community 11`, `Community 14`, `Community 17`, `Community 21`, `Community 24`?**
   _High betweenness centrality (0.104) - this node is a cross-community bridge._
-- **Why does `useDemoStore()` connect `Community 14` to `Community 10`, `Community 12`, `Community 16`, `Community 17`, `Community 18`, `Community 19`, `Community 23`, `Community 25`, `Community 27`?**
+- **Why does `useDemoStore()` connect `Community 14` to `Community 10`, `Community 12`, `Community 16`, `Community 17`, `Community 18`, `Community 22`, `Community 24`, `Community 27`?**
   _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 40 INFERRED edges - model-reasoned connections that need verification._
