@@ -22,11 +22,11 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 - Product: **BoardgameTaste**, an English-only, privacy-first board-game discovery and public profile application.
 - Repository branch: `master`.
-- Current verified Git SHA: `6cb2cfe63fc196de9795318f7a205fc1d4aca256`.
-- Application working tree: contains user-owned handoff/Graphify changes, the full-catalog plan and Phase 0 spike artifacts; none were discarded. `HEAD` and `origin/master` are both at `6cb2cfe` and the X OAuth 2.0 correction is deployed to the production aliases.
-- Latest merged work: `6cb2cfe` (`google_x_fb`), including the X OAuth 2.0 provider correction, dependency update, tests, and handoff evidence.
-- Latest verified production deployment: `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`, READY on Vercel and mapped to both production aliases.
-- Latest observed GitHub Actions run: `30773001568` for `6cb2cfe` failed in `npm ci` before tests because the lockfile is missing `@emnapi/runtime@1.11.3`, `@emnapi/core@1.11.3`, and `@emnapi/wasi-threads@1.2.3`; the last known successful post-merge run remains `30550766382`.
+- Current verified Git SHA: `963ea303b59075d543520d52ef5d7287232ae2b5` on `origin/master`.
+- Application working tree: the local checkout remains on `codex/bgg-catalog-phase1-hardening` at `87834b286ef4a6e4a4607cce0e89babdb199aaf9` and contains only the uncommitted release-handoff update from the final verification; no source change was made after merge.
+- Latest merged work: PR #8, merging the Phase 1 catalog hardening and Plan 2 discovery remediation into `master` as `963ea30`.
+- Latest verified production deployment: `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`, READY on Vercel and mapped to both production aliases.
+- Latest observed GitHub Actions run: post-merge run `31323955789` passed `quality`, `browser`, and `supabase` for exact merge SHA `963ea30`.
 - BGG application: approved; server-side production token configured.
 - Supabase production migrations for removal of the adult gate and optional MFA/AAL enforcement: applied.
 - Main remaining release risks are owner/operations gates, especially password signup/sign-in verification, monitoring, restore testing, legal/operator review, and manual Safari/accessibility verification.
@@ -52,16 +52,16 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | GitHub repository          | `anucha143/boardgame-taste`                                                                                              |
 | Production branch          | `master`                                                                                                                 |
-| Current SHA                | `6cb2cfe63fc196de9795318f7a205fc1d4aca256`                                                                               |
-| Deployment source          | `origin/master` commit `6cb2cfe`; deployed with the Vercel CLI after the owner-authorized request                     |
-| PR #7                      | `https://github.com/anucha143/boardgame-taste/pull/7`                                                                    |
-| PR #7 merge purpose        | Fix account hydration, play-save acknowledgement, account-state conflicts, BGG same-game loads, and taxonomy cache races |
-| PR #7 pre-merge CI         | GitHub Actions run `30550067230`, all jobs passed                                                                        |
-| Post-merge CI              | GitHub Actions run `30550766382`, all jobs passed                                                                        |
+| Current SHA                | `963ea303b59075d543520d52ef5d7287232ae2b5`                                                                               |
+| Deployment source          | `origin/master` merge commit `963ea30`; owner-authorized Vercel redeploy of that exact Git source                        |
+| PR #8                      | `https://github.com/anucha143/boardgame-taste/pull/8`                                                                    |
+| PR #8 merge purpose        | Phase 1 catalog hardening and Plan 2 discovery correctness, cursor security, performance, telemetry, and verification   |
+| PR #8 pre-merge CI         | GitHub Actions run `31322510755`, all jobs passed for head `87834b2`                                                     |
+| Post-merge CI              | GitHub Actions run `31323955789`, all jobs passed for merge SHA `963ea30`                                                |
 | Vercel project ID          | `prj_7cgfMAvCzElbOw7bro8Uj2lSfE4I`                                                                                       |
 | Vercel team ID             | `team_dDRl9vnZ4PWhNuRE63K3ZdPE`                                                                                          |
-| Latest deployment ID       | `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`                                                                                       |
-| Latest immutable URL       | `boardgame-taste-36wo2f8ei-shiniji123s-projects.vercel.app`                                                               |
+| Latest deployment ID       | `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`                                                                                       |
+| Latest immutable URL       | `boardgame-taste-96xgr5yxw-shiniji123s-projects.vercel.app`                                                               |
 | Latest known state         | `READY`, production, region `iad1`                                                                                       |
 | Canonical production alias | `https://boardgame-taste.vercel.app`                                                                                     |
 | Compatibility alias        | `https://meeple-mate.vercel.app`                                                                                         |
@@ -70,10 +70,10 @@ Start with the "Next Agent: exact starting sequence" section. Tell me briefly wh
 
 ### Primary rollback target
 
-- Deployment ID: `dpl_3Zs2GMhfMERvV3zKoXdt4cGofqWB`
-- Immutable URL: `boardgame-taste-2g7o51t2m-shiniji123s-projects.vercel.app`
-- Git SHA: `d656727909a65c31190a0a7f03eb8d1be27d0aaa`
-- This was the previous production deployment before the authorized OAuth UI/preflight follow-up.
+- Deployment ID: `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL`
+- Immutable URL: `boardgame-taste-36wo2f8ei-shiniji123s-projects.vercel.app`
+- Git SHA: `6cb2cfe63fc196de9795318f7a205fc1d4aca256`
+- This was the READY deployment mapped to both production aliases immediately before the Plan 2 release.
 
 An older fallback exists at deployment `dpl_BAXHeR1Le9QfMuxvvLtyndJ5DYXs`, URL `boardgame-taste-qnm12gsqp-shiniji123s-projects.vercel.app`, SHA `3d86f3d991c5c656dd3d5305068867f5ebf7be04`. An older fallback remains at deployment `dpl_9VaemHmMsAKNbibfZ5qZ5CrSPNPX`, URL `boardgame-taste-ezc98nml1-shiniji123s-projects.vercel.app`, SHA `bfb2c9554bb063ebe5da9622b50b68208ec38d3d`.
 
@@ -539,6 +539,16 @@ Before handing work back:
 - The revised full-snapshot harness passed against active local snapshot `32d21d6c-27a6-48b5-9893-b3a2f310bb7a`: 179,619 rows, 31,059 ranked / 148,560 unranked, and SHA-256 `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9` were unchanged before/after. It made 89 HTTP requests across two rate-limit windows; 20-sample warm p95 was 272.31 ms for exact title search, 237.35 ms for rank cursor browse, and 70.46 ms for the representative hydrated filter. Rank RPC p95 was 204.91 ms shallow, 194.59 ms at the ranked/unranked boundary, 136.38 ms at offset 100,000, and 57.40 ms at the final offset. Deep end-of-snapshot function scans for all sorts executed in 50.87–80.327 ms with zero shared reads in the warm run.
 - Before the final push, reviewable local commits `d77ed8e` and `0ec7a79` were independently reviewed. Re-review found no Critical or Important issues after `0ec7a79`; the deeper latency, nonempty relevance, and 20-sample improvements were committed before remote evidence was requested.
 - Final reviewed code SHA `23f5e6a9251757805e97fb749238a1ddfe83f048` was pushed to PR #8. Fresh GitHub Actions run `31322160271` passed `quality`, `browser`, and `supabase`, including schema lint, 155/155 pgTAP assertions, concurrency regression, generated-type reproducibility, and the real local-Supabase browser journey. Vercel preview checks passed and GitHub reported the PR merge state `CLEAN`. Plan 2 is ready for normal review/merge coordination; no merge, migration, import, production configuration, deployment, or Discover UI switch was performed.
+
+## Continuation update — 2026-08-09 (Plan 2 merge and production release)
+
+- The owner explicitly authorized merging PR #8. GitHub merged head `87834b286ef4a6e4a4607cce0e89babdb199aaf9` into `master` as merge commit `963ea303b59075d543520d52ef5d7287232ae2b5` at `2026-08-09T16:30:11Z`.
+- Post-merge GitHub Actions run `31323955789` passed `quality`, `browser`, and `supabase` for exact merge SHA `963ea30`, including the real local-Supabase browser journey. The only annotations were non-blocking notices that `actions/checkout@v4` and `actions/setup-node@v4` still target deprecated Node.js 20 internally while the workflow forces Node.js 24.
+- The automatic Vercel production build initially failed closed because Production did not contain `CATALOG_DISCOVERY_CURSOR_SECRET`. Existing public aliases remained on the previous READY deployment, so the failed build did not replace production.
+- After separate owner authorization, a cryptographically random 32-byte cursor secret was generated inside a short-lived local process, stored only as the server-side Vercel Production variable `CATALOG_DISCOVERY_CURSOR_SECRET`, and never printed or committed. An initial stdin form that included a trailing newline was immediately overwritten before deployment with a fresh one-line Base64 value.
+- The failed exact-source deployment was redeployed from Git branch `master`, commit `963ea30`, as Vercel deployment `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`. It reached READY in `iad1` at immutable URL `boardgame-taste-96xgr5yxw-shiniji123s-projects.vercel.app`.
+- `boardgame-taste.vercel.app` and `meeple-mate.vercel.app` were explicitly mapped to the new READY deployment. Shallow `/api/health` and `/en/auth/sign-in` returned HTTP 200 on the immutable URL and both public aliases. Protected deep health and maintenance were not invoked.
+- The hosted catalog migrations remained unapplied during the pre-merge verification, and this release performed no Supabase migration, catalog import, snapshot mutation, maintenance invocation, or Discover UI route switch. The primary rollback target is `dpl_5ak7iCozWwZRsmKwoYfpVy98MgyL` at `boardgame-taste-36wo2f8ei-shiniji123s-projects.vercel.app`.
 
 ## Owner-facing note (ภาษาไทย)
 
