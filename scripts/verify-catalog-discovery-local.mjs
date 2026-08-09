@@ -22,16 +22,22 @@ const EXPECTED_SOURCE_SHA256 =
 const SORTS = ["relevance", "rank", "rating", "name", "year", "complexity"];
 const PAGE_LIMIT = 24;
 const PAGES_PER_SORT = 2;
-const MAX_REQUESTS = 60;
+const MAX_REQUESTS_PER_WINDOW = 60;
 const TITLE_SEARCH_P95_LIMIT_MS = 300;
 const BROWSE_FILTER_P95_LIMIT_MS = 400;
-const WARM_SAMPLES_PER_SCENARIO = 10;
+const DEEP_RPC_P95_LIMIT_MS = 400;
+const DEEP_RPC_MAX_DEGRADATION_MS = 150;
+const WARM_SAMPLES_PER_SCENARIO = 20;
+const RATE_LIMIT_RESET_MS = 61_000;
 
 let serverProcess;
 let pool;
 let requestCount = 0;
+let requestWindowCount = 0;
+let requestWindows = 1;
 let firstHttpRequest = true;
 const samples = [];
+const deepRpcSamples = [];
 const queryPlans = [];
 
 function localSupabaseStatus() {
@@ -204,7 +210,8 @@ async function requestDiscovery(
   { label, sort, pageType, scenario = label },
 ) {
   requestCount += 1;
-  if (requestCount > MAX_REQUESTS) {
+  requestWindowCount += 1;
+  if (requestWindowCount > MAX_REQUESTS_PER_WINDOW) {
     throw new Error(
       "Verification request budget exceeded the public route limit.",
     );
@@ -249,39 +256,61 @@ async function requestDiscovery(
   return payload;
 }
 
+async function beginFreshRateLimitWindow() {
+  await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RESET_MS));
+  requestWindowCount = 0;
+  requestWindows += 1;
+}
+
 function referenceOrder(sort) {
-  const shared =
-    "coalesce(i.game_rank, 2147483647) asc, coalesce(i.average_rating, -1) desc, i.normalized_name asc, i.bgg_id asc";
-  if (sort === "relevance" || sort === "rank") return shared;
+  const shared = "rank_key asc, rating_key desc, name_key asc, bgg_id asc";
+  if (sort === "relevance") return `sort_score desc, ${shared}`;
+  if (sort === "rank") return shared;
   if (sort === "rating") {
-    return "coalesce(i.average_rating, -1) desc, coalesce(i.game_rank, 2147483647) asc, i.normalized_name asc, i.bgg_id asc";
+    return "rating_key desc, rank_key asc, name_key asc, bgg_id asc";
   }
-  if (sort === "name") return "i.normalized_name asc, i.bgg_id asc";
+  if (sort === "name") return "name_key asc, bgg_id asc";
   if (sort === "year") {
-    return `coalesce(g.year_published, 0) desc, ${shared}`;
+    return `year_key desc, ${shared}`;
   }
   if (sort === "complexity") {
-    return `coalesce(g.complexity_weight, 999) asc, ${shared}`;
+    return `complexity_key asc, ${shared}`;
   }
   throw new Error(`Unsupported reference sort: ${sort}`);
 }
 
-async function readReferenceRows(sort, offset, limit) {
+async function readReferenceRows(sort, offset, limit, query = "") {
+  const normalizedQuery = query.trim().toLocaleLowerCase("en-US");
   const result = await pool.query(
     `
-      select i.bgg_id, 0::integer as sort_score,
-        coalesce(i.game_rank, 2147483647)::integer as rank_key,
-        coalesce(i.average_rating, -1)::numeric as rating_key,
-        i.normalized_name as name_key,
-        coalesce(g.year_published, 0)::integer as year_key,
-        coalesce(g.complexity_weight, 999)::numeric as complexity_key
-      from public.bgg_catalog_items i
-      left join public.games g on g.bgg_id = i.bgg_id
-      where i.snapshot_id = $1
+      with reference_rows as (
+        select i.bgg_id,
+          case
+            when $4 = '' then 0
+            when i.normalized_name = $4 then 3
+            when i.normalized_name like $4 || '%' then 2
+            else 1
+          end::integer as sort_score,
+          coalesce(i.game_rank, 2147483647)::integer as rank_key,
+          coalesce(i.average_rating, -1)::numeric as rating_key,
+          i.normalized_name as name_key,
+          coalesce(g.year_published, 0)::integer as year_key,
+          coalesce(g.complexity_weight, 999)::numeric as complexity_key
+        from public.bgg_catalog_items i
+        left join public.games g on g.bgg_id = i.bgg_id
+        where i.snapshot_id = $1
+          and (
+            $4 = ''
+            or i.normalized_name = $4
+            or i.normalized_name like $4 || '%'
+            or i.normalized_name % $4
+          )
+      )
+      select * from reference_rows
       order by ${referenceOrder(sort)}
       limit $2 offset $3
     `,
-    [EXPECTED_SNAPSHOT_ID, limit, offset],
+    [EXPECTED_SNAPSHOT_ID, limit, offset, normalizedQuery],
   );
   return result.rows;
 }
@@ -338,6 +367,52 @@ async function verifySort(sort, expectedCount) {
     );
   }
   return firstCursor;
+}
+
+async function verifyQueriedRelevancePagination() {
+  const query = "azul";
+  const limit = 2;
+  const pages = 3;
+  const expected = await readReferenceRows(
+    "relevance",
+    0,
+    limit * pages,
+    query,
+  );
+  if (new Set(expected.map((row) => row.sort_score)).size < 2) {
+    throw new Error(
+      "Queried relevance fixture did not cross a score-group boundary.",
+    );
+  }
+
+  const actualIds = [];
+  let cursor;
+  for (let page = 0; page < pages; page += 1) {
+    const payload = await requestDiscovery(
+      { q: query, sort: "relevance", limit, cursor },
+      {
+        label: `queried-relevance-page-${page + 1}`,
+        scenario: "queried-relevance-continuity",
+        sort: "relevance",
+        pageType: page === 0 ? "first-page" : "cursor-page",
+      },
+    );
+    actualIds.push(...payload.items.map((item) => item.bggId));
+    cursor = payload.pageInfo.nextCursor;
+    if (page < pages - 1 && !cursor) {
+      throw new Error(
+        "Queried relevance pagination ended before the boundary.",
+      );
+    }
+  }
+  if (
+    actualIds.length !== expected.length ||
+    actualIds.some((id, index) => id !== expected[index].bgg_id)
+  ) {
+    throw new Error(
+      "Queried relevance HTTP pagination diverged from independent scoring order.",
+    );
+  }
 }
 
 function rpcValues(sort, anchor) {
@@ -431,6 +506,48 @@ async function verifyDeepRpcPagination(sort, snapshot) {
     sharedHitBlocks: root.Plan["Shared Hit Blocks"] ?? 0,
     sharedReadBlocks: root.Plan["Shared Read Blocks"] ?? 0,
   });
+}
+
+async function collectDeepRpcLatency(snapshot) {
+  const depths = [
+    ["shallow", 0],
+    ["rank-boundary", snapshot.ranked_count - 1],
+    ["offset-100000", 100000],
+    ["end", snapshot.valid_row_count - 2],
+  ];
+  for (const [depth, offset] of depths) {
+    const [anchor] = await readReferenceRows("rank", offset, 1);
+    const expected = await readReferenceRows("rank", offset + 1, PAGE_LIMIT);
+    for (let index = 0; index < WARM_SAMPLES_PER_SCENARIO; index += 1) {
+      const startedAt = performance.now();
+      const result = await pool.query(
+        `
+          select bgg_id
+          from public.discover_bgg_catalog(
+            p_snapshot_id => $1, p_query => '', p_sort => $2, p_limit => $3,
+            p_after_bgg_id => $4, p_after_score => $5, p_after_rank => $6,
+            p_after_rating => $7, p_after_name => $8, p_after_year => $9,
+            p_after_complexity => $10, p_include_metadata => false
+          )
+        `,
+        rpcValues("rank", anchor),
+      );
+      const durationMs = performance.now() - startedAt;
+      if (
+        result.rows.length !== expected.length ||
+        result.rows.some(
+          (row, rowIndex) => row.bgg_id !== expected[rowIndex].bgg_id,
+        )
+      ) {
+        throw new Error(`Deep rank latency sample failed at ${depth}.`);
+      }
+      deepRpcSamples.push({
+        depth,
+        offset,
+        durationMs: Math.round(durationMs * 100) / 100,
+      });
+    }
+  }
 }
 
 async function verifySearchAndFilters(expectedCount) {
@@ -527,7 +644,18 @@ async function collectWarmLatencySamples(rankCursor) {
       pageType: "first-page",
     },
   ];
-  for (const scenario of scenarios) {
+  for (const scenario of scenarios.slice(0, 1)) {
+    for (let index = 0; index < WARM_SAMPLES_PER_SCENARIO; index += 1) {
+      await requestDiscovery(scenario.params, {
+        label: `${scenario.scenario}-${index + 1}`,
+        scenario: scenario.scenario,
+        sort: scenario.sort,
+        pageType: scenario.pageType,
+      });
+    }
+  }
+  await beginFreshRateLimitWindow();
+  for (const scenario of scenarios.slice(1)) {
     for (let index = 0; index < WARM_SAMPLES_PER_SCENARIO; index += 1) {
       await requestDiscovery(scenario.params, {
         label: `${scenario.scenario}-${index + 1}`,
@@ -569,6 +697,29 @@ function latencySummary() {
   }));
 }
 
+function deepRpcLatencySummary() {
+  const groups = new Map();
+  for (const sample of deepRpcSamples) {
+    const group = groups.get(sample.depth) ?? [];
+    group.push(sample);
+    groups.set(sample.depth, group);
+  }
+  return [...groups.entries()].map(([depth, group]) => ({
+    depth,
+    offset: group[0].offset,
+    samples: group.length,
+    p50Ms: percentile(
+      group.map((sample) => sample.durationMs),
+      0.5,
+    ),
+    p95Ms: percentile(
+      group.map((sample) => sample.durationMs),
+      0.95,
+    ),
+    maxMs: Math.max(...group.map((sample) => sample.durationMs)),
+  }));
+}
+
 function enforceLatencyThresholds() {
   const thresholds = [
     ["title-exact-warm", TITLE_SEARCH_P95_LIMIT_MS],
@@ -586,6 +737,31 @@ function enforceLatencyThresholds() {
     if (p95Ms > limitMs) {
       throw new Error(
         `${scenario} p95 ${p95Ms}ms exceeded the ${limitMs}ms threshold.`,
+      );
+    }
+  }
+
+  const deepSummary = deepRpcLatencySummary();
+  const shallowP95 = deepSummary.find(
+    (group) => group.depth === "shallow",
+  )?.p95Ms;
+  if (shallowP95 === undefined) {
+    throw new Error("Deep RPC latency did not collect a shallow baseline.");
+  }
+  for (const group of deepSummary) {
+    if (group.samples !== WARM_SAMPLES_PER_SCENARIO) {
+      throw new Error(
+        `${group.depth} did not collect enough deep RPC samples.`,
+      );
+    }
+    if (group.p95Ms > DEEP_RPC_P95_LIMIT_MS) {
+      throw new Error(
+        `${group.depth} RPC p95 ${group.p95Ms}ms exceeded ${DEEP_RPC_P95_LIMIT_MS}ms.`,
+      );
+    }
+    if (group.p95Ms > shallowP95 + DEEP_RPC_MAX_DEGRADATION_MS) {
+      throw new Error(
+        `${group.depth} RPC p95 degraded by more than ${DEEP_RPC_MAX_DEGRADATION_MS}ms from shallow.`,
       );
     }
   }
@@ -617,8 +793,10 @@ async function main() {
     if (sort === "rank") rankCursor = firstCursor;
     await verifyDeepRpcPagination(sort, before);
   }
+  await verifyQueriedRelevancePagination();
   await verifySearchAndFilters(before.valid_row_count);
   await verifyNullBoundaries();
+  await collectDeepRpcLatency(before);
   await collectWarmLatencySamples(rankCursor);
   enforceLatencyThresholds();
 
@@ -648,8 +826,10 @@ async function main() {
         },
         snapshot: { before, after },
         requests: requestCount,
+        requestWindows,
         coldStartMs: coldStart?.durationMs ?? null,
         latency: latencySummary(),
+        deepRpcLatency: deepRpcLatencySummary(),
         queryPlans,
       },
       null,
@@ -667,6 +847,7 @@ try {
       message:
         error instanceof Error ? error.message : "unknown verification failure",
       requests: requestCount,
+      deepRpcLatency: deepRpcLatencySummary(),
     }),
   );
   process.exitCode = 1;

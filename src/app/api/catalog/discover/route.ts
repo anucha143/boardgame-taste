@@ -22,6 +22,22 @@ export async function GET(request: NextRequest) {
     Object.fromEntries(request.nextUrl.searchParams.entries()),
   );
   if (!parsedRequest.success) {
+    const cursorRequest = request.nextUrl.searchParams.has("cursor");
+    if (cursorRequest) {
+      const rawLimit = Number(request.nextUrl.searchParams.get("limit"));
+      logger.warn("catalog.discover.cursor_rejected", {
+        requestId,
+        route: "/api/catalog/discover",
+        queryLength: (request.nextUrl.searchParams.get("q") ?? "").length,
+        pageType: "cursor-page",
+        cacheStrategy: "private-no-store",
+        limit:
+          Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 48
+            ? rawLimit
+            : undefined,
+        errorCode: "CATALOG_CURSOR_INVALID",
+      });
+    }
     return NextResponse.json(
       {
         error: {
@@ -30,7 +46,13 @@ export async function GET(request: NextRequest) {
         },
         requestId,
       },
-      { status: 400, headers: { "x-request-id": requestId } },
+      {
+        status: 400,
+        headers: {
+          ...(cursorRequest ? { "cache-control": "no-store" } : {}),
+          "x-request-id": requestId,
+        },
+      },
     );
   }
 
@@ -109,6 +131,7 @@ export async function GET(request: NextRequest) {
         route: "/api/catalog/discover",
         queryLength: parsedRequest.data.q.length,
         sort: parsedRequest.data.sort,
+        limit: parsedRequest.data.limit,
         pageType: "cursor-page",
         cacheStrategy: "private-no-store",
         durationMs: Math.round(performance.now() - startedAt),

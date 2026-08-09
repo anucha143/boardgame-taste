@@ -135,6 +135,28 @@ describe("GET /api/catalog/discover", () => {
     expect(mocks.discover).not.toHaveBeenCalled();
   });
 
+  it("does not cache or expose schema-invalid cursor input", async () => {
+    const oversizedCursor = "s".repeat(2049);
+    const response = await GET(
+      request(`?cursor=${oversizedCursor}&limit=12&q=azul`),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.consumeRateLimit).not.toHaveBeenCalled();
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      "catalog.discover.cursor_rejected",
+      expect.objectContaining({
+        queryLength: 4,
+        limit: 12,
+        errorCode: "CATALOG_CURSOR_INVALID",
+      }),
+    );
+    expect(JSON.stringify(mocks.loggerWarn.mock.calls)).not.toContain(
+      oversizedCursor,
+    );
+  });
+
   it("does not allow shared caching for cursor pages", async () => {
     mocks.discover.mockResolvedValue({
       ...repositoryResult,

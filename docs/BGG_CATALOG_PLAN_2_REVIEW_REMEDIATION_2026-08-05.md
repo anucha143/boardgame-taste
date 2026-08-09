@@ -10,9 +10,9 @@
 
 - CI now creates a process-only random `CATALOG_DISCOVERY_CURSOR_SECRET` for the real local-Supabase browser job; the value is not committed or printed.
 - Cursor pages return `private, no-store`, while immutable first pages retain bounded shared caching. Invalid/expired cursor responses are also `no-store` and emit redacted rejection telemetry without the raw cursor.
-- The full-snapshot harness compares HTTP and deep RPC pages with an independent table query, covers six sort families at offsets including ranked/unranked transition, 100,000, and the final rows, records `EXPLAIN (ANALYZE, BUFFERS)` summaries, and enforces 10-sample warm p95 thresholds (title <= 300 ms; browse/filter <= 400 ms).
+- The full-snapshot harness compares HTTP and deep RPC pages with an independent table query, covers six sort families at offsets including ranked/unranked transition, 100,000, and the final rows, independently verifies nonempty relevance scoring/cursor continuity, records `EXPLAIN (ANALYZE, BUFFERS)` summaries, and enforces 20-sample warm p95 thresholds (title <= 300 ms; browse/filter <= 400 ms). HTTP samples use two honest rate-limit windows rather than bypassing the public limit.
 - pgTAP cursor tests now exhaust the eight-row fixture for all six sorts, including duplicate names/ranks/ratings and null/sentinel tails.
-- `npm.cmd run check` passed locally on 2026-08-09: lint, typecheck, 32 Vitest files / 120 tests, and production build. Schema lint and 155/155 pgTAP assertions passed. The 179,619-row harness passed 56 HTTP requests plus independent deep RPC checks: warm p95 was 280.31 ms for exact title search, 346.30 ms for rank cursor browse, and 77.67 ms for the representative hydrated filter. Snapshot identity/count/checksum were unchanged.
+- `npm.cmd run check` passed locally on 2026-08-09: lint, typecheck, 32 Vitest files / 121 tests, and production build. Schema lint and 155/155 pgTAP assertions passed. The revised 179,619-row harness passed 89 HTTP requests across two rate-limit windows plus independent deep RPC checks: warm HTTP p95 was 272.31 ms for exact title search, 237.35 ms for rank cursor browse, and 70.46 ms for the representative hydrated filter. Rank RPC p95 decreased from 204.91 ms shallow to 57.40 ms at the final offset; snapshot identity/count/checksum were unchanged.
 
 ## 1. Required starting sequence
 
