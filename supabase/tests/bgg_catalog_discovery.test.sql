@@ -209,16 +209,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'relevance', 3,
         900001003, 0, 3, 7.9, 'cascadia', 0, 999
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'relevance', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001001|900001002|900001003|900001004|900001005|900001006',
-  'relevance cursor pages have no gaps at limit three'
+  '900001001|900001002|900001003|900001004|900001005|900001006|900001007|900001008',
+  'relevance cursor pages exhaust null sentinels without gaps at limit three'
 );
 select extensions.is(
   (
@@ -233,16 +241,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'rank', 3,
         900001003, 0, 3, 7.9, 'cascadia', 0, 999
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'rank', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001001|900001002|900001003|900001004|900001005|900001006',
-  'rank cursor pages have no gaps at limit three'
+  '900001001|900001002|900001003|900001004|900001005|900001006|900001007|900001008',
+  'rank cursor pages exhaust null sentinels without gaps at limit three'
 );
 select extensions.is(
   (
@@ -257,16 +273,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'rating', 3,
         900001003, 0, 3, 7.9, 'cascadia', 0, 999
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'rating', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001001|900001002|900001003|900001004|900001005|900001006',
-  'rating cursor pages have no gaps at limit three'
+  '900001001|900001002|900001003|900001004|900001005|900001006|900001008|900001007',
+  'rating cursor pages exhaust null sentinels without gaps at limit three'
 );
 select extensions.is(
   (
@@ -281,16 +305,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'name', 3,
         900001001, 0, 1, 8.5, 'azul', 2017, 1.76
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'name', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001004|900001005|900001001|900001002|900001003|900001006',
-  'name cursor pages have no gaps at limit three'
+  '900001004|900001005|900001001|900001002|900001003|900001006|900001007|900001008',
+  'name cursor pages exhaust duplicate names without gaps at limit three'
 );
 select extensions.is(
   (
@@ -305,16 +337,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'year', 3,
         900001002, 0, 2, 8.0, 'azul mini', 0, 999
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'year', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001001|900001005|900001002|900001003|900001004|900001006',
-  'year cursor pages have no gaps at limit three'
+  '900001001|900001005|900001002|900001003|900001004|900001006|900001007|900001008',
+  'year cursor pages exhaust null sentinels without gaps at limit three'
 );
 select extensions.is(
   (
@@ -329,16 +369,24 @@ select extensions.is(
         '50000000-0000-4000-8000-000000000005', '', 'complexity', 3,
         900001002, 0, 2, 8.0, 'azul mini', 0, 999
       )
+    ), third_page as (
+      select row_number() over () as item_position, bgg_id
+      from public.discover_bgg_catalog(
+        '50000000-0000-4000-8000-000000000005', '', 'complexity', 3,
+        900001006, 0, 5, 7.5, 'catan', 0, 999
+      )
     )
     select string_agg(bgg_id::text, '|' order by page_number, item_position)
     from (
       select 1 as page_number, * from first_page
       union all
       select 2 as page_number, * from second_page
+      union all
+      select 3 as page_number, * from third_page
     ) pages
   ),
-  '900001001|900001005|900001002|900001003|900001004|900001006',
-  'complexity cursor pages have no gaps at limit three'
+  '900001001|900001005|900001002|900001003|900001004|900001006|900001007|900001008',
+  'complexity cursor pages exhaust null sentinels without gaps at limit three'
 );
 select extensions.is(
   (

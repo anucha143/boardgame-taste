@@ -1,10 +1,18 @@
 # BoardgameTaste Plan 2 Review Remediation
 
-> Date: 2026-08-05 (Asia/Bangkok)  
-> Audience: the next AI coding agent  
-> Status: Plan 2 implementation exists, but Plan 2 is **not yet accepted**  
-> Scope: correctness, cursor integrity, query performance, telemetry, and completion of the Phase 2 verification gate  
+> Date: 2026-08-05 (Asia/Bangkok)
+> Audience: the next AI coding agent
+> Status: remediation is implemented locally; Plan 2 acceptance still requires fresh green CI for the pushed exact SHA
+> Scope: correctness, cursor integrity, query performance, telemetry, and completion of the Phase 2 verification gate
 > Out of scope: Phase 3 Discover UI, production schema changes, production imports, and BGG scheduling
+
+## Implementation update — 2026-08-09
+
+- CI now creates a process-only random `CATALOG_DISCOVERY_CURSOR_SECRET` for the real local-Supabase browser job; the value is not committed or printed.
+- Cursor pages return `private, no-store`, while immutable first pages retain bounded shared caching. Invalid/expired cursor responses are also `no-store` and emit redacted rejection telemetry without the raw cursor.
+- The full-snapshot harness compares HTTP and deep RPC pages with an independent table query, covers six sort families at offsets including ranked/unranked transition, 100,000, and the final rows, records `EXPLAIN (ANALYZE, BUFFERS)` summaries, and enforces 10-sample warm p95 thresholds (title <= 300 ms; browse/filter <= 400 ms).
+- pgTAP cursor tests now exhaust the eight-row fixture for all six sorts, including duplicate names/ranks/ratings and null/sentinel tails.
+- `npm.cmd run check` passed locally on 2026-08-09: lint, typecheck, 32 Vitest files / 120 tests, and production build. Schema lint and 155/155 pgTAP assertions passed. The 179,619-row harness passed 56 HTTP requests plus independent deep RPC checks: warm p95 was 280.31 ms for exact title search, 346.30 ms for rank cursor browse, and 77.67 ms for the representative hydrated filter. Snapshot identity/count/checksum were unchanged.
 
 ## 1. Required starting sequence
 

@@ -92,15 +92,28 @@ export async function GET(request: NextRequest) {
       cacheStrategy: repositoryResult.cacheStrategy,
       durationMs: Math.round(performance.now() - startedAt),
     });
+    const cacheControl =
+      repositoryResult.pageType === "cursor-page"
+        ? "private, no-store"
+        : "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
     return NextResponse.json(response, {
       headers: {
-        "cache-control":
-          "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        "cache-control": cacheControl,
         "x-request-id": requestId,
       },
     });
   } catch (error) {
     if (error instanceof CatalogDiscoveryCursorError) {
+      logger.warn("catalog.discover.cursor_rejected", {
+        requestId,
+        route: "/api/catalog/discover",
+        queryLength: parsedRequest.data.q.length,
+        sort: parsedRequest.data.sort,
+        pageType: "cursor-page",
+        cacheStrategy: "private-no-store",
+        durationMs: Math.round(performance.now() - startedAt),
+        errorCode: "CATALOG_CURSOR_INVALID",
+      });
       return NextResponse.json(
         {
           error: {
@@ -109,7 +122,10 @@ export async function GET(request: NextRequest) {
           },
           requestId,
         },
-        { status: 400, headers: { "x-request-id": requestId } },
+        {
+          status: 400,
+          headers: { "cache-control": "no-store", "x-request-id": requestId },
+        },
       );
     }
 

@@ -21,14 +21,18 @@ const EXPECTED_SOURCE_SHA256 =
   "63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9";
 const SORTS = ["relevance", "rank", "rating", "name", "year", "complexity"];
 const PAGE_LIMIT = 24;
-const PAGES_PER_SORT = 6;
+const PAGES_PER_SORT = 2;
 const MAX_REQUESTS = 60;
+const TITLE_SEARCH_P95_LIMIT_MS = 300;
+const BROWSE_FILTER_P95_LIMIT_MS = 400;
+const WARM_SAMPLES_PER_SCENARIO = 10;
 
 let serverProcess;
 let pool;
 let requestCount = 0;
 let firstHttpRequest = true;
 const samples = [];
+const queryPlans = [];
 
 function localSupabaseStatus() {
   const command = process.execPath;
@@ -96,6 +100,10 @@ async function readSnapshot() {
        from public.bgg_catalog_items i
        where i.snapshot_id = s.id and i.game_rank is null
       ) as unranked_count,
+      (select count(*)::integer
+       from public.bgg_catalog_items i
+       where i.snapshot_id = s.id and i.game_rank is not null
+      ) as ranked_count,
       (select count(*)::integer
        from (
          select normalized_name
@@ -191,7 +199,10 @@ function addSample(sample) {
   firstHttpRequest = false;
 }
 
-async function requestDiscovery(params, { label, sort, pageType }) {
+async function requestDiscovery(
+  params,
+  { label, sort, pageType, scenario = label },
+) {
   requestCount += 1;
   if (requestCount > MAX_REQUESTS) {
     throw new Error(
@@ -227,6 +238,7 @@ async function requestDiscovery(params, { label, sort, pageType }) {
   }
   addSample({
     label,
+    scenario,
     sort,
     pageType,
     durationMs: Math.round(durationMs * 100) / 100,
@@ -237,49 +249,41 @@ async function requestDiscovery(params, { label, sort, pageType }) {
   return payload;
 }
 
-async function readExpectedIds(sort, count) {
-  const ids = [];
-  let position;
-  while (ids.length < count) {
-    const limit = Math.min(49, count - ids.length);
-    const values = [
-      EXPECTED_SNAPSHOT_ID,
-      sort,
-      limit,
-      position?.bgg_id ?? null,
-      position?.sort_score ?? null,
-      position?.rank_key ?? null,
-      position?.rating_key ?? null,
-      position?.name_key ?? null,
-      position?.year_key ?? null,
-      position?.complexity_key ?? null,
-    ];
-    const result = await pool.query(
-      `
-        select bgg_id, sort_score, rank_key, rating_key, name_key,
-          year_key, complexity_key
-        from public.discover_bgg_catalog(
-          p_snapshot_id => $1,
-          p_query => '',
-          p_sort => $2,
-          p_limit => $3,
-          p_after_bgg_id => $4,
-          p_after_score => $5,
-          p_after_rank => $6,
-          p_after_rating => $7,
-          p_after_name => $8,
-          p_after_year => $9,
-          p_after_complexity => $10,
-          p_include_metadata => false
-        )
-      `,
-      values,
-    );
-    if (result.rows.length === 0) break;
-    ids.push(...result.rows.map((row) => row.bgg_id));
-    position = result.rows.at(-1);
+function referenceOrder(sort) {
+  const shared =
+    "coalesce(i.game_rank, 2147483647) asc, coalesce(i.average_rating, -1) desc, i.normalized_name asc, i.bgg_id asc";
+  if (sort === "relevance" || sort === "rank") return shared;
+  if (sort === "rating") {
+    return "coalesce(i.average_rating, -1) desc, coalesce(i.game_rank, 2147483647) asc, i.normalized_name asc, i.bgg_id asc";
   }
-  return ids;
+  if (sort === "name") return "i.normalized_name asc, i.bgg_id asc";
+  if (sort === "year") {
+    return `coalesce(g.year_published, 0) desc, ${shared}`;
+  }
+  if (sort === "complexity") {
+    return `coalesce(g.complexity_weight, 999) asc, ${shared}`;
+  }
+  throw new Error(`Unsupported reference sort: ${sort}`);
+}
+
+async function readReferenceRows(sort, offset, limit) {
+  const result = await pool.query(
+    `
+      select i.bgg_id, 0::integer as sort_score,
+        coalesce(i.game_rank, 2147483647)::integer as rank_key,
+        coalesce(i.average_rating, -1)::numeric as rating_key,
+        i.normalized_name as name_key,
+        coalesce(g.year_published, 0)::integer as year_key,
+        coalesce(g.complexity_weight, 999)::numeric as complexity_key
+      from public.bgg_catalog_items i
+      left join public.games g on g.bgg_id = i.bgg_id
+      where i.snapshot_id = $1
+      order by ${referenceOrder(sort)}
+      limit $2 offset $3
+    `,
+    [EXPECTED_SNAPSHOT_ID, limit, offset],
+  );
+  return result.rows;
 }
 
 async function verifySort(sort, expectedCount) {
@@ -287,6 +291,7 @@ async function verifySort(sort, expectedCount) {
   let cursor;
   let resultCount;
   let snapshotAt;
+  let firstCursor;
   for (let page = 0; page < PAGES_PER_SORT; page += 1) {
     const payload = await requestDiscovery(
       { sort, limit: PAGE_LIMIT, cursor },
@@ -306,6 +311,7 @@ async function verifySort(sort, expectedCount) {
     }
     allItems.push(...payload.items);
     cursor = payload.pageInfo.nextCursor;
+    firstCursor ??= cursor;
     if (!cursor) break;
   }
   const ids = allItems.map((item) => item.bggId);
@@ -320,23 +326,111 @@ async function verifySort(sort, expectedCount) {
       `${sort} pagination did not return the expected rehearsal page shape.`,
     );
   }
-  const expectedIds = await readExpectedIds(sort, allItems.length);
+  const expectedIds = (await readReferenceRows(sort, 0, allItems.length)).map(
+    (row) => row.bgg_id,
+  );
   if (
     expectedIds.length !== allItems.length ||
     expectedIds.some((id, index) => id !== allItems[index].bggId)
   ) {
     throw new Error(
-      `${sort} HTTP pagination diverged from the local RPC order.`,
+      `${sort} HTTP pagination diverged from the independent table order.`,
     );
   }
+  return firstCursor;
+}
 
-  const warm = await requestDiscovery(
-    { sort, limit: PAGE_LIMIT },
-    { label: `sort-${sort}-warm-first`, sort, pageType: "first-page" },
+function rpcValues(sort, anchor) {
+  return [
+    EXPECTED_SNAPSHOT_ID,
+    sort,
+    PAGE_LIMIT,
+    anchor.bgg_id,
+    anchor.sort_score,
+    anchor.rank_key,
+    anchor.rating_key,
+    anchor.name_key,
+    anchor.year_key,
+    anchor.complexity_key,
+  ];
+}
+
+async function verifyDeepRpcPagination(sort, snapshot) {
+  const offsets = [
+    0,
+    1000,
+    snapshot.ranked_count - 1,
+    snapshot.ranked_count,
+    100000,
+    snapshot.valid_row_count - 2,
+  ].filter(
+    (offset, index, values) =>
+      offset >= 0 &&
+      offset < snapshot.valid_row_count - 1 &&
+      values.indexOf(offset) === index,
   );
-  if (warm.resultCount !== expectedCount || warm.items.length !== PAGE_LIMIT) {
-    throw new Error(`${sort} warm first page returned unexpected metadata.`);
+
+  for (const offset of offsets) {
+    const [anchor] = await readReferenceRows(sort, offset, 1);
+    const expected = await readReferenceRows(sort, offset + 1, PAGE_LIMIT);
+    const result = await pool.query(
+      `
+        select bgg_id, result_count, detail_count
+        from public.discover_bgg_catalog(
+          p_snapshot_id => $1, p_query => '', p_sort => $2, p_limit => $3,
+          p_after_bgg_id => $4, p_after_score => $5, p_after_rank => $6,
+          p_after_rating => $7, p_after_name => $8, p_after_year => $9,
+          p_after_complexity => $10, p_include_metadata => false
+        )
+      `,
+      rpcValues(sort, anchor),
+    );
+    if (
+      result.rows.length !== expected.length ||
+      result.rows.some((row, index) => row.bgg_id !== expected[index].bgg_id)
+    ) {
+      throw new Error(
+        `${sort} deep cursor page diverged from independent order after offset ${offset}.`,
+      );
+    }
+    if (
+      result.rows.some(
+        (row) => row.result_count !== null || row.detail_count !== null,
+      )
+    ) {
+      throw new Error(
+        `${sort} deep cursor page unexpectedly computed metadata.`,
+      );
+    }
   }
+
+  const explainOffset = offsets.at(-1);
+  const [anchor] = await readReferenceRows(sort, explainOffset, 1);
+  const explained = await pool.query(
+    `
+      explain (analyze, buffers, format json)
+      select bgg_id from public.discover_bgg_catalog(
+        p_snapshot_id => $1, p_query => '', p_sort => $2, p_limit => $3,
+        p_after_bgg_id => $4, p_after_score => $5, p_after_rank => $6,
+        p_after_rating => $7, p_after_name => $8, p_after_year => $9,
+        p_after_complexity => $10, p_include_metadata => false
+      )
+    `,
+    rpcValues(sort, anchor),
+  );
+  const document = explained.rows[0]["QUERY PLAN"];
+  const root = (
+    typeof document === "string" ? JSON.parse(document) : document
+  )[0];
+  queryPlans.push({
+    sort,
+    anchorOffset: explainOffset,
+    nodeType: root.Plan["Node Type"],
+    planningTimeMs: root["Planning Time"],
+    executionTimeMs: root["Execution Time"],
+    sharedHitBlocks: root.Plan["Shared Hit Blocks"] ?? 0,
+    sharedReadBlocks: root.Plan["Shared Read Blocks"] ?? 0,
+  });
 }
 
 async function verifySearchAndFilters(expectedCount) {
@@ -412,6 +506,39 @@ async function verifyNullBoundaries() {
   }
 }
 
+async function collectWarmLatencySamples(rankCursor) {
+  const scenarios = [
+    {
+      scenario: "title-exact-warm",
+      params: { q: "Azul", limit: PAGE_LIMIT },
+      sort: "relevance",
+      pageType: "first-page",
+    },
+    {
+      scenario: "browse-rank-cursor-warm",
+      params: { sort: "rank", limit: PAGE_LIMIT, cursor: rankCursor },
+      sort: "rank",
+      pageType: "cursor-page",
+    },
+    {
+      scenario: "filter-players-duration-warm",
+      params: { players: 4, maxMinutes: 60, limit: PAGE_LIMIT },
+      sort: "relevance",
+      pageType: "first-page",
+    },
+  ];
+  for (const scenario of scenarios) {
+    for (let index = 0; index < WARM_SAMPLES_PER_SCENARIO; index += 1) {
+      await requestDiscovery(scenario.params, {
+        label: `${scenario.scenario}-${index + 1}`,
+        scenario: scenario.scenario,
+        sort: scenario.sort,
+        pageType: scenario.pageType,
+      });
+    }
+  }
+}
+
 function percentile(values, fraction) {
   const sorted = [...values].sort((left, right) => left - right);
   return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)];
@@ -420,14 +547,7 @@ function percentile(values, fraction) {
 function latencySummary() {
   const groups = new Map();
   for (const sample of samples) {
-    const kind = sample.label.startsWith("sort-")
-      ? "unfiltered"
-      : sample.label.startsWith("search-")
-        ? "title-search"
-        : sample.label.startsWith("filter-")
-          ? "hydrated-filter"
-          : "boundary";
-    const key = `${sample.sort}:${sample.pageType}:${kind}`;
+    const key = sample.scenario;
     const group = groups.get(key) ?? [];
     group.push(sample);
     groups.set(key, group);
@@ -447,6 +567,28 @@ function latencySummary() {
     payloadBytesMax: Math.max(...group.map((sample) => sample.payloadBytes)),
     returnedRows: group.map((sample) => sample.returnedRows),
   }));
+}
+
+function enforceLatencyThresholds() {
+  const thresholds = [
+    ["title-exact-warm", TITLE_SEARCH_P95_LIMIT_MS],
+    ["browse-rank-cursor-warm", BROWSE_FILTER_P95_LIMIT_MS],
+    ["filter-players-duration-warm", BROWSE_FILTER_P95_LIMIT_MS],
+  ];
+  for (const [scenario, limitMs] of thresholds) {
+    const durations = samples
+      .filter((sample) => sample.scenario === scenario && !sample.coldStart)
+      .map((sample) => sample.durationMs);
+    if (durations.length !== WARM_SAMPLES_PER_SCENARIO) {
+      throw new Error(`${scenario} did not collect enough warm samples.`);
+    }
+    const p95Ms = percentile(durations, 0.95);
+    if (p95Ms > limitMs) {
+      throw new Error(
+        `${scenario} p95 ${p95Ms}ms exceeded the ${limitMs}ms threshold.`,
+      );
+    }
+  }
 }
 
 function stopLocalNext() {
@@ -469,11 +611,16 @@ async function main() {
   startLocalNext(status);
   await waitForServer();
 
+  let rankCursor;
   for (const sort of SORTS) {
-    await verifySort(sort, before.valid_row_count);
+    const firstCursor = await verifySort(sort, before.valid_row_count);
+    if (sort === "rank") rankCursor = firstCursor;
+    await verifyDeepRpcPagination(sort, before);
   }
   await verifySearchAndFilters(before.valid_row_count);
   await verifyNullBoundaries();
+  await collectWarmLatencySamples(rankCursor);
+  enforceLatencyThresholds();
 
   const after = await readSnapshot();
   if (
@@ -503,6 +650,7 @@ async function main() {
         requests: requestCount,
         coldStartMs: coldStart?.durationMs ?? null,
         latency: latencySummary(),
+        queryPlans,
       },
       null,
       2,

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => {
     discover: vi.fn(),
     getCatalogDiscoveryRepository: vi.fn(),
     loggerInfo: vi.fn(),
+    loggerWarn: vi.fn(),
     loggerError: vi.fn(),
     CatalogDiscoveryUnavailableError: MockCatalogDiscoveryUnavailableError,
   };
@@ -26,6 +27,7 @@ vi.mock("@/modules/catalog/discovery-repository.server", () => ({
 vi.mock("@/lib/logger", () => ({
   logger: {
     info: mocks.loggerInfo,
+    warn: mocks.loggerWarn,
     error: mocks.loggerError,
   },
 }));
@@ -133,6 +135,18 @@ describe("GET /api/catalog/discover", () => {
     expect(mocks.discover).not.toHaveBeenCalled();
   });
 
+  it("does not allow shared caching for cursor pages", async () => {
+    mocks.discover.mockResolvedValue({
+      ...repositoryResult,
+      pageType: "cursor-page",
+    });
+
+    const response = await GET(request("?cursor=opaque-signed-cursor"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
   it("returns 429 when the discovery bucket is exhausted", async () => {
     mocks.consumeRateLimit.mockResolvedValue(false);
 
@@ -154,6 +168,15 @@ describe("GET /api/catalog/discover", () => {
     expect(await response.json()).toMatchObject({
       error: { code: "CATALOG_INPUT_INVALID" },
     });
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      "catalog.discover.cursor_rejected",
+      expect.objectContaining({
+        pageType: "cursor-page",
+        errorCode: "CATALOG_CURSOR_INVALID",
+      }),
+    );
+    expect(JSON.stringify(mocks.loggerWarn.mock.calls)).not.toContain("bad");
   });
 
   it("does not expose repository failure details", async () => {
