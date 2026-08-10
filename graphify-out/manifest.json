@@ -27,6 +27,14 @@
     "mtime": 1783815635.6310453,
     "hash": "44cc85623265033eaa27cae53120dff1"
   },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\catalog-rollout-tools.test.mjs": {
+    "mtime": 1786320860.7000775,
+    "hash": "b174eaed903886d0471179fac66a0924"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\evaluate-catalog-rollout-logs.mjs": {
+    "mtime": 1786320849.9845886,
+    "hash": "65afa195417a08858e79407910d80693"
+  },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\generate-database-types.mjs": {
     "mtime": 1785809703.2262356,
     "hash": "83675b6ed3eef3557ae77a0aae28b48a"
@@ -50,6 +58,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\verify-catalog-discovery-local.mjs": {
     "mtime": 1786312496.5726018,
     "hash": "2df58a8cc0fb217716d1f2ae1de472ea"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\verify-catalog-rollout-http.mjs": {
+    "mtime": 1786320849.9835782,
+    "hash": "81be1916ca7e29a743a9032391a72c95"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\verify-production.mjs": {
     "mtime": 1785348726.107,
@@ -1076,8 +1088,8 @@
     "hash": "ef8238795d1d76b212bfc6b567678f9a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AGENT_HANDOFF_2026-08-02.md": {
-    "mtime": 1786305573.9682815,
-    "hash": "9477b026688044f745630c0b66765582"
+    "mtime": 1786320763.4478543,
+    "hash": "27099696fd1de0de4c4a3b3da52aaa32"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\ARCHITECTURE.md": {
     "mtime": 1783814674.8417175,
@@ -1104,8 +1116,8 @@
     "hash": "4ac353621be19b1e4394da3f91e72081"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_CATALOG_PLAN_5_SAFE_ROLLOUT_2026-08-10.md": {
-    "mtime": 1786304928.2206042,
-    "hash": "a365bf2e23b8862fbd598a2359f10f48"
+    "mtime": 1786320849.9875941,
+    "hash": "2457f9da4e806f0f5fb93edacfe4d0b7"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_COMPLIANCE.md": {
     "mtime": 1784463672.9712589,

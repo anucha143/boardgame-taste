@@ -5,6 +5,19 @@
 > ฐานโค้ด: Plan 4 commit `09eac9f`  
 > Branch: `codex/bgg-catalog-plan5-safe-rollout`
 
+## Operator execution — 2026-08-10 (no-cost boundary)
+
+สถานะนี้เป็นการทำส่วนที่ใช้ Free/Hobby allowance เท่านั้น ไม่มีการยอมรับ upgrade, ซื้อ add-on หรือเปิดบริการแบบคิดเงินตาม usage:
+
+- Production canonical `https://boardgame-taste.vercel.app` ชี้ไปที่ exact Plan 5 deployment `dpl_GLsVHYckUYP5Wt1qNQCCQQ9d6rCp` จาก source SHA `bb2d9dad`; flags ทั้งสี่ยังคง `off` และ shallow health/legacy browse ผ่าน ขณะที่ `/api/catalog/discover` ตอบ safe 404 ตามที่ออกแบบไว้ Rollback deployment คือ `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`.
+- สร้าง Supabase Free project แยกชื่อ `BoardgameTaste-Preview` (`ekbpakytwwgnnxapkmnr`, Singapore) แทน Supabase Branching แบบเสียเงิน ใช้ additive migrations ครบ 18 รายการถึง `202608100004_nine_plus_player_filter.sql` และ import snapshot ที่ตรวจ checksum แล้วจำนวน 179,619 แถว (31,059 ranked / 148,560 unranked), snapshot `a9071f25-5d2c-4e20-b6eb-7f3e33386643`, source SHA-256 `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9`.
+- Preview Vercel รุ่นปัจจุบันคือ `dpl_23Gi1pd8C7rBo7hBBqTAvMUmCZLo` ที่ `https://boardgame-taste-i67zcd3a2-shiniji123s-projects.vercel.app`. Functions ทำงานใน region `sin1`; shallow health และ full-index rank browse ตอบ 200, `resultCount=179619`, `coverage=full-title-index`.
+- Branch-scoped Preview flags ปัจจุบันคือ `CATALOG_DUMP_IMPORT=off`, `CATALOG_V2_SEARCH=on`, `CATALOG_LAYOUT_SWITCHER=on`, `CATALOG_DEMAND_HYDRATION=off`. Hydration ถูก rollback เป็น `off` เพราะ fixture adapter ทำให้ deployment ก่อนหน้าสร้าง `BGG_GAME_NOT_FOUND` dead letters; deployment ปัจจุบันยืนยัน `hydrationScheduled=false`, queue candidate เป็นศูนย์ และไม่พบ error-level Runtime Log หลัง deploy.
+- Cache-miss server timings จาก deployment ปัจจุบัน: rank browse 8 samples มี p95 301 ms (ผ่านเกณฑ์ 400 ms); title search warm 5 samples มี p95 199 ms (ผ่าน 300 ms) แต่เมื่อรวม cold request แรกเป็น 308 ms; name browse มี cold cache-miss 648 ms เพียงหนึ่ง sample และ request ต่อมาถูก CDN cache จึงยังมี sample ไม่พอสำหรับประกาศ gate ผ่าน.
+- Dashboard แบบไม่เสียเงินใช้ Vercel Runtime Logs/structured events ที่มีอยู่แล้ว และมี reusable evaluators `npm run verify:catalog-rollout-http` กับ `npm run verify:catalog-rollout-logs`. การประเมิน logs ใช้คำสั่ง `vercel logs --deployment <preview> --no-follow --since 1h --json --limit 1000 | node scripts/evaluate-catalog-rollout-logs.mjs` โดยตั้ง `CATALOG_ROLLOUT_EXPECT_HYDRATION=off` สำหรับ Preview รุ่นนี้.
+- ไม่เปิด Vercel Drains/paid alerting, Supabase Branching หรือ Vercel Rolling Releases/traffic split เพราะไม่อยู่ใน no-cost boundary. ไม่สร้าง scheduled GitHub Actions บน private repository เพราะอาจใช้ billable Actions minutes. Named warning/critical delivery จึงยังไม่ผ่าน และไม่มีการทำ production canary percentage.
+- Production database ยังไม่ได้รับ Plan 5 hosted migrations หรือ full catalog import. ขั้นนี้ถูกพักไว้จนกว่า name-browse warm samples, BGG live adapter/hydration rehearsal, named primary/backup alert delivery, attribution audit และ canary/rollback gates จะผ่านด้วยวิธีที่ operator อนุมัติและไม่ก่อค่าใช้จ่าย.
+
 ## เป้าหมาย
 
 Plan 5 ทำให้ full-catalog discovery เปิดและปิดได้โดยไม่ต้องลบ snapshot หรือย้อน migration เพิ่ม metric ที่วัดผล rollout ได้โดยไม่เก็บ raw query/ตัวตน และกำหนด compatibility window ก่อนถอด endpoint รุ่นเดิม
