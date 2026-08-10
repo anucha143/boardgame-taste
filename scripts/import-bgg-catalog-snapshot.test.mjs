@@ -80,15 +80,27 @@ function makeQuery(result) {
   return query;
 }
 
-function makeAdmin({ batchError = null, activationError = null } = {}) {
+function makeAdmin({
+  batchError = null,
+  transientBatchFailures = 0,
+  activationError = null,
+} = {}) {
   const updates = [];
+  let batchCalls = 0;
+  let itemRows = 0;
   const admin = {
     updates,
+    get batchCalls() {
+      return batchCalls;
+    },
     from(table) {
       if (table === "bgg_catalog_snapshots") {
         return {
-          select() {
-            return makeQuery({ data: null, error: null });
+          select(columns) {
+            return makeQuery({
+              data: columns === "status" ? { status: "active" } : null,
+              error: null,
+            });
           },
           insert() {
             return Promise.resolve({ error: null });
@@ -101,10 +113,28 @@ function makeAdmin({ batchError = null, activationError = null } = {}) {
       }
       if (table === "bgg_catalog_items") {
         return {
-          insert() {
+          upsert(rows) {
+            batchCalls += 1;
+            if (batchCalls <= transientBatchFailures) {
+              return Promise.resolve({
+                error: { message: "TypeError: fetch failed" },
+              });
+            }
+            if (!batchError) itemRows += rows.length;
             return Promise.resolve({
               error: batchError ? { message: batchError } : null,
             });
+          },
+          select() {
+            return {
+              eq() {
+                return Promise.resolve({
+                  count: itemRows,
+                  data: null,
+                  error: null,
+                });
+              },
+            };
           },
         };
       }
@@ -220,6 +250,41 @@ test("marks a partial batch upload as failed and cleans up temporary data", asyn
         admin.updates.some((payload) => payload.status === "failed"),
         true,
       );
+      assertNoTemporaryJsonl(directory);
+    }),
+  );
+});
+
+test("retries transient batch failures with idempotent upserts", async () => {
+  const admin = makeAdmin({ transientBatchFailures: 2 });
+
+  await withCatalogImportEnabled(() =>
+    withIsolatedTemp(async (directory) => {
+      const validPath = join(directory, "valid.csv");
+      writeFileSync(
+        validPath,
+        "id,name,rank,average\n1,Alpha,1,8.5\n2,Beta,,7.5\n",
+        "utf8",
+      );
+      const report = await runImport(
+        [
+          "--file",
+          validPath,
+          "--apply",
+          "--min-rows",
+          "1",
+          "--max-invalid-ratio",
+          "1",
+          "--batch-size",
+          "1",
+          "--format",
+          "json",
+        ],
+        { adminClient: admin },
+      );
+      assert.equal(report.applyResult.status, "active");
+      assert.equal(report.applyResult.inserted, 2);
+      assert.equal(admin.batchCalls, 4);
       assertNoTemporaryJsonl(directory);
     }),
   );

@@ -237,10 +237,7 @@ async function insertBatches(admin, snapshot, jsonlPath, batchSize) {
 
   const flush = async () => {
     if (batch.length === 0) return;
-    const result = await admin.from("bgg_catalog_items").insert(batch);
-    if (result.error) {
-      throw new Error(`insert catalog batch: ${result.error.message}`);
-    }
+    await upsertCatalogBatchWithRetry(admin, batch);
     inserted += batch.length;
     batch = [];
   };
@@ -257,12 +254,58 @@ async function insertBatches(admin, snapshot, jsonlPath, batchSize) {
     input.destroy();
   }
 
-  if (inserted !== snapshot.valid_row_count) {
+  const countResult = await admin
+    .from("bgg_catalog_items")
+    .select("bgg_id", { count: "exact", head: true })
+    .eq("snapshot_id", snapshot.id);
+  if (countResult.error) {
     throw new Error(
-      `inserted ${inserted} catalog items but expected ${snapshot.valid_row_count}.`,
+      `count imported catalog items: ${countResult.error.message}`,
+    );
+  }
+  const persisted = countResult.count ?? 0;
+  if (inserted !== snapshot.valid_row_count || persisted !== inserted) {
+    throw new Error(
+      `inserted ${inserted} catalog items, persisted ${persisted}, expected ${snapshot.valid_row_count}.`,
     );
   }
   return inserted;
+}
+
+function isTransientBatchError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return /fetch failed|network|timed?\s*out|econnreset|socket|502|503|504|und_err/i.test(
+    message,
+  );
+}
+
+async function upsertCatalogBatchWithRetry(
+  admin,
+  batch,
+  {
+    maxAttempts = 5,
+    wait = (milliseconds) =>
+      new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  } = {},
+) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const result = await admin.from("bgg_catalog_items").upsert(batch, {
+        onConflict: "snapshot_id,bgg_id",
+        ignoreDuplicates: true,
+      });
+      if (!result.error) return;
+      lastError = new Error(result.error.message);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt === maxAttempts || !isTransientBatchError(lastError)) break;
+    await wait(Math.min(4_000, 250 * 2 ** (attempt - 1)));
+  }
+  const message =
+    lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`insert catalog batch: ${message}`);
 }
 
 async function applySnapshot({
