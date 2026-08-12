@@ -1,13 +1,25 @@
 # BGG Catalog Plan 5 — Safe Rollout, Observability, and Compatibility
 
 > วันที่: 2026-08-10  
-> สถานะ: implementation และ local rehearsal เท่านั้น  
+> สถานะ: Production full-title index เปิดใช้งานแล้วภายใต้ no-cost boundary
 > ฐานโค้ด: Plan 4 commit `09eac9f`  
-> Branch: `codex/bgg-catalog-plan5-safe-rollout`
+> Branch: `codex/profile-social-catalog-ux-overhaul`
 
-## Operator execution — 2026-08-10 (no-cost boundary)
+## Production completion — 2026-08-12 (no-cost boundary)
 
-สถานะนี้เป็นการทำส่วนที่ใช้ Free/Hobby allowance เท่านั้น ไม่มีการยอมรับ upgrade, ซื้อ add-on หรือเปิดบริการแบบคิดเงินตาม usage:
+- Production canonical คือ `https://boardgame-taste.vercel.app` และชี้ไปที่ READY deployment `dpl_HCHtTmpBnnGnCoaUH13pT1s523kh` จาก source SHA `965b951` (`sin1`). Immutable URL คือ `https://boardgame-taste-eqgaronu4-shiniji123s-projects.vercel.app`; rollback target ที่คง flags เดิมปิดทั้งหมดคือ `dpl_GLsVHYckUYP5Wt1qNQCCQQ9d6rCp`.
+- Production flags คือ `CATALOG_DUMP_IMPORT=off`, `CATALOG_V2_SEARCH=on`, `CATALOG_LAYOUT_SWITCHER=off`, `CATALOG_DEMAND_HYDRATION=off`. ดังนั้นผู้ใช้ได้ full-title discovery แล้ว แต่ importer, layout switcher และ background demand hydration ยัง fail-closed.
+- Production Supabase ใช้ active snapshot `335ecd5a-a301-4c3e-b908-74581a1509c2`: 179,619/179,619 valid distinct rows, 0 invalid, 0 duplicates, 31,059 ranked, 148,560 unranked และ checksum `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9`. Failed snapshot count หลัง cleanup เป็นศูนย์; database ใช้ 181 MB ณ 2026-08-12.
+- Importer เปลี่ยน batch write เป็น idempotent upsert, retry transient network failure แบบ bounded สูงสุด 5 ครั้ง และตรวจ persisted row count ก่อน activate. การ import จริงสำเร็จใน 230,669 ms. Failed staging snapshots สองชุด (60,000 และ 56,000 rows) ถูกตรวจว่า failed แล้วลบแบบ cascade หลัง active snapshot สำเร็จ; staging สองชุดนี้กู้คืนไม่ได้และไม่กระทบ active snapshot.
+- BGG live adapter ทดสอบผ่านกับ BGG ID `84876` (`The Castles of Burgundy`) และยืนยัน fresh cache ใน Production. Public surfaces มี `Powered by BGG` attribution; ไม่มีการทำ load test ไปยัง BGG API.
+- เพิ่ม covering name-sort index `202608100005_bgg_catalog_name_sort_index.sql`. Production 20-sample cache-miss name browse ผ่านที่ p95/max 107 ms; title และ rank gates ผ่านแล้ว. Smoke test วันที่ 2026-08-12 ยืนยัน health/page HTTP 200, rank/name `resultCount=179619`, ค้น `Azul` ได้ และ `coverage=full-title-index`; error-level logs ของ deployment ว่าง.
+- เพิ่ม `202608100006_harden_plan5_function_execute_privileges.sql` และ apply ทั้ง Production/Preview. ACL ของ Plan 5 `SECURITY DEFINER` RPC ทั้ง 7 ตัวเหลือ `postgres`/`service_role`; `anon` และ `authenticated` ถูกถอดออก. Local schema lint ผ่านและ pgTAP ผ่าน 211/211 รวม regression assertions ของสิทธิ์ทุก RPC.
+- ไม่ได้เปิด paid Vercel Drains/alerts, Rolling Releases/traffic split, paid Supabase Branching หรือ scheduled private-repository Actions. Named paid alert delivery และ percentage canary จึงไม่ใช่หลักฐานของ rollout นี้ตามคำสั่งไม่ก่อค่าใช้จ่าย; monitoring ใช้ Vercel Runtime Logs/structured events และ rollback deployment ที่พร้อมใช้งาน.
+- ระหว่าง operation ตัว Supabase CLI แสดง legacy service-role key ใน private tool output โดยไม่ร้องขอ reveal; key รุ่น legacy ถูก disable อยู่แล้ว. Modern secret key ถูกใช้เฉพาะ process memory และไม่ถูกพิมพ์หรือบันทึกใน repository.
+
+## Operator execution — 2026-08-10 (historical pre-production checkpoint)
+
+ส่วนนี้เป็นหลักฐาน checkpoint ก่อน Production completion ด้านบน และคงไว้เป็นประวัติการตัดสินใจแบบ Free/Hobby เท่านั้น:
 
 - Production canonical `https://boardgame-taste.vercel.app` ชี้ไปที่ exact Plan 5 deployment `dpl_GLsVHYckUYP5Wt1qNQCCQQ9d6rCp` จาก source SHA `bb2d9dad`; flags ทั้งสี่ยังคง `off` และ shallow health/legacy browse ผ่าน ขณะที่ `/api/catalog/discover` ตอบ safe 404 ตามที่ออกแบบไว้ Rollback deployment คือ `dpl_426LX82cgWYRT3Q8pfpGFLrGoHn7`.
 - สร้าง Supabase Free project แยกชื่อ `BoardgameTaste-Preview` (`ekbpakytwwgnnxapkmnr`, Singapore) แทน Supabase Branching แบบเสียเงิน ใช้ additive migrations ครบ 18 รายการถึง `202608100004_nine_plus_player_filter.sql` และ import snapshot ที่ตรวจ checksum แล้วจำนวน 179,619 แถว (31,059 ranked / 148,560 unranked), snapshot `a9071f25-5d2c-4e20-b6eb-7f3e33386643`, source SHA-256 `63ed9e6389df35c9a42d04221e57e6efcda5d04e2293f52ae55f9225cd58d6b9`.
@@ -108,4 +120,4 @@ Automated browser rehearsal ใช้ `tests/e2e/catalog-rollout.spec.ts` โด
 - production canary traffic split, observation window และ rollback rehearsal ผ่าน
 - attribution audit ครบทุก public surface
 
-จนกว่าจะครบทุกข้อ Plan 5 ถือว่า code-ready/local-rehearsed แต่ยังไม่ถือว่า production rollout เสร็จ
+รายการที่ต้องใช้ paid provider capability ยังคงไม่ถูกเปิดตาม no-cost boundary. Production full-title discovery ถือว่าเปิดใช้งานแล้วจาก operator approval, full import, SLO evidence, live-adapter smoke test, rollback target และ runtime monitoring ข้างต้น; layout switcher/demand hydration ยังแยกปิดได้และยังไม่ถือว่า rollout เสร็จจนกว่าจะเปิดโดย operator ในอนาคต
