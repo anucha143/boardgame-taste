@@ -50,7 +50,7 @@ export function AuthLayout({
       >
         <section
           className={cn(
-            "bg-ink text-canvas shadow-card relative hidden overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col",
+            "bg-ink text-canvas shadow-card relative hidden h-full overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col",
             signingUp ? "min-h-[52rem]" : "min-h-[38rem]",
           )}
         >
