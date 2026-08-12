@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
+import { createBinaryBlob } from "@/lib/binary-upload.server";
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
 import { isSameOriginMutation } from "@/lib/request-security";
@@ -227,9 +228,10 @@ export async function POST(request: NextRequest) {
   }
 
   const path = avatarPath(auth.user.id);
+  const storageBody = createBinaryBlob(sanitized, "image/webp");
   const upload = await admin.storage
     .from(AVATAR_BUCKET)
-    .upload(path, sanitized, {
+    .upload(path, storageBody, {
       cacheControl: "31536000",
       contentType: "image/webp",
       upsert: false,
@@ -242,6 +244,24 @@ export async function POST(request: NextRequest) {
     return errorResponse(
       "AVATAR_UPLOAD_FAILED",
       "Profile image could not be saved.",
+      503,
+    );
+  }
+
+  const persisted = await admin.storage.from(AVATAR_BUCKET).download(path);
+  let persistedBytes: Buffer | null = null;
+  if (!persisted.error) {
+    persistedBytes = Buffer.from(await persisted.data.arrayBuffer());
+  }
+  if (!persistedBytes?.equals(sanitized)) {
+    await admin.storage.from(AVATAR_BUCKET).remove([path]);
+    logger.error("avatar.upload_integrity_failed", {
+      userId: auth.user.id,
+      code: persisted.error?.statusCode ?? "BYTE_MISMATCH",
+    });
+    return errorResponse(
+      "AVATAR_UPLOAD_FAILED",
+      "Profile image could not be saved safely.",
       503,
     );
   }

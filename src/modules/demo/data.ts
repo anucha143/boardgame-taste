@@ -53,6 +53,10 @@ export const DEMO_GAMES: DemoGame[] = [
     slug: "cascadia",
     title: "Cascadia",
     year: 2021,
+    imageUrl:
+      "https://cf.geekdo-images.com/MjeJZfulbsM1DSV3DrGJYA__original/img/B374C04Eip7fmQBGJzgiOTp-jyQ=/0x0/filters:format(jpeg)/pic5100691.jpg",
+    thumbnailUrl:
+      "https://cf.geekdo-images.com/MjeJZfulbsM1DSV3DrGJYA__small/img/tVSFjSxYEcw7sKj3unIIQV8kxoc=/fit-in/200x150/filters:strip_icc()/pic5100691.jpg",
     type: "boardgame",
     players: [1, 4],
     playtime: [30, 45],

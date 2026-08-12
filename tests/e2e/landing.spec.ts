@@ -43,6 +43,18 @@ test.describe("English-only landing", () => {
     await expect(
       page.locator('script[type="application\/ld\+json"]'),
     ).toHaveCount(1);
+    const cascadiaCover = page.locator('img[src*="pic5100691"]').last();
+    await expect(cascadiaCover).toBeVisible();
+    await expect
+      .poll(() =>
+        cascadiaCover.evaluate(
+          (image) =>
+            image instanceof HTMLImageElement &&
+            image.complete &&
+            image.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
 
     const results = await new AxeBuilder({ page }).analyze();
     const blockers = results.violations.filter((violation) =>

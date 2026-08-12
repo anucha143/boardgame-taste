@@ -342,6 +342,18 @@ test.describe("real Supabase member journey", () => {
         throw firstAvatar.error ?? new Error("The first avatar was not saved.");
       }
       const firstAvatarPath = firstAvatar.data.avatar_path;
+      const firstStoredAvatar = await admin.storage
+        .from("avatars")
+        .download(firstAvatarPath);
+      if (firstStoredAvatar.error) throw firstStoredAvatar.error;
+      const firstStoredMetadata = await sharp(
+        Buffer.from(await firstStoredAvatar.data.arrayBuffer()),
+      ).metadata();
+      expect(firstStoredMetadata).toMatchObject({
+        format: "webp",
+        width: 512,
+        height: 512,
+      });
       const landscapeAvatar = await sharp({
         create: {
           width: 800,
@@ -405,6 +417,18 @@ test.describe("real Supabase member journey", () => {
       expect(replacementAvatarPath).toMatch(
         new RegExp(`^${owner.id}/avatar-[0-9a-f-]{36}\\.webp$`),
       );
+      const replacementStoredAvatar = await admin.storage
+        .from("avatars")
+        .download(replacementAvatarPath);
+      if (replacementStoredAvatar.error) throw replacementStoredAvatar.error;
+      const replacementStoredMetadata = await sharp(
+        Buffer.from(await replacementStoredAvatar.data.arrayBuffer()),
+      ).metadata();
+      expect(replacementStoredMetadata).toMatchObject({
+        format: "webp",
+        width: 512,
+        height: 512,
+      });
       await expect
         .poll(async () => {
           const objects = await admin.storage.from("avatars").list(owner.id);
@@ -479,7 +503,22 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("link", { name: "Create profile" }),
       ).toHaveCount(0);
-      await expect(page.getByLabel("Profile", { exact: true })).toBeVisible();
+      const profileLink = page.getByLabel("Profile", { exact: true });
+      await expect(profileLink).toBeVisible();
+      const storedHeaderAvatar = profileLink
+        .getByRole("img", { name: "Integration Owner" })
+        .locator("img");
+      await expect(storedHeaderAvatar).toBeVisible();
+      await expect
+        .poll(() =>
+          storedHeaderAvatar.evaluate(
+            (image) =>
+              image instanceof HTMLImageElement &&
+              image.complete &&
+              image.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
       await page.getByRole("link", { name: "Discover games" }).click();
       await expect(page).toHaveURL(`${APP_ORIGIN}/en/discover`);
       await expect(page.getByLabel("Profile", { exact: true })).toBeVisible();

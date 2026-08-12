@@ -26,22 +26,24 @@ export function Avatar({
       role="img"
       aria-label={displayName}
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden rounded-full bg-accent-soft font-black text-accent",
+        "bg-accent-soft text-accent relative grid shrink-0 place-items-center overflow-hidden rounded-full font-black",
         className,
       )}
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 grid place-items-center"
+      >
+        {displayName.trim().slice(0, 2).toLocaleUpperCase() || "MM"}
+      </span>
       {url && !failed ? (
         <img
           src={url}
           alt=""
-          className="size-full object-cover"
+          className="relative size-full object-cover"
           onError={() => setFailedUrl(url ?? null)}
         />
-      ) : (
-        <span aria-hidden="true">
-          {displayName.trim().slice(0, 2).toLocaleUpperCase() || "MM"}
-        </span>
-      )}
+      ) : null}
     </span>
   );
 }
