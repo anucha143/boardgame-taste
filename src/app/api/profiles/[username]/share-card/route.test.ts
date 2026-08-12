@@ -41,6 +41,7 @@ const PROFILE = {
   favoriteCategories: [],
   contactLinks: [],
   games: [],
+  ownedGames: [],
   recentPlays: [],
   avatarUrl: "https://cf.geekdo-images.com/avatar.png",
 };

@@ -1584,6 +1584,7 @@ export type Database = {
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }
+      get_public_profile_v4: { Args: { p_username: string }; Returns: Json }
       has_sufficient_aal: { Args: never; Returns: boolean }
       is_active_user: { Args: never; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }

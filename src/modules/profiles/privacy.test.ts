@@ -65,7 +65,21 @@ describe("projectPublicProfile", () => {
     expect(projected?.favoriteMechanics).toEqual([]);
     expect(projected?.favoriteCategories).toEqual([]);
     expect(projected?.games).toEqual([]);
+    expect(projected?.ownedGames).toEqual([]);
     expect(projected?.recentPlays).toEqual([]);
     expect(projected).not.toHaveProperty("publicStats");
+  });
+
+  it("keeps featured games and owned games as separate public lists", () => {
+    const projected = projectPublicProfile(
+      INITIAL_PROFILE,
+      INITIAL_LIBRARY,
+      INITIAL_PLAYS,
+    );
+
+    expect(projected?.games.map((game) => game.bggId)).toEqual([
+      230802, 295947,
+    ]);
+    expect(projected?.ownedGames.map((game) => game.bggId)).toEqual([230802]);
   });
 });

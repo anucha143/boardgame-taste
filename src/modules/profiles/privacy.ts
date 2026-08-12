@@ -48,7 +48,12 @@ export interface PublicProfileProjection {
   favoriteCategories: string[];
   contactLinks: PublicContactLink[];
   publicStats?: PublicProfileStats;
+  /** Games deliberately featured by the profile owner, in display order. */
   games: PublicGameSummary[];
+  /** Games marked as owned. Kept separate from favorites, plays, and pins. */
+  ownedGames: PublicGameSummary[];
+  /** Whether the owned collection is included in the public projection. */
+  ownedCollectionVisible?: boolean;
   recentPlays: PublicPlaySummary[];
 }
 
@@ -64,27 +69,38 @@ export function projectPublicProfile(
 ): PublicProfileProjection | null {
   if (profile.visibility === "private") return null;
 
-  const games = (profile.showLibrary ? library : [])
-    .filter(
-      (entry) =>
-        entry.pinned ||
-        entry.statuses.includes("favorite") ||
-        entry.statuses.includes("wantToPlay"),
-    )
+  const visibleLibrary = profile.showLibrary ? library : [];
+  const toPublicGame = (entry: LibraryEntry): PublicGameSummary | null => {
+    const game = getDemoGame(entry.gameId);
+    return game
+      ? {
+          bggId: game.bggId,
+          title: game.title,
+          year: game.year,
+          thumbnailUrl: game.thumbnailUrl ?? game.imageUrl,
+          pinned: Boolean(entry.pinned),
+        }
+      : null;
+  };
+
+  const games = visibleLibrary
+    .filter((entry) => entry.pinned)
     .map((entry): PublicGameSummary | null => {
-      const game = getDemoGame(entry.gameId);
-      return game
-        ? {
-            bggId: game.bggId,
-            title: game.title,
-            year: game.year,
-            pinned: Boolean(entry.pinned),
-          }
-        : null;
+      return toPublicGame(entry);
     })
     .filter((game): game is PublicGameSummary => game !== null)
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
-    .slice(0, 12);
+    .sort((left, right) => {
+      const leftEntry = library.find((entry) => entry.gameId === left.bggId);
+      const rightEntry = library.find((entry) => entry.gameId === right.bggId);
+      return (leftEntry?.pinPosition ?? 99) - (rightEntry?.pinPosition ?? 99);
+    })
+    .slice(0, 6);
+
+  const ownedGames = visibleLibrary
+    .filter((entry) => entry.statuses.includes("owned"))
+    .map(toPublicGame)
+    .filter((game): game is PublicGameSummary => game !== null)
+    .sort((left, right) => left.title.localeCompare(right.title));
 
   const recentPlays = profile.showRecentPlays
     ? plays
@@ -145,6 +161,8 @@ export function projectPublicProfile(
         }
       : {}),
     games,
+    ownedGames,
+    ownedCollectionVisible: profile.showLibrary,
     recentPlays,
   };
 }

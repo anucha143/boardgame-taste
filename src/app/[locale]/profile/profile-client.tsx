@@ -23,7 +23,12 @@ export function ProfileClient({ locale }: { locale: Locale }) {
     plays,
   );
   const catalogGames = useCatalogGames(
-    projection?.games.map((game) => game.bggId) ?? [],
+    projection
+      ? [
+          ...projection.games.map((game) => game.bggId),
+          ...projection.ownedGames.map((game) => game.bggId),
+        ]
+      : [],
   );
 
   useEffect(() => {
@@ -50,6 +55,16 @@ export function ProfileClient({ locale }: { locale: Locale }) {
     ...projection,
     ...(avatarUrl ? { avatarUrl } : {}),
     games: projection.games.map((game) => {
+      const catalogGame = catalogGames.get(game.bggId);
+      return {
+        ...game,
+        thumbnailUrl:
+          catalogGame?.imageUrl ??
+          catalogGame?.thumbnailUrl ??
+          game.thumbnailUrl,
+      };
+    }),
+    ownedGames: projection.ownedGames.map((game) => {
       const catalogGame = catalogGames.get(game.bggId);
       return {
         ...game,

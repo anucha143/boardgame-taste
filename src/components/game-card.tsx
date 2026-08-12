@@ -27,10 +27,12 @@ export function GameCard({
   locale,
   game,
   layout = "grid",
+  showStatusAction = true,
 }: {
   locale: Locale;
   game: GameCardGame;
   layout?: "grid" | "list";
+  showStatusAction?: boolean;
 }) {
   const m = getMessages(locale);
   const detailsHref = localizedPath(locale, `/games/${game.bggId}`);
@@ -111,9 +113,11 @@ export function GameCard({
             </p>
           )}
         </div>
-        <div className="col-span-2 flex items-center justify-end sm:col-span-1">
-          <StatusButton locale={locale} gameId={game.bggId} />
-        </div>
+        {showStatusAction && (
+          <div className="col-span-2 flex items-center justify-end sm:col-span-1">
+            <StatusButton locale={locale} gameId={game.bggId} />
+          </div>
+        )}
       </article>
     );
   }
@@ -165,9 +169,11 @@ export function GameCard({
             {game.categories.slice(0, 2).join(" · ")}
           </p>
         )}
-        <div className="mt-4">
-          <StatusButton locale={locale} gameId={game.bggId} />
-        </div>
+        {showStatusAction && (
+          <div className="mt-4">
+            <StatusButton locale={locale} gameId={game.bggId} />
+          </div>
+        )}
       </div>
     </article>
   );

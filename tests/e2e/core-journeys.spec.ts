@@ -295,6 +295,32 @@ test.describe("core member journeys", () => {
     ).toBeVisible();
   });
 
+  test("My games explains the workflow and exposes a separate owned collection", async ({
+    page,
+  }) => {
+    await page.goto("/en/library");
+    await expect(
+      page.getByRole("heading", {
+        name: "Build your game library in three steps",
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Add games" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Featured on profile" }).first(),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: /Share owned collection/ }).click();
+    await expect(page).toHaveURL(/\/en\/u\/anya-plays\/collection/);
+    await expect(
+      page.getByRole("heading", { name: "Anya’s board game collection" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("1 owned game", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Azul" })).toBeVisible();
+    await expect(page.getByText("Patchwork", { exact: true })).toHaveCount(0);
+  });
+
   test("public profile can be downloaded as a privacy-safe social PNG", async ({
     page,
   }) => {

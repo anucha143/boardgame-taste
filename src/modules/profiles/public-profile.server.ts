@@ -79,6 +79,17 @@ const PublicProfileRpcSchema = z
         })
         .strict(),
     ),
+    ownedGames: z.array(
+      z
+        .object({
+          bggId: z.coerce.number().int().positive(),
+          name: z.string(),
+          yearPublished: z.coerce.number().int().nullable(),
+          thumbnailUrl: z.string().nullable().optional(),
+        })
+        .strict(),
+    ),
+    ownedCollectionVisible: z.boolean(),
     recentPlays: z.array(
       z
         .object({
@@ -137,13 +148,23 @@ export function mapPublicProfileRpc(
       favoriteCategories: preferences?.favoriteCategories ?? [],
       contactLinks: profile.contactLinks,
       ...(profile.publicStats ? { publicStats: profile.publicStats } : {}),
-      games: profile.games.map((game) => ({
+      games: profile.games
+        .filter((game) => game.pinned)
+        .map((game) => ({
+          bggId: game.bggId,
+          title: game.name,
+          year: game.yearPublished,
+          thumbnailUrl: game.thumbnailUrl ?? null,
+          pinned: game.pinned,
+        })),
+      ownedGames: profile.ownedGames.map((game) => ({
         bggId: game.bggId,
         title: game.name,
         year: game.yearPublished,
         thumbnailUrl: game.thumbnailUrl ?? null,
-        pinned: game.pinned,
+        pinned: false,
       })),
+      ownedCollectionVisible: profile.ownedCollectionVisible,
       recentPlays: profile.recentPlays.map((play) => ({
         id: play.id,
         gameId: play.bggId,
@@ -170,7 +191,7 @@ export const loadPublicProfile = cache(
       const assurance = await getFreshAuthenticatorAssurance(client.auth);
       if (requiresMfa(assurance)) return null;
     }
-    const { data, error } = await client.rpc("get_public_profile_v3", {
+    const { data, error } = await client.rpc("get_public_profile_v4", {
       p_username: normalized,
     });
     if (error) {

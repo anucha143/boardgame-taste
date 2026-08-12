@@ -24,6 +24,8 @@ const privateOwnerProjection = {
     favoriteCategories: ["Puzzle"],
   },
   games: [],
+  ownedGames: [],
+  ownedCollectionVisible: true,
   recentPlays: [],
 };
 
@@ -42,5 +44,45 @@ describe("mapPublicProfileRpc", () => {
         "shincham",
       ),
     ).toBeNull();
+  });
+
+  it("maps only pinned games as profile highlights and owned games separately", () => {
+    const mapped = mapPublicProfileRpc(
+      {
+        ...privateOwnerProjection,
+        games: [
+          {
+            bggId: 1,
+            name: "Pinned",
+            yearPublished: 2020,
+            thumbnailUrl: null,
+            pinned: true,
+            statuses: ["favorite"],
+          },
+          {
+            bggId: 2,
+            name: "Favorite only",
+            yearPublished: 2021,
+            thumbnailUrl: null,
+            pinned: false,
+            statuses: ["favorite"],
+          },
+        ],
+        ownedGames: [
+          {
+            bggId: 3,
+            name: "Owned",
+            yearPublished: 2022,
+            thumbnailUrl: null,
+          },
+        ],
+      },
+      "shincham",
+    );
+
+    expect(mapped?.profile.games.map((game) => game.title)).toEqual(["Pinned"]);
+    expect(mapped?.profile.ownedGames.map((game) => game.title)).toEqual([
+      "Owned",
+    ]);
   });
 });

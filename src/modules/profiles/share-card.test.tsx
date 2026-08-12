@@ -29,6 +29,7 @@ describe("ProfileShareCard", () => {
       favoriteCategories: ["Fantasy"],
       contactLinks: [],
       games: [],
+      ownedGames: [],
       recentPlays: [],
       avatarUrl: undefined,
     };

@@ -536,7 +536,9 @@ export const en = {
     statusWantToBuy: "Want to buy",
     statusLearning: "Learning it",
     statusNotInterested: "Not interested",
-    statusPinned: "Pinned to profile",
+    statusPinned: "Feature on my profile",
+    statusPinnedDescription:
+      "Featured games appear on your main profile in the order you choose. This is separate from owning, liking, or playing a game.",
     pinPosition: "Profile position",
     moreStatuses: "More statuses",
     logPlay: "Log a play",
@@ -558,7 +560,35 @@ export const en = {
   },
   library: {
     title: "My games",
-    description: "The games you care about, organized your way.",
+    description:
+      "Keep owned games, favorites, play history, and profile highlights separate.",
+    guideEyebrow: "Start here",
+    guideTitle: "Build your game library in three steps",
+    guideAddTitle: "Add a game",
+    guideAddDescription:
+      "Find a title in Discover games, then choose a status such as I own this, Favorite, or Played before.",
+    guideOrganizeTitle: "Organize it",
+    guideOrganizeDescription:
+      "A game can have more than one status. Owned is your collection; Favorite and Played before mean something different.",
+    guideProfileTitle: "Choose profile highlights",
+    guideProfileDescription:
+      "Feature up to six games on your main profile. Your full owned collection has its own share link.",
+    addGames: "Add games",
+    previewProfile: "Preview profile",
+    shareOwned: "Share owned collection",
+    setupOwned: "Set up collection sharing",
+    collectionShareHidden:
+      "Your collection link is visible only to you until your profile and game library are shared in Privacy settings.",
+    collectionPrivacy: "Review privacy settings",
+    manageGame: "Manage",
+    featureGame: "Feature on profile",
+    featuredGame: "Featured on profile",
+    featureLimitReached: "You can feature up to six games.",
+    statusMeaning: "How this is organized",
+    ownedMeaning: "Owned: games in your physical or digital collection.",
+    favoriteMeaning: "Favorite: games you especially enjoy.",
+    playedMeaning:
+      "Played before: games you have tried, whether or not you own them.",
     allGames: "All games",
     favorites: "Favorites",
     wantToPlay: "Want to play",
@@ -692,6 +722,25 @@ export const en = {
     openToInvites: "Open to invitations to play",
     contact: "Ways to connect",
     pinnedGames: "Pinned games",
+    featuredGames: "Featured games",
+    featuredGamesDescription:
+      "A short list this player chose to represent their taste.",
+    manageFeaturedGames: "Choose featured games",
+    noFeaturedGames:
+      "No featured games yet. Choose up to six games to represent this profile.",
+    ownedCollection: "Owned games",
+    ownedCollectionTitle: "{name}’s board game collection",
+    ownedCollectionDescription:
+      "Board games {name} has marked as owned. This list is separate from favorites and play history.",
+    ownedCollectionCount: "{count} owned games",
+    ownedCollectionOne: "1 owned game",
+    viewOwnedCollection: "View all owned games",
+    backToProfile: "Back to profile",
+    collectionEmptyTitle: "No owned games shared yet",
+    collectionEmptyDescription:
+      "Games marked I own this will appear here when library sharing is enabled.",
+    shareCollection: "Share collection",
+    collectionLinkCopied: "Collection link copied.",
     pinLimit: "Pin up to {count} games.",
     noFavorites: "This player has not shared any favorite games yet.",
     privateTitle: "This profile is private",
@@ -725,7 +774,7 @@ export const en = {
     favoriteVisibility: "Favorite games",
     wantToPlayVisibility: "Want to play",
     interestsVisibility: "Play preferences and interests",
-    libraryVisibility: "Pinned, favorite, and want-to-play games",
+    libraryVisibility: "Featured games and owned collection",
     recentPlayVisibility: "Recent plays",
     areaVisibility: "Broad area",
     contactVisibility: "Ways to connect",

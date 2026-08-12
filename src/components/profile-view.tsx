@@ -3,6 +3,7 @@ import {
   ExternalLink,
   Gamepad2,
   HeartHandshake,
+  LibraryBig,
   MapPin,
   Settings2,
   ShieldCheck,
@@ -45,6 +46,8 @@ export function ProfileView({
       }[profile.playStyle]
     : undefined;
   const shareDescription = buildProfileShareDescription(profile);
+  const headerGames =
+    profile.games.length > 0 ? profile.games : profile.ownedGames;
 
   return (
     <div>
@@ -81,7 +84,7 @@ export function ProfileView({
               aria-hidden="true"
               className="absolute right-5 -bottom-16 hidden items-end gap-3 sm:flex"
             >
-              {profile.games.slice(0, 3).map((game, index) => (
+              {headerGames.slice(0, 3).map((game, index) => (
                 <GameCover
                   key={game.bggId}
                   game={{
@@ -169,18 +172,31 @@ export function ProfileView({
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_18rem]">
           <div>
             <section>
-              <div className="flex items-center gap-3">
-                <span className="bg-accent-soft text-accent grid size-10 place-items-center rounded-xl">
-                  <Trophy aria-hidden="true" className="size-5" />
-                </span>
-                <div>
-                  <p className="text-muted text-xs font-black tracking-[0.13em] uppercase">
-                    Taste shelf
-                  </p>
-                  <h2 className="text-2xl font-black tracking-[-0.035em]">
-                    {m.profile.pinnedGames}
-                  </h2>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="bg-accent-soft text-accent grid size-10 place-items-center rounded-xl">
+                    <Trophy aria-hidden="true" className="size-5" />
+                  </span>
+                  <div>
+                    <p className="text-muted text-xs font-black tracking-[0.13em] uppercase">
+                      Taste shelf
+                    </p>
+                    <h2 className="text-2xl font-black tracking-[-0.035em]">
+                      {m.profile.featuredGames}
+                    </h2>
+                    <p className="text-muted mt-1 text-sm">
+                      {m.profile.featuredGamesDescription}
+                    </p>
+                  </div>
                 </div>
+                {preview && (
+                  <Link
+                    href={localizedPath(locale, "/library")}
+                    className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-bold focus-visible:outline-3"
+                  >
+                    {m.profile.manageFeaturedGames}
+                  </Link>
+                )}
               </div>
 
               {profile.games.length > 0 ? (
@@ -229,10 +245,89 @@ export function ProfileView({
                 </div>
               ) : (
                 <p className="bg-surface-strong text-muted mt-4 rounded-2xl p-4">
-                  {m.profile.noFavorites}
+                  {m.profile.noFeaturedGames}
                 </p>
               )}
             </section>
+
+            {(profile.ownedGames.length > 0 || preview) && (
+              <section className="border-line bg-surface mt-10 rounded-3xl border p-5 shadow-xs sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="bg-brand-soft text-brand grid size-10 shrink-0 place-items-center rounded-xl">
+                      <LibraryBig aria-hidden="true" className="size-5" />
+                    </span>
+                    <div>
+                      <h2 className="text-2xl font-black tracking-[-0.035em]">
+                        {m.profile.ownedCollection}
+                      </h2>
+                      <p className="text-muted mt-1 max-w-xl text-sm leading-6">
+                        {m.profile.ownedCollectionDescription.replace(
+                          "{name}",
+                          profile.displayName,
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href={localizedPath(
+                      locale,
+                      preview && !profile.ownedCollectionVisible
+                        ? "/settings?section=privacy"
+                        : `/u/${profile.username}/collection`,
+                    )}
+                    className={`focus-visible:outline-brand inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2 ${
+                      preview && !profile.ownedCollectionVisible
+                        ? "border-line hover:border-brand hover:bg-brand-soft border"
+                        : "bg-brand hover:bg-brand-hover text-white"
+                    }`}
+                  >
+                    {preview && !profile.ownedCollectionVisible
+                      ? m.library.collectionPrivacy
+                      : m.profile.viewOwnedCollection}
+                  </Link>
+                </div>
+                {profile.ownedGames.length > 0 ? (
+                  <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4">
+                    {profile.ownedGames.slice(0, 4).map((summary) => {
+                      const fallback = getDemoGame(summary.bggId);
+                      return (
+                        <Link
+                          key={summary.bggId}
+                          href={localizedPath(
+                            locale,
+                            `/games/${summary.bggId}`,
+                          )}
+                          className="focus-visible:outline-brand group rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-2"
+                          aria-label={`${m.common.actions.view}: ${summary.title}`}
+                        >
+                          <GameCover
+                            game={{
+                              title: summary.title,
+                              year: summary.year,
+                              thumbnailUrl: summary.thumbnailUrl,
+                              ...(fallback
+                                ? {
+                                    players: fallback.players,
+                                    cover: fallback.cover,
+                                  }
+                                : {}),
+                            }}
+                          />
+                          <span className="group-hover:text-brand mt-2 block truncate text-sm font-black">
+                            {summary.title}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="bg-canvas text-muted mt-4 rounded-2xl p-4 text-sm leading-6">
+                    {m.profile.collectionEmptyDescription}
+                  </p>
+                )}
+              </section>
+            )}
 
             {profile.recentPlays.length > 0 && (
               <section className="mt-10">

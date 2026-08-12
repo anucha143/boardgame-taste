@@ -13,6 +13,7 @@ const BASE_PROFILE: PublicProfileProjection = {
   favoriteCategories: [],
   contactLinks: [],
   games: [],
+  ownedGames: [],
   recentPlays: [],
 };
 

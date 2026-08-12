@@ -551,7 +551,7 @@ test.describe("real Supabase member journey", () => {
         .click();
       await page.getByLabel("Ways to connect").check();
       await page.getByLabel("Play preferences and interests").check();
-      await page.getByLabel("Pinned, favorite, and want-to-play games").check();
+      await page.getByLabel("Featured games and owned collection").check();
       await page.getByLabel("Recent plays").check();
       await page.getByRole("button", { name: "Save", exact: true }).click();
       await expect
@@ -595,9 +595,10 @@ test.describe("real Supabase member journey", () => {
 
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
+      await page.getByRole("button", { name: "I own this" }).click();
       await page.getByRole("button", { name: "4 stars" }).click();
       await page.getByLabel("Private note").fill("owner-only strategy note");
-      await page.getByLabel("Pinned to profile").check();
+      await page.getByLabel("Feature on my profile").check();
 
       await expect
         .poll(
@@ -620,7 +621,7 @@ test.describe("real Supabase member journey", () => {
           { timeout: 20_000 },
         )
         .toEqual({
-          statuses: ["favorite"],
+          statuses: ["favorite", "owned"],
           rating: 8,
           note: "owner-only strategy note",
           pinned: true,
@@ -793,6 +794,21 @@ test.describe("real Supabase member journey", () => {
       await expect(
         publicPage.getByRole("heading", { name: "Azul" }),
       ).toBeVisible();
+      await publicPage
+        .getByRole("link", { name: "View all owned games" })
+        .click();
+      await expect(publicPage).toHaveURL(
+        new RegExp(`/en/u/${ownerUsername}/collection$`),
+      );
+      await expect(
+        publicPage.getByRole("heading", {
+          name: "Integration Owner’s board game collection",
+        }),
+      ).toBeVisible();
+      await expect(
+        publicPage.getByRole("heading", { name: "Azul" }),
+      ).toBeVisible();
+      await publicPage.goBack();
       await expect(
         publicPage.getByRole("link", { name: "Table group" }),
       ).toHaveAttribute("href", "https://example.test/table-group");
@@ -805,6 +821,30 @@ test.describe("real Supabase member journey", () => {
       await expect(
         publicPage.getByRole("complementary").getByText("Total plays"),
       ).toBeVisible();
+
+      await page.goto(`${APP_ORIGIN}/en/settings`);
+      await page
+        .getByRole("button", { name: "Privacy and visibility" })
+        .click();
+      await page.getByLabel("Featured games and owned collection").uncheck();
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(async () => {
+          const state = await readAccount(page);
+          return state.status === 200
+            ? (state.payload as AccountPayload).data.profile.showLibrary
+            : true;
+        })
+        .toBe(false);
+      await publicPage.goto(`${APP_ORIGIN}/en/u/${ownerUsername}/collection`);
+      await expect(
+        publicPage.getByRole("heading", {
+          name: "No owned games shared yet",
+        }),
+      ).toBeVisible();
+      await expect(
+        publicPage.getByRole("heading", { name: "Azul" }),
+      ).toHaveCount(0);
 
       const other = await createCompletedUser(
         admin,

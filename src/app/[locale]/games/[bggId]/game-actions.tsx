@@ -40,6 +40,9 @@ export function GameActions({
   return (
     <aside className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
       <h2 className="text-lg font-black">{m.game.statusTitle}</h2>
+      <p className="text-muted mt-1 text-sm leading-6">
+        {m.library.guideOrganizeDescription}
+      </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <StatusButton locale={locale} gameId={gameId} status="wantToPlay" />
         <StatusButton locale={locale} gameId={gameId} status="favorite" />
@@ -115,43 +118,49 @@ export function GameActions({
           className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 leading-6 font-normal outline-none focus:ring-3"
         />
       </label>
-      <label className="bg-canvas mt-4 flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-bold has-disabled:cursor-not-allowed has-disabled:opacity-60">
-        <input
-          type="checkbox"
-          checked={entry?.pinned ?? false}
-          disabled={pinLimitReached}
-          onChange={(event) =>
-            updateLibraryEntry(gameId, { pinned: event.target.checked })
-          }
-          className="accent-brand size-4"
-        />
-        {m.game.statusPinned}
-      </label>
-      {entry?.pinned && (
-        <label className="mt-3 grid gap-2 text-sm font-bold">
-          {m.game.pinPosition}
-          <select
-            value={entry.pinPosition ?? 1}
-            onChange={(event) =>
-              setPinPosition(gameId, Number(event.target.value))
-            }
-            className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-11 rounded-xl border px-3 outline-none focus:ring-3"
-          >
-            {Array.from({ length: pinnedCount }, (_, index) => index + 1).map(
-              (position) => (
-                <option key={position} value={position}>
-                  {position}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-      )}
-      {pinLimitReached && (
-        <p className="text-muted mt-2 text-xs leading-5">
-          {m.profile.pinLimit.replace("{count}", "6")}
+      <fieldset className="border-line mt-6 border-t pt-5">
+        <legend className="font-black">{m.profile.featuredGames}</legend>
+        <p className="text-muted mt-1 text-sm leading-6">
+          {m.game.statusPinnedDescription}
         </p>
-      )}
+        <label className="bg-canvas mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-bold has-disabled:cursor-not-allowed has-disabled:opacity-60">
+          <input
+            type="checkbox"
+            checked={entry?.pinned ?? false}
+            disabled={pinLimitReached}
+            onChange={(event) =>
+              updateLibraryEntry(gameId, { pinned: event.target.checked })
+            }
+            className="accent-brand size-4"
+          />
+          {m.game.statusPinned}
+        </label>
+        {entry?.pinned && (
+          <label className="mt-3 grid gap-2 text-sm font-bold">
+            {m.game.pinPosition}
+            <select
+              value={entry.pinPosition ?? 1}
+              onChange={(event) =>
+                setPinPosition(gameId, Number(event.target.value))
+              }
+              className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-11 rounded-xl border px-3 outline-none focus:ring-3"
+            >
+              {Array.from({ length: pinnedCount }, (_, index) => index + 1).map(
+                (position) => (
+                  <option key={position} value={position}>
+                    {position}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+        )}
+        {pinLimitReached && (
+          <p className="text-muted mt-2 text-xs leading-5">
+            {m.profile.pinLimit.replace("{count}", "6")}
+          </p>
+        )}
+      </fieldset>
     </aside>
   );
 }
