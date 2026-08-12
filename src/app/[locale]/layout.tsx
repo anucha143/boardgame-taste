@@ -9,6 +9,7 @@ import { OfflineStatus } from "@/components/offline-status";
 import { Providers } from "@/components/providers";
 import { SkipLink } from "@/components/skip-link";
 import { env } from "@/lib/env";
+import { getSiteUrl } from "@/lib/seo";
 import {
   getMessages,
   getTextDirection,
@@ -36,18 +37,30 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const messages = getMessages(locale);
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: getSiteUrl(),
     title: {
       default: `${messages.brand.productName} — ${messages.brand.tagline}`,
       template: `%s · ${messages.brand.productName}`,
     },
     description: messages.landing.metaDescription,
     applicationName: messages.brand.productName,
-    alternates: {
-      canonical: "/en",
-      languages: { en: "/en" },
+    creator: messages.brand.productName,
+    publisher: messages.brand.productName,
+    category: "board games",
+    verification: env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : undefined,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-    robots: { index: true, follow: true },
   };
 }
 

@@ -12,11 +12,17 @@ import { CatalogHydrationRefresh } from "@/components/catalog-hydration-refresh"
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { GameCover } from "@/components/game-cover";
 import { GameViewTracker } from "@/components/game-view-tracker";
+import { JsonLd } from "@/components/json-ld";
 import { MemberShell } from "@/components/member-shell";
 import { getMessages, isLocale, localizedPath, type Locale } from "@/i18n";
 import { formatNumber } from "@/i18n/format";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import {
+  absoluteUrl,
+  buildPublicMetadata,
+  summarizeForSearch,
+} from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import {
   BggGameNotFoundError,
@@ -136,12 +142,18 @@ export async function generateMetadata({
       view.status === "ready"
         ? view.result.data.primaryName
         : view.game.primaryName;
-    const description =
-      view.status === "ready" ? view.result.data.description : undefined;
-    return {
+    const description = summarizeForSearch(
+      view.status === "ready" ? view.result.data.description : undefined,
+    );
+    const game = view.status === "ready" ? view.result.data : null;
+    return buildPublicMetadata({
       title,
-      description: description ?? undefined,
-    };
+      description:
+        description ??
+        `View ${title} game information and find more board games on BoardgameTaste.`,
+      path: `/${locale}/games/${bggId}`,
+      images: game?.imageUrl ? [{ url: game.imageUrl, alt: title }] : undefined,
+    });
   } catch {
     return {};
   }
@@ -178,8 +190,36 @@ export default async function GameDetailPage({
       ? ([game.minPlaytimeMinutes, game.maxPlaytimeMinutes] as const)
       : undefined;
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Game",
+    name: game.primaryName,
+    url: absoluteUrl(`/${locale}/games/${game.bggId}`),
+    ...(game.description
+      ? { description: summarizeForSearch(game.description) }
+      : {}),
+    ...(game.imageUrl ? { image: game.imageUrl } : {}),
+    ...(game.yearPublished
+      ? { datePublished: String(game.yearPublished) }
+      : {}),
+    ...(game.categories.length > 0
+      ? { genre: game.categories.map((item) => item.name) }
+      : {}),
+    ...(players
+      ? {
+          numberOfPlayers: {
+            "@type": "QuantitativeValue",
+            minValue: players[0],
+            maxValue: players[1],
+          },
+        }
+      : {}),
+    sameAs: `https://boardgamegeek.com/boardgame/${game.bggId}`,
+  };
+
   return (
     <MemberShell locale={locale}>
+      <JsonLd data={structuredData} />
       <GameViewTracker gameId={game.bggId} />
       <main
         id="main-content"

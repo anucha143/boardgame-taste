@@ -8,7 +8,7 @@ import {
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
-import { PasswordSchema } from "@/modules/auth/password";
+import { PasswordSchema, SignInPasswordSchema } from "@/modules/auth/password";
 
 const CommonFields = {
   email: z.email().max(254),
@@ -21,7 +21,7 @@ const BodySchema = z.discriminatedUnion("intent", [
     .object({
       ...CommonFields,
       intent: z.literal("sign-in"),
-      password: PasswordSchema,
+      password: SignInPasswordSchema,
     })
     .strict(),
   z
@@ -139,7 +139,12 @@ export async function POST(request: NextRequest) {
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
   const next = safeNext(body.data.locale, body.data.next);
-  const redirectTo = callbackUrl(origin, body.data.locale, body.data.intent, next);
+  const redirectTo = callbackUrl(
+    origin,
+    body.data.locale,
+    body.data.intent,
+    next,
+  );
   const emailRedirectTo = callbackUrl(
     origin,
     body.data.locale,

@@ -96,8 +96,8 @@ export function EmailAuthForm({
 
   async function requestPassword() {
     if (!validateEmailAndConsent()) return;
-    if (!isValidPassword(password)) {
-      setError(m.auth.invalidPassword);
+    if (!password || (signingUp && !isValidPassword(password))) {
+      setError(signingUp ? m.auth.invalidPassword : m.auth.invalidCredentials);
       setErrorTarget("password");
       return;
     }
@@ -324,11 +324,11 @@ export function EmailAuthForm({
       <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
         {signingUp ? m.auth.signUpTitle : m.auth.signInTitle}
       </h1>
-      <p className="text-muted mt-2 leading-7 text-pretty">
-        {signingUp
-          ? m.auth.passwordSignUpDescription
-          : m.auth.passwordSignInDescription}
-      </p>
+      {signingUp && (
+        <p className="text-muted mt-2 leading-7 text-pretty">
+          {m.auth.passwordSignUpDescription}
+        </p>
+      )}
 
       <label
         htmlFor={`${intent}-email`}
@@ -369,15 +369,24 @@ export function EmailAuthForm({
             clearError();
           }}
           aria-invalid={errorTarget === "password"}
-          aria-describedby={`${intent}-password-hint${errorTarget === "password" ? ` ${intent}-error` : ""}`}
+          aria-describedby={
+            [
+              signingUp ? `${intent}-password-hint` : null,
+              errorTarget === "password" ? `${intent}-error` : null,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
         />
-        <span
-          id={`${intent}-password-hint`}
-          className="text-muted text-xs leading-5 font-semibold"
-        >
-          {m.auth.passwordHint.replace("{min}", String(PASSWORD_MIN_LENGTH))}
-        </span>
+        {signingUp && (
+          <span
+            id={`${intent}-password-hint`}
+            className="text-muted text-xs leading-5 font-semibold"
+          >
+            {m.auth.passwordHint.replace("{min}", String(PASSWORD_MIN_LENGTH))}
+          </span>
+        )}
       </label>
 
       {signingUp && (

@@ -87,7 +87,7 @@ export function getLegalDocuments() {
         {
           title: "Providers and contact",
           paragraphs: [
-            "The service uses hosting, database, and error-monitoring providers only where needed. Before public beta, the operator will publish a monitored privacy contact and the applicable operator details.",
+            "The service uses hosting, database, and error-monitoring providers only where needed. You can contact the operator through the support email linked on this page to ask about your information or request account deletion.",
           ],
         },
       ],

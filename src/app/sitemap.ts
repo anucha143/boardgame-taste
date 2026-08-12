@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 
+import { getSiteUrl } from "@/lib/seo";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const base = getSiteUrl().origin;
   const publicPaths = [
     "",
     "/discover",
@@ -9,12 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy",
     "/community-guidelines",
     "/data-sources",
-    "/u/anya-plays",
   ];
   return publicPaths.map((path) => ({
-      url: `${base}/en${path}`,
-      lastModified: new Date("2026-07-13T00:00:00.000Z"),
-      changeFrequency: path.startsWith("/u/") ? ("weekly" as const) : ("monthly" as const),
-      priority: path === "" ? 1 : path === "/discover" ? 0.8 : 0.5,
-    }));
+    url: `${base}/en${path}`,
+    lastModified: new Date("2026-08-12T00:00:00.000Z"),
+    changeFrequency:
+      path === "/discover" ? ("daily" as const) : ("monthly" as const),
+    priority: path === "" ? 1 : path === "/discover" ? 0.8 : 0.5,
+  }));
 }

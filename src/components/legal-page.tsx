@@ -40,7 +40,7 @@ export function LegalPage({
             {summary}
           </p>
           <p className="text-subtle mt-4 text-sm font-semibold">
-            {m.legal.lastUpdated.replace("{date}", "12 July 2026")}
+            {m.legal.lastUpdated.replace("{date}", "12 August 2026")}
           </p>
         </header>
         <div className="mt-10 grid gap-10">

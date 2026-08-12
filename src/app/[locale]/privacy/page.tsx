@@ -1,11 +1,32 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
 import { LegalPage } from "@/components/legal-page";
 import { getLegalDocuments } from "@/content/legal";
 import { isLocale } from "@/i18n";
+import { buildPublicMetadata } from "@/lib/seo";
 
-export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const document = getLegalDocuments().privacy;
+  return buildPublicMetadata({
+    title: document.title,
+    description: document.summary,
+    path: `/${locale}/privacy`,
+  });
+}
+
+export default async function PrivacyPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const document = getLegalDocuments().privacy;
-  return <LegalPage locale={locale} {...document} />;
+  return <LegalPage locale={locale} {...getLegalDocuments().privacy} />;
 }

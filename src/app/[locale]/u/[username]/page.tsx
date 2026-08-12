@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { ProfileView } from "@/components/profile-view";
 import { isLocale } from "@/i18n";
+import { buildPublicMetadata, NO_INDEX_ROBOTS } from "@/lib/seo";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
 import { buildProfileShareDescription } from "@/modules/profiles/share-copy";
 
@@ -17,19 +18,16 @@ export async function generateMetadata({
   const projection = await loadPublicProfile(username);
   if (!projection) return {};
   const description = buildProfileShareDescription(projection);
-  return {
-    title: `${projection.displayName}’s board game taste`,
+  const title = `${projection.displayName}’s board game profile`;
+  if (projection.visibility !== "public") {
+    return { title, description, robots: NO_INDEX_ROBOTS };
+  }
+  return buildPublicMetadata({
+    title,
     description,
-    robots: {
-      index: projection.visibility === "public",
-      follow: projection.visibility === "public",
-    },
-    openGraph: {
-      title: `${projection.displayName}’s board game taste | BoardgameTaste`,
-      description,
-      type: "profile",
-    },
-  };
+    path: `/${locale}/u/${encodeURIComponent(username)}`,
+    type: "profile",
+  });
 }
 
 export default async function PublicProfilePage({

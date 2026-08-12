@@ -1,4 +1,4 @@
-import { Gamepad2, ShieldCheck, Sparkles } from "lucide-react";
+import { Gamepad2, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
@@ -32,16 +32,11 @@ export function AuthLayout({
             className="bg-accent/30 absolute -bottom-28 -left-16 size-80 rounded-full blur-3xl"
           />
           <div className="relative">
-            <p className="text-accent-soft inline-flex items-center gap-2 text-sm font-black tracking-[0.14em] uppercase">
-              <Sparkles aria-hidden="true" className="size-4" />
-              Your board game identity
-            </p>
-            <h2 className="mt-5 max-w-lg text-5xl font-black tracking-[-0.06em] text-balance">
-              Turn the games you love into a profile worth sharing.
+            <h2 className="max-w-lg text-5xl font-black tracking-[-0.06em] text-balance">
+              Your board game life, all in one place.
             </h2>
             <p className="text-canvas/70 mt-5 max-w-lg text-lg leading-8 text-pretty">
-              Save favorites, remember every play, and help people understand
-              what belongs on your table.
+              Find games, save your collection, and keep a record of every play.
             </p>
           </div>
           <div className="relative grid gap-3">
@@ -50,9 +45,8 @@ export function AuthLayout({
                 <Gamepad2 aria-hidden="true" className="size-5" />
               </span>
               <div>
-                <p className="font-black">One link, your whole game taste</p>
-                <p className="text-canvas/65 mt-0.5 text-sm">
-                  Favorite games, play style, and public stats together.
+                <p className="font-black">
+                  Find games for your next game night
                 </p>
               </div>
             </div>
@@ -61,10 +55,7 @@ export function AuthLayout({
                 <ShieldCheck aria-hidden="true" className="size-5" />
               </span>
               <div>
-                <p className="font-black">Private until you publish</p>
-                <p className="text-canvas/65 mt-0.5 text-sm">
-                  Preview exactly what visitors will see.
-                </p>
+                <p className="font-black">You choose what to share</p>
               </div>
             </div>
           </div>

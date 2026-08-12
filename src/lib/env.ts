@@ -15,6 +15,7 @@ const EnvSchema = z
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
     APP_DATA_MODE: z.enum(["fixture", "supabase"]).default("fixture"),
     NEXT_PUBLIC_SITE_URL: optionalUrl.default("http://localhost:3000"),
+    NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: optionalString,
     NEXT_PUBLIC_SUPPORT_EMAIL: z.preprocess(
       emptyToUndefined,
       z.email().optional(),

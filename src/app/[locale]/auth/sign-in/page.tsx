@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AuthLayout } from "@/components/auth-layout";
 import { getMessages, isLocale } from "@/i18n";
 import { env } from "@/lib/env";
+import { NO_INDEX_ROBOTS } from "@/lib/seo";
 
 import { EmailAuthForm } from "./sign-in-form";
 
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale)
-    ? { title: getMessages(locale).navigation.signIn, robots: { index: false } }
+    ? { title: getMessages(locale).navigation.signIn, robots: NO_INDEX_ROBOTS }
     : {};
 }
 

@@ -1,0 +1,2 @@
+export const GAME_SITEMAP_PAGE_SIZE = 10_000;
+export const MAX_GAME_SITEMAP_PAGES = 100;

@@ -66,13 +66,32 @@ describe("POST /api/auth/password", () => {
       request({
         email: "player@example.com",
         locale: "en",
-        intent: "sign-in",
+        intent: "sign-up",
         password: "weakpassword",
+        passwordConfirmation: "weakpassword",
+        agreementsAccepted: true,
       }),
     );
 
     expect(response.status).toBe(400);
-    expect(mocks.signInWithPassword).not.toHaveBeenCalled();
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it("lets existing accounts sign in without applying the signup policy again", async () => {
+    const response = await POST(
+      request({
+        email: "player@example.com",
+        locale: "en",
+        intent: "sign-in",
+        password: "legacy-password",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({
+      email: "player@example.com",
+      password: "legacy-password",
+    });
   });
 
   it("signs in with a password and returns a callback destination", async () => {

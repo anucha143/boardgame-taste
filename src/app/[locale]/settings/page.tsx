@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MemberShell } from "@/components/member-shell";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
+import { NO_INDEX_ROBOTS } from "@/lib/seo";
 
 import { SettingsClient, type SettingsSection } from "./settings-client";
 
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale)
-    ? { title: getMessages(locale).settings.title, robots: { index: false } }
+    ? { title: getMessages(locale).settings.title, robots: NO_INDEX_ROBOTS }
     : {};
 }
 

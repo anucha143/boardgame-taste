@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MemberShell } from "@/components/member-shell";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
+import { buildPublicMetadata } from "@/lib/seo";
 import { getCatalogFeatureFlags } from "@/modules/catalog/rollout.server";
 
 import { DiscoverClient } from "./discover-client";
@@ -17,7 +18,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getMessages(locale).search.title };
+  const messages = getMessages(locale);
+  return buildPublicMetadata({
+    title: messages.search.title,
+    description: messages.search.description,
+    path: `/${locale}/discover`,
+  });
 }
 
 export default async function DiscoverPage({

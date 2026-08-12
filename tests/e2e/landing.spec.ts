@@ -21,12 +21,28 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Show what you love to play",
+        name: "Find the right board game for your group",
       }),
     ).toBeVisible();
+    await expect(page.getByText(/Anya|anya-plays/)).toHaveCount(0);
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByLabel("Language")).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/en$/,
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      /Find board games your group will love/,
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/en\/opengraph-image/,
+    );
+    await expect(
+      page.locator('script[type="application\/ld\+json"]'),
+    ).toHaveCount(1);
 
     const results = await new AxeBuilder({ page }).analyze();
     const blockers = results.violations.filter((violation) =>
@@ -66,6 +82,7 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);
+    await expect(page.getByText(/Use at least 8 characters/i)).toHaveCount(0);
     await page.getByRole("link", { name: "Create profile" }).click();
     await expect(page).toHaveURL(/\/en\/auth\/sign-up$/);
     await expect(
@@ -99,6 +116,40 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);
+    await expect(page.getByText(/Use at least 8 characters/i)).toBeVisible();
+  });
+
+  test("public SEO endpoints list real routes without demo profiles", async ({
+    page,
+  }) => {
+    await page.goto("/en/discover");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/en\/discover$/,
+    );
+
+    await page.goto("/en/auth/sign-in");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex, nofollow/,
+    );
+
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBe(true);
+    const sitemapBody = await sitemap.text();
+    expect(sitemapBody).toContain("/en/discover");
+    expect(sitemapBody).not.toContain("anya-plays");
+
+    const socialImage = await page.request.get("/en/opengraph-image");
+    expect(socialImage.ok()).toBe(true);
+    expect(socialImage.headers()["content-type"]).toContain("image/png");
+
+    const robots = await page.request.get("/robots.txt");
+    expect(robots.ok()).toBe(true);
+    const robotsBody = await robots.text();
+    expect(robotsBody).toContain("/sitemap.xml");
+    expect(robotsBody).toContain("/game-sitemaps/index.xml");
+    expect(robotsBody).not.toContain("Disallow: /en/home");
   });
 
   test("skip link is the first keyboard destination", async ({ page }) => {
