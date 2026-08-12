@@ -10,7 +10,7 @@ vi.mock("@/lib/supabase/admin.server", () => ({
   createAdminClient: () => ({ from: mocks.from }),
 }));
 
-import { GET as getGameSitemap } from "./[page].xml/route";
+import { GET as getGameSitemap } from "./[page]/route";
 import { GET as getGameSitemapIndex } from "./index.xml/route";
 
 describe("catalog sitemap routes", () => {
@@ -28,9 +28,9 @@ describe("catalog sitemap routes", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/xml");
-    expect(body).toContain("/game-sitemaps/1.xml");
-    expect(body).toContain("/game-sitemaps/2.xml");
-    expect(body).not.toContain("/game-sitemaps/3.xml");
+    expect(body).toContain("/game-sitemaps/1");
+    expect(body).toContain("/game-sitemaps/2");
+    expect(body).not.toContain("/game-sitemaps/3");
   });
 
   it("returns hydrated game URLs and source timestamps", async () => {
@@ -50,7 +50,8 @@ describe("catalog sitemap routes", () => {
     mocks.from.mockReturnValue(chain);
 
     const response = await getGameSitemap(
-      new Request("https://boardgame-taste.vercel.app/game-sitemaps/1.xml"),
+      new Request("https://boardgame-taste.vercel.app/game-sitemaps/1"),
+      { params: Promise.resolve({ page: "1" }) },
     );
     const body = await response.text();
 
@@ -62,7 +63,8 @@ describe("catalog sitemap routes", () => {
 
   it("rejects sitemap page numbers outside the supported range", async () => {
     const response = await getGameSitemap(
-      new Request("https://boardgame-taste.vercel.app/game-sitemaps/101.xml"),
+      new Request("https://boardgame-taste.vercel.app/game-sitemaps/101"),
+      { params: Promise.resolve({ page: "101" }) },
     );
 
     expect(response.status).toBe(404);

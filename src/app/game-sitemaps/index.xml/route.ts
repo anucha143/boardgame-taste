@@ -27,7 +27,7 @@ export async function GET() {
   const pageCount = Math.ceil((result.count ?? 0) / GAME_SITEMAP_PAGE_SIZE);
   const origin = getSiteUrl().origin;
   const entries = Array.from({ length: pageCount }, (_, index) => {
-    const location = `${origin}/game-sitemaps/${index + 1}.xml`;
+    const location = `${origin}/game-sitemaps/${index + 1}`;
     return `<sitemap><loc>${location}</loc></sitemap>`;
   }).join("");
   const body =

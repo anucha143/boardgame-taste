@@ -24,11 +24,11 @@ function xmlEscape(value: string) {
   );
 }
 
-export async function GET(request: Request) {
-  const match = new URL(request.url).pathname.match(
-    /^\/game-sitemaps\/(\d+)\.xml$/,
-  );
-  const rawPage = match?.[1] ?? "";
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ page: string }> },
+) {
+  const { page: rawPage } = await context.params;
   const page = /^\d+$/.test(rawPage) ? Number(rawPage) : 0;
   if (page < 1 || page > MAX_GAME_SITEMAP_PAGES) {
     return new Response("Not found", { status: 404 });
