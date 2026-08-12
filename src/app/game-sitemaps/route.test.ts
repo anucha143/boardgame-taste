@@ -12,6 +12,7 @@ vi.mock("@/lib/supabase/admin.server", () => ({
 
 import { GET as getGameSitemap } from "./[page]/route";
 import { GET as getGameSitemapIndex } from "./index.xml/route";
+import { config as proxyConfig } from "../../proxy";
 
 describe("catalog sitemap routes", () => {
   beforeEach(() => {
@@ -69,5 +70,9 @@ describe("catalog sitemap routes", () => {
 
     expect(response.status).toBe(404);
     expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it("keeps child sitemap routes outside the locale proxy", () => {
+    expect(proxyConfig.matcher[0]).toContain("game-sitemaps");
   });
 });
