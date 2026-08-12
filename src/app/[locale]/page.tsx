@@ -3,7 +3,6 @@ import {
   BookHeart,
   Check,
   Clock3,
-  Compass,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -15,6 +14,7 @@ import { notFound } from "next/navigation";
 import { BggAttribution } from "@/components/bgg-attribution";
 import { GameCover } from "@/components/game-cover";
 import { JsonLd } from "@/components/json-ld";
+import { LandingActions } from "@/components/landing-actions";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale, localizedPath } from "@/i18n";
 import { absoluteUrl, buildPublicMetadata } from "@/lib/seo";
@@ -117,33 +117,18 @@ export default async function LandingPage({
       <main id="main-content">
         <section className="border-line relative overflow-hidden border-b">
           <div className="border-brand/8 pointer-events-none absolute top-20 left-[6%] size-40 rounded-full border-[28px]" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 sm:py-22 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:px-8 lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-24">
             <div className="max-w-3xl">
               <p className="border-brand/20 bg-brand-soft text-brand-ink mb-5 inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-bold">
                 {m.landing.eyebrow}
               </p>
-              <h1 className="text-display max-w-4xl text-[2.7rem] font-black sm:text-[clamp(3.75rem,7.5vw,6.2rem)]">
+              <h1 className="text-display max-w-3xl text-[2.7rem] font-black sm:text-[clamp(3.7rem,6.1vw,5.35rem)]">
                 {m.landing.title}
               </h1>
               <p className="text-muted mt-7 max-w-2xl text-base leading-7 text-pretty sm:text-xl sm:leading-9">
                 {m.landing.subtitle}
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href={localizedPath(locale, "/discover")}
-                  className="bg-brand hover:bg-brand-hover hover:shadow-card focus-visible:outline-brand inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-6 text-base font-bold text-white shadow-sm transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transform-none"
-                >
-                  <Compass aria-hidden="true" className="size-5" />
-                  {m.landing.secondaryCta}
-                </Link>
-                <Link
-                  href={localizedPath(locale, "/auth/sign-up")}
-                  className="border-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl border px-6 text-base font-bold shadow-xs transition-colors focus-visible:outline-3 focus-visible:outline-offset-3"
-                >
-                  {m.landing.primaryCta}
-                  <ArrowRight aria-hidden="true" className="size-5" />
-                </Link>
-              </div>
+              <LandingActions locale={locale} />
               <ul className="text-muted mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
                 {[
                   m.landing.catalogProof,
@@ -158,7 +143,7 @@ export default async function LandingPage({
               </ul>
             </div>
 
-            <div className="relative mx-auto w-full max-w-lg min-w-0 lg:ml-auto">
+            <div className="relative mx-auto w-full max-w-xl min-w-0 lg:ml-auto">
               <div className="border-line bg-surface shadow-card rounded-[2rem] border p-4 sm:p-6">
                 <div className="border-line flex items-start justify-between gap-3 border-b pb-4">
                   <div>

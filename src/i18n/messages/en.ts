@@ -106,7 +106,7 @@ export const en = {
   },
   avatar: {
     description:
-      "JPEG, PNG, or WebP · up to 12 MB. Large photos are optimized before upload, and embedded metadata is removed before saving.",
+      "JPEG, PNG, or WebP · up to 12 MB. Choose the crop before saving; embedded metadata is removed.",
     upload: "Choose image",
     dropTitle: "Drop your profile image here",
     dropDescription: "or choose a JPEG, PNG, or WebP file",
@@ -123,6 +123,15 @@ export const en = {
     rateLimited:
       "Too many profile images were uploaded recently. Wait a while and try again.",
     signInRequired: "Sign in before adding a profile image.",
+    editTitle: "Position your profile image",
+    editDescription:
+      "Drag the photo inside the circle and zoom until the part you want is centered. This preview matches how your avatar will appear.",
+    dragHint: "Drag the image to reposition it",
+    zoomLabel: "Zoom",
+    horizontalPosition: "Horizontal position",
+    verticalPosition: "Vertical position",
+    resetCrop: "Reset position",
+    saveCrop: "Save profile image",
   },
   navigation: {
     home: "Home",
@@ -188,6 +197,19 @@ export const en = {
     footerNote: "Independent, non-commercial, and free to use.",
   },
   auth: {
+    asideEyebrow: "Your game night, remembered",
+    asideTitle: "Your board game life, all in one place.",
+    asideDescription:
+      "Find the right game, keep your collection organized, and build a profile that feels like yours.",
+    asideFinderTitle: "Choose a game with confidence",
+    asideFinderDescription:
+      "Filter by group size, available time, and complexity before game night begins.",
+    asideLibraryTitle: "Keep every game and play together",
+    asideLibraryDescription:
+      "Save favorites, track what you own, and remember the sessions you shared.",
+    asidePrivacyTitle: "Share only when you are ready",
+    asidePrivacyDescription:
+      "Your profile starts private, with clear controls for everything other people can see.",
     signInTitle: "Sign in to BoardgameTaste",
     signInDescription: "Sign in with the email and password for your account.",
     signUpTitle: "Create your player profile",

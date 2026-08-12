@@ -324,11 +324,11 @@ export function EmailAuthForm({
       <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
         {signingUp ? m.auth.signUpTitle : m.auth.signInTitle}
       </h1>
-      {signingUp && (
-        <p className="text-muted mt-2 leading-7 text-pretty">
-          {m.auth.passwordSignUpDescription}
-        </p>
-      )}
+      <p className="text-muted mt-2 leading-7 text-pretty">
+        {signingUp
+          ? m.auth.passwordSignUpDescription
+          : m.auth.passwordSignInDescription}
+      </p>
 
       <label
         htmlFor={`${intent}-email`}

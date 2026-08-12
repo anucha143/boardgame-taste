@@ -1,16 +1,42 @@
-import { Gamepad2, ShieldCheck } from "lucide-react";
+import { BookHeart, Gamepad2, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
-import type { Locale } from "@/i18n";
+import { getMessages, type Locale } from "@/i18n";
+import { cn } from "@/lib/utils";
 
 export function AuthLayout({
   locale,
+  intent = "sign-in",
   children,
 }: {
   locale: Locale;
+  intent?: "sign-in" | "sign-up";
   children: ReactNode;
 }) {
+  const m = getMessages(locale);
+  const signingUp = intent === "sign-up";
+  const benefits = [
+    {
+      icon: Gamepad2,
+      title: m.auth.asideFinderTitle,
+      description: m.auth.asideFinderDescription,
+      className: "bg-brand text-white",
+    },
+    {
+      icon: BookHeart,
+      title: m.auth.asideLibraryTitle,
+      description: m.auth.asideLibraryDescription,
+      className: "bg-canvas text-ink",
+    },
+    {
+      icon: ShieldCheck,
+      title: m.auth.asidePrivacyTitle,
+      description: m.auth.asidePrivacyDescription,
+      className: "bg-accent-soft text-accent",
+    },
+  ];
+
   return (
     <div className="min-h-dvh">
       <header className="border-line border-b">
@@ -20,9 +46,14 @@ export function AuthLayout({
       </header>
       <main
         id="main-content"
-        className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:px-8"
+        className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-6xl items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:py-12"
       >
-        <section className="bg-ink text-canvas shadow-card relative hidden min-h-[38rem] overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col lg:justify-between">
+        <section
+          className={cn(
+            "bg-ink text-canvas shadow-card relative hidden overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col",
+            signingUp ? "min-h-[52rem]" : "min-h-[38rem]",
+          )}
+        >
           <span
             aria-hidden="true"
             className="bg-brand/40 absolute -top-24 -right-20 size-80 rounded-full blur-3xl"
@@ -32,32 +63,38 @@ export function AuthLayout({
             className="bg-accent/30 absolute -bottom-28 -left-16 size-80 rounded-full blur-3xl"
           />
           <div className="relative">
-            <h2 className="max-w-lg text-5xl font-black tracking-[-0.06em] text-balance">
-              Your board game life, all in one place.
+            <p className="text-brand-soft text-xs font-black tracking-[0.14em] uppercase">
+              {m.auth.asideEyebrow}
+            </p>
+            <h2 className="mt-4 max-w-lg text-5xl font-black tracking-[-0.06em] text-balance">
+              {m.auth.asideTitle}
             </h2>
             <p className="text-canvas/70 mt-5 max-w-lg text-lg leading-8 text-pretty">
-              Find games, save your collection, and keep a record of every play.
+              {m.auth.asideDescription}
             </p>
           </div>
-          <div className="relative grid gap-3">
-            <div className="border-canvas/15 bg-canvas/8 flex items-center gap-4 rounded-2xl border p-4 backdrop-blur">
-              <span className="bg-brand grid size-11 place-items-center rounded-xl text-white">
-                <Gamepad2 aria-hidden="true" className="size-5" />
-              </span>
-              <div>
-                <p className="font-black">
-                  Find games for your next game night
-                </p>
+          <div className="relative mt-auto grid gap-3 pt-10">
+            {benefits.map(({ icon: Icon, title, description, className }) => (
+              <div
+                key={title}
+                className="border-canvas/15 bg-canvas/8 flex items-start gap-4 rounded-2xl border p-4 backdrop-blur"
+              >
+                <span
+                  className={cn(
+                    "grid size-11 shrink-0 place-items-center rounded-xl",
+                    className,
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-black">{title}</p>
+                  <p className="text-canvas/65 mt-1 text-sm leading-6">
+                    {description}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="border-canvas/15 bg-canvas/8 flex items-center gap-4 rounded-2xl border p-4 backdrop-blur">
-              <span className="bg-accent-soft text-accent grid size-11 place-items-center rounded-xl">
-                <ShieldCheck aria-hidden="true" className="size-5" />
-              </span>
-              <div>
-                <p className="font-black">You choose what to share</p>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
         <div className="border-line bg-surface shadow-card w-full max-w-md justify-self-center rounded-[2rem] border p-6 sm:p-8">

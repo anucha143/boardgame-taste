@@ -88,6 +88,12 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("heading", { name: "Create your player profile" }),
     ).toBeVisible();
+    await expect(page.getByText("Choose a game with confidence")).toHaveCount(
+      1,
+    );
+    await expect(
+      page.getByText("Keep every game and play together"),
+    ).toHaveCount(1);
     await expect(
       page.getByRole("checkbox", {
         name: /I agree to and acknowledge/i,

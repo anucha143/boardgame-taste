@@ -35,7 +35,7 @@ export default async function SignUpPage({
       ? requestedNext
       : undefined;
   return (
-    <AuthLayout locale={locale}>
+    <AuthLayout locale={locale} intent="sign-up">
       <EmailAuthForm
         locale={locale}
         dataMode={env.APP_DATA_MODE}

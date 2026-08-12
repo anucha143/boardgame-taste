@@ -35,7 +35,7 @@ export default async function SignInPage({
       ? requestedNext
       : undefined;
   return (
-    <AuthLayout locale={locale}>
+    <AuthLayout locale={locale} intent="sign-in">
       <EmailAuthForm
         locale={locale}
         dataMode={env.APP_DATA_MODE}

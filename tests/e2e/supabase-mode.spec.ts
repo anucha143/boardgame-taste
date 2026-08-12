@@ -6,6 +6,7 @@ import {
 } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import sharp from "sharp";
 
 function localEnvironment(name: string) {
   if (process.env[name]) return process.env[name];
@@ -207,11 +208,11 @@ test.describe("real Supabase member journey", () => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const resetMagicLinkLimit = await admin
+    const resetAuthLimits = await admin
       .from("api_rate_limits")
       .delete()
-      .eq("bucket", "magic-link");
-    if (resetMagicLinkLimit.error) throw resetMagicLinkLimit.error;
+      .in("bucket", ["magic-link", "password-auth"]);
+    if (resetAuthLimits.error) throw resetAuthLimits.error;
     await cleanupE2EModerationArtifacts(admin);
     const suffix = `${Date.now().toString(36)}${testInfo.workerIndex}`;
     const ownerEmail = `owner-${suffix}@example.com`;
@@ -315,6 +316,10 @@ test.describe("real Supabase member journey", () => {
         buffer: AVATAR_PNG,
       });
       await expect(
+        page.getByRole("heading", { name: "Position your profile image" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Save profile image" }).click();
+      await expect(
         page.getByRole("img", { name: "Integration Owner" }).locator("img"),
       ).toBeVisible();
       await expect
@@ -337,11 +342,43 @@ test.describe("real Supabase member journey", () => {
         throw firstAvatar.error ?? new Error("The first avatar was not saved.");
       }
       const firstAvatarPath = firstAvatar.data.avatar_path;
+      const landscapeAvatar = await sharp({
+        create: {
+          width: 800,
+          height: 400,
+          channels: 4,
+          background: { r: 35, g: 120, b: 92, alpha: 1 },
+        },
+      })
+        .png()
+        .toBuffer();
       await page.getByLabel("Profile image").setInputFiles({
         name: "replacement-avatar.png",
         mimeType: "image/png",
-        buffer: AVATAR_PNG,
+        buffer: landscapeAvatar,
       });
+      const cropViewport = page.getByLabel("Drag the image to reposition it", {
+        exact: true,
+      });
+      const cropViewportBox = await cropViewport.boundingBox();
+      if (!cropViewportBox) {
+        throw new Error("The avatar crop viewport was unavailable.");
+      }
+      const horizontalPosition = page.getByLabel("Horizontal position");
+      await page.mouse.move(
+        cropViewportBox.x + cropViewportBox.width / 2,
+        cropViewportBox.y + cropViewportBox.height / 2,
+      );
+      await page.mouse.down();
+      await page.mouse.move(
+        cropViewportBox.x + cropViewportBox.width * 0.65,
+        cropViewportBox.y + cropViewportBox.height / 2,
+      );
+      await page.mouse.up();
+      await expect(horizontalPosition).not.toHaveValue("0");
+      await page.getByLabel("Zoom").fill("1.25");
+      await horizontalPosition.fill("75");
+      await page.getByRole("button", { name: "Save profile image" }).click();
       await expect
         .poll(async () => {
           const profile = await admin
@@ -437,6 +474,16 @@ test.describe("real Supabase member journey", () => {
         favoriteMechanics: ["Tile Placement"],
         favoriteCategories: ["Puzzle"],
       });
+
+      await page.goto(`${APP_ORIGIN}/en`);
+      await expect(
+        page.getByRole("link", { name: "Create profile" }),
+      ).toHaveCount(0);
+      await expect(page.getByLabel("Profile", { exact: true })).toBeVisible();
+      await page.getByRole("link", { name: "Discover games" }).click();
+      await expect(page).toHaveURL(`${APP_ORIGIN}/en/discover`);
+      await expect(page.getByLabel("Profile", { exact: true })).toBeVisible();
+
       const taxonomyPreferences = await admin
         .from("user_taxonomy_preferences")
         .select("taxonomies!inner(name,taxonomy_type)")
@@ -813,8 +860,12 @@ test.describe("real Supabase member journey", () => {
         mimeType: "image/png",
         buffer: AVATAR_PNG,
       });
+      await otherPage
+        .getByRole("button", { name: "Save profile image" })
+        .click();
       await expect(
         otherPage
+          .locator("#main-content")
           .getByRole("img", { name: "Integration Reporter" })
           .locator("img"),
       ).toBeVisible();
