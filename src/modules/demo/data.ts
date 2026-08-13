@@ -13,6 +13,10 @@ export const DEMO_GAMES: DemoGame[] = [
     slug: "azul",
     title: "Azul",
     year: 2017,
+    imageUrl:
+      "https://cf.geekdo-images.com/aPSHJO0d0XOpQR5X-wJonw__original/img/AkbtYVc6xXJF3c9EUrakklcclKw=/0x0/filters:format(png)/pic6973671.png",
+    thumbnailUrl:
+      "https://cf.geekdo-images.com/aPSHJO0d0XOpQR5X-wJonw__small/img/ccsXKrdGJw-YSClWwzVUwk5Nh9Y=/fit-in/200x150/filters:strip_icc()/pic6973671.png",
     type: "boardgame",
     players: [2, 4],
     playtime: [30, 45],
@@ -33,6 +37,10 @@ export const DEMO_GAMES: DemoGame[] = [
     slug: "wingspan",
     title: "Wingspan",
     year: 2019,
+    imageUrl:
+      "https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__original/img/cI782Zis9cT66j2MjSHKJGnFPNw=/0x0/filters:format(jpeg)/pic4458123.jpg",
+    thumbnailUrl:
+      "https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__small/img/VNToqgS2-pOGU6MuvIkMPKn_y-s=/fit-in/200x150/filters:strip_icc()/pic4458123.jpg",
     type: "boardgame",
     players: [1, 5],
     playtime: [40, 70],
@@ -97,6 +105,10 @@ export const DEMO_GAMES: DemoGame[] = [
     slug: "patchwork",
     title: "Patchwork",
     year: 2014,
+    imageUrl:
+      "https://cf.geekdo-images.com/xNSaIHCKr_cc7Q2rQSSJPQ__original/img/HJJdVosBV35kj8pQ6wmQMiJRhVA=/0x0/filters:format(jpeg)/pic9273518.jpg",
+    thumbnailUrl:
+      "https://cf.geekdo-images.com/xNSaIHCKr_cc7Q2rQSSJPQ__small/img/9Kf3YKiVIJxd_EbqJEJFdlGfj7I=/fit-in/200x150/filters:strip_icc()/pic9273518.jpg",
     type: "boardgame",
     players: [2, 2],
     playtime: [15, 30],

@@ -11,7 +11,13 @@ import {
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { isValidPassword, PASSWORD_MIN_LENGTH } from "@/modules/auth/password";
@@ -32,6 +38,7 @@ type AuthResponse = {
   code?: string;
   redirectTo?: string;
   url?: string;
+  confirmed?: boolean;
 };
 
 function authHref(locale: Locale, path: string, next?: string) {
@@ -60,6 +67,11 @@ export function EmailAuthForm({
   const [agreementsAccepted, setAgreementsAccepted] = useState(false);
   const [emailConfirmationPending, setEmailConfirmationPending] =
     useState(false);
+  const [confirmationRedirectTo, setConfirmationRedirectTo] = useState<
+    string | null
+  >(null);
+  const [checkingConfirmation, setCheckingConfirmation] = useState(false);
+  const confirmationCheckInFlight = useRef(false);
   const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -68,6 +80,63 @@ export function EmailAuthForm({
   const [errorTarget, setErrorTarget] = useState<ErrorTarget>(
     initialError ? "form" : null,
   );
+
+  const checkConfirmation = useCallback(
+    async (manual = false) => {
+      if (confirmationCheckInFlight.current) return;
+      confirmationCheckInFlight.current = true;
+      if (manual) {
+        setCheckingConfirmation(true);
+        setError("");
+        setResendMessage("");
+      }
+      try {
+        const response = await fetch("/api/auth/confirmation-status", {
+          cache: "no-store",
+        });
+        const payload = (await response
+          .json()
+          .catch(() => null)) as AuthResponse | null;
+        if (response.ok && payload?.confirmed) {
+          window.location.replace(
+            confirmationRedirectTo ?? localizedPath(locale, "/onboarding"),
+          );
+          return;
+        }
+        if (manual) setResendMessage(m.auth.confirmationNotDetected);
+      } catch {
+        if (manual) setError(m.common.states.offline);
+      } finally {
+        confirmationCheckInFlight.current = false;
+        if (manual) setCheckingConfirmation(false);
+      }
+    },
+    [
+      confirmationRedirectTo,
+      locale,
+      m.auth.confirmationNotDetected,
+      m.common.states.offline,
+    ],
+  );
+
+  useEffect(() => {
+    if (!emailConfirmationPending) return;
+
+    const initialCheck = window.setTimeout(() => void checkConfirmation(), 0);
+    const interval = window.setInterval(() => void checkConfirmation(), 2_500);
+    const checkWhenVisible = () => {
+      if (document.visibilityState === "visible") void checkConfirmation();
+    };
+    const checkOnFocus = () => void checkConfirmation();
+    document.addEventListener("visibilitychange", checkWhenVisible);
+    window.addEventListener("focus", checkOnFocus);
+    return () => {
+      window.clearTimeout(initialCheck);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", checkWhenVisible);
+      window.removeEventListener("focus", checkOnFocus);
+    };
+  }, [checkConfirmation, emailConfirmationPending]);
 
   function clearError() {
     setError("");
@@ -150,6 +219,7 @@ export function EmailAuthForm({
         return;
       }
       if (payload?.mode === "email-confirmation-required") {
+        setConfirmationRedirectTo(payload.redirectTo ?? null);
         setEmailConfirmationPending(true);
         return;
       }
@@ -276,6 +346,24 @@ export function EmailAuthForm({
         <div className="mt-5 grid gap-2">
           <button
             type="button"
+            disabled={checkingConfirmation}
+            onClick={() => void checkConfirmation(true)}
+            className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
+          >
+            {checkingConfirmation ? (
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : (
+              <CheckCircle2 aria-hidden="true" className="size-4" />
+            )}
+            {checkingConfirmation
+              ? m.auth.checkingConfirmation
+              : m.auth.checkConfirmation}
+          </button>
+          <button
+            type="button"
             disabled={resendingConfirmation}
             onClick={() => void resendConfirmation()}
             className="border-strong text-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center rounded-xl border px-4 font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-70"
@@ -288,6 +376,7 @@ export function EmailAuthForm({
             type="button"
             onClick={() => {
               setEmailConfirmationPending(false);
+              setConfirmationRedirectTo(null);
               clearError();
               setResendMessage("");
             }}

@@ -17,12 +17,18 @@ export function GameCover({
   game,
   className,
   priorityTitle = false,
+  preferThumbnail = false,
+  unoptimized = false,
 }: {
   game: CoverGame;
   className?: string;
   priorityTitle?: boolean;
+  preferThumbnail?: boolean;
+  unoptimized?: boolean;
 }) {
-  const source = game.imageUrl ?? game.thumbnailUrl;
+  const source = preferThumbnail
+    ? (game.thumbnailUrl ?? game.imageUrl)
+    : (game.imageUrl ?? game.thumbnailUrl);
   return (
     <div
       className={cn(
@@ -45,6 +51,7 @@ export function GameCover({
             fill
             sizes="(min-width: 1024px) 22rem, (min-width: 640px) 33vw, 50vw"
             className="scale-110 object-cover opacity-30 blur-xl"
+            unoptimized={unoptimized}
           />
           <span className="absolute inset-0 bg-black/12" aria-hidden="true" />
           <Image
@@ -54,6 +61,7 @@ export function GameCover({
             sizes="(min-width: 1024px) 22rem, (min-width: 640px) 33vw, 50vw"
             className="object-contain p-1.5 drop-shadow-xl"
             priority={priorityTitle}
+            unoptimized={unoptimized}
           />
         </>
       ) : (

@@ -2,7 +2,6 @@
 
 import { BookHeart, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CurrentUserAvatar } from "@/components/current-user-avatar";
@@ -11,7 +10,6 @@ import { useDemoStore } from "@/modules/demo/store";
 
 export function AccountMenu({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
-  const router = useRouter();
   const store = useDemoStore();
   const menuRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,10 +59,11 @@ export function AccountMenu({ locale }: { locale: Locale }) {
   async function signOut() {
     setSigningOut(true);
     try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-    } finally {
-      router.push(localizedPath(locale, "/"));
-      router.refresh();
+      const response = await fetch("/api/auth/sign-out", { method: "POST" });
+      if (!response.ok) throw new Error("sign out failed");
+      window.location.replace(localizedPath(locale, "/"));
+    } catch {
+      setSigningOut(false);
     }
   }
 

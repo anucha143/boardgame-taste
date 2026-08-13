@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { isSameOriginMutation } from "@/lib/request-security";
-import { createClient } from "@/lib/supabase/server";
+import { createRouteClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
@@ -10,10 +10,16 @@ export async function POST(request: NextRequest) {
       { status: 403, headers: { "cache-control": "no-store" } },
     );
   }
-  const supabase = await createClient();
-  if (supabase) await supabase.auth.signOut();
-  return NextResponse.json(
-    { ok: true },
-    { headers: { "cache-control": "no-store" } },
+  const routeClient = createRouteClient(request);
+  const result = routeClient
+    ? await routeClient.client.auth.signOut()
+    : { error: null };
+  const response = NextResponse.json(
+    { ok: !result.error },
+    {
+      status: result.error ? 503 : 200,
+      headers: { "cache-control": "no-store" },
+    },
   );
+  return routeClient?.applyTo(response) ?? response;
 }

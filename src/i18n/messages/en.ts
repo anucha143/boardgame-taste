@@ -259,7 +259,11 @@ export const en = {
     confirmEmailDescription:
       "Your account was created, but email verification is required before you can continue. Check your inbox, spam, or promotions.",
     emailConfirmationGuidance:
-      "Use the newest confirmation link. If no email arrives, request another one below.",
+      "Use the newest confirmation link. Keep this page open: it will continue automatically after the email is confirmed in this browser.",
+    checkConfirmation: "I've confirmed my email",
+    checkingConfirmation: "Checking confirmation...",
+    confirmationNotDetected:
+      "Confirmation has not reached this browser yet. Open the newest email, confirm it, then try again.",
     resendConfirmation: "Resend confirmation email",
     resendingConfirmation: "Sending confirmation email...",
     confirmationResent:

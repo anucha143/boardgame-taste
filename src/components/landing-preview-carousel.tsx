@@ -108,7 +108,7 @@ function FinderPreview() {
         ))}
       </div>
       <div className="mt-5 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-        <GameCover game={game} />
+        <GameCover game={game} preferThumbnail unoptimized />
         <div className="flex min-w-0 flex-col py-1">
           <p className="text-brand text-xs font-bold uppercase">
             Example match
@@ -151,7 +151,12 @@ function TasteProfilePreview() {
       <div className="mt-5 grid grid-cols-3 gap-3">
         {games.map((game) => (
           <div key={game.bggId}>
-            <GameCover game={game} className="w-full" />
+            <GameCover
+              game={game}
+              className="w-full"
+              preferThumbnail
+              unoptimized
+            />
             <p className="mt-1.5 truncate text-xs font-black">{game.title}</p>
           </div>
         ))}
@@ -196,7 +201,12 @@ function OwnedCollectionPreview() {
       <div className="mt-5 grid grid-cols-3 gap-3">
         {games.map((game) => (
           <div key={game.bggId} className="min-w-0">
-            <GameCover game={game} className="w-full" />
+            <GameCover
+              game={game}
+              className="w-full"
+              preferThumbnail
+              unoptimized
+            />
             <p className="mt-2 truncate text-xs font-black">{game.title}</p>
           </div>
         ))}

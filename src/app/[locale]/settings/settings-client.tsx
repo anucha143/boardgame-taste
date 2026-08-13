@@ -133,8 +133,7 @@ export function SettingsClient({
       setAccountError(m.common.states.error);
       return;
     }
-    router.replace(localizedPath(locale));
-    router.refresh();
+    window.location.replace(localizedPath(locale));
   }
 
   if (!draftReady) {

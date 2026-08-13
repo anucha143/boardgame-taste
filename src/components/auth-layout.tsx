@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 
 export function AuthLayout({
   locale,
-  intent = "sign-in",
   children,
 }: {
   locale: Locale;
@@ -15,7 +14,6 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   const m = getMessages(locale);
-  const signingUp = intent === "sign-up";
   const benefits = [
     {
       icon: Gamepad2,
@@ -48,12 +46,7 @@ export function AuthLayout({
         id="main-content"
         className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(25rem,.86fr)] lg:gap-10 lg:px-8 lg:py-7"
       >
-        <section
-          className={cn(
-            "bg-ink text-canvas shadow-card relative hidden h-full overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col",
-            signingUp ? "min-h-[52rem]" : "min-h-[42rem]",
-          )}
-        >
+        <section className="bg-ink text-canvas shadow-card relative hidden h-[42rem] self-start overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col">
           <span
             aria-hidden="true"
             className="bg-brand/40 absolute -top-24 -right-20 size-80 rounded-full blur-3xl"
@@ -97,12 +90,7 @@ export function AuthLayout({
             ))}
           </div>
         </section>
-        <div
-          className={cn(
-            "border-line bg-surface shadow-card flex w-full max-w-lg flex-col justify-center justify-self-center rounded-[2rem] border p-6 sm:p-8",
-            signingUp ? "lg:min-h-[52rem]" : "lg:min-h-[42rem]",
-          )}
-        >
+        <div className="border-line bg-surface shadow-card flex w-full max-w-lg flex-col justify-center justify-self-center rounded-[2rem] border p-6 sm:p-8 lg:min-h-[42rem]">
           {children}
         </div>
       </main>
