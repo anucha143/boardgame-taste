@@ -716,6 +716,9 @@ export const en = {
     downloadCardError:
       "The social card could not be created. Check your connection and try again.",
     favoriteGames: "Favorite games",
+    favoriteGamesDescription:
+      "The games this player enjoys most, separate from owned games and play history.",
+    manageFavoriteGames: "Manage favorite games",
     wantToPlay: "Games I want to play",
     recentPlays: "Recent plays",
     stats: "At a glance",

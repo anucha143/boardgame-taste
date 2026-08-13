@@ -22,7 +22,6 @@ import { OnboardingGamePicker } from "@/components/onboarding-game-picker";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { trackProductEvent } from "@/lib/product-events.client";
-import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
@@ -238,6 +237,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
       setError("You can choose up to 5 favorite games.");
       return;
     }
+    store.toggleStatus(gameId, "favorite");
     setSelectedGames((current) =>
       current.includes(gameId)
         ? current.filter((id) => id !== gameId)
@@ -247,6 +247,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   }
 
   function toggleOwnedGame(gameId: number) {
+    store.toggleStatus(gameId, "owned");
     setOwnedGames((current) =>
       current.includes(gameId)
         ? current.filter((id) => id !== gameId)
@@ -465,40 +466,6 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                     className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
                   />
                 </label>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="grid gap-2 text-sm font-bold">
-                    {m.onboarding.areaLabel}
-                    <input
-                      value={draft.area}
-                      onChange={(event) => update("area", event.target.value)}
-                      maxLength={80}
-                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                    />
-                    <span className="text-muted leading-5 font-normal">
-                      {m.onboarding.areaHint}
-                    </span>
-                  </label>
-                  <label className="grid gap-2 text-sm font-bold">
-                    {m.onboarding.timeZoneLabel}
-                    <input
-                      list="onboarding-time-zones"
-                      value={draft.timeZone}
-                      onChange={(event) =>
-                        update("timeZone", event.target.value)
-                      }
-                      required
-                      className="border-strong bg-canvas focus:border-brand min-h-12 rounded-xl border px-3 outline-none"
-                    />
-                    <datalist id="onboarding-time-zones">
-                      {COMMON_TIME_ZONES.map((zone) => (
-                        <option key={zone} value={zone} />
-                      ))}
-                    </datalist>
-                    <span className="text-muted leading-5 font-normal">
-                      {m.onboarding.timeZoneHint}
-                    </span>
-                  </label>
-                </div>
               </div>
             )}
 

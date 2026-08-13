@@ -179,13 +179,13 @@ export function ProfileView({
                   </span>
                   <div>
                     <p className="text-muted text-xs font-black tracking-[0.13em] uppercase">
-                      Taste shelf
+                      Favorites
                     </p>
                     <h2 className="text-2xl font-black tracking-[-0.035em]">
-                      {m.profile.featuredGames}
+                      {m.profile.favoriteGames}
                     </h2>
                     <p className="text-muted mt-1 text-sm">
-                      {m.profile.featuredGamesDescription}
+                      {m.profile.favoriteGamesDescription}
                     </p>
                   </div>
                 </div>
@@ -194,23 +194,20 @@ export function ProfileView({
                     href={localizedPath(locale, "/library")}
                     className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-bold focus-visible:outline-3"
                   >
-                    {m.profile.manageFeaturedGames}
+                    {m.profile.manageFavoriteGames}
                   </Link>
                 )}
               </div>
 
               {profile.games.length > 0 ? (
                 <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {profile.games.slice(0, 6).map((summary, index) => {
+                  {profile.games.slice(0, 6).map((summary) => {
                     const fallback = getDemoGame(summary.bggId);
                     return (
                       <article
                         key={summary.bggId}
                         className="group border-line bg-surface hover:shadow-card relative rounded-3xl border p-2.5 shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 motion-reduce:transform-none"
                       >
-                        <span className="bg-ink text-canvas absolute top-4 left-4 z-10 grid size-8 place-items-center rounded-full text-xs font-black shadow-md">
-                          {index + 1}
-                        </span>
                         <Link
                           href={localizedPath(
                             locale,
@@ -245,7 +242,7 @@ export function ProfileView({
                 </div>
               ) : (
                 <p className="bg-surface-strong text-muted mt-4 rounded-2xl p-4">
-                  {m.profile.noFeaturedGames}
+                  {m.profile.noFavorites}
                 </p>
               )}
             </section>

@@ -308,8 +308,6 @@ test.describe("real Supabase member journey", () => {
       await page
         .getByLabel("Short introduction")
         .fill("Friendly strategy gamer");
-      await page.getByLabel("Province or broad area").fill("Bangkok");
-      await page.getByLabel("Time zone").fill("Asia/Bangkok");
       await page.getByLabel("Profile image").setInputFiles({
         name: "avatar.png",
         mimeType: "image/png",

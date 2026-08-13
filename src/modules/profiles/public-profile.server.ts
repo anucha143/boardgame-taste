@@ -149,7 +149,7 @@ export function mapPublicProfileRpc(
       contactLinks: profile.contactLinks,
       ...(profile.publicStats ? { publicStats: profile.publicStats } : {}),
       games: profile.games
-        .filter((game) => game.pinned)
+        .filter((game) => game.statuses.includes("favorite"))
         .map((game) => ({
           bggId: game.bggId,
           title: game.name,

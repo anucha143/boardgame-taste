@@ -48,7 +48,7 @@ export interface PublicProfileProjection {
   favoriteCategories: string[];
   contactLinks: PublicContactLink[];
   publicStats?: PublicProfileStats;
-  /** Games deliberately featured by the profile owner, in display order. */
+  /** Favorite games the profile owner has chosen to share. */
   games: PublicGameSummary[];
   /** Games marked as owned. Kept separate from favorites, plays, and pins. */
   ownedGames: PublicGameSummary[];
@@ -84,7 +84,7 @@ export function projectPublicProfile(
   };
 
   const games = visibleLibrary
-    .filter((entry) => entry.pinned)
+    .filter((entry) => entry.statuses.includes("favorite"))
     .map((entry): PublicGameSummary | null => {
       return toPublicGame(entry);
     })
@@ -92,7 +92,16 @@ export function projectPublicProfile(
     .sort((left, right) => {
       const leftEntry = library.find((entry) => entry.gameId === left.bggId);
       const rightEntry = library.find((entry) => entry.gameId === right.bggId);
-      return (leftEntry?.pinPosition ?? 99) - (rightEntry?.pinPosition ?? 99);
+      const pinDifference =
+        Number(Boolean(rightEntry?.pinned)) -
+        Number(Boolean(leftEntry?.pinned));
+      if (pinDifference !== 0) return pinDifference;
+      if (leftEntry?.pinned && rightEntry?.pinned) {
+        const positionDifference =
+          (leftEntry.pinPosition ?? 99) - (rightEntry.pinPosition ?? 99);
+        if (positionDifference !== 0) return positionDifference;
+      }
+      return left.title.localeCompare(right.title);
     })
     .slice(0, 6);
 

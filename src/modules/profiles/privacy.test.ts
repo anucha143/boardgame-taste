@@ -70,7 +70,7 @@ describe("projectPublicProfile", () => {
     expect(projected).not.toHaveProperty("publicStats");
   });
 
-  it("keeps featured games and owned games as separate public lists", () => {
+  it("keeps favorite games and owned games as separate public lists", () => {
     const projected = projectPublicProfile(
       INITIAL_PROFILE,
       INITIAL_LIBRARY,

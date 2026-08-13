@@ -46,7 +46,7 @@ describe("mapPublicProfileRpc", () => {
     ).toBeNull();
   });
 
-  it("maps only pinned games as profile highlights and owned games separately", () => {
+  it("maps favorite games regardless of pinning and owned games separately", () => {
     const mapped = mapPublicProfileRpc(
       {
         ...privateOwnerProjection,
@@ -67,6 +67,14 @@ describe("mapPublicProfileRpc", () => {
             pinned: false,
             statuses: ["favorite"],
           },
+          {
+            bggId: 4,
+            name: "Pinned but not favorite",
+            yearPublished: 2023,
+            thumbnailUrl: null,
+            pinned: true,
+            statuses: ["interested"],
+          },
         ],
         ownedGames: [
           {
@@ -80,7 +88,10 @@ describe("mapPublicProfileRpc", () => {
       "shincham",
     );
 
-    expect(mapped?.profile.games.map((game) => game.title)).toEqual(["Pinned"]);
+    expect(mapped?.profile.games.map((game) => game.title)).toEqual([
+      "Pinned",
+      "Favorite only",
+    ]);
     expect(mapped?.profile.ownedGames.map((game) => game.title)).toEqual([
       "Owned",
     ]);
