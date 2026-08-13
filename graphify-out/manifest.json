@@ -1204,8 +1204,8 @@
     "hash": "d3b450793be30f9372809caa4304c0cc"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AUTH_PROVIDER_SETUP.md": {
-    "mtime": 1786627967.1285052,
-    "hash": "dcdc7dcebf386a5b7a65abf1d05f9596"
+    "mtime": 1786640074.8959851,
+    "hash": "ea3a2f95137ada3b5643b99485b751d6"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\BGG_CATALOG_FEASIBILITY_SPIKE_2026-08-03_EN.md": {
     "mtime": 1785793603.4532866,
@@ -1298,6 +1298,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\README.md": {
     "mtime": 1783886783.8852558,
     "hash": "559f76652119fedd0c51ff16b5ec0366"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\templates\\confirmation.html": {
+    "mtime": 1786640074.8949852,
+    "hash": "b459d1dbb13de057b300cec893380cae"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\playwright\\account-menu-open.png": {
     "mtime": 1786590929.2863424,
@@ -1458,6 +1462,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\public\\images\\avatars\\tuxedo-cat-host.webp": {
     "mtime": 1786588970.612,
     "hash": "15e0ef25c30d9a269b7546816ad22edb"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\public\\images\\brand\\boardgametaste-mark.png": {
+    "mtime": 1785718178.7241423,
+    "hash": "d4841df88efabf042f67127c175436ff"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\icon.svg": {
     "mtime": 1783887153.1281776,

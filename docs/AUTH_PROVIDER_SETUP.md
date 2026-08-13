@@ -44,25 +44,15 @@ provider secrets.
 Open **Authentication > Email Templates > Confirm signup**. Use this subject:
 
 ```text
-Confirm your BoardgameTaste account
+Confirm your email — BoardgameTaste
 ```
 
-Use this template. It sends the token hash to the application's server callback,
-which verifies the token, writes the secure session cookies, and continues to
-onboarding.
-
-```html
-<h2>Welcome to BoardgameTaste</h2>
-<p>Confirm your email address to finish creating your player profile.</p>
-<p>
-  <a
-    href="{{ .SiteURL }}/en/auth/callback?token_hash={{ .TokenHash }}&type=email&intent=sign-up"
-  >
-    Confirm my email
-  </a>
-</p>
-<p>If you did not create this account, you can ignore this email.</p>
-```
+Paste the contents of `supabase/templates/confirmation.html` into the template
+source. The source-controlled template uses the public PNG brand mark at
+`https://boardgame-taste.vercel.app/images/brand/boardgametaste-mark.png` and
+sends the token hash to the locale-aware redirect supplied by the application.
+The server callback verifies the token, writes the secure session cookies, and
+continues to onboarding.
 
 Save the template, create a fresh test account, and use only the newest message.
 Previously issued confirmation links are not rewritten when the template is
