@@ -1,12 +1,16 @@
 "use client";
 
 import { Check, LoaderCircle, Search, Sparkles, X } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { MotionPressable, MotionStagger } from "@/components/motion-reveal";
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import type {
+  CatalogDiscoveryItem,
+  CatalogDiscoveryResult,
+} from "@/modules/catalog/discovery-contract";
 import type { CatalogGamePreview } from "@/modules/catalog/dto";
 import {
   rankGamesForPreferences,
@@ -15,6 +19,14 @@ import {
 import type { DemoProfile } from "@/modules/demo/types";
 
 type LoadState = "loading" | "success" | "error";
+type LoadMoreState = "idle" | "loading" | "error";
+type SearchPage = {
+  requestCursor: string | null;
+  payload: CatalogDiscoveryResult;
+};
+
+const PAGE_SIZE = 18;
+const HYDRATION_REFRESH_DELAYS_MS = [2_500, 5_000, 9_000] as const;
 
 export function OnboardingGamePicker({
   locale,
@@ -35,14 +47,20 @@ export function OnboardingGamePicker({
 }) {
   const m = getMessages(locale);
   const [catalog, setCatalog] = useState<CatalogGamePreview[]>([]);
-  const [searchResults, setSearchResults] = useState<CatalogGamePreview[]>([]);
+  const [searchPages, setSearchPages] = useState<SearchPage[]>([]);
   const [query, setQuery] = useState("");
   const [catalogState, setCatalogState] = useState<LoadState>("loading");
   const [searchState, setSearchState] = useState<LoadState>("success");
-  const [visibleCount, setVisibleCount] = useState(18);
+  const [loadMoreState, setLoadMoreState] = useState<LoadMoreState>("idle");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [catalogRefresh, setCatalogRefresh] = useState(0);
   const [catalogExpanding, setCatalogExpanding] = useState(false);
   const deferredQuery = useDeferredValue(query.trim());
+  const activeQueryRef = useRef(deferredQuery);
+
+  useEffect(() => {
+    activeQueryRef.current = deferredQuery;
+  }, [deferredQuery]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,39 +103,12 @@ export function OnboardingGamePicker({
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      const queryString = encodeURIComponent(deferredQuery);
-      void fetch(
-        `/api/catalog/discover?q=${queryString}&sort=relevance&limit=48`,
-        {
-          signal: controller.signal,
-          headers: { accept: "application/json" },
-        },
-      )
-        .then(async (response) => {
-          if (response.ok) {
-            const payload = (await response.json()) as {
-              items: CatalogGamePreview[];
-            };
-            return payload.items;
-          }
-
-          // Keep onboarding usable while catalog v2 is intentionally disabled
-          // in a local or staged environment.
-          if (response.status !== 404) throw new Error("catalog search failed");
-          const fallback = await fetch(`/api/catalog/search?q=${queryString}`, {
-            signal: controller.signal,
-            headers: { accept: "application/json" },
-          });
-          if (!fallback.ok) throw new Error("catalog search failed");
-          const payload = (await fallback.json()) as {
-            data: { games: CatalogGamePreview[] };
-          };
-          return payload.data.games;
-        })
-        .then((games) => {
+      void fetchSearchPage(deferredQuery, null, controller.signal)
+        .then((payload) => {
           if (controller.signal.aborted) return;
-          setSearchResults(games);
+          setSearchPages([{ requestCursor: null, payload }]);
           setSearchState("success");
+          setLoadMoreState("idle");
         })
         .catch((error: unknown) => {
           if (error instanceof DOMException && error.name === "AbortError")
@@ -132,6 +123,89 @@ export function OnboardingGamePicker({
     };
   }, [deferredQuery]);
 
+  const pendingHydrationPages = useMemo(
+    () =>
+      searchPages
+        .filter(
+          (page) =>
+            page.payload.detailHydration?.status === "scheduled" &&
+            page.payload.items.some((item) => !item.detailAvailable),
+        )
+        .map((page) => ({
+          requestCursor: page.requestCursor,
+          pendingIds: page.payload.items
+            .filter((item) => !item.detailAvailable)
+            .map((item) => item.bggId),
+        })),
+    [searchPages],
+  );
+  const pendingHydrationKey = pendingHydrationPages
+    .map(
+      (page) => `${page.requestCursor ?? "first"}:${page.pendingIds.join(",")}`,
+    )
+    .join("|");
+
+  useEffect(() => {
+    if (deferredQuery.length < 2 || !pendingHydrationKey) return;
+
+    const controller = new AbortController();
+    const timers = new Set<number>();
+
+    for (const page of pendingHydrationPages) {
+      const refresh = async (attempt: number) => {
+        try {
+          const payload = await fetchSearchPage(
+            deferredQuery,
+            page.requestCursor,
+            controller.signal,
+          );
+          if (controller.signal.aborted) return;
+          setSearchPages((current) => {
+            const currentPage = current.find(
+              (candidate) => candidate.requestCursor === page.requestCursor,
+            );
+            const previousById = new Map(
+              currentPage?.payload.items.map((item) => [item.bggId, item]),
+            );
+            const hydrationImproved = payload.items.some(
+              (item) =>
+                item.detailAvailable &&
+                previousById.get(item.bggId)?.detailAvailable === false,
+            );
+            if (!hydrationImproved) return current;
+            return current.map((candidate) =>
+              candidate.requestCursor === page.requestCursor
+                ? { ...candidate, payload }
+                : candidate,
+            );
+          });
+        } catch (error) {
+          if (isAbortError(error)) return;
+        }
+
+        const delay = HYDRATION_REFRESH_DELAYS_MS[attempt + 1];
+        if (delay !== undefined) {
+          const timer = window.setTimeout(
+            () => void refresh(attempt + 1),
+            delay,
+          );
+          timers.add(timer);
+        }
+      };
+
+      const timer = window.setTimeout(
+        () => void refresh(0),
+        HYDRATION_REFRESH_DELAYS_MS[0],
+      );
+      timers.add(timer);
+    }
+
+    return () => {
+      controller.abort();
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [deferredQuery, pendingHydrationKey, pendingHydrationPages]);
+
   const rankedCatalog = useMemo(() => {
     const coverReady = catalog.filter(
       (game) => game.imageUrl || game.thumbnailUrl,
@@ -143,6 +217,14 @@ export function OnboardingGamePicker({
   }, [catalog, profile]);
   // Search results already arrive in title-relevance order. Preserve that
   // order so text relevance is never replaced by play-style or cover ranking.
+  const searchResults = useMemo(
+    () =>
+      mergeUniqueSearchItems(
+        [],
+        searchPages.flatMap((page) => page.payload.items),
+      ),
+    [searchPages],
+  );
   const searchMatches = useMemo(
     () => searchResults.map((game) => scorePreferenceMatch(game, profile)),
     [profile, searchResults],
@@ -150,7 +232,35 @@ export function OnboardingGamePicker({
   const searching = query.trim().length >= 2;
   const matches = searching ? searchMatches : rankedCatalog;
   const activeState = searching ? searchState : catalogState;
-  const visibleMatches = matches.slice(0, visibleCount);
+  const visibleMatches = searching ? matches : matches.slice(0, visibleCount);
+  const latestSearchPage = searchPages.at(-1)?.payload;
+  const canLoadMore = searching
+    ? Boolean(latestSearchPage?.pageInfo.hasNextPage)
+    : visibleCount < matches.length;
+
+  async function loadMore() {
+    if (!searching) {
+      setVisibleCount((current) => current + PAGE_SIZE);
+      return;
+    }
+
+    const cursor = latestSearchPage?.pageInfo.nextCursor;
+    const activeQuery = query.trim();
+    if (!cursor || loadMoreState === "loading") return;
+    setLoadMoreState("loading");
+    try {
+      const payload = await fetchSearchPage(activeQuery, cursor);
+      if (activeQueryRef.current !== activeQuery) return;
+      setSearchPages((current) =>
+        current.some((page) => page.requestCursor === cursor)
+          ? current
+          : [...current, { requestCursor: cursor, payload }],
+      );
+      setLoadMoreState("idle");
+    } catch {
+      if (activeQueryRef.current === activeQuery) setLoadMoreState("error");
+    }
+  }
 
   return (
     <div className="mt-7">
@@ -188,12 +298,13 @@ export function OnboardingGamePicker({
             onChange={(event) => {
               const nextQuery = event.target.value;
               setQuery(nextQuery);
-              setVisibleCount(18);
+              setVisibleCount(PAGE_SIZE);
+              setLoadMoreState("idle");
               if (nextQuery.trim().length >= 2) {
-                setSearchResults([]);
+                setSearchPages([]);
                 setSearchState("loading");
               } else {
-                setSearchResults([]);
+                setSearchPages([]);
                 setSearchState("success");
               }
             }}
@@ -205,8 +316,9 @@ export function OnboardingGamePicker({
               type="button"
               onClick={() => {
                 setQuery("");
-                setSearchResults([]);
+                setSearchPages([]);
                 setSearchState("success");
+                setLoadMoreState("idle");
               }}
               className="text-muted hover:bg-surface-strong focus-visible:outline-brand absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-lg focus-visible:outline-3"
               aria-label={m.common.actions.clear}
@@ -306,17 +418,93 @@ export function OnboardingGamePicker({
           </p>
         )}
 
-      {visibleCount < matches.length && (
+      {canLoadMore && (
         <div className="mt-5 text-center">
           <button
             type="button"
-            onClick={() => setVisibleCount((current) => current + 18)}
-            className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl border px-5 font-bold focus-visible:outline-3"
+            onClick={() => void loadMore()}
+            disabled={loadMoreState === "loading"}
+            className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl border px-5 font-bold focus-visible:outline-3 disabled:cursor-wait disabled:opacity-70"
           >
-            {m.common.actions.loadMore}
+            {loadMoreState === "loading"
+              ? "Loading"
+              : m.common.actions.loadMore}
           </button>
+          {loadMoreState === "error" && (
+            <p className="text-warning-ink mt-2 text-sm" role="alert">
+              We could not load more games. Please try again.
+            </p>
+          )}
         </div>
       )}
     </div>
   );
+}
+
+async function fetchSearchPage(
+  query: string,
+  cursor: string | null,
+  signal?: AbortSignal,
+): Promise<CatalogDiscoveryResult> {
+  const params = new URLSearchParams({
+    q: query,
+    sort: "relevance",
+    limit: String(PAGE_SIZE),
+  });
+  if (cursor) params.set("cursor", cursor);
+  const response = await fetch(`/api/catalog/discover?${params.toString()}`, {
+    signal,
+    headers: { accept: "application/json" },
+  });
+  if (response.ok) return (await response.json()) as CatalogDiscoveryResult;
+
+  // Keep onboarding usable while catalog v2 is intentionally disabled in a
+  // local or staged environment. The legacy endpoint has no cursor contract.
+  if (response.status !== 404 || cursor)
+    throw new Error("catalog search failed");
+  const fallback = await fetch(
+    `/api/catalog/search?q=${encodeURIComponent(query)}`,
+    {
+      signal,
+      headers: { accept: "application/json" },
+    },
+  );
+  if (!fallback.ok) throw new Error("catalog search failed");
+  const fallbackPayload = (await fallback.json()) as {
+    data: { games: CatalogGamePreview[] };
+    requestId?: string;
+    fetchedAt?: string;
+  };
+  return {
+    items: fallbackPayload.data.games.map(toDiscoveryItem),
+    pageInfo: { nextCursor: null, hasNextPage: false },
+    resultCount: fallbackPayload.data.games.length,
+    catalogSnapshotAt: fallbackPayload.fetchedAt ?? new Date().toISOString(),
+    detailFreshness: { newestAt: null, coverage: "partial" },
+    coverage: "hydrated-subset",
+    detailHydration: { status: "idle", candidateIds: [] },
+    requestId: fallbackPayload.requestId ?? crypto.randomUUID(),
+  };
+}
+
+function toDiscoveryItem(game: CatalogGamePreview): CatalogDiscoveryItem {
+  return {
+    ...game,
+    gameRank: null,
+    averageRating: game.bggRating,
+    detailAvailable: Boolean(game.imageUrl || game.thumbnailUrl),
+  };
+}
+
+function mergeUniqueSearchItems(
+  current: CatalogDiscoveryItem[],
+  next: CatalogDiscoveryItem[],
+) {
+  const merged = new Map(current.map((item) => [item.bggId, item]));
+  next.forEach((item) => merged.set(item.bggId, item));
+  return [...merged.values()];
+}
+
+function isAbortError(error: unknown) {
+  return error instanceof DOMException && error.name === "AbortError";
 }

@@ -1,3 +1,5 @@
+import { formatPlayerRange } from "@/lib/utils";
+
 export interface RecommendationCandidate {
   id: number;
   players: readonly [number, number];
@@ -64,7 +66,10 @@ function rangesOverlap(
   return left[0] <= right[1] && right[0] <= left[1];
 }
 
-function overlapValues(source: readonly string[], preferred: readonly string[]) {
+function overlapValues(
+  source: readonly string[],
+  preferred: readonly string[],
+) {
   const wanted = new Set(preferred.map(normalize));
   return source.filter((item) => wanted.has(normalize(item)));
 }
@@ -121,7 +126,10 @@ export function rankRecommendations(
         rangesOverlap(candidate.players, context.preferredPlayers),
     )
     .map((candidate): RankedRecommendation => {
-      const playerMatch = rangesOverlap(candidate.players, context.preferredPlayers);
+      const playerMatch = rangesOverlap(
+        candidate.players,
+        context.preferredPlayers,
+      );
       const durationMatch = rangesOverlap(
         candidate.playtime,
         context.preferredDuration,
@@ -197,7 +205,7 @@ export function rankRecommendations(
       if (playerMatch) {
         reasons.push({
           type: "players",
-          value: `${context.preferredPlayers[0]}–${context.preferredPlayers[1]}`,
+          value: formatPlayerRange(context.preferredPlayers),
         });
       }
       if (durationMatch) {
@@ -217,6 +225,8 @@ export function rankRecommendations(
         reasons: reasons.slice(0, 3),
       };
     })
-    .sort((left, right) => right.score - left.score || left.gameId - right.gameId)
+    .sort(
+      (left, right) => right.score - left.score || left.gameId - right.gameId,
+    )
     .slice(0, Math.max(0, limit));
 }

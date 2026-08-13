@@ -477,7 +477,7 @@ export function SettingsClient({
                     <input
                       type="number"
                       min="1"
-                      max="20"
+                      max="99"
                       value={draft.preferredPlayers[0]}
                       onChange={(event) =>
                         update("preferredPlayers", [
@@ -493,7 +493,7 @@ export function SettingsClient({
                     <input
                       type="number"
                       min="1"
-                      max="20"
+                      max="99"
                       value={draft.preferredPlayers[1]}
                       onChange={(event) =>
                         update("preferredPlayers", [

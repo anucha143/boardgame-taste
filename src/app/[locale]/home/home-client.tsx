@@ -24,6 +24,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { StatCard } from "@/components/stat-card";
 import { formatDuration, formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { formatPlayerRange } from "@/lib/utils";
 import type { DisplayGame } from "@/modules/catalog/use-catalog-games";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
@@ -135,7 +136,7 @@ export function HomeClient({ locale }: { locale: Locale }) {
                   <Link
                     key={game.bggId}
                     href={localizedPath(locale, `/games/${game.bggId}`)}
-                    className={`focus-visible:outline-accent-soft motion-safe:hover:scale-105 absolute top-1/2 left-1/2 block w-[44%] max-w-48 -translate-x-1/2 -translate-y-1/2 rounded-[1.1rem] motion-safe:transition-transform hover:z-20 focus-visible:z-20 focus-visible:outline-3 ${
+                    className={`focus-visible:outline-accent-soft absolute top-1/2 left-1/2 block w-[44%] max-w-48 -translate-x-1/2 -translate-y-1/2 rounded-[1.1rem] hover:z-20 focus-visible:z-20 focus-visible:outline-3 motion-safe:transition-transform motion-safe:hover:scale-105 ${
                       index === 0
                         ? "z-10 -ml-24 -rotate-8"
                         : index === 2
@@ -226,7 +227,7 @@ export function HomeClient({ locale }: { locale: Locale }) {
             <TasteCard
               icon={UsersRound}
               eyebrow="Your usual game night"
-              title={`${profile.preferredPlayers[0]}–${profile.preferredPlayers[1]} players`}
+              title={`${formatPlayerRange(profile.preferredPlayers)} players`}
               values={[
                 `${profile.preferredDuration[0]}–${profile.preferredDuration[1]} min`,
                 ...favoriteCategories.slice(0, 2),

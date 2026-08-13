@@ -7,12 +7,14 @@ import { createAdminClient } from "@/lib/supabase/admin.server";
 import {
   CatalogDiscoveryRequestSchema,
   CatalogDiscoveryResultSchema,
+  type CatalogDiscoveryResult,
 } from "@/modules/catalog/discovery-contract";
 import {
   CatalogDiscoveryUnavailableError,
   getCatalogDiscoveryRepository,
 } from "@/modules/catalog/discovery-repository.server";
 import { CatalogDiscoveryCursorError } from "@/modules/catalog/discovery-cursor.server";
+import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
 import { isCatalogFeatureEnabled } from "@/modules/catalog/rollout.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
@@ -23,7 +25,7 @@ import {
 } from "@/modules/catalog/telemetry";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   const requestStartedAt = performance.now();
@@ -141,19 +143,42 @@ export async function GET(request: NextRequest) {
     const repositoryResult = await getCatalogDiscoveryRepository().discover(
       parsedRequest.data,
     );
-    const hydrationIds = parsedRequest.data.cursor
-      ? []
-      : repositoryResult.payload.items
-          .filter((item) => !item.detailAvailable)
-          .slice(0, 12)
-          .map((item) => item.bggId);
+    const demandHydrationEnabled = isCatalogFeatureEnabled(
+      "catalog_demand_hydration",
+    );
+    const missingDetailIds = repositoryResult.payload.items
+      .filter((item) => !item.detailAvailable)
+      .map((item) => item.bggId);
+    const hydrationIds = missingDetailIds.slice(0, 12);
     const admin =
-      hydrationIds.length > 0 &&
-      isCatalogFeatureEnabled("catalog_demand_hydration")
+      hydrationIds.length > 0 && demandHydrationEnabled
         ? createAdminClient()
         : null;
+    let items = repositoryResult.payload.items;
+    if (missingDetailIds.length > 0 && !demandHydrationEnabled) {
+      try {
+        const details: CatalogGameDetail[] = [];
+        for (let offset = 0; offset < missingDetailIds.length; offset += 20) {
+          details.push(
+            ...(await getCatalogService().getGames(
+              missingDetailIds
+                .slice(offset, offset + 20)
+                .map((bggId) => ({ bggId })),
+            )),
+          );
+        }
+        items = mergeDiscoveryDetails(items, details);
+      } catch (error) {
+        logger.warn("catalog.discover.synchronous_enrichment_failed", {
+          requestId,
+          candidateCount: missingDetailIds.length,
+          code: error instanceof Error ? error.name : "unknown",
+        });
+      }
+    }
     const response = CatalogDiscoveryResultSchema.parse({
       ...repositoryResult.payload,
+      items,
       detailHydration: {
         status: admin ? "scheduled" : "idle",
         candidateIds: admin ? hydrationIds : [],
@@ -178,7 +203,9 @@ export async function GET(request: NextRequest) {
       durationMs: Math.round(performance.now() - startedAt),
     });
     const cacheControl =
-      repositoryResult.pageType === "cursor-page"
+      repositoryResult.pageType === "cursor-page" ||
+      admin ||
+      missingDetailIds.length > 0
         ? "private, no-store"
         : "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
     if (admin) {
@@ -188,7 +215,9 @@ export async function GET(request: NextRequest) {
             admin,
             service: getCatalogService(),
             bggIds: hydrationIds,
-            source: "discover_first_page",
+            source: parsedRequest.data.cursor
+              ? "discover_page"
+              : "discover_first_page",
           });
           logger.info("catalog.discover.background_hydration", {
             requestId,
@@ -279,6 +308,34 @@ export async function GET(request: NextRequest) {
       },
     );
   }
+}
+
+function mergeDiscoveryDetails(
+  items: CatalogDiscoveryResult["items"],
+  details: CatalogGameDetail[],
+) {
+  const detailById = new Map(details.map((detail) => [detail.bggId, detail]));
+  return items.map((item) => {
+    const detail = detailById.get(item.bggId);
+    if (!detail) return item;
+    return {
+      ...item,
+      type: detail.type,
+      primaryName: detail.primaryName,
+      yearPublished: detail.yearPublished,
+      thumbnailUrl: detail.thumbnailUrl,
+      imageUrl: detail.imageUrl,
+      minPlayers: detail.minPlayers,
+      maxPlayers: detail.maxPlayers,
+      minPlaytimeMinutes: detail.minPlaytimeMinutes,
+      maxPlaytimeMinutes: detail.maxPlaytimeMinutes,
+      bggRating: detail.bggRating,
+      complexityWeight: detail.complexityWeight,
+      categories: detail.categories,
+      mechanics: detail.mechanics,
+      detailAvailable: true,
+    };
+  });
 }
 
 function requestIdFrom(request: NextRequest) {

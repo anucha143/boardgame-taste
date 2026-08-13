@@ -59,4 +59,13 @@ describe("preference matching", () => {
       rankGamesForPreferences([poorFit, baseGame], profile)[0]?.game.bggId,
     ).toBe(1);
   });
+
+  it("formats the open-ended onboarding group as 9+ players", () => {
+    const match = scorePreferenceMatch(
+      { ...baseGame, minPlayers: 9, maxPlayers: 12 },
+      { ...profile, preferredPlayers: [9, 99] },
+    );
+
+    expect(match.reasons).toContain("Fits 9+ players");
+  });
 });

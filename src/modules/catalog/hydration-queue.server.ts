@@ -16,6 +16,7 @@ export const CATALOG_HYDRATION_PRIORITY = {
   library: 90,
   hot: 60,
   discover_first_page: 40,
+  discover_page: 40,
   maintenance: 10,
 } as const;
 

@@ -13,11 +13,22 @@ const mocks = vi.hoisted(() => {
     loggerInfo: vi.fn(),
     loggerWarn: vi.fn(),
     loggerError: vi.fn(),
+    createAdminClient: vi.fn(),
+    fulfillCatalogHydrationDemand: vi.fn(),
+    getGames: vi.fn(),
     flags: {
       catalog_v2_search: true,
       catalog_demand_hydration: true,
     } as Record<string, boolean>,
     CatalogDiscoveryUnavailableError: MockCatalogDiscoveryUnavailableError,
+  };
+});
+
+vi.mock("next/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/server")>();
+  return {
+    ...actual,
+    after: (callback: () => void | Promise<void>) => void callback(),
   };
 });
 
@@ -34,6 +45,15 @@ vi.mock("@/lib/logger", () => ({
     warn: mocks.loggerWarn,
     error: mocks.loggerError,
   },
+}));
+vi.mock("@/lib/supabase/admin.server", () => ({
+  createAdminClient: mocks.createAdminClient,
+}));
+vi.mock("@/modules/catalog/hydration-queue.server", () => ({
+  fulfillCatalogHydrationDemand: mocks.fulfillCatalogHydrationDemand,
+}));
+vi.mock("@/modules/catalog/runtime.server", () => ({
+  getCatalogService: () => ({ getGames: mocks.getGames }),
 }));
 vi.mock("@/modules/catalog/rollout.server", () => ({
   isCatalogFeatureEnabled: (feature: string) => mocks.flags[feature] ?? false,
@@ -99,6 +119,12 @@ describe("GET /api/catalog/discover", () => {
     mocks.consumeRateLimit.mockResolvedValue(true);
     mocks.flags.catalog_v2_search = true;
     mocks.flags.catalog_demand_hydration = true;
+    mocks.createAdminClient.mockReturnValue(null);
+    mocks.fulfillCatalogHydrationDemand.mockResolvedValue({
+      queued: 0,
+      worker: null,
+    });
+    mocks.getGames.mockResolvedValue([]);
     mocks.getCatalogDiscoveryRepository.mockReturnValue({
       discover: mocks.discover,
     });
@@ -191,6 +217,96 @@ describe("GET /api/catalog/discover", () => {
     const response = await GET(request("?cursor=opaque-signed-cursor"));
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("schedules missing detail hydration for cursor pages", async () => {
+    const admin = {};
+    mocks.createAdminClient.mockReturnValue(admin);
+    mocks.discover.mockResolvedValue({
+      ...repositoryResult,
+      pageType: "cursor-page",
+      payload: {
+        ...payload,
+        items: [{ ...payload.items[0], detailAvailable: false }],
+      },
+    });
+
+    const response = await GET(request("?q=azul&cursor=opaque-signed-cursor"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.detailHydration).toEqual({
+      status: "scheduled",
+      candidateIds: [230802],
+    });
+    await vi.waitFor(() =>
+      expect(mocks.fulfillCatalogHydrationDemand).toHaveBeenCalledWith(
+        expect.objectContaining({
+          admin,
+          bggIds: [230802],
+          source: "discover_page",
+        }),
+      ),
+    );
+  });
+
+  it("enriches missing covers synchronously when demand hydration is off", async () => {
+    mocks.flags.catalog_demand_hydration = false;
+    const missingItems = Array.from({ length: 21 }, (_, index) => ({
+      ...payload.items[0],
+      bggId: 230802 + index,
+      detailAvailable: false,
+    }));
+    mocks.discover.mockResolvedValue({
+      ...repositoryResult,
+      payload: {
+        ...payload,
+        items: missingItems,
+      },
+    });
+    mocks.getGames.mockResolvedValue([
+      {
+        bggId: 230802,
+        type: "boardgame",
+        primaryName: "Azul",
+        yearPublished: 2017,
+        thumbnailUrl: "https://cf.geekdo-images.com/azul-small.jpg",
+        bggUrl: "https://boardgamegeek.com/boardgame/230802",
+        alternateNames: [],
+        description: null,
+        imageUrl: "https://cf.geekdo-images.com/azul.jpg",
+        minPlayers: 2,
+        maxPlayers: 4,
+        minPlaytimeMinutes: 30,
+        maxPlaytimeMinutes: 45,
+        minAge: 8,
+        bggRating: 7.7,
+        bayesRating: 7.4,
+        complexityWeight: 1.76,
+        categories: [],
+        mechanics: [],
+      },
+    ]);
+
+    const response = await GET(request("?q=azul"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mocks.getGames).toHaveBeenNthCalledWith(
+      1,
+      missingItems.slice(0, 20).map((item) => ({ bggId: item.bggId })),
+    );
+    expect(mocks.getGames).toHaveBeenNthCalledWith(
+      2,
+      missingItems.slice(20).map((item) => ({ bggId: item.bggId })),
+    );
+    expect(body.items[0]).toMatchObject({
+      imageUrl: "https://cf.geekdo-images.com/azul.jpg",
+      thumbnailUrl: "https://cf.geekdo-images.com/azul-small.jpg",
+      detailAvailable: true,
+    });
+    expect(body.detailHydration.status).toBe("idle");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 

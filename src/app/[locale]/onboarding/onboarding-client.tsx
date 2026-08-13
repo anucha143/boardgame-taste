@@ -69,6 +69,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   const [draftReady, setDraftReady] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [pickerProfile, setPickerProfile] = useState(store.profile);
   const errorRef = useRef<HTMLDivElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(0);
@@ -78,6 +79,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (store.hydrated && !hydratedDraft.current) {
       hydratedDraft.current = true;
+      setPickerProfile(store.profile);
       setDraft({ ...store.profile, visibility: "private" });
       setSelectedGames(
         store.library
@@ -581,8 +583,17 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   <label className="grid gap-2 text-sm font-bold">
                     {m.onboarding.playerCountLabel}
                     <select
-                      value={`${draft.preferredPlayers[0]}-${draft.preferredPlayers[1]}`}
+                      value={
+                        draft.preferredPlayers[0] === 9 &&
+                        draft.preferredPlayers[1] === 99
+                          ? "9-plus"
+                          : `${draft.preferredPlayers[0]}-${draft.preferredPlayers[1]}`
+                      }
                       onChange={(event) => {
+                        if (event.target.value === "9-plus") {
+                          update("preferredPlayers", [9, 99]);
+                          return;
+                        }
                         const [min, max] = event.target.value
                           .split("-")
                           .map(Number);
@@ -594,6 +605,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                       <option value="2-4">2–4</option>
                       <option value="3-6">3–6</option>
                       <option value="5-8">5–8</option>
+                      <option value="9-plus">9+</option>
                     </select>
                   </label>
                   <label className="grid gap-2 text-sm font-bold">
@@ -663,8 +675,9 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
 
             {step === 1 && (
               <OnboardingGamePicker
+                key="favorite-games-picker"
                 locale={locale}
-                profile={draft}
+                profile={pickerProfile}
                 selectedGames={selectedGames}
                 onToggle={toggleGame}
                 minimum={3}
@@ -762,8 +775,9 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   </div>
                 </div>
                 <OnboardingGamePicker
+                  key="owned-games-picker"
                   locale={locale}
-                  profile={draft}
+                  profile={pickerProfile}
                   selectedGames={ownedGames}
                   onToggle={toggleOwnedGame}
                   minimum={0}

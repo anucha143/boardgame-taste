@@ -1,4 +1,5 @@
 import type { PublicProfileProjection } from "./privacy";
+import { formatPlayerRange } from "@/lib/utils";
 
 function initials(name: string) {
   return name
@@ -37,9 +38,7 @@ export function ProfileShareCard({
   ].slice(0, 5);
   const highlights = [
     ...(profile.preferredPlayers
-      ? [
-          `${profile.preferredPlayers[0]}–${profile.preferredPlayers[1]} players`,
-        ]
+      ? [`${formatPlayerRange(profile.preferredPlayers)} players`]
       : []),
     ...(profile.preferredDuration
       ? [`${profile.preferredDuration[0]}–${profile.preferredDuration[1]} min`]

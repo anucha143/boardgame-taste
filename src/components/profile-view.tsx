@@ -21,6 +21,7 @@ import { ProfileSafetyActions } from "@/components/profile-safety-actions";
 import { ShareProfile } from "@/components/share-profile";
 import { formatDate, formatDuration, formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { formatPlayerRange } from "@/lib/utils";
 import { getDemoGame } from "@/modules/demo/data";
 import type { PublicProfileProjection } from "@/modules/profiles/privacy";
 import { buildProfileShareDescription } from "@/modules/profiles/share-copy";
@@ -149,8 +150,7 @@ export function ProfileView({
               )}
               {profile.preferredPlayers && (
                 <ProfilePill icon={UsersRound}>
-                  {profile.preferredPlayers[0]}–{profile.preferredPlayers[1]}{" "}
-                  players
+                  {formatPlayerRange(profile.preferredPlayers)} players
                 </ProfilePill>
               )}
               {profile.preferredDuration && (

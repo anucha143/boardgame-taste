@@ -1,4 +1,5 @@
 import type { CatalogGamePreview } from "./dto";
+import { formatPlayerRange } from "@/lib/utils";
 
 export interface GamePreferenceProfile {
   preferredPlayers: readonly [number, number];
@@ -80,9 +81,7 @@ export function scorePreferenceMatch(
   if (mechanicMatches[0]) reasons.push(mechanicMatches[0]);
   if (categoryMatches[0]) reasons.push(categoryMatches[0]);
   if (playerMatch) {
-    reasons.push(
-      `Fits ${profile.preferredPlayers[0]}–${profile.preferredPlayers[1]} players`,
-    );
+    reasons.push(`Fits ${formatPlayerRange(profile.preferredPlayers)} players`);
   }
   if (durationMatch) {
     reasons.push(

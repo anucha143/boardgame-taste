@@ -44,7 +44,7 @@ describe("OnboardingGamePicker", () => {
     vi.unstubAllGlobals();
   });
 
-  it("uses full-catalog relevance order without dropping games that lack covers", async () => {
+  it("uses full-catalog relevance order without dropping games that are still hydrating", async () => {
     const requests: string[] = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -58,7 +58,27 @@ describe("OnboardingGamePicker", () => {
       if (url.startsWith("/api/catalog/discover?")) {
         return new Response(
           JSON.stringify({
-            items: [game(148228, "Splendor"), game(364073, "Splendor Duel")],
+            items: [
+              {
+                ...game(148228, "Splendor"),
+                gameRank: 1,
+                averageRating: 7,
+                detailAvailable: false,
+              },
+              {
+                ...game(364073, "Splendor Duel"),
+                gameRank: 2,
+                averageRating: 7,
+                detailAvailable: false,
+              },
+            ],
+            pageInfo: { nextCursor: null, hasNextPage: false },
+            resultCount: 2,
+            catalogSnapshotAt: "2026-08-14T00:00:00.000Z",
+            detailFreshness: { newestAt: null, coverage: "none" },
+            coverage: "full-title-index",
+            detailHydration: { status: "idle", candidateIds: [] },
+            requestId: "00000000-0000-4000-8000-000000000001",
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         );
@@ -89,7 +109,7 @@ describe("OnboardingGamePicker", () => {
     await waitFor(() =>
       expect(
         requests.some((url) =>
-          url.startsWith("/api/catalog/discover?q=spl&sort=relevance&limit=48"),
+          url.startsWith("/api/catalog/discover?q=spl&sort=relevance&limit=18"),
         ),
       ).toBe(true),
     );
@@ -103,4 +123,89 @@ describe("OnboardingGamePicker", () => {
     expect(gameButtons[0]).toHaveTextContent("Splendor");
     expect(gameButtons[1]).toHaveTextContent("Splendor Duel");
   });
+
+  it("requests the next search page with the returned cursor", async () => {
+    const requests: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      if (url === "/api/catalog/browse") {
+        return new Response(
+          JSON.stringify({ data: { games: [], expanding: false } }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (url.includes("cursor=next-page")) {
+        return discoveryResponse(
+          [discoveryGame(364073, "Splendor Duel")],
+          null,
+        );
+      }
+      if (url.startsWith("/api/catalog/discover?")) {
+        return discoveryResponse(
+          [discoveryGame(148228, "Splendor")],
+          "next-page",
+        );
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      screen.getByRole("searchbox", {
+        name: "Search BoardGameGeek by game title",
+      }),
+      "spl",
+    );
+    await user.click(await screen.findByRole("button", { name: "Load more" }));
+
+    await waitFor(() =>
+      expect(requests.some((url) => url.includes("cursor=next-page"))).toBe(
+        true,
+      ),
+    );
+    expect(screen.getAllByText("Splendor").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Splendor Duel").length).toBeGreaterThan(0);
+  });
 });
+
+function discoveryGame(bggId: number, primaryName: string) {
+  return {
+    ...game(bggId, primaryName),
+    gameRank: bggId,
+    averageRating: 7,
+    detailAvailable: true,
+  };
+}
+
+function discoveryResponse(
+  items: ReturnType<typeof discoveryGame>[],
+  nextCursor: string | null,
+) {
+  return new Response(
+    JSON.stringify({
+      items,
+      pageInfo: { nextCursor, hasNextPage: Boolean(nextCursor) },
+      resultCount: items.length,
+      catalogSnapshotAt: "2026-08-14T00:00:00.000Z",
+      detailFreshness: {
+        newestAt: "2026-08-14T00:00:00.000Z",
+        coverage: "full",
+      },
+      coverage: "full-title-index",
+      detailHydration: { status: "idle", candidateIds: [] },
+      requestId: "00000000-0000-4000-8000-000000000001",
+    }),
+    { status: 200, headers: { "content-type": "application/json" } },
+  );
+}
