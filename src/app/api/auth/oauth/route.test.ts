@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   consumeRateLimit: vi.fn(),
   isSameOriginMutation: vi.fn(),
   signInWithOAuth: vi.fn(),
-  fetch: vi.fn(),
   applyTo: vi.fn((response: Response) => response),
 }));
 
@@ -29,8 +28,6 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST } from "./route";
 
-vi.stubGlobal("fetch", mocks.fetch);
-
 function request(body: unknown) {
   return new NextRequest("https://boardgame-taste.vercel.app/api/auth/oauth", {
     method: "POST",
@@ -51,7 +48,6 @@ describe("POST /api/auth/oauth", () => {
       data: { url: "https://provider.example/oauth" },
       error: null,
     });
-    mocks.fetch.mockResolvedValue({ status: 302 });
   });
 
   it("passes the X label to Supabase's OAuth 2.0 provider and keeps next scoped", async () => {
@@ -69,7 +65,7 @@ describe("POST /api/auth/oauth", () => {
       provider: "x",
       options: {
         redirectTo:
-          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
+          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-in&provider=x&next=%2Fen%2Fsettings",
       },
     });
     expect(await response.json()).toMatchObject({
@@ -92,8 +88,11 @@ describe("POST /api/auth/oauth", () => {
     expect(mocks.signInWithOAuth).not.toHaveBeenCalled();
   });
 
-  it("keeps disabled providers inside the app with a safe error", async () => {
-    mocks.fetch.mockResolvedValue({ status: 400 });
+  it("keeps unavailable providers inside the app with a safe error", async () => {
+    mocks.signInWithOAuth.mockResolvedValue({
+      data: { url: null },
+      error: new Error("provider unavailable"),
+    });
 
     const response = await POST(
       request({

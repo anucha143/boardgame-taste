@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Brand } from "@/components/brand";
 import { OwnedCollectionView } from "@/components/owned-collection-view";
+import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale } from "@/i18n";
 import { buildPublicMetadata, NO_INDEX_ROBOTS } from "@/lib/seo";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
@@ -47,11 +47,7 @@ export default async function OwnedCollectionPage({
   if (!profile) notFound();
   return (
     <>
-      <header className="border-line bg-canvas border-b">
-        <div className="mx-auto flex min-h-17 max-w-6xl items-center px-4 sm:px-6 lg:px-8">
-          <Brand locale={locale} />
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
       <main id="main-content">
         <OwnedCollectionView locale={locale} profile={profile} />
       </main>

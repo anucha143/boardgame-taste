@@ -420,8 +420,26 @@ export function ProfileView({
                 <Gamepad2 aria-hidden="true" className="text-brand size-5" />
                 <h2 className="font-black">{m.profile.preferredStyle}</h2>
               </div>
+              {profile.favoriteMechanics.length > 0 && (
+                <div className="mt-4 grid gap-2">
+                  {profile.favoriteMechanics.slice(0, 3).map((item, index) => (
+                    <div
+                      key={item}
+                      className="border-brand/20 bg-brand-soft text-brand-ink flex min-h-11 items-center gap-3 rounded-2xl border px-3 py-2 text-sm font-black"
+                    >
+                      <span className="bg-brand text-canvas grid size-7 shrink-0 place-items-center rounded-full text-xs">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
-                {[...profile.favoriteCategories, ...profile.favoriteMechanics]
+                {[
+                  ...profile.favoriteCategories,
+                  ...profile.favoriteMechanics.slice(3),
+                ]
                   .slice(0, 10)
                   .map((item) => (
                     <span

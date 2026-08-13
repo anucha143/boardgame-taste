@@ -2,23 +2,20 @@ import {
   ArrowRight,
   BookHeart,
   Check,
-  Clock3,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BggAttribution } from "@/components/bgg-attribution";
-import { GameCover } from "@/components/game-cover";
 import { JsonLd } from "@/components/json-ld";
 import { LandingActions } from "@/components/landing-actions";
+import { LandingPreviewCarousel } from "@/components/landing-preview-carousel";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale, localizedPath } from "@/i18n";
 import { absoluteUrl, buildPublicMetadata } from "@/lib/seo";
-import { DEMO_GAMES } from "@/modules/demo/data";
 
 export async function generateMetadata({
   params,
@@ -43,7 +40,6 @@ export default async function LandingPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = getMessages(locale);
-  const featured = DEMO_GAMES[2]!;
   const homeUrl = absoluteUrl(`/${locale}`);
 
   const structuredData = {
@@ -144,59 +140,7 @@ export default async function LandingPage({
             </div>
 
             <div className="relative mx-auto w-full max-w-xl min-w-0 lg:ml-auto">
-              <div className="border-line bg-surface shadow-card rounded-[2rem] border p-4 sm:p-6">
-                <div className="border-line flex items-start justify-between gap-3 border-b pb-4">
-                  <div>
-                    <p className="text-brand text-xs font-black tracking-[0.08em] uppercase">
-                      {m.landing.previewLabel}
-                    </p>
-                    <h2 className="mt-1 text-xl font-black tracking-[-0.03em]">
-                      {m.landing.previewTitle}
-                    </h2>
-                  </div>
-                  <SlidersHorizontal
-                    aria-hidden="true"
-                    className="text-brand size-5"
-                  />
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {["4 players", "30–60 min", "Medium weight"].map((filter) => (
-                    <span
-                      key={filter}
-                      className="border-brand/20 bg-brand-soft text-brand-ink rounded-full border px-3 py-1.5 text-xs font-bold"
-                    >
-                      {filter}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-5 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
-                  <GameCover game={featured} />
-                  <div className="flex min-w-0 flex-col py-1">
-                    <p className="text-brand text-xs font-bold uppercase">
-                      {m.landing.previewMatch}
-                    </p>
-                    <h2 className="mt-2 text-2xl leading-tight font-black tracking-[-0.04em] [overflow-wrap:anywhere]">
-                      {featured.title}
-                    </h2>
-                    <p className="text-muted mt-2 text-sm leading-6">
-                      {m.landing.previewWhyDescription}
-                    </p>
-                    <div className="text-muted mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs font-semibold">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock3 aria-hidden="true" className="size-3.5" />
-                        30–45 min
-                      </span>
-                      <span>BGG 7.9</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-surface-strong mt-5 rounded-2xl px-4 py-3">
-                  <p className="font-bold">{m.landing.previewWhyTitle}</p>
-                  <p className="text-muted mt-1 text-sm leading-6">
-                    {featured.description}
-                  </p>
-                </div>
-              </div>
+              <LandingPreviewCarousel />
             </div>
           </div>
         </section>

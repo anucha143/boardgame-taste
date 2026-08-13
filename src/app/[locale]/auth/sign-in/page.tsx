@@ -24,7 +24,7 @@ export default async function SignInPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; provider?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -42,9 +42,11 @@ export default async function SignInPage({
         intent="sign-in"
         next={next}
         initialError={
-          query.error === "invalid_or_expired"
-            ? getMessages(locale).auth.linkExpired
-            : undefined
+          query.error === "oauth_failed"
+            ? `${query.provider === "facebook" ? "Facebook" : "Social"} sign-in was not completed. Please try again or use Google or email.`
+            : query.error === "invalid_or_expired"
+              ? getMessages(locale).auth.linkExpired
+              : undefined
         }
       />
     </AuthLayout>

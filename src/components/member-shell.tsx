@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
-import { CurrentUserAvatar } from "@/components/current-user-avatar";
+import { AccountMenu } from "@/components/account-menu";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
@@ -40,7 +40,7 @@ export function MemberShell({
 }) {
   const pathname = usePathname();
   const m = getMessages(locale);
-  const { profile, dataMode, authenticated, hydrated, syncStatus, retrySync } =
+  const { dataMode, authenticated, hydrated, syncStatus, retrySync } =
     useDemoStore();
   const signedIn = dataMode === "fixture" || authenticated;
 
@@ -129,18 +129,7 @@ export function MemberShell({
                 className="bg-surface-strong size-11 animate-pulse rounded-full motion-reduce:animate-none"
               />
             ) : signedIn ? (
-              <Link
-                href={localizedPath(locale, "/profile")}
-                className="hover:ring-brand/25 focus-visible:outline-brand rounded-full hover:ring-3 focus-visible:outline-3 focus-visible:outline-offset-2"
-                aria-label={m.navigation.profile}
-              >
-                <CurrentUserAvatar
-                  authenticated={authenticated}
-                  dataMode={dataMode}
-                  displayName={profile.displayName}
-                  hydrated={hydrated}
-                />
-              </Link>
+              <AccountMenu locale={locale} />
             ) : (
               <Link
                 href={localizedPath(locale, "/auth/sign-in")}

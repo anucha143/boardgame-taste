@@ -41,6 +41,7 @@ interface DemoStore extends AccountState {
   completeOnboarding: (
     profile: DemoProfile,
     favoriteGameIds: number[],
+    ownedGameIds: number[],
   ) => Promise<boolean>;
   hideRecommendation: (gameId: number) => void;
   restoreRecommendation: (gameId: number) => void;
@@ -601,26 +602,43 @@ export function DemoProvider({
   );
 
   const completeOnboarding = useCallback(
-    async (profile: DemoProfile, favoriteGameIds: number[]) => {
+    async (
+      profile: DemoProfile,
+      favoriteGameIds: number[],
+      ownedGameIds: number[],
+    ) => {
       if (!canMutate()) return false;
       const favoriteIds = [...new Set(favoriteGameIds)];
       const favoriteSet = new Set(favoriteIds);
+      const ownedIds = [...new Set(ownedGameIds)];
+      const ownedSet = new Set(ownedIds);
       const current = stateRef.current;
       const now = new Date().toISOString();
-      const library = current.library.map((entry) =>
-        favoriteSet.has(entry.gameId) && !entry.statuses.includes("favorite")
-          ? { ...entry, statuses: [...entry.statuses, "favorite" as const] }
-          : entry,
-      );
+      const library = current.library.map((entry) => {
+        const statuses = [...entry.statuses];
+        if (favoriteSet.has(entry.gameId) && !statuses.includes("favorite")) {
+          statuses.push("favorite");
+        }
+        if (ownedSet.has(entry.gameId) && !statuses.includes("owned")) {
+          statuses.push("owned");
+        }
+        return statuses.length === entry.statuses.length
+          ? entry
+          : { ...entry, statuses };
+      });
       const existingIds = new Set(library.map((entry) => entry.gameId));
-      for (const gameId of favoriteIds) {
+      for (const gameId of [...new Set([...favoriteIds, ...ownedIds])]) {
         if (!existingIds.has(gameId)) {
           library.unshift({
             gameId,
-            statuses: ["favorite"],
+            statuses: [
+              ...(favoriteSet.has(gameId) ? (["favorite"] as const) : []),
+              ...(ownedSet.has(gameId) ? (["owned"] as const) : []),
+            ],
             addedAt: now,
             updatedAt: now,
           });
+          existingIds.add(gameId);
         }
       }
       const nextState: AccountState = { ...current, profile, library };

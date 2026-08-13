@@ -18,11 +18,17 @@ export function OnboardingGamePicker({
   profile,
   selectedGames,
   onToggle,
+  minimum = 0,
+  maximum,
+  selectionLabel = "game",
 }: {
   locale: Locale;
   profile: DemoProfile;
   selectedGames: number[];
   onToggle: (gameId: number) => void;
+  minimum?: number;
+  maximum?: number;
+  selectionLabel?: string;
 }) {
   const m = getMessages(locale);
   const [catalog, setCatalog] = useState<CatalogGamePreview[]>([]);
@@ -130,19 +136,18 @@ export function OnboardingGamePicker({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-muted text-sm font-bold" aria-live="polite">
-            {m.onboarding.selectedGames.replace(
-              "{count}",
-              String(selectedGames.length),
-            )}
+            {selectedGames.length} {selectionLabel}
+            {selectedGames.length === 1 ? "" : "s"} selected
           </p>
           <p className="text-brand mt-1 flex items-center gap-1.5 text-xs font-black tracking-[0.08em] uppercase">
             <Sparkles aria-hidden="true" className="size-3.5" />
             Ranked for your game-night preferences
           </p>
         </div>
-        {selectedGames.length > 0 && (
+        {(selectedGames.length > 0 || minimum > 0) && (
           <p className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold">
-            Choose at least 3 · {selectedGames.length} ready
+            {minimum > 0 ? `Choose ${minimum}` : "Optional"}
+            {maximum ? `–${maximum}` : ""} · {selectedGames.length} ready
           </p>
         )}
       </div>

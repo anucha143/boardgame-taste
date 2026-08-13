@@ -191,7 +191,7 @@ export const loadPublicProfile = cache(
       const assurance = await getFreshAuthenticatorAssurance(client.auth);
       if (requiresMfa(assurance)) return null;
     }
-    const { data, error } = await client.rpc("get_public_profile_v4", {
+    const { data, error } = await client.rpc("get_public_profile_v5", {
       p_username: normalized,
     });
     if (error) {

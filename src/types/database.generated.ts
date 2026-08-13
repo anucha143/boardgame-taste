@@ -1340,18 +1340,21 @@ export type Database = {
         Row: {
           created_at: string
           preference: string
+          rank_position: number | null
           taxonomy_id: string
           user_id: string
         }
         Insert: {
           created_at?: string
           preference?: string
+          rank_position?: number | null
           taxonomy_id: string
           user_id: string
         }
         Update: {
           created_at?: string
           preference?: string
+          rank_position?: number | null
           taxonomy_id?: string
           user_id?: string
         }
@@ -1585,6 +1588,7 @@ export type Database = {
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v4: { Args: { p_username: string }; Returns: Json }
+      get_public_profile_v5: { Args: { p_username: string }; Returns: Json }
       has_sufficient_aal: { Args: never; Returns: boolean }
       is_active_user: { Args: never; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }
@@ -1647,6 +1651,15 @@ export type Database = {
         Returns: number
       }
       save_account_state_v5: {
+        Args: {
+          p_complete_onboarding?: boolean
+          p_expected_revision: number
+          p_locale?: string
+          p_state: Json
+        }
+        Returns: number
+      }
+      save_account_state_v6: {
         Args: {
           p_complete_onboarding?: boolean
           p_expected_revision: number

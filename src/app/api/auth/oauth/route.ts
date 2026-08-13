@@ -37,21 +37,6 @@ function safeNext(locale: string, value: string | undefined) {
     : undefined;
 }
 
-async function isProviderAvailable(url: string) {
-  try {
-    const probeUrl = new URL(url);
-    probeUrl.searchParams.set("skip_http_redirect", "true");
-    const response = await fetch(probeUrl, {
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(3_000),
-    });
-    return response.status >= 200 && response.status < 400;
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
     return NextResponse.json(
@@ -119,6 +104,7 @@ export async function POST(request: NextRequest) {
   const next = safeNext(body.data.locale, body.data.next);
   const callbackUrl = new URL(`/${body.data.locale}/auth/callback`, origin);
   callbackUrl.searchParams.set("intent", body.data.intent);
+  callbackUrl.searchParams.set("provider", body.data.provider);
   if (next) callbackUrl.searchParams.set("next", next);
 
   const result = await routeClient.client.auth.signInWithOAuth({
@@ -137,22 +123,6 @@ export async function POST(request: NextRequest) {
     },
   });
   if (result.error || !result.data.url) {
-    return routeClient.applyTo(
-      NextResponse.json(
-        { ok: false, code: "OAUTH_UNAVAILABLE", requestId },
-        {
-          status: 503,
-          headers: { "cache-control": "no-store", "x-request-id": requestId },
-        },
-      ),
-    );
-  }
-
-  // Supabase's SDK builds the authorize URL locally, so a disabled provider
-  // is otherwise discovered only after the browser leaves our app and shows
-  // Supabase's raw 400 JSON. Probe the provider endpoint first so the user
-  // receives the same safe in-app recovery message as other OAuth failures.
-  if (!(await isProviderAvailable(result.data.url))) {
     return routeClient.applyTo(
       NextResponse.json(
         { ok: false, code: "OAUTH_UNAVAILABLE", requestId },

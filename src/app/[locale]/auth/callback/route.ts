@@ -24,6 +24,7 @@ export async function GET(
   const safeLocale = isLocale(locale) ? locale : "en";
   const query = request.nextUrl.searchParams;
   const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
+  const provider = query.get("provider");
   const code = query.get("code");
   const tokenHash = query.get("token_hash");
   const passwordSession = query.get("password") === "1";
@@ -35,7 +36,11 @@ export async function GET(
   const routeClient = createRouteClient(request);
 
   if (!routeClient || query.has("error")) {
-    errorPage.searchParams.set("error", "invalid_or_expired");
+    errorPage.searchParams.set(
+      "error",
+      query.has("error") ? "oauth_failed" : "invalid_or_expired",
+    );
+    if (provider) errorPage.searchParams.set("provider", provider);
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return NextResponse.redirect(errorPage);
   }
@@ -63,6 +68,7 @@ export async function GET(
 
   if (verificationError) {
     errorPage.searchParams.set("error", "invalid_or_expired");
+    if (provider) errorPage.searchParams.set("provider", provider);
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return routeClient.applyTo(NextResponse.redirect(errorPage));
   }

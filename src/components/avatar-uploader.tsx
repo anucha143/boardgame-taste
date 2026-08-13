@@ -33,6 +33,10 @@ import {
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
 import { notifyAvatarChanged } from "@/modules/profiles/avatar-events";
+import {
+  AVATAR_PRESETS,
+  type AvatarPreset,
+} from "@/modules/profiles/avatar-presets";
 
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
@@ -277,6 +281,55 @@ export function AvatarUploader({
     }
   }
 
+  async function choosePreset(preset: AvatarPreset) {
+    setBusy(true);
+    setError("");
+    setSaved(false);
+    mutationVersion.current += 1;
+    try {
+      if (store.dataMode === "fixture") {
+        updateUrl(preset.src);
+        notifyAvatarChanged(preset.src);
+        setSaved(true);
+        return;
+      }
+      if (!store.authenticated) throw new Error(m.avatar.signInRequired);
+      const source = await fetch(preset.src, { cache: "force-cache" });
+      if (!source.ok) throw new Error(m.avatar.preparationError);
+      const body = new FormData();
+      body.set(
+        "avatar",
+        new File([await source.blob()], "avatar.webp", {
+          type: "image/webp",
+        }),
+      );
+      const response = await fetch("/api/me/avatar", { method: "POST", body });
+      const payload = (await response.json().catch(() => null)) as {
+        avatarUrl?: string | null;
+        error?: { code?: string };
+      } | null;
+      if (!response.ok) {
+        throw new Error(
+          payload?.error?.code === "AVATAR_RATE_LIMITED"
+            ? m.avatar.rateLimited
+            : m.avatar.uploadError,
+        );
+      }
+      const nextUrl = payload?.avatarUrl ?? null;
+      updateUrl(nextUrl);
+      notifyAvatarChanged(nextUrl);
+      setSaved(true);
+    } catch (presetError) {
+      setError(
+        presetError instanceof Error
+          ? presetError.message
+          : m.avatar.uploadError,
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function remove() {
     setBusy(true);
     setSaved(false);
@@ -478,6 +531,34 @@ export function AvatarUploader({
             )}
           </div>
         </div>
+        <fieldset className="border-line border-t px-4 py-5 sm:px-5">
+          <legend className="px-1 font-black">Choose a character</legend>
+          <p className="text-muted mt-1 text-sm leading-6">
+            Pick one now, upload your own photo, or change it later in Settings.
+          </p>
+          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {AVATAR_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={uploaderDisabled}
+                onClick={() => void choosePreset(preset)}
+                className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand group rounded-2xl border p-2 text-center disabled:cursor-wait disabled:opacity-60"
+              >
+                {/* Presets are first-party, immutable local assets. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={preset.src}
+                  alt=""
+                  className="mx-auto aspect-square w-full rounded-xl object-cover"
+                />
+                <span className="mt-2 block text-[0.68rem] leading-4 font-bold">
+                  {preset.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
         {busy && (
           <span
             className="bg-brand block h-1 w-full origin-left animate-pulse motion-reduce:animate-none"

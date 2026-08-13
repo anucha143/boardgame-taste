@@ -46,12 +46,12 @@ export function AuthLayout({
       </header>
       <main
         id="main-content"
-        className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-6xl items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:py-12"
+        className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(25rem,.86fr)] lg:gap-10 lg:px-8 lg:py-7"
       >
         <section
           className={cn(
             "bg-ink text-canvas shadow-card relative hidden h-full overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col",
-            signingUp ? "min-h-[52rem]" : "min-h-[38rem]",
+            signingUp ? "min-h-[52rem]" : "min-h-[42rem]",
           )}
         >
           <span
@@ -66,7 +66,7 @@ export function AuthLayout({
             <p className="text-brand-soft text-xs font-black tracking-[0.14em] uppercase">
               {m.auth.asideEyebrow}
             </p>
-            <h2 className="mt-4 max-w-lg text-5xl font-black tracking-[-0.06em] text-balance">
+            <h2 className="mt-4 max-w-lg text-4xl font-black tracking-[-0.06em] text-balance xl:text-5xl">
               {m.auth.asideTitle}
             </h2>
             <p className="text-canvas/70 mt-5 max-w-lg text-lg leading-8 text-pretty">
@@ -97,7 +97,12 @@ export function AuthLayout({
             ))}
           </div>
         </section>
-        <div className="border-line bg-surface shadow-card w-full max-w-md justify-self-center rounded-[2rem] border p-6 sm:p-8">
+        <div
+          className={cn(
+            "border-line bg-surface shadow-card flex w-full max-w-lg flex-col justify-center justify-self-center rounded-[2rem] border p-6 sm:p-8",
+            signingUp ? "lg:min-h-[52rem]" : "lg:min-h-[42rem]",
+          )}
+        >
           {children}
         </div>
       </main>
