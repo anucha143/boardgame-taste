@@ -110,6 +110,20 @@ describe("GET /[locale]/auth/callback", () => {
     );
   });
 
+  it("sends an account pending deletion to account settings", async () => {
+    mocks.maybeSingle.mockResolvedValue({
+      data: {
+        account_status: "deleting",
+        onboarding_completed_at: "2026-07-30T00:00:00Z",
+      },
+    });
+    const response = await GET(request("code=pkce-code"), context());
+
+    expect(response.headers.get("location")).toBe(
+      "https://boardgame-taste.vercel.app/en/settings?section=account&deletion=pending",
+    );
+  });
+
   it("returns an expired-link recovery route without reflecting unsafe paths", async () => {
     mocks.exchangeCodeForSession.mockResolvedValue({
       error: new Error("expired"),

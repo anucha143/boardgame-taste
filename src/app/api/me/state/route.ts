@@ -39,6 +39,48 @@ export async function GET() {
     );
   }
 
+  const profile = await admin
+    .from("profiles")
+    .select("account_status")
+    .eq("user_id", auth.user.id)
+    .maybeSingle();
+  if (profile.error) {
+    logger.error("account.state.lifecycle_load_failed", {
+      userId: auth.user.id,
+      code: profile.error.code,
+    });
+    return NextResponse.json(
+      {
+        error: {
+          code: "ACCOUNT_LOAD_FAILED",
+          message: "Account data is unavailable.",
+        },
+      },
+      { status: 503, headers: responseHeaders },
+    );
+  }
+  if (!profile.data || profile.data.account_status !== "active") {
+    const pendingDeletion = profile.data?.account_status === "deleting";
+    return NextResponse.json(
+      {
+        userId: auth.user.id,
+        error: {
+          code: pendingDeletion
+            ? "ACCOUNT_DELETION_PENDING"
+            : profile.data
+              ? "ACCOUNT_UNAVAILABLE"
+              : "ACCOUNT_NOT_READY",
+          message: pendingDeletion
+            ? "Finish deleting this account before creating it again."
+            : profile.data
+              ? "This account is unavailable."
+              : "Your account is still being prepared.",
+        },
+      },
+      { status: 409, headers: responseHeaders },
+    );
+  }
+
   try {
     const [state, version] = await Promise.all([
       loadAccountState(admin, auth.user.id),
@@ -50,7 +92,11 @@ export async function GET() {
     ]);
     if (version.error) throw new Error(version.error.message);
     return NextResponse.json(
-      { data: state, revision: Number(version.data.revision) },
+      {
+        data: state,
+        revision: Number(version.data.revision),
+        userId: auth.user.id,
+      },
       { headers: { ...responseHeaders, etag: `"${version.data.revision}"` } },
     );
   } catch (error) {

@@ -22,6 +22,8 @@ export type SyncStatus = "idle" | "syncing" | "saved" | "error";
 
 interface DemoStore extends AccountState {
   dataMode: DataMode;
+  accountId: string | null;
+  accountIssue: "deletion-pending" | "not-ready" | null;
   authenticated: boolean;
   hydrated: boolean;
   syncStatus: SyncStatus;
@@ -152,6 +154,12 @@ export function DemoProvider({
   const stateRef = useRef(state);
   const [hydrated, setHydrated] = useState(false);
   const [authenticated, setAuthenticated] = useState(dataMode === "fixture");
+  const [accountId, setAccountId] = useState<string | null>(
+    dataMode === "fixture" ? "fixture" : null,
+  );
+  const [accountIssue, setAccountIssue] = useState<
+    "deletion-pending" | "not-ready" | null
+  >(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
   const [syncNonce, setSyncNonce] = useState(0);
   const lastSyncedRef = useRef("");
@@ -185,6 +193,23 @@ export function DemoProvider({
       .then(async (response) => {
         if (response.status === 401) {
           setAuthenticated(false);
+          setAccountId(null);
+          setAccountIssue(null);
+          setState(emptyRemoteState);
+          return;
+        }
+        if (response.status === 409) {
+          const payload = (await response.json()) as {
+            userId?: string;
+            error?: { code?: string };
+          };
+          setAuthenticated(true);
+          setAccountId(payload.userId ?? null);
+          setAccountIssue(
+            payload.error?.code === "ACCOUNT_DELETION_PENDING"
+              ? "deletion-pending"
+              : "not-ready",
+          );
           setState(emptyRemoteState);
           return;
         }
@@ -192,6 +217,7 @@ export function DemoProvider({
         const payload = (await response.json()) as {
           data: unknown;
           revision: number;
+          userId?: string;
         };
         const loaded = parseAccountState(payload.data);
         revisionRef.current = payload.revision;
@@ -199,6 +225,8 @@ export function DemoProvider({
         stateRef.current = loaded;
         setState(loaded);
         setAuthenticated(true);
+        setAccountId(payload.userId ?? null);
+        setAccountIssue(null);
         setSyncStatus("saved");
       })
       .catch((error: unknown) => {
@@ -705,6 +733,8 @@ export function DemoProvider({
     () => ({
       ...state,
       dataMode,
+      accountId,
+      accountIssue,
       authenticated,
       hydrated,
       syncStatus,
@@ -723,6 +753,8 @@ export function DemoProvider({
     }),
     [
       addPlay,
+      accountId,
+      accountIssue,
       authenticated,
       completeOnboarding,
       dataMode,

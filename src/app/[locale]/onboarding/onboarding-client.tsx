@@ -25,6 +25,11 @@ import { trackProductEvent } from "@/lib/product-events.client";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
+import {
+  LEGACY_ONBOARDING_STEP_KEY,
+  onboardingStepKey,
+  readOnboardingStep,
+} from "@/modules/onboarding/progress";
 
 const TOTAL_STEPS = 6;
 const RESERVED_NAMES = new Set([
@@ -60,6 +65,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [resumed, setResumed] = useState(false);
+  const [stepStorageReady, setStepStorageReady] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -88,22 +94,32 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     }
   }, [store.hydrated, store.library, store.profile]);
 
-  useEffect(() => {
-    const stored = window.localStorage.getItem("meeplemate-onboarding-step");
-    if (!stored) return;
-    const parsed = Number(stored);
-    if (Number.isInteger(parsed) && parsed > 0 && parsed < TOTAL_STEPS) {
-      const timer = window.setTimeout(() => {
-        setStep(parsed);
-        setResumed(true);
-      }, 0);
-      return () => window.clearTimeout(timer);
-    }
-  }, []);
+  const progressKey = store.accountId
+    ? onboardingStepKey(store.accountId)
+    : null;
 
   useEffect(() => {
-    window.localStorage.setItem("meeplemate-onboarding-step", String(step));
-  }, [step]);
+    if (!store.hydrated || !progressKey) return;
+    window.localStorage.removeItem(LEGACY_ONBOARDING_STEP_KEY);
+    const parsed = readOnboardingStep(
+      window.localStorage,
+      progressKey,
+      TOTAL_STEPS,
+    );
+    const timer = window.setTimeout(() => {
+      if (parsed > 0) {
+        setStep(parsed);
+        setResumed(true);
+      }
+      setStepStorageReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progressKey, store.hydrated]);
+
+  useEffect(() => {
+    if (!progressKey || !stepStorageReady) return;
+    window.localStorage.setItem(progressKey, String(step));
+  }, [progressKey, step, stepStorageReady]);
 
   useEffect(() => {
     if (previousStep.current === step) return;
@@ -280,7 +296,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
       window.setTimeout(() => errorRef.current?.focus(), 0);
       return;
     }
-    window.localStorage.removeItem("meeplemate-onboarding-step");
+    if (progressKey) window.localStorage.removeItem(progressKey);
     if (store.dataMode === "supabase" && store.authenticated) {
       trackProductEvent("onboarding_completed", {
         starterGames: selectedGames.length,
@@ -324,6 +340,27 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
             <span className="bg-surface-strong h-12 rounded-xl" />
           </div>
         </div>
+      </main>
+    );
+  }
+
+  if (store.accountIssue === "deletion-pending") {
+    return (
+      <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
+        <section className="border-line bg-surface rounded-[2rem] border p-8 shadow-sm sm:p-12">
+          <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl">
+            {m.onboarding.deletionPendingTitle}
+          </h1>
+          <p className="text-muted mt-4 max-w-2xl text-lg leading-8">
+            {m.onboarding.deletionPendingDescription}
+          </p>
+          <a
+            className="bg-accent text-accent-foreground mt-8 inline-flex min-h-12 items-center rounded-2xl px-5 font-bold"
+            href={`${localizedPath(locale, "/settings")}?section=account`}
+          >
+            {m.onboarding.deletionPendingAction}
+          </a>
+        </section>
       </main>
     );
   }

@@ -966,24 +966,21 @@ test.describe("real Supabase member journey", () => {
 
       const deletionProfile = await admin
         .from("profiles")
-        .select("account_status,profile_visibility")
-        .eq("user_id", other.id)
-        .single();
+        .select("user_id")
+        .eq("user_id", other.id);
       if (deletionProfile.error) throw deletionProfile.error;
-      expect(deletionProfile.data).toEqual({
-        account_status: "deleting",
-        profile_visibility: "private",
-      });
+      expect(deletionProfile.data).toHaveLength(0);
       const deletionRequest = await admin
         .from("account_deletion_requests")
-        .select("id,purge_after,status")
-        .eq("user_id", other.id)
-        .single();
+        .select("id")
+        .eq("user_id", other.id);
       if (deletionRequest.error) throw deletionRequest.error;
-      expect(deletionRequest.data.status).toBe("requested");
-      expect(
-        new Date(deletionRequest.data.purge_after).getTime(),
-      ).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+      expect(deletionRequest.data).toHaveLength(0);
+      const purgedAuthUser = await admin.auth.admin.getUserById(other.id);
+      expect(purgedAuthUser.error).not.toBeNull();
+      const purgedAvatar = await admin.storage.from("avatars").list(other.id);
+      if (purgedAvatar.error) throw purgedAvatar.error;
+      expect(purgedAvatar.data).toHaveLength(0);
       await publicPage.goto(`${APP_ORIGIN}/en/u/${otherUsername}`);
       // App Router streams notFound() responses in development, so the final
       // document may use HTTP 200 while still rendering the not-found boundary.
@@ -991,31 +988,6 @@ test.describe("real Supabase member journey", () => {
         publicPage.getByRole("heading", { name: "Page not found" }),
       ).toBeVisible();
 
-      const makeDeletionDue = await admin
-        .from("account_deletion_requests")
-        .update({ purge_after: new Date(Date.now() - 60_000).toISOString() })
-        .eq("id", deletionRequest.data.id);
-      if (makeDeletionDue.error) throw makeDeletionDue.error;
-      const cronResponse = await fetch(`${APP_ORIGIN}/api/cron/bgg-refresh`, {
-        headers: { authorization: `Bearer ${CRON_SECRET}` },
-      });
-      const cronPayload = (await cronResponse.json()) as {
-        accountDeletions?: { purged: number; failed: number };
-      };
-      expect(cronResponse.status, JSON.stringify(cronPayload)).toBe(200);
-      expect(cronPayload.accountDeletions).toEqual({ purged: 1, failed: 0 });
-
-      const purgedProfile = await admin
-        .from("profiles")
-        .select("user_id")
-        .eq("user_id", other.id);
-      if (purgedProfile.error) throw purgedProfile.error;
-      expect(purgedProfile.data).toHaveLength(0);
-      const purgedAuthUser = await admin.auth.admin.getUserById(other.id);
-      expect(purgedAuthUser.error).not.toBeNull();
-      const purgedAvatar = await admin.storage.from("avatars").list(other.id);
-      if (purgedAvatar.error) throw purgedAvatar.error;
-      expect(purgedAvatar.data).toHaveLength(0);
       const retainedReport = await admin
         .from("profile_reports")
         .select("status,reporter_user_id")
@@ -1025,17 +997,6 @@ test.describe("real Supabase member journey", () => {
       expect(retainedReport.data).toEqual({
         status: "resolved",
         reporter_user_id: null,
-      });
-      const retainedDeletionAudit = await admin
-        .from("audit_events")
-        .select("actor_user_id,subject_user_id")
-        .eq("event_type", "account.deletion.requested")
-        .contains("metadata", { requestId: deletionRequest.data.id })
-        .single();
-      if (retainedDeletionAudit.error) throw retainedDeletionAudit.error;
-      expect(retainedDeletionAudit.data).toEqual({
-        actor_user_id: null,
-        subject_user_id: null,
       });
       createdUserIds.splice(createdUserIds.indexOf(other.id), 1);
       expect(browserErrors).toEqual([]);

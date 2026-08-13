@@ -119,8 +119,7 @@ export function SettingsClient({
     try {
       const response = await fetch("/api/me/account", { method: "DELETE" });
       if (!response.ok) throw new Error("delete failed");
-      router.replace(localizedPath(locale));
-      router.refresh();
+      window.location.replace(localizedPath(locale));
     } catch {
       setAccountError(m.common.states.error);
       setDeleting(false);

@@ -169,23 +169,42 @@ export function AvatarUploader({
     const requestVersion = mutationVersion.current;
     void fetch("/api/me/avatar", { cache: "no-store" })
       .then(async (response) => {
-        if (!response.ok) throw new Error("avatar load failed");
-        return (await response.json()) as { avatarUrl: string | null };
+        const payload = (await response.json()) as {
+          avatarUrl?: string | null;
+          error?: { code?: string };
+        };
+        if (!response.ok) {
+          throw new Error(
+            payload.error?.code === "ACCOUNT_DELETION_PENDING"
+              ? m.avatar.accountDeletionPending
+              : m.avatar.loadError,
+          );
+        }
+        return { avatarUrl: payload.avatarUrl ?? null };
       })
       .then((payload) => {
         if (active && mutationVersion.current === requestVersion) {
           updateUrl(payload.avatarUrl);
         }
       })
-      .catch(() => {
-        if (active) setError(m.avatar.loadError);
+      .catch((loadError: unknown) => {
+        if (active) {
+          setError(
+            loadError instanceof Error ? loadError.message : m.avatar.loadError,
+          );
+        }
       });
     return () => {
       active = false;
     };
     // Callers can pass an inline setter; it must not refetch the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m.avatar.loadError, store.dataMode, store.hydrated]);
+  }, [
+    m.avatar.accountDeletionPending,
+    m.avatar.loadError,
+    store.dataMode,
+    store.hydrated,
+  ]);
 
   async function chooseFile(file: File) {
     setError("");
@@ -257,9 +276,11 @@ export function AvatarUploader({
               ? (payload.error.message ?? m.avatar.typeError)
               : payload.error?.code === "AUTH_REQUIRED"
                 ? m.avatar.signInRequired
-                : payload.error?.code === "AVATAR_RATE_LIMITED"
-                  ? m.avatar.rateLimited
-                  : m.avatar.uploadError;
+                : payload.error?.code === "ACCOUNT_DELETION_PENDING"
+                  ? m.avatar.accountDeletionPending
+                  : payload.error?.code === "AVATAR_RATE_LIMITED"
+                    ? m.avatar.rateLimited
+                    : m.avatar.uploadError;
         throw new Error(message);
       }
       mutationVersion.current += 1;

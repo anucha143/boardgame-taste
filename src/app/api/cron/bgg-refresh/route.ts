@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin.server";
+import { purgeAccountIdentity } from "@/modules/account/deletion.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { processCatalogHydrationQueue } from "@/modules/catalog/hydration-queue.server";
@@ -58,25 +59,8 @@ export async function GET(request: NextRequest) {
     );
   }
   for (const deletion of deletionClaim.data ?? []) {
-    const profile = await admin
-      .from("profiles")
-      .select("avatar_path")
-      .eq("user_id", deletion.user_id)
-      .maybeSingle();
-    let failureCode = profile.error?.code;
-    if (!failureCode && profile.data?.avatar_path) {
-      const avatar = await admin.storage
-        .from("avatars")
-        .remove([profile.data.avatar_path]);
-      failureCode = avatar.error
-        ? String(avatar.error.statusCode ?? "AVATAR_DELETE_FAILED")
-        : undefined;
-    }
-    const purge = failureCode
-      ? null
-      : await admin.auth.admin.deleteUser(deletion.user_id);
-    failureCode = failureCode ?? purge?.error?.code;
-    if (!failureCode) {
+    const purge = await purgeAccountIdentity(admin, deletion.user_id);
+    if (purge.ok) {
       accountsPurged += 1;
       continue;
     }
@@ -89,7 +73,7 @@ export async function GET(request: NextRequest) {
       .eq("locked_by", workerId);
     logger.error("cron.account_deletion_failed", {
       requestId: deletion.id,
-      code: failureCode,
+      code: purge.code,
       releaseCode: release.error?.code,
     });
     accountPurgeFailures += 1;

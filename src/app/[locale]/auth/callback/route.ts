@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import { createRouteClient } from "@/lib/supabase/server";
 import {
   getFreshAuthenticatorAssurance,
@@ -46,8 +47,12 @@ export async function GET(
   }
 
   let verificationError: unknown = null;
+  let verifiedUser: Awaited<
+    ReturnType<typeof routeClient.client.auth.getUser>
+  >["data"]["user"] = null;
   if (passwordSession) {
     const currentUser = await routeClient.client.auth.getUser();
+    verifiedUser = currentUser.data.user;
     verificationError =
       currentUser.error ??
       (currentUser.data.user ? null : new Error("Missing auth session."));
@@ -86,10 +91,34 @@ export async function GET(
     return routeClient.applyTo(NextResponse.redirect(mfaUrl));
   }
 
-  const { data: profile } = await routeClient.client
-    .from("profiles")
-    .select("onboarding_completed_at")
-    .maybeSingle();
+  const currentUser = verifiedUser
+    ? { data: { user: verifiedUser }, error: null }
+    : await routeClient.client.auth.getUser();
+  if (currentUser.error || !currentUser.data.user) {
+    errorPage.searchParams.set("error", "invalid_or_expired");
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
+  }
+  const admin = createAdminClient();
+  const profileResult = admin
+    ? await admin
+        .from("profiles")
+        .select("account_status, onboarding_completed_at")
+        .eq("user_id", currentUser.data.user.id)
+        .maybeSingle()
+    : await routeClient.client
+        .from("profiles")
+        .select("account_status, onboarding_completed_at")
+        .maybeSingle();
+  const profile = profileResult.data;
+  if (profile?.account_status === "deleting") {
+    const deletionUrl = new URL(
+      `/${safeLocale}/settings`,
+      request.nextUrl.origin,
+    );
+    deletionUrl.searchParams.set("section", "account");
+    deletionUrl.searchParams.set("deletion", "pending");
+    return routeClient.applyTo(NextResponse.redirect(deletionUrl));
+  }
   const destination = profile?.onboarding_completed_at
     ? (safeNext ?? `/${safeLocale}/home`)
     : `/${safeLocale}/onboarding`;

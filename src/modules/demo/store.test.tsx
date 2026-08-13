@@ -35,13 +35,23 @@ function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
 }
 
 function StoreHarness() {
-  const { addPlay, hydrated, plays, profile, updatePlay } = useDemoStore();
+  const {
+    accountId,
+    accountIssue,
+    addPlay,
+    hydrated,
+    plays,
+    profile,
+    updatePlay,
+  } = useDemoStore();
   const [error, setError] = useState("");
 
   return (
     <>
       <output data-testid="hydrated">{String(hydrated)}</output>
       <output data-testid="profile-name">{profile.displayName}</output>
+      <output data-testid="account-id">{accountId ?? "none"}</output>
+      <output data-testid="account-issue">{accountIssue ?? "none"}</output>
       <output data-testid="play-state">
         {plays
           .map((play) => `${play.id}:${play.durationMinutes ?? "none"}`)
@@ -106,6 +116,29 @@ describe("DemoProvider acknowledged play saves", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("does not hydrate a deleted account's old profile", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse(
+          {
+            userId: "old-user-id",
+            error: { code: "ACCOUNT_DELETION_PENDING" },
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    await renderHydratedStore();
+
+    expect(screen.getByTestId("profile-name")).toHaveTextContent("Player");
+    expect(screen.getByTestId("account-id")).toHaveTextContent("old-user-id");
+    expect(screen.getByTestId("account-issue")).toHaveTextContent(
+      "deletion-pending",
+    );
   });
 
   it("retains the loaded account when saving immediately after hydration", async () => {

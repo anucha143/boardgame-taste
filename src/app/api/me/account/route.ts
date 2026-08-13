@@ -2,14 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { isSameOriginMutation } from "@/lib/request-security";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import { getAuthenticatedUser } from "@/lib/supabase/auth.server";
+import { purgeAccountIdentity } from "@/modules/account/deletion.server";
 
 export const runtime = "nodejs";
 
 export async function DELETE(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
     return NextResponse.json(
-      { error: { code: "ORIGIN_REJECTED", message: "Request origin was rejected." } },
+      {
+        error: {
+          code: "ORIGIN_REJECTED",
+          message: "Request origin was rejected.",
+        },
+      },
       { status: 403, headers: { "cache-control": "no-store" } },
     );
   }
@@ -27,7 +34,12 @@ export async function DELETE(request: NextRequest) {
       code: deletion.error?.code ?? "EMPTY_RESULT",
     });
     return NextResponse.json(
-      { error: { code: "DELETE_FAILED", message: "The request could not be completed." } },
+      {
+        error: {
+          code: "DELETE_FAILED",
+          message: "The request could not be completed.",
+        },
+      },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
@@ -38,8 +50,22 @@ export async function DELETE(request: NextRequest) {
       code: signOut.error.code,
     });
   }
+  const admin = createAdminClient();
+  const purge = admin
+    ? await purgeAccountIdentity(admin, auth.user.id)
+    : { ok: false as const, code: "SERVICE_UNAVAILABLE" };
+  if (!purge.ok) {
+    logger.error("account.delete.purge_deferred", {
+      userId: auth.user.id,
+      code: purge.code,
+    });
+    return NextResponse.json(
+      { ok: true, deletion: deletion.data, status: "pending" },
+      { status: 202, headers: { "cache-control": "no-store" } },
+    );
+  }
   return NextResponse.json(
-    { ok: true, deletion: deletion.data },
-    { status: 202, headers: { "cache-control": "no-store" } },
+    { ok: true, deletion: deletion.data, status: "completed" },
+    { status: 200, headers: { "cache-control": "no-store" } },
   );
 }

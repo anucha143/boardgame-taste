@@ -123,6 +123,8 @@ export const en = {
     rateLimited:
       "Too many profile images were uploaded recently. Wait a while and try again.",
     signInRequired: "Sign in before adding a profile image.",
+    accountDeletionPending:
+      "This account is still pending deletion. Finish deleting it in Account settings before creating a new profile.",
     editTitle: "Position your profile image",
     editDescription:
       "Drag the photo inside the circle and zoom until the part you want is centered. This preview matches how your avatar will appear.",
@@ -385,6 +387,10 @@ export const en = {
       "Check every visible field before publishing. Your profile stays private until you confirm.",
     complete: "Go to my dashboard",
     incompleteCta: "Set your preferences to improve recommendations",
+    deletionPendingTitle: "Finish deleting your previous account",
+    deletionPendingDescription:
+      "This sign-in still belongs to an account that was marked for deletion. Open account settings and confirm deletion once more. You can then create a completely new profile with the same email.",
+    deletionPendingAction: "Open account settings",
   },
   dashboard: {
     greeting: "Hello, {name}",

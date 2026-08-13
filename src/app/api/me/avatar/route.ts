@@ -44,6 +44,62 @@ async function signedAvatarUrl(
   return signed.data.signedUrl;
 }
 
+async function loadActiveProfile(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  userId: string,
+) {
+  const profile = await admin
+    .from("profiles")
+    .select("avatar_path, account_status")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (profile.error) {
+    return {
+      response: errorResponse(
+        "AVATAR_UNAVAILABLE",
+        "Profile image is unavailable.",
+        503,
+      ),
+      profile: null,
+      code: profile.error.code,
+    };
+  }
+  if (!profile.data) {
+    return {
+      response: errorResponse(
+        "PROFILE_NOT_READY",
+        "Your profile is still being prepared. Refresh and try again.",
+        409,
+      ),
+      profile: null,
+      code: "PROFILE_NOT_READY",
+    };
+  }
+  if (profile.data.account_status === "deleting") {
+    return {
+      response: errorResponse(
+        "ACCOUNT_DELETION_PENDING",
+        "Finish deleting this account before creating it again.",
+        409,
+      ),
+      profile: null,
+      code: "ACCOUNT_DELETION_PENDING",
+    };
+  }
+  if (profile.data.account_status !== "active") {
+    return {
+      response: errorResponse(
+        "ACCOUNT_UNAVAILABLE",
+        "This account is unavailable.",
+        403,
+      ),
+      profile: null,
+      code: "ACCOUNT_UNAVAILABLE",
+    };
+  }
+  return { response: null, profile: profile.data, code: null };
+}
+
 export async function GET() {
   const auth = await getAuthenticatedUser();
   if (!auth) {
@@ -57,28 +113,22 @@ export async function GET() {
       503,
     );
   }
-  const profile = await auth.supabase
-    .from("profiles")
-    .select("avatar_path")
-    .eq("user_id", auth.user.id)
-    .single();
-  if (profile.error) {
+  const lifecycle = await loadActiveProfile(admin, auth.user.id);
+  if (lifecycle.response || !lifecycle.profile) {
     logger.error("avatar.profile_load_failed", {
       userId: auth.user.id,
-      code: profile.error.code,
+      code: lifecycle.code ?? "PROFILE_NOT_READY",
     });
-    return errorResponse(
-      "AVATAR_UNAVAILABLE",
-      "Profile image is unavailable.",
-      503,
-    );
+    return lifecycle.response!;
   }
-  if (!profile.data.avatar_path) {
+  if (!lifecycle.profile.avatar_path) {
     return NextResponse.json({ avatarUrl: null }, { headers: responseHeaders });
   }
   try {
     return NextResponse.json(
-      { avatarUrl: await signedAvatarUrl(admin, profile.data.avatar_path) },
+      {
+        avatarUrl: await signedAvatarUrl(admin, lifecycle.profile.avatar_path),
+      },
       { headers: responseHeaders },
     );
   } catch (error) {
@@ -210,21 +260,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const currentProfile = await auth.supabase
-    .from("profiles")
-    .select("avatar_path")
-    .eq("user_id", auth.user.id)
-    .single();
-  if (currentProfile.error) {
+  const currentProfile = await loadActiveProfile(admin, auth.user.id);
+  if (currentProfile.response || !currentProfile.profile) {
     logger.error("avatar.profile_load_before_upload_failed", {
       userId: auth.user.id,
-      code: currentProfile.error.code,
+      code: currentProfile.code ?? "PROFILE_NOT_READY",
     });
-    return errorResponse(
-      "AVATAR_UPLOAD_FAILED",
-      "Profile image could not be saved.",
-      503,
-    );
+    return currentProfile.response!;
   }
 
   const path = avatarPath(auth.user.id);
@@ -266,15 +308,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const profile = await auth.supabase
+  const profile = await admin
     .from("profiles")
     .update({ avatar_path: path })
-    .eq("user_id", auth.user.id);
-  if (profile.error) {
+    .eq("user_id", auth.user.id)
+    .eq("account_status", "active")
+    .select("avatar_path")
+    .maybeSingle();
+  if (profile.error || !profile.data) {
     await admin.storage.from(AVATAR_BUCKET).remove([path]);
     logger.error("avatar.profile_update_failed", {
       userId: auth.user.id,
-      code: profile.error.code,
+      code: profile.error?.code ?? "ACCOUNT_NOT_ACTIVE",
     });
     return errorResponse(
       "AVATAR_UPLOAD_FAILED",
@@ -283,10 +328,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (currentProfile.data.avatar_path) {
+  if (currentProfile.profile.avatar_path) {
     const remove = await admin.storage
       .from(AVATAR_BUCKET)
-      .remove([currentProfile.data.avatar_path]);
+      .remove([currentProfile.profile.avatar_path]);
     if (remove.error) {
       logger.warn("avatar.previous_object_cleanup_failed", {
         userId: auth.user.id,
@@ -336,26 +381,19 @@ export async function DELETE(request: NextRequest) {
       503,
     );
   }
-  const profile = await auth.supabase
-    .from("profiles")
-    .select("avatar_path")
-    .eq("user_id", auth.user.id)
-    .single();
-  if (profile.error) {
-    return errorResponse(
-      "AVATAR_REMOVE_FAILED",
-      "Profile image could not be removed.",
-      503,
-    );
-  }
-  const clear = await auth.supabase
+  const profile = await loadActiveProfile(admin, auth.user.id);
+  if (profile.response || !profile.profile) return profile.response!;
+  const clear = await admin
     .from("profiles")
     .update({ avatar_path: null })
-    .eq("user_id", auth.user.id);
-  if (clear.error) {
+    .eq("user_id", auth.user.id)
+    .eq("account_status", "active")
+    .select("avatar_path")
+    .maybeSingle();
+  if (clear.error || !clear.data) {
     logger.error("avatar.profile_clear_failed", {
       userId: auth.user.id,
-      code: clear.error.code,
+      code: clear.error?.code ?? "ACCOUNT_NOT_ACTIVE",
     });
     return errorResponse(
       "AVATAR_REMOVE_FAILED",
@@ -363,10 +401,10 @@ export async function DELETE(request: NextRequest) {
       503,
     );
   }
-  if (profile.data.avatar_path) {
+  if (profile.profile.avatar_path) {
     const remove = await admin.storage
       .from(AVATAR_BUCKET)
-      .remove([profile.data.avatar_path]);
+      .remove([profile.profile.avatar_path]);
     if (remove.error) {
       // The database reference is already gone, so the image is no longer
       // exposed. Maintenance can safely clean up the orphan later.
