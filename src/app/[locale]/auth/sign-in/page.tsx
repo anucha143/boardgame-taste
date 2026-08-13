@@ -42,11 +42,13 @@ export default async function SignInPage({
         intent="sign-in"
         next={next}
         initialError={
-          query.error === "oauth_failed"
-            ? `${query.provider === "facebook" ? "Facebook" : "Social"} sign-in was not completed. Please try again or use Google or email.`
-            : query.error === "invalid_or_expired"
-              ? getMessages(locale).auth.linkExpired
-              : undefined
+          query.error === "consent_required"
+            ? "This Google account does not have a BoardgameTaste profile yet. Choose Create profile and accept the Terms of Community and Privacy Notice first."
+            : query.error === "oauth_failed"
+              ? `${query.provider === "facebook" ? "Facebook" : "Social"} sign-in was not completed. Please try again or use Google or email.`
+              : query.error === "invalid_or_expired"
+                ? getMessages(locale).auth.linkExpired
+                : undefined
         }
       />
     </AuthLayout>

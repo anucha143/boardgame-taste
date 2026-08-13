@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   maybeSingle: vi.fn(),
   assurance: vi.fn(),
+  signOut: vi.fn(),
+  adminDeleteUser: vi.fn(),
+  adminRpc: vi.fn(),
+  verifyOAuthConsentTicket: vi.fn(),
   applyTo: vi.fn((response: Response) => response),
 }));
 
@@ -21,6 +25,7 @@ vi.mock("@/lib/supabase/server", () => ({
         verifyOtp: mocks.verifyOtp,
         getUser: mocks.getUser,
         getSession: mocks.getSession,
+        signOut: mocks.signOut,
         mfa: {
           getAuthenticatorAssuranceLevel: mocks.assurance,
         },
@@ -33,6 +38,22 @@ vi.mock("@/lib/supabase/server", () => ({
     },
     applyTo: mocks.applyTo,
   }),
+}));
+vi.mock("@/lib/supabase/admin.server", () => ({
+  createAdminClient: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: mocks.maybeSingle }),
+      }),
+    }),
+    rpc: mocks.adminRpc,
+    auth: { admin: { deleteUser: mocks.adminDeleteUser } },
+  }),
+}));
+vi.mock("@/modules/auth/oauth-consent.server", () => ({
+  isOAuthProvider: (value: string | null) =>
+    ["google", "facebook", "x"].includes(value ?? ""),
+  verifyOAuthConsentTicket: mocks.verifyOAuthConsentTicket,
 }));
 
 import { GET } from "./route";
@@ -66,6 +87,13 @@ describe("GET /[locale]/auth/callback", () => {
     mocks.assurance.mockResolvedValue({
       data: { currentLevel: "aal1", nextLevel: "aal1" },
       error: null,
+    });
+    mocks.signOut.mockResolvedValue({ error: null });
+    mocks.adminDeleteUser.mockResolvedValue({ error: null });
+    mocks.adminRpc.mockResolvedValue({ data: true, error: null });
+    mocks.verifyOAuthConsentTicket.mockReturnValue({
+      termsVersion: "2026-07-30",
+      privacyVersion: "2026-07-30",
     });
   });
 
@@ -121,6 +149,55 @@ describe("GET /[locale]/auth/callback", () => {
 
     expect(response.headers.get("location")).toBe(
       "https://boardgame-taste.vercel.app/en/settings?section=account&deletion=pending",
+    );
+  });
+
+  it("activates a pending OAuth signup only after verifying consent", async () => {
+    mocks.maybeSingle.mockResolvedValue({
+      data: {
+        account_status: "pending_consent",
+        onboarding_completed_at: null,
+      },
+    });
+    const response = await GET(
+      request(
+        "code=pkce-code&intent=sign-up&provider=google&consent=signed-ticket",
+      ),
+      context(),
+    );
+
+    expect(mocks.verifyOAuthConsentTicket).toHaveBeenCalledWith(
+      "signed-ticket",
+      "google",
+    );
+    expect(mocks.adminRpc).toHaveBeenCalledWith("activate_oauth_signup", {
+      p_user_id: "user-1",
+      p_terms_version: "2026-07-30",
+      p_privacy_version: "2026-07-30",
+    });
+    expect(response.headers.get("location")).toBe(
+      "https://boardgame-taste.vercel.app/en/onboarding",
+    );
+  });
+
+  it("removes an unconsented identity created from the sign-in page", async () => {
+    mocks.maybeSingle.mockResolvedValue({
+      data: {
+        account_status: "pending_consent",
+        onboarding_completed_at: null,
+      },
+    });
+    mocks.verifyOAuthConsentTicket.mockReturnValue(null);
+    const response = await GET(
+      request("code=pkce-code&intent=sign-in&provider=google"),
+      context(),
+    );
+
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(mocks.adminDeleteUser).toHaveBeenCalledWith("user-1");
+    expect(mocks.adminRpc).not.toHaveBeenCalled();
+    expect(response.headers.get("location")).toBe(
+      "https://boardgame-taste.vercel.app/en/auth/sign-in?error=consent_required&provider=google",
     );
   });
 

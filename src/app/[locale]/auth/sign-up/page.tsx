@@ -24,7 +24,7 @@ export default async function SignUpPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; provider?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -44,7 +44,11 @@ export default async function SignUpPage({
         initialError={
           query.error === "invalid_or_expired"
             ? getMessages(locale).auth.linkExpired
-            : undefined
+            : query.error === "consent_required"
+              ? "Please create your profile here and accept the Terms of Community and Privacy Notice before continuing with Google."
+              : query.error === "oauth_failed"
+                ? `${query.provider === "google" ? "Google" : "Social"} sign-up could not be completed. Please try again.`
+                : undefined
         }
       />
     </AuthLayout>

@@ -1404,6 +1404,14 @@ export type Database = {
       }
     }
     Functions: {
+      activate_oauth_signup: {
+        Args: {
+          p_privacy_version: string
+          p_terms_version: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       activate_bgg_catalog_snapshot: {
         Args: { p_max_shrink_percent?: number; p_snapshot_id: string }
         Returns: undefined

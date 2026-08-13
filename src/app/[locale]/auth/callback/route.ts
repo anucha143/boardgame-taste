@@ -4,6 +4,10 @@ import { isLocale } from "@/i18n";
 import { createAdminClient } from "@/lib/supabase/admin.server";
 import { createRouteClient } from "@/lib/supabase/server";
 import {
+  isOAuthProvider,
+  verifyOAuthConsentTicket,
+} from "@/modules/auth/oauth-consent.server";
+import {
   getFreshAuthenticatorAssurance,
   requiresMfa,
 } from "@/modules/auth/mfa";
@@ -109,7 +113,38 @@ export async function GET(
         .from("profiles")
         .select("account_status, onboarding_completed_at")
         .maybeSingle();
-  const profile = profileResult.data;
+  let profile = profileResult.data;
+  if (profile?.account_status === "pending_consent") {
+    const consent =
+      intent === "sign-up" && isOAuthProvider(provider)
+        ? verifyOAuthConsentTicket(query.get("consent"), provider)
+        : null;
+    if (!consent) {
+      await routeClient.client.auth.signOut();
+      if (admin) {
+        await admin.auth.admin.deleteUser(currentUser.data.user.id);
+      }
+      errorPage.searchParams.set("error", "consent_required");
+      if (provider) errorPage.searchParams.set("provider", provider);
+      return routeClient.applyTo(NextResponse.redirect(errorPage));
+    }
+
+    const activation = await admin?.rpc("activate_oauth_signup", {
+      p_user_id: currentUser.data.user.id,
+      p_terms_version: consent.termsVersion,
+      p_privacy_version: consent.privacyVersion,
+    });
+    if (!activation || activation.error || !activation.data) {
+      await routeClient.client.auth.signOut();
+      if (admin) {
+        await admin.auth.admin.deleteUser(currentUser.data.user.id);
+      }
+      errorPage.searchParams.set("error", "oauth_failed");
+      if (provider) errorPage.searchParams.set("provider", provider);
+      return routeClient.applyTo(NextResponse.redirect(errorPage));
+    }
+    profile = { ...profile, account_status: "active" };
+  }
   if (profile?.account_status === "deleting") {
     const deletionUrl = new URL(
       `/${safeLocale}/settings`,

@@ -7,7 +7,7 @@ import {
   createRouteClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
+import { issueOAuthConsentTicket } from "@/modules/auth/oauth-consent.server";
 
 const CommonFields = {
   locale: z.literal("en"),
@@ -105,21 +105,18 @@ export async function POST(request: NextRequest) {
   const callbackUrl = new URL(`/${body.data.locale}/auth/callback`, origin);
   callbackUrl.searchParams.set("intent", body.data.intent);
   callbackUrl.searchParams.set("provider", body.data.provider);
+  if (body.data.intent === "sign-up") {
+    callbackUrl.searchParams.set(
+      "consent",
+      issueOAuthConsentTicket(body.data.provider),
+    );
+  }
   if (next) callbackUrl.searchParams.set("next", next);
 
   const result = await routeClient.client.auth.signInWithOAuth({
     provider: body.data.provider,
     options: {
       redirectTo: callbackUrl.toString(),
-      ...(body.data.intent === "sign-up"
-        ? {
-            data: {
-              terms_version: TERMS_VERSION,
-              privacy_version: PRIVACY_VERSION,
-              consented_at: new Date().toISOString(),
-            },
-          }
-        : {}),
     },
   });
   if (result.error || !result.data.url) {

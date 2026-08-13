@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(106);
+select extensions.plan(111);
 
 -- Stable identities make failures easy to reproduce and inspect.
 insert into auth.users (
@@ -96,6 +96,57 @@ select extensions.throws_ok(
   '23514', null,
   'identity provisioning rejects missing legal consent'
 );
+
+insert into auth.users (
+  id, email, aud, role, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, email_confirmed_at
+) values (
+  '55555555-5555-4555-8555-555555555555', 'oauth-pending@example.test',
+  'authenticated', 'authenticated', '{"provider":"google"}',
+  '{"full_name":"OAuth Player"}', now(), now(), now()
+);
+select extensions.is(
+  (select account_status from public.profiles
+   where user_id = '55555555-5555-4555-8555-555555555555'),
+  'pending_consent',
+  'OAuth identity provisioning waits for callback consent verification'
+);
+select extensions.ok(
+  not exists (
+    select 1 from public.account_consents
+    where user_id = '55555555-5555-4555-8555-555555555555'
+  ),
+  'pending OAuth identity does not receive an invented consent record'
+);
+set local role service_role;
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.role', 'service_role', true);
+select extensions.ok(
+  public.activate_oauth_signup(
+    '55555555-5555-4555-8555-555555555555',
+    '2026-07-30',
+    '2026-07-30'
+  ),
+  'service callback can activate an OAuth identity after server verification'
+);
+reset role;
+select extensions.is(
+  (select account_status from public.profiles
+   where user_id = '55555555-5555-4555-8555-555555555555'),
+  'active',
+  'OAuth consent activation makes the account usable'
+);
+select extensions.ok(
+  exists (
+    select 1 from public.account_consents
+    where user_id = '55555555-5555-4555-8555-555555555555'
+      and terms_version = '2026-07-30'
+      and privacy_version = '2026-07-30'
+  ),
+  'OAuth consent activation stores immutable current document versions'
+);
+delete from auth.users
+where id = '55555555-5555-4555-8555-555555555555';
 
 update public.profile_privacy_settings
 set contact_visibility = 'private'

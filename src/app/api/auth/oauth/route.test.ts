@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   consumeRateLimit: vi.fn(),
   isSameOriginMutation: vi.fn(),
   signInWithOAuth: vi.fn(),
+  issueOAuthConsentTicket: vi.fn(),
   applyTo: vi.fn((response: Response) => response),
 }));
 
@@ -24,6 +25,9 @@ vi.mock("@/lib/supabase/server", () => ({
     },
     applyTo: mocks.applyTo,
   }),
+}));
+vi.mock("@/modules/auth/oauth-consent.server", () => ({
+  issueOAuthConsentTicket: mocks.issueOAuthConsentTicket,
 }));
 
 import { POST } from "./route";
@@ -48,6 +52,7 @@ describe("POST /api/auth/oauth", () => {
       data: { url: "https://provider.example/oauth" },
       error: null,
     });
+    mocks.issueOAuthConsentTicket.mockReturnValue("signed-consent-ticket");
   });
 
   it("passes the X label to Supabase's OAuth 2.0 provider and keeps next scoped", async () => {
@@ -86,6 +91,27 @@ describe("POST /api/auth/oauth", () => {
 
     expect(response.status).toBe(400);
     expect(mocks.signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("carries server-signed consent through the OAuth callback URL", async () => {
+    const response = await POST(
+      request({
+        locale: "en",
+        intent: "sign-up",
+        provider: "google",
+        agreementsAccepted: true,
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.issueOAuthConsentTicket).toHaveBeenCalledWith("google");
+    expect(mocks.signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: {
+        redirectTo:
+          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-up&provider=google&consent=signed-consent-ticket",
+      },
+    });
   });
 
   it("keeps unavailable providers inside the app with a safe error", async () => {
