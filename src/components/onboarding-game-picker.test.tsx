@@ -44,7 +44,7 @@ describe("OnboardingGamePicker", () => {
     vi.unstubAllGlobals();
   });
 
-  it("uses full-catalog relevance order without dropping games that are still hydrating", async () => {
+  it("preserves relevance order while hiding search results without covers", async () => {
     const requests: string[] = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -67,9 +67,10 @@ describe("OnboardingGamePicker", () => {
               },
               {
                 ...game(364073, "Splendor Duel"),
+                thumbnailUrl: "https://cf.geekdo-images.com/duel.jpg",
                 gameRank: 2,
                 averageRating: 7,
-                detailAvailable: false,
+                detailAvailable: true,
               },
             ],
             pageInfo: { nextCursor: null, hasNextPage: false },
@@ -114,14 +115,15 @@ describe("OnboardingGamePicker", () => {
       ).toBe(true),
     );
     await waitFor(() =>
-      expect(screen.getAllByText("Splendor").length).toBeGreaterThan(0),
+      expect(screen.getByText("Splendor Duel")).toBeVisible(),
     );
 
     const gameButtons = screen
       .getAllByRole("button")
       .filter((button) => button.hasAttribute("aria-pressed"));
-    expect(gameButtons[0]).toHaveTextContent("Splendor");
-    expect(gameButtons[1]).toHaveTextContent("Splendor Duel");
+    expect(gameButtons).toHaveLength(1);
+    expect(gameButtons[0]).toHaveTextContent("Splendor Duel");
+    expect(screen.queryByText("Splendor")).not.toBeInTheDocument();
   });
 
   it("requests the next search page with the returned cursor", async () => {
@@ -177,11 +179,85 @@ describe("OnboardingGamePicker", () => {
     expect(screen.getAllByText("Splendor").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Splendor Duel").length).toBeGreaterThan(0);
   });
+
+  it("skips cursor pages that contain no usable covers", async () => {
+    const requests: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      if (url === "/api/catalog/browse") {
+        return new Response(
+          JSON.stringify({ data: { games: [], expanding: false } }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (url.includes("cursor=empty-page")) {
+        return discoveryResponse(
+          [
+            {
+              ...discoveryGame(110604, "Splade"),
+              thumbnailUrl: null,
+              imageUrl: null,
+            },
+          ],
+          "covered-page",
+        );
+      }
+      if (url.includes("cursor=covered-page")) {
+        return discoveryResponse(
+          [discoveryGame(364073, "Splendor Duel")],
+          null,
+        );
+      }
+      if (url.startsWith("/api/catalog/discover?")) {
+        return discoveryResponse(
+          [discoveryGame(148228, "Splendor")],
+          "empty-page",
+        );
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      screen.getByRole("searchbox", {
+        name: "Search BoardGameGeek by game title",
+      }),
+      "spl",
+    );
+    await user.click(await screen.findByRole("button", { name: "Load more" }));
+
+    await waitFor(() =>
+      expect(requests.some((url) => url.includes("cursor=covered-page"))).toBe(
+        true,
+      ),
+    );
+    expect(screen.getByText("Splendor Duel")).toBeVisible();
+    expect(screen.queryByText("Splade")).not.toBeInTheDocument();
+  });
 });
 
-function discoveryGame(bggId: number, primaryName: string) {
+function discoveryGame(
+  bggId: number,
+  primaryName: string,
+): ReturnType<typeof game> & {
+  gameRank: number;
+  averageRating: number;
+  detailAvailable: boolean;
+} {
   return {
     ...game(bggId, primaryName),
+    thumbnailUrl: `https://cf.geekdo-images.com/${bggId}.jpg`,
     gameRank: bggId,
     averageRating: 7,
     detailAvailable: true,

@@ -26,6 +26,7 @@ type SearchPage = {
 };
 
 const PAGE_SIZE = 18;
+const MAX_EMPTY_COVER_PAGES_PER_LOAD = 4;
 const HYDRATION_REFRESH_DELAYS_MS = [2_500, 5_000, 9_000] as const;
 
 export function OnboardingGamePicker({
@@ -222,7 +223,7 @@ export function OnboardingGamePicker({
       mergeUniqueSearchItems(
         [],
         searchPages.flatMap((page) => page.payload.items),
-      ),
+      ).filter(hasCoverImage),
     [searchPages],
   );
   const searchMatches = useMemo(
@@ -244,18 +245,35 @@ export function OnboardingGamePicker({
       return;
     }
 
-    const cursor = latestSearchPage?.pageInfo.nextCursor;
+    let cursor = latestSearchPage?.pageInfo.nextCursor;
     const activeQuery = query.trim();
     if (!cursor || loadMoreState === "loading") return;
     setLoadMoreState("loading");
     try {
-      const payload = await fetchSearchPage(activeQuery, cursor);
-      if (activeQueryRef.current !== activeQuery) return;
-      setSearchPages((current) =>
-        current.some((page) => page.requestCursor === cursor)
-          ? current
-          : [...current, { requestCursor: cursor, payload }],
-      );
+      const pages: SearchPage[] = [];
+      for (
+        let pageNumber = 0;
+        cursor && pageNumber < MAX_EMPTY_COVER_PAGES_PER_LOAD;
+        pageNumber += 1
+      ) {
+        const requestCursor = cursor;
+        const payload = await fetchSearchPage(activeQuery, requestCursor);
+        if (activeQueryRef.current !== activeQuery) return;
+        pages.push({ requestCursor, payload });
+        cursor = payload.pageInfo.nextCursor;
+        if (payload.items.some(hasCoverImage)) break;
+      }
+      setSearchPages((current) => {
+        const knownCursors = new Set(
+          current.map((page) => page.requestCursor ?? "first"),
+        );
+        return [
+          ...current,
+          ...pages.filter(
+            (page) => !knownCursors.has(page.requestCursor ?? "first"),
+          ),
+        ];
+      });
       setLoadMoreState("idle");
     } catch {
       if (activeQueryRef.current === activeQuery) setLoadMoreState("error");
@@ -388,6 +406,8 @@ export function OnboardingGamePicker({
                           }
                         : {}),
                     }}
+                    preferThumbnail
+                    unoptimized
                   />
                   <span className="mt-2 block w-full truncate px-1 font-black">
                     {game.primaryName}
@@ -503,6 +523,10 @@ function mergeUniqueSearchItems(
   const merged = new Map(current.map((item) => [item.bggId, item]));
   next.forEach((item) => merged.set(item.bggId, item));
   return [...merged.values()];
+}
+
+function hasCoverImage(game: CatalogGamePreview | CatalogDiscoveryItem) {
+  return Boolean(game.thumbnailUrl || game.imageUrl);
 }
 
 function isAbortError(error: unknown) {

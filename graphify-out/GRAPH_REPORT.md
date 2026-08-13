@@ -1,7 +1,7 @@
 # Graph Report - Boardgame  (2026-08-14)
 
 ## Corpus Check
-- 306 files · ~439,134 words
+- 306 files · ~439,495 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `95381fcc`
+- Built from commit: `c59d60b7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -158,24 +158,24 @@ Cohesion: 0.22
 Nodes (7): useCatalogGames(), DeletePlayDialog(), RecommendationCard(), requestLibraryHydration(), StatusButton(), useDemoStore(), usePersonalizedRecommendations()
 
 ### Community 19 - "Community 19"
-Cohesion: 0.16
-Nodes (12): generateMetadata(), HomePage(), getMessage(), isLocale(), resolveLocale(), translate(), generateMetadata(), MfaPage() (+4 more)
-
-### Community 20 - "Community 20"
 Cohesion: 0.18
 Nodes (10): appendText(), boundedInteger(), boundedText(), enumValue(), parseCatalogDiscoveryUrlState(), toCatalogDiscoveryRequestSearchParams(), toCatalogDiscoveryUrlSearchParams(), clearFilters() (+2 more)
 
-### Community 21 - "Community 21"
+### Community 20 - "Community 20"
 Cohesion: 0.13
 Nodes (5): insertSnapshot(), runSerializedRace(), sleep(), sourceSha(), waitForAdvisoryWait()
 
+### Community 21 - "Community 21"
+Cohesion: 0.12
+Nodes (11): generateMetadata(), OwnedCollectionPage(), AuthLayout(), Brand(), ReportPage(), ReportForm(), generateMetadata(), SignInPage() (+3 more)
+
 ### Community 22 - "Community 22"
-Cohesion: 0.24
-Nodes (8): evaluateLogLines(), percentile(), assertSafeTarget(), percentile(), requestJson(), run(), startLocalServer(), waitForServer()
+Cohesion: 0.19
+Nodes (10): generateMetadata(), HomePage(), getMessage(), isLocale(), resolveLocale(), translate(), generateMetadata(), MfaPage() (+2 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.15
-Nodes (9): generateMetadata(), OwnedCollectionPage(), AuthLayout(), Brand(), ReportPage(), ReportForm(), generateMetadata(), SignInPage() (+1 more)
+Cohesion: 0.24
+Nodes (8): evaluateLogLines(), percentile(), assertSafeTarget(), percentile(), requestJson(), run(), startLocalServer(), waitForServer()
 
 ### Community 24 - "Community 24"
 Cohesion: 0.2
@@ -223,9 +223,9 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `assertServerOnly()` connect `Community 5` to `Community 0`, `Community 1`, `Community 3`, `Community 4`, `Community 7`, `Community 11`?**
   _High betweenness centrality (0.126) - this node is a cross-community bridge._
-- **Why does `getMessages()` connect `Community 9` to `Community 32`, `Community 38`, `Community 13`, `Community 14`, `Community 17`, `Community 18`, `Community 19`, `Community 23`, `Community 25`, `Community 26`?**
+- **Why does `getMessages()` connect `Community 9` to `Community 32`, `Community 38`, `Community 13`, `Community 14`, `Community 17`, `Community 18`, `Community 21`, `Community 22`, `Community 25`, `Community 26`?**
   _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Why does `useDemoStore()` connect `Community 18` to `Community 32`, `Community 3`, `Community 35`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 16`, `Community 27`?**
+- **Why does `useDemoStore()` connect `Community 18` to `Community 32`, `Community 3`, `Community 36`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 16`, `Community 27`?**
   _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Are the 47 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 47 INFERRED edges - model-reasoned connections that need verification._

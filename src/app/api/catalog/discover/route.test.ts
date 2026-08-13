@@ -310,6 +310,58 @@ describe("GET /api/catalog/discover", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
+  it("continues enriching later batches when an earlier BGG batch fails", async () => {
+    mocks.flags.catalog_demand_hydration = false;
+    const missingItems = Array.from({ length: 21 }, (_, index) => ({
+      ...payload.items[0],
+      bggId: 230802 + index,
+      detailAvailable: false,
+    }));
+    mocks.discover.mockResolvedValue({
+      ...repositoryResult,
+      payload: { ...payload, items: missingItems },
+    });
+    mocks.getGames
+      .mockRejectedValueOnce(new Error("BGG batch failed"))
+      .mockResolvedValueOnce([
+        {
+          bggId: missingItems[20].bggId,
+          type: "boardgame",
+          primaryName: "Recovered cover",
+          yearPublished: 2026,
+          thumbnailUrl: "https://cf.geekdo-images.com/recovered-small.jpg",
+          bggUrl: `https://boardgamegeek.com/boardgame/${missingItems[20].bggId}`,
+          alternateNames: [],
+          description: null,
+          imageUrl: "https://cf.geekdo-images.com/recovered.jpg",
+          minPlayers: 2,
+          maxPlayers: 4,
+          minPlaytimeMinutes: 30,
+          maxPlaytimeMinutes: 45,
+          minAge: 8,
+          bggRating: 7,
+          bayesRating: 6,
+          complexityWeight: 2,
+          categories: [],
+          mechanics: [],
+        },
+      ]);
+
+    const response = await GET(request("?q=recovered"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mocks.getGames).toHaveBeenCalledTimes(2);
+    expect(body.items[20]).toMatchObject({
+      imageUrl: "https://cf.geekdo-images.com/recovered.jpg",
+      detailAvailable: true,
+    });
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      "catalog.discover.synchronous_enrichment_failed",
+      expect.objectContaining({ batchNumber: 1, candidateCount: 20 }),
+    );
+  });
+
   it("returns 429 when the discovery bucket is exhausted", async () => {
     mocks.consumeRateLimit.mockResolvedValue(false);
 

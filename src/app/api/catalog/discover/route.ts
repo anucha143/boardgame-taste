@@ -156,25 +156,25 @@ export async function GET(request: NextRequest) {
         : null;
     let items = repositoryResult.payload.items;
     if (missingDetailIds.length > 0 && !demandHydrationEnabled) {
-      try {
-        const details: CatalogGameDetail[] = [];
-        for (let offset = 0; offset < missingDetailIds.length; offset += 20) {
+      const details: CatalogGameDetail[] = [];
+      for (let offset = 0; offset < missingDetailIds.length; offset += 20) {
+        const batchIds = missingDetailIds.slice(offset, offset + 20);
+        try {
           details.push(
             ...(await getCatalogService().getGames(
-              missingDetailIds
-                .slice(offset, offset + 20)
-                .map((bggId) => ({ bggId })),
+              batchIds.map((bggId) => ({ bggId })),
             )),
           );
+        } catch (error) {
+          logger.warn("catalog.discover.synchronous_enrichment_failed", {
+            requestId,
+            candidateCount: batchIds.length,
+            batchNumber: Math.floor(offset / 20) + 1,
+            code: error instanceof Error ? error.name : "unknown",
+          });
         }
-        items = mergeDiscoveryDetails(items, details);
-      } catch (error) {
-        logger.warn("catalog.discover.synchronous_enrichment_failed", {
-          requestId,
-          candidateCount: missingDetailIds.length,
-          code: error instanceof Error ? error.name : "unknown",
-        });
       }
+      items = mergeDiscoveryDetails(items, details);
     }
     const response = CatalogDiscoveryResultSchema.parse({
       ...repositoryResult.payload,
