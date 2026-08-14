@@ -1,16 +1,16 @@
 # Graph Report - Boardgame  (2026-08-14)
 
 ## Corpus Check
-- 306 files · ~439,891 words
+- 306 files · ~442,393 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 943 nodes · 1701 edges · 35 communities detected
+- 943 nodes · 1701 edges · 38 communities detected
 - Extraction: 80% EXTRACTED · 20% INFERRED · 0% AMBIGUOUS · INFERRED: 342 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9642bc68`
+- Built from commit: `7b446974`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,6 +50,9 @@
 - [[_COMMUNITY_Community 32|Community 32]]
 - [[_COMMUNITY_Community 33|Community 33]]
 - [[_COMMUNITY_Community 34|Community 34]]
+- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_Community 36|Community 36]]
+- [[_COMMUNITY_Community 38|Community 38]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `isLocale()` - 50 edges
@@ -75,7 +78,7 @@
 - `sitemap()` --calls--> `getSiteUrl()`  [INFERRED]
   src/app/sitemap.ts → src/lib/seo.ts
 
-## Communities (89 total, 4 thin omitted)
+## Communities (92 total, 5 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -130,52 +133,52 @@ Cohesion: 0.11
 Nodes (12): robots(), sitemap(), OfflineStatus(), Providers(), SkipLink(), DemoProvider(), GET(), getSiteUrl() (+4 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.16
-Nodes (8): useCatalogGames(), DeletePlayDialog(), RecommendationCard(), requestLibraryHydration(), StatusButton(), StoreHarness(), useDemoStore(), usePersonalizedRecommendations()
-
-### Community 14 - "Community 14"
 Cohesion: 0.19
 Nodes (17): canvasToWebp(), chooseFile(), choosePreset(), clearEditor(), clearPreview(), cropAvatar(), handleCropPointerMove(), handleDrop() (+9 more)
 
-### Community 15 - "Community 15"
+### Community 14 - "Community 14"
 Cohesion: 0.13
 Nodes (6): AccountMenu(), Brand(), CurrentUserAvatar(), MotionReveal(), cn(), getInitials()
 
-### Community 16 - "Community 16"
+### Community 15 - "Community 15"
 Cohesion: 0.16
-Nodes (12): generateMetadata(), parseBggId(), CatalogHydrationRefresh(), GameViewTracker(), JsonLd(), DiscoverPage(), generateMetadata(), safeTaxonomy() (+4 more)
+Nodes (11): generateMetadata(), parseBggId(), generateMetadata(), OwnedCollectionPage(), CatalogHydrationRefresh(), GameViewTracker(), JsonLd(), absoluteUrl() (+3 more)
 
-### Community 17 - "Community 17"
-Cohesion: 0.14
-Nodes (5): getComplexityBand(), BggAttribution(), ComplexityBadge(), GameCover(), getDemoGame()
-
-### Community 18 - "Community 18"
-Cohesion: 0.17
-Nodes (8): CatalogFreshness(), StatCard(), getLocaleTag(), formatDate(), formatDuration(), formatNumber(), formatRelativeDate(), calculatePlayStatistics()
-
-### Community 19 - "Community 19"
+### Community 16 - "Community 16"
 Cohesion: 0.18
 Nodes (10): appendText(), boundedInteger(), boundedText(), enumValue(), parseCatalogDiscoveryUrlState(), toCatalogDiscoveryRequestSearchParams(), toCatalogDiscoveryUrlSearchParams(), clearFilters() (+2 more)
 
-### Community 20 - "Community 20"
+### Community 17 - "Community 17"
 Cohesion: 0.13
 Nodes (5): insertSnapshot(), runSerializedRace(), sleep(), sourceSha(), waitForAdvisoryWait()
 
-### Community 21 - "Community 21"
-Cohesion: 0.19
-Nodes (10): generateMetadata(), OwnedCollectionPage(), generateMetadata(), HomePage(), getMessage(), isLocale(), resolveLocale(), translate() (+2 more)
+### Community 18 - "Community 18"
+Cohesion: 0.14
+Nodes (3): BggAttribution(), getDemoGame(), projectPublicProfile()
 
-### Community 22 - "Community 22"
+### Community 19 - "Community 19"
+Cohesion: 0.17
+Nodes (5): DeletePlayDialog(), requestLibraryHydration(), StatusButton(), StoreHarness(), useDemoStore()
+
+### Community 20 - "Community 20"
+Cohesion: 0.26
+Nodes (7): useCatalogGames(), GameCover(), RecommendationCard(), StatCard(), formatDuration(), formatNumber(), usePersonalizedRecommendations()
+
+### Community 21 - "Community 21"
 Cohesion: 0.24
 Nodes (8): evaluateLogLines(), percentile(), assertSafeTarget(), percentile(), requestJson(), run(), startLocalServer(), waitForServer()
 
-### Community 23 - "Community 23"
+### Community 22 - "Community 22"
 Cohesion: 0.2
 Nodes (5): matchingNames(), rangesOverlap(), rankGamesForPreferences(), scorePreferenceMatch(), formatPlayerRange()
 
-### Community 24 - "Community 24"
+### Community 23 - "Community 23"
 Cohesion: 0.23
 Nodes (9): generateMetadata(), GuidelinesPage(), getLegalDocuments(), generateMetadata(), SourcesPage(), generateMetadata(), PrivacyPage(), generateMetadata() (+1 more)
+
+### Community 24 - "Community 24"
+Cohesion: 0.24
+Nodes (8): generateMetadata(), HomePage(), getMessage(), isLocale(), resolveLocale(), translate(), generateMetadata(), ProfilePage()
 
 ### Community 25 - "Community 25"
 Cohesion: 0.35
@@ -190,30 +193,38 @@ Cohesion: 0.33
 Nodes (5): errorResponse(), GET(), imageDataUrl(), isAllowedImageUrl(), renderCard()
 
 ### Community 28 - "Community 28"
-Cohesion: 0.28
+Cohesion: 0.33
+Nodes (4): CatalogFreshness(), getLocaleTag(), formatDate(), formatRelativeDate()
+
+### Community 29 - "Community 29"
+Cohesion: 0.32
 Nodes (3): deriveTasteSignalWeights(), normalize(), rankRecommendations()
 
-### Community 30 - "Community 30"
+### Community 31 - "Community 31"
 Cohesion: 0.33
 Nodes (3): buildProfileShareDescription(), generateMetadata(), PublicProfilePage()
 
-### Community 32 - "Community 32"
+### Community 34 - "Community 34"
 Cohesion: 0.83
 Nodes (3): createTimeoutSignal(), readJson(), requestJson()
+
+### Community 35 - "Community 35"
+Cohesion: 0.67
+Nodes (3): DiscoverPage(), generateMetadata(), safeTaxonomy()
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `DumpInspectionError`
   These have ≤1 connection - possible missing edges or undocumented components.
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `assertServerOnly()` connect `Community 7` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 5`, `Community 6`?**
   _High betweenness centrality (0.126) - this node is a cross-community bridge._
-- **Why does `getMessages()` connect `Community 9` to `Community 34`, `Community 11`, `Community 12`, `Community 13`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 21`, `Community 26`?**
+- **Why does `getMessages()` connect `Community 9` to `Community 35`, `Community 36`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 18`, `Community 19`, `Community 20`, `Community 24`, `Community 26`, `Community 28`?**
   _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Why does `useDemoStore()` connect `Community 13` to `Community 1`, `Community 33`, `Community 2`, `Community 11`, `Community 14`, `Community 15`, `Community 18`, `Community 25`?**
+- **Why does `useDemoStore()` connect `Community 19` to `Community 1`, `Community 2`, `Community 11`, `Community 13`, `Community 14`, `Community 18`, `Community 20`, `Community 25`?**
   _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Are the 47 inferred relationships involving `isLocale()` (e.g. with `proxy()` and `generateMetadata()`) actually correct?**
   _`isLocale()` has 47 INFERRED edges - model-reasoned connections that need verification._

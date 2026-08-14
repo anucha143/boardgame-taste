@@ -4,8 +4,8 @@
     "hash": "50d9dcd0e8959d0be44cfb6326116c5c"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\next-env.d.ts": {
-    "mtime": 1786659334.1961114,
-    "hash": "2a74d3909800ca5467fa83b0ab4a4890"
+    "mtime": 1786669729.2782912,
+    "hash": "d0f8375ae1199dc7acd3977fc33b78b8"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\next.config.ts": {
     "mtime": 1785069337.135456,
@@ -544,12 +544,12 @@
     "hash": "ebc003b42aa25d7ca52d7f2827596a54"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\onboarding-game-picker.test.tsx": {
-    "mtime": 1786665888.3673115,
-    "hash": "1f486400fe834035339278c4e4339426"
+    "mtime": 1786669512.372745,
+    "hash": "4285cce714daf421d5e1bb0cfca70a85"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\onboarding-game-picker.tsx": {
-    "mtime": 1786665693.5817094,
-    "hash": "362264cd378f60c1368f6df2f7bd11e3"
+    "mtime": 1786669493.453248,
+    "hash": "aaba69f06d6e86e3ca3ad581667c099f"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\owned-collection-view.tsx": {
     "mtime": 1786559277.0229306,
@@ -1422,6 +1422,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\playwright\\onboarding-review-step.png": {
     "mtime": 1786590557.657821,
     "hash": "fbf384e4706e1acd3ceac223cf1dcd5c"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\playwright\\onboarding-title-only.png": {
+    "mtime": 1786669835.2602057,
+    "hash": "9c760dc0cb5efdd6a6d23c85db6003b0"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\playwright\\production-avatar-fallback-fixed.png": {
     "mtime": 1786556805.3950915,

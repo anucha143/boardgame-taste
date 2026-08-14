@@ -382,6 +382,50 @@ describe("OnboardingGamePicker", () => {
       coverSources.some((source) => source.includes("blurry-small.jpg")),
     ).toBe(false);
   });
+
+  it("shows only the game title beneath onboarding covers", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/catalog/browse") {
+          return new Response(
+            JSON.stringify({
+              data: {
+                games: [
+                  {
+                    ...game(148228, "Splendor"),
+                    imageUrl: "https://cf.geekdo-images.com/splendor.jpg",
+                  },
+                ],
+                expanding: false,
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected request: ${String(input)}`);
+      }),
+    );
+
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText("Splendor")).toBeVisible());
+    expect(screen.queryByText(/Fits 2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Fits 30/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Comfortable complexity"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Popular on BoardGameGeek"),
+    ).not.toBeInTheDocument();
+  });
 });
 
 function discoveryGame(

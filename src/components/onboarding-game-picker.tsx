@@ -382,7 +382,7 @@ export function OnboardingGamePicker({
 
       {activeState !== "loading" && visibleMatches.length > 0 && (
         <MotionStagger className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {visibleMatches.map(({ game, reasons }) => {
+          {visibleMatches.map(({ game }) => {
             const selected = selectedGames.includes(game.bggId);
             return (
               <MotionPressable key={game.bggId}>
@@ -415,11 +415,6 @@ export function OnboardingGamePicker({
                   />
                   <span className="mt-2 block w-full truncate px-1 font-black">
                     {game.primaryName}
-                  </span>
-                  <span className="text-muted mt-1 line-clamp-2 min-h-8 px-1 text-[0.68rem] leading-4 font-semibold">
-                    {reasons.length > 0
-                      ? reasons.join(" · ")
-                      : "Popular on BoardGameGeek"}
                   </span>
                   {selected && (
                     <span className="bg-brand absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white shadow-md">
