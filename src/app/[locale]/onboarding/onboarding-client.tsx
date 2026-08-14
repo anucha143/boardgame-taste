@@ -264,6 +264,13 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     setError(null);
   }
 
+  function clearFavoriteGames() {
+    selectedGames.forEach((gameId) => store.toggleStatus(gameId, "favorite"));
+    setSelectedGames([]);
+    setRankedMechanics([]);
+    setError(null);
+  }
+
   function toggleOwnedGame(gameId: number) {
     store.toggleStatus(gameId, "owned");
     setOwnedGames((current) =>
@@ -271,6 +278,12 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
         ? current.filter((id) => id !== gameId)
         : [...current, gameId],
     );
+    setError(null);
+  }
+
+  function clearOwnedGames() {
+    ownedGames.forEach((gameId) => store.toggleStatus(gameId, "owned"));
+    setOwnedGames([]);
     setError(null);
   }
 
@@ -680,6 +693,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 profile={pickerProfile}
                 selectedGames={selectedGames}
                 onToggle={toggleGame}
+                onClearSelection={clearFavoriteGames}
                 minimum={3}
                 maximum={5}
                 selectionLabel="favorite game"
@@ -780,6 +794,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   profile={pickerProfile}
                   selectedGames={ownedGames}
                   onToggle={toggleOwnedGame}
+                  onClearSelection={clearOwnedGames}
                   minimum={0}
                   selectionLabel="owned game"
                 />

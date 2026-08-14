@@ -245,6 +245,143 @@ describe("OnboardingGamePicker", () => {
     expect(screen.getByText("Splendor Duel")).toBeVisible();
     expect(screen.queryByText("Splade")).not.toBeInTheDocument();
   });
+
+  it("clears the selected games from the centered picker action", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/catalog/browse") {
+          return new Response(
+            JSON.stringify({
+              data: {
+                games: [
+                  {
+                    ...game(148228, "Splendor"),
+                    imageUrl: "https://cf.geekdo-images.com/splendor.jpg",
+                  },
+                ],
+                expanding: false,
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected request: ${String(input)}`);
+      }),
+    );
+    const onClearSelection = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[148228]}
+        onToggle={vi.fn()}
+        onClearSelection={onClearSelection}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Clear selected games" }),
+    );
+
+    expect(onClearSelection).toHaveBeenCalledOnce();
+  });
+
+  it("keeps low-confidence catalog outliers out of the starter shelf", async () => {
+    const popularGames = Array.from({ length: 120 }, (_, index) => ({
+      ...game(index + 1, `Popular game ${index + 1}`),
+      imageUrl: `https://cf.geekdo-images.com/popular-${index + 1}.jpg`,
+      bggRating: 7,
+    }));
+    const splashDown = {
+      ...game(393420, "Splash Down"),
+      imageUrl: "https://cf.geekdo-images.com/splash-down-original.jpg",
+      thumbnailUrl: "https://cf.geekdo-images.com/splash-down-small.jpg",
+      bggRating: 10,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/catalog/browse") {
+          return new Response(
+            JSON.stringify({
+              data: {
+                games: [...popularGames, splashDown],
+                expanding: false,
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected request: ${String(input)}`);
+      }),
+    );
+
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText("Popular game 1")).toBeVisible(),
+    );
+    expect(screen.queryByText("Splash Down")).not.toBeInTheDocument();
+  });
+
+  it("uses the full-size cover when both cover sources are available", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/catalog/browse") {
+          return new Response(
+            JSON.stringify({
+              data: {
+                games: [
+                  {
+                    ...game(393420, "Sharp cover game"),
+                    imageUrl: "https://cf.geekdo-images.com/sharp-original.jpg",
+                    thumbnailUrl:
+                      "https://cf.geekdo-images.com/blurry-small.jpg",
+                  },
+                ],
+                expanding: false,
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected request: ${String(input)}`);
+      }),
+    );
+
+    const { container } = render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText("Sharp cover game")).toBeVisible(),
+    );
+    const coverSources = [...container.querySelectorAll("img")].map((image) =>
+      decodeURIComponent(image.getAttribute("src") ?? ""),
+    );
+    expect(
+      coverSources.some((source) => source.includes("sharp-original.jpg")),
+    ).toBe(true);
+    expect(
+      coverSources.some((source) => source.includes("blurry-small.jpg")),
+    ).toBe(false);
+  });
 });
 
 function discoveryGame(

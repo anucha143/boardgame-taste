@@ -26,6 +26,7 @@ type SearchPage = {
 };
 
 const PAGE_SIZE = 18;
+const POPULAR_CANDIDATE_LIMIT = 120;
 const MAX_EMPTY_COVER_PAGES_PER_LOAD = 4;
 const HYDRATION_REFRESH_DELAYS_MS = [2_500, 5_000, 9_000] as const;
 
@@ -34,6 +35,7 @@ export function OnboardingGamePicker({
   profile,
   selectedGames,
   onToggle,
+  onClearSelection,
   minimum = 0,
   maximum,
   selectionLabel = "game",
@@ -42,6 +44,7 @@ export function OnboardingGamePicker({
   profile: DemoProfile;
   selectedGames: number[];
   onToggle: (gameId: number) => void;
+  onClearSelection?: () => void;
   minimum?: number;
   maximum?: number;
   selectionLabel?: string;
@@ -209,10 +212,13 @@ export function OnboardingGamePicker({
 
   const rankedCatalog = useMemo(() => {
     const coverReady = catalog.filter(
-      (game) => game.imageUrl || game.thumbnailUrl,
+      (game) =>
+        game.type === "boardgame" && (game.imageUrl || game.thumbnailUrl),
     );
     return rankGamesForPreferences(
-      coverReady.length > 0 ? coverReady : catalog,
+      coverReady.length > 0
+        ? coverReady.slice(0, POPULAR_CANDIDATE_LIMIT)
+        : catalog.slice(0, POPULAR_CANDIDATE_LIMIT),
       profile,
     );
   }, [catalog, profile]);
@@ -406,8 +412,6 @@ export function OnboardingGamePicker({
                           }
                         : {}),
                     }}
-                    preferThumbnail
-                    unoptimized
                   />
                   <span className="mt-2 block w-full truncate px-1 font-black">
                     {game.primaryName}
@@ -455,6 +459,19 @@ export function OnboardingGamePicker({
               We could not load more games. Please try again.
             </p>
           )}
+        </div>
+      )}
+
+      {selectedGames.length > 0 && onClearSelection && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={onClearSelection}
+            className="border-line text-muted hover:border-danger/45 hover:bg-danger-soft hover:text-danger focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+          >
+            <X aria-hidden="true" className="size-4" />
+            Clear selected games
+          </button>
         </div>
       )}
     </div>
