@@ -161,6 +161,7 @@ site_url = "http://localhost:3000"
 additional_redirect_urls = [
   "https://boardgame-taste.vercel.app/en/auth/callback",
   "https://boardgame-taste-gq5rxishs-shiniji123s-projects.vercel.app/en/auth/callback",
+  "https://boardgametaste.anucha143.workers.dev/en/auth/callback",
   "http://localhost:3000/th/auth/callback",
   "http://localhost:3000/en/auth/callback",
   "http://127.0.0.1:3000/th/auth/callback",

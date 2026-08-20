@@ -273,7 +273,9 @@ test.describe("real Supabase member journey", () => {
         await page.goto(`${APP_ORIGIN}/en/auth/sign-in?next=%2Fen%2Fhome`);
         await page.getByLabel("Email address").fill(ownerEmail);
         await page.locator("#sign-in-password").fill("StrongPass1");
-        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
       }
 
       await expect(page).toHaveURL(`${APP_ORIGIN}/en/onboarding`, {
@@ -599,7 +601,7 @@ test.describe("real Supabase member journey", () => {
       );
       expect(exportResponse.status()).toBe(200);
       expect(exportResponse.headers()["content-disposition"]).toContain(
-        "boardgame-taste-data-export.json",
+        "boardgametaste-data-export.json",
       );
       const exportDocument = (await exportResponse.json()) as {
         account: { id: string; email: string };
@@ -679,9 +681,7 @@ test.describe("real Supabase member journey", () => {
       await otherPage.goto(`${APP_ORIGIN}/en/u/${ownerUsername}`);
       await otherPage.getByRole("link", { name: "Report profile" }).click();
       await otherPage.getByLabel("Spam or phishing").check();
-      await otherPage
-        .getByLabel(/Additional details/)
-        .fill(E2E_REPORT_DETAILS);
+      await otherPage.getByLabel(/Additional details/).fill(E2E_REPORT_DETAILS);
       await otherPage.getByRole("button", { name: "Submit report" }).click();
       await expect(
         otherPage.getByRole("heading", { name: "Report received" }),

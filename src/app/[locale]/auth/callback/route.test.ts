@@ -39,7 +39,7 @@ import { GET } from "./route";
 
 function request(query: string) {
   return new NextRequest(
-    `https://boardgame-taste.vercel.app/en/auth/callback?${query}`,
+    `https://boardgametaste.example/en/auth/callback?${query}`,
   );
 }
 
@@ -77,7 +77,7 @@ describe("GET /[locale]/auth/callback", () => {
 
     expect(mocks.exchangeCodeForSession).toHaveBeenCalledWith("pkce-code");
     expect(response.headers.get("location")).toBe(
-      "https://boardgame-taste.vercel.app/en/home",
+      "https://boardgametaste.example/en/home",
     );
   });
 
@@ -93,7 +93,7 @@ describe("GET /[locale]/auth/callback", () => {
       type: "email",
     });
     expect(response.headers.get("location")).toBe(
-      "https://boardgame-taste.vercel.app/en/onboarding",
+      "https://boardgametaste.example/en/onboarding",
     );
   });
 
@@ -106,7 +106,7 @@ describe("GET /[locale]/auth/callback", () => {
     expect(mocks.getUser).toHaveBeenCalledOnce();
     expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
     expect(response.headers.get("location")).toBe(
-      "https://boardgame-taste.vercel.app/en/settings",
+      "https://boardgametaste.example/en/settings",
     );
   });
 
@@ -120,7 +120,7 @@ describe("GET /[locale]/auth/callback", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://boardgame-taste.vercel.app/en/auth/sign-up?error=invalid_or_expired&next=%2Fen%2Fsettings",
+      "https://boardgametaste.example/en/auth/sign-up?error=invalid_or_expired&next=%2Fen%2Fsettings",
     );
   });
 
@@ -135,7 +135,7 @@ describe("GET /[locale]/auth/callback", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://boardgame-taste.vercel.app/en/auth/mfa?next=%2Fen%2Fsettings",
+      "https://boardgametaste.example/en/auth/mfa?next=%2Fen%2Fsettings",
     );
     expect(mocks.assurance).toHaveBeenCalledWith("fresh-access-jwt");
     expect(mocks.maybeSingle).not.toHaveBeenCalled();

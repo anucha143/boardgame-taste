@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { NextRequest, NextResponse } from "next/server";
 import { createElement } from "react";
-import sharp from "sharp";
 
+import { normalizeWebpForImageResponse } from "@/lib/image-transform.server";
 import {
   ProfileShareCard,
   type ShareCardImages,
@@ -115,15 +115,9 @@ async function imageDataUrl(value?: string | null) {
     // render into a 500 response; cover images may still use their original
     // JPEG/PNG representation.
     if (type === "image/webp") {
-      const png = await sharp(buffer, {
-        animated: false,
-        failOn: "warning",
-        limitInputPixels: 4096 * 4096,
-      })
-        .png({ compressionLevel: 9, effort: 3 })
-        .toBuffer();
+      const png = await normalizeWebpForImageResponse(buffer);
       if (png.byteLength > MAX_REMOTE_IMAGE_BYTES) return undefined;
-      return `data:image/png;base64,${png.toString("base64")}`;
+      return `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
     }
     return `data:${type};base64,${buffer.toString("base64")}`;
   } catch {
@@ -162,7 +156,7 @@ export async function GET(
     ...profile.games.slice(0, 4).map((game) => imageDataUrl(game.thumbnailUrl)),
   ]);
   const images: ShareCardImages = { avatar, covers };
-  const filename = `${profile.username}-boardgame-taste.png`;
+  const filename = `${profile.username}-boardgametaste.png`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
   const canonicalProfile = new URL(
     `/en/u/${profile.username}`,

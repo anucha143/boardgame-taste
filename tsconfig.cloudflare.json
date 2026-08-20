@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["cloudflare-worker.ts", "worker-configuration.d.ts"],
+  "exclude": ["node_modules", ".open-next"]
+}

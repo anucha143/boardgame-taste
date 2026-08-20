@@ -24,6 +24,18 @@ allow this application callback URL:
 
 `https://boardgame-taste.vercel.app/en/auth/callback`
 
+Cloudflare Workers account subdomain `anucha143` ถูกสร้างหลัง owner อนุมัติเมื่อ
+2026-08-21 และ staging callback ที่ต้องคงไว้คู่กับ Vercel คือ:
+
+`https://boardgametaste.anucha143.workers.dev/en/auth/callback`
+
+Hosted Supabase allowlist ถูก append และอ่านกลับมายืนยันแล้วเมื่อ 2026-08-21;
+production `site_url` ยังคงเป็น Vercel และ callback เดิมทั้งหมดไม่ถูกลบ
+
+เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
+`NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม
+ใส่ placeholder ลง Supabase allowlist หรือ Wrangler secret จริง
+
 Add the compatibility alias callback too if users can start login there. Never
 put provider secrets in this repository or browser environment variables. If a
 provider is disabled or misconfigured, the app returns a generic recovery

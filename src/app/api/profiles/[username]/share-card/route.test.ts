@@ -47,7 +47,7 @@ const PROFILE = {
 
 function request() {
   return new NextRequest(
-    "https://boardgame-taste.vercel.app/api/profiles/tablefriend/share-card",
+    "https://boardgametaste.example/api/profiles/tablefriend/share-card",
   );
 }
 
@@ -106,7 +106,7 @@ describe("GET /api/profiles/[username]/share-card", () => {
     };
     expect(element.props.images.avatar).toBeUndefined();
     expect(element.props.canonicalProfile).toBe(
-      "boardgame-taste.vercel.app/en/u/tablefriend",
+      "boardgametaste.example/en/u/tablefriend",
     );
   });
 

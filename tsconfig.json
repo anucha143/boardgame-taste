@@ -26,5 +26,10 @@
     "**/*.ts",
     "**/*.tsx"
   ],
-  "exclude": ["node_modules", "boardgametaste"]
+  "exclude": [
+    "node_modules",
+    "boardgametaste",
+    "cloudflare-worker.ts",
+    "worker-configuration.d.ts"
+  ]
 }

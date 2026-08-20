@@ -8,20 +8,20 @@
 
 ## Stack ที่แนะนำ
 
-| ชั้น | เลือกใช้ | หน้าที่ | เหตุผล |
-|---|---|---|---|
-| Web / BFF | Next.js App Router + TypeScript | หน้าเว็บ, server rendering, route handlers, server actions | โค้ด frontend/backend อยู่ที่เดียวและ SEO/share metadata ทำได้ดี |
-| UI | Tailwind CSS + Base UI | layout และ accessible interaction primitives | ทำ mobile-first ได้เร็ว โดยไม่ต้องเขียน keyboard/focus behavior เอง |
-| Validation | Zod | ตรวจ input ที่ browser และ server | ป้องกันข้อมูลผิดรูปก่อนถึงฐานข้อมูล |
-| Authentication | Supabase Auth + `@supabase/ssr` | session, OAuth/email login, identity | ไม่ต้องสร้างระบบ password/session เอง |
-| Database | Supabase PostgreSQL | relational data, SQL, RLS, backup, views/functions | เหมาะกับความสัมพันธ์ user-game-play และสถิติ |
-| Schema / migrations | Supabase CLI SQL migrations + generated TypeScript types | version schema, RLS policies, database functions | RLS และ migrations เป็น source of truth เดียว; ยังไม่เพิ่ม ORM ซ้ำซ้อน |
-| File storage | Supabase Storage | avatar ที่ผู้ใช้เลือกอัปโหลด | ใช้ storage policy แยกจาก database policy |
-| BGG adapter | Node.js server module + `fast-xml-parser` | call XML API, parse, map, retry, cache | token ไม่รั่วและ UI ไม่ผูกกับ XML |
-| Scheduled work | protected Next.js cron route + ตาราง job ใน PostgreSQL | refresh game metadata และคำนวณ recommendation | เริ่มเล็ก ใช้ระบบที่มีอยู่ก่อน |
-| Error / metrics | structured logs + Sentry (เมื่อเปิด beta) | error tracing และ BGG health | เห็น timeout, 202/429/5xx และ privacy failures |
-| Tests | Vitest + Playwright | unit/integration/E2E | ครอบคลุม scoring, RLS/auth และ user journeys |
-| Deployment | Vercel + Supabase | deploy web และ managed data services | ลดภาระ infrastructure สำหรับทีมเล็ก |
+| ชั้น                | เลือกใช้                                                                | หน้าที่                                                    | เหตุผล                                                                               |
+| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Web / BFF           | Next.js App Router + TypeScript                                         | หน้าเว็บ, server rendering, route handlers, server actions | โค้ด frontend/backend อยู่ที่เดียวและ SEO/share metadata ทำได้ดี                     |
+| UI                  | Tailwind CSS + Base UI                                                  | layout และ accessible interaction primitives               | ทำ mobile-first ได้เร็ว โดยไม่ต้องเขียน keyboard/focus behavior เอง                  |
+| Validation          | Zod                                                                     | ตรวจ input ที่ browser และ server                          | ป้องกันข้อมูลผิดรูปก่อนถึงฐานข้อมูล                                                  |
+| Authentication      | Supabase Auth + `@supabase/ssr`                                         | session, OAuth/email login, identity                       | ไม่ต้องสร้างระบบ password/session เอง                                                |
+| Database            | Supabase PostgreSQL                                                     | relational data, SQL, RLS, backup, views/functions         | เหมาะกับความสัมพันธ์ user-game-play และสถิติ                                         |
+| Schema / migrations | Supabase CLI SQL migrations + generated TypeScript types                | version schema, RLS policies, database functions           | RLS และ migrations เป็น source of truth เดียว; ยังไม่เพิ่ม ORM ซ้ำซ้อน               |
+| File storage        | Supabase Storage                                                        | avatar ที่ผู้ใช้เลือกอัปโหลด                               | ใช้ storage policy แยกจาก database policy                                            |
+| BGG adapter         | Node.js server module + `fast-xml-parser`                               | call XML API, parse, map, retry, cache                     | token ไม่รั่วและ UI ไม่ผูกกับ XML                                                    |
+| Scheduled work      | protected Next.js cron route + ตาราง job ใน PostgreSQL                  | refresh game metadata และคำนวณ recommendation              | เริ่มเล็ก ใช้ระบบที่มีอยู่ก่อน                                                       |
+| Error / metrics     | structured logs + Sentry (เมื่อเปิด beta)                               | error tracing และ BGG health                               | เห็น timeout, 202/429/5xx และ privacy failures                                       |
+| Tests               | Vitest + Playwright                                                     | unit/integration/E2E                                       | ครอบคลุม scoring, RLS/auth และ user journeys                                         |
+| Deployment          | Vercel production + Cloudflare Workers staging ผ่าน OpenNext + Supabase | deploy web แบบ parallel โดย data services ยังอยู่ Supabase | พิสูจน์ Free-plan parity โดยไม่รบกวน production และคง Vercel เป็น rollback reference |
 
 ### เหตุผลที่ยังไม่ใส่ Prisma หรือ Drizzle
 
@@ -33,7 +33,7 @@ Prisma หรือ Drizzle เป็นทางเลือกที่ดี�
 
 ```mermaid
 flowchart LR
-    U[Browser] --> N[Next.js application\nVercel]
+    U[Browser] --> N[Next.js application\nVercel production or Cloudflare staging]
     N --> A[Supabase Auth]
     N --> D[Domain modules\nprofiles · games · library · plays · recommendations]
     D --> P[(Supabase PostgreSQL)]
@@ -55,19 +55,21 @@ flowchart LR
 5. ถ้าต้องใช้ game metadata ที่ยังไม่ fresh จะเรียก BGG adapter เท่านั้น
 6. Adapter แปลง XML เป็น internal model, เขียน cache และคืนข้อมูลที่ UI ใช้ได้
 
+บน Cloudflare, Edge-compatible `middleware.ts` ทำเฉพาะ locale redirect และ Supabase cookie refresh ส่วนหน้าสมาชิกทุกหน้าบังคับ dynamic rendering และตรวจ identity + fresh MFA assurance ซ้ำที่ server page boundary ก่อน render ดังนั้น middleware ไม่ใช่ authorization boundary ส่วน API ที่มีข้อมูลสมาชิกยังใช้ server auth utility และ Supabase RLS ตามเดิม
+
 Browser **ห้าม** เรียก BGG โดยตรง และห้ามเห็น BGG Application Token หรือ Supabase service-role key
 
 ## Module boundaries
 
-| Module | เป็นเจ้าของข้อมูล | ความรับผิดชอบ |
-|---|---|---|
-| identity | `auth.users`, `profiles` | login, username, account lifecycle |
-| profiles | profile preferences/privacy | public projection และ privacy preview |
-| catalog | `games`, taxonomy, BGG cache | game metadata, search, source attribution |
-| library | `user_games`, statuses | favorite, interested, owned, note, rating |
-| plays | `play_sessions`, participants | log/edit/delete play และ source ของสถิติ |
-| recommendations | runs/items/feedback | deterministic score และ reason codes |
-| moderation | reports/actions | report/block/admin workflow |
+| Module          | เป็นเจ้าของข้อมูล             | ความรับผิดชอบ                             |
+| --------------- | ----------------------------- | ----------------------------------------- |
+| identity        | `auth.users`, `profiles`      | login, username, account lifecycle        |
+| profiles        | profile preferences/privacy   | public projection และ privacy preview     |
+| catalog         | `games`, taxonomy, BGG cache  | game metadata, search, source attribution |
+| library         | `user_games`, statuses        | favorite, interested, owned, note, rating |
+| plays           | `play_sessions`, participants | log/edit/delete play และ source ของสถิติ  |
+| recommendations | runs/items/feedback           | deterministic score และ reason codes      |
+| moderation      | reports/actions               | report/block/admin workflow               |
 
 โมดูลหนึ่งไม่ควร query/write ตารางภายในของอีกโมดูลโดยตรง หากต้องใช้ข้อมูลข้ามโดเมน ให้เรียก service/query function ที่เจ้าของโมดูลเปิดไว้
 
@@ -84,12 +86,12 @@ Browser **ห้าม** เรียก BGG โดยตรง และห้�
 
 ### Cache strategy
 
-| ข้อมูล | ที่เก็บ | Freshness ที่เสนอ | เมื่อ BGG มีปัญหา |
-|---|---|---|---|
-| Search response | `bgg_search_cache` | 15 นาที | แสดงผล cache ถ้ายังมี พร้อมแจ้ง freshness |
-| Game detail | normalized `games` และ taxonomy | refresh หลัง 7 วัน, stale ได้สูงสุด 30 วัน | แสดง metadata เก่าและข้อมูลผู้ใช้ได้ |
-| Hot list | cache table | 1 ชั่วโมง | ซ่อน/แสดงผลล่าสุดที่มี; ไม่ทำให้หน้าอื่นล้ม |
-| XML test fixture | repository, sanitized | ไม่ใช่ cache production | ใช้ทดสอบ parser โดยไม่เรียก BGG |
+| ข้อมูล           | ที่เก็บ                         | Freshness ที่เสนอ                          | เมื่อ BGG มีปัญหา                           |
+| ---------------- | ------------------------------- | ------------------------------------------ | ------------------------------------------- |
+| Search response  | `bgg_search_cache`              | 15 นาที                                    | แสดงผล cache ถ้ายังมี พร้อมแจ้ง freshness   |
+| Game detail      | normalized `games` และ taxonomy | refresh หลัง 7 วัน, stale ได้สูงสุด 30 วัน | แสดง metadata เก่าและข้อมูลผู้ใช้ได้        |
+| Hot list         | cache table                     | 1 ชั่วโมง                                  | ซ่อน/แสดงผลล่าสุดที่มี; ไม่ทำให้หน้าอื่นล้ม |
+| XML test fixture | repository, sanitized           | ไม่ใช่ cache production                    | ใช้ทดสอบ parser โดยไม่เรียก BGG             |
 
 ใช้ retry แบบ bounded exponential backoff พร้อม jitter และ deduplicate concurrent request ต่อ BGG ID เดียวกัน การตอบ `202` ต้องเข้าคิว retry แบบหน่วงเวลา ไม่วนทันที
 
@@ -119,13 +121,13 @@ Browser **ห้าม** เรียก BGG โดยตรง และห้�
 
 ## Scale path
 
-| สัญญาณ | การเปลี่ยนที่ควรทำ |
-|---|---|
-| BGG refresh กระทบ web latency | แยก worker/queue ก่อนแยกทั้ง service |
-| local game search ช้าเมื่อ catalog โต | เพิ่ม trigram/full-text index และ precomputed search document |
-| สถิติใช้เวลานาน | เพิ่ม summary table หรือ materialized view ตามช่วงวัน |
-| cache miss/rate limit สูง | เพิ่ม Redis rate limiter และ shared short-lived cache |
-| ผู้ใช้/ทีม/traffic โตหลายระดับ | แยก catalog ingestion หรือ recommendation worker เป็น service เดี่ยว |
+| สัญญาณ                                | การเปลี่ยนที่ควรทำ                                                   |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| BGG refresh กระทบ web latency         | แยก worker/queue ก่อนแยกทั้ง service                                 |
+| local game search ช้าเมื่อ catalog โต | เพิ่ม trigram/full-text index และ precomputed search document        |
+| สถิติใช้เวลานาน                       | เพิ่ม summary table หรือ materialized view ตามช่วงวัน                |
+| cache miss/rate limit สูง             | เพิ่ม Redis rate limiter และ shared short-lived cache                |
+| ผู้ใช้/ทีม/traffic โตหลายระดับ        | แยก catalog ingestion หรือ recommendation worker เป็น service เดี่ยว |
 
 ไม่ควรเริ่มจาก microservices เพราะปัญหาเหล่านี้ยังไม่มีหลักฐานใน MVP
 

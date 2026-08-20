@@ -27,7 +27,7 @@ describe("Supabase route client", () => {
     );
 
     const request = new NextRequest(
-      "https://boardgame-taste.vercel.app/api/auth/magic-link",
+      "https://boardgametaste.example/api/auth/magic-link",
     );
     const routeClient = createRouteClient(request);
     expect(routeClient).not.toBeNull();
@@ -35,7 +35,7 @@ describe("Supabase route client", () => {
     await routeClient!.client.auth.signInWithOtp({
       email: "player@example.com",
       options: {
-        emailRedirectTo: "https://boardgame-taste.vercel.app/en/auth/callback",
+        emailRedirectTo: "https://boardgametaste.example/en/auth/callback",
       },
     });
     const response = routeClient!.applyTo(NextResponse.json({ ok: true }));

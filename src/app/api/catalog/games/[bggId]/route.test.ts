@@ -51,7 +51,7 @@ import { GET } from "./route";
 
 function request() {
   return new NextRequest(
-    "https://boardgame-taste.vercel.app/api/catalog/games/910000001",
+    "https://boardgametaste.example/api/catalog/games/910000001",
     { headers: { "x-request-id": "00000000-0000-4000-8000-000000000010" } },
   );
 }

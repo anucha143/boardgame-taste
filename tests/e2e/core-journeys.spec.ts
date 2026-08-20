@@ -309,7 +309,7 @@ test.describe("core member journeys", () => {
       .getByRole("button", { name: "Download social card (PNG)" })
       .click();
     const artifact = await download;
-    expect(artifact.suggestedFilename()).toBe("anya-plays-boardgame-taste.png");
+    expect(artifact.suggestedFilename()).toBe("anya-plays-boardgametaste.png");
 
     const response = await page.request.get(
       "/api/profiles/anya-plays/share-card",

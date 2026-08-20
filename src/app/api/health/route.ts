@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   const deep = request.nextUrl.searchParams.get("deep") === "1";
   const base = {
-    service: "boardgame-taste-web",
+    service: "boardgametaste-web",
     timestamp: new Date().toISOString(),
     requestId,
   };

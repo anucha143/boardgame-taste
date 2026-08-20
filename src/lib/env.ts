@@ -13,6 +13,9 @@ const EnvSchema = z
       .enum(["development", "test", "production"])
       .default("development"),
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
+    DEPLOYMENT_ENV: z
+      .enum(["local", "test", "staging", "production"])
+      .default("local"),
     APP_DATA_MODE: z.enum(["fixture", "supabase"]).default("fixture"),
     NEXT_PUBLIC_SITE_URL: optionalUrl.default("http://localhost:3000"),
     NEXT_PUBLIC_SUPPORT_EMAIL: z.preprocess(
@@ -33,6 +36,10 @@ const EnvSchema = z
       .default("info"),
   })
   .superRefine((value, context) => {
+    const hostedDeployment =
+      value.DEPLOYMENT_ENV === "staging" ||
+      value.DEPLOYMENT_ENV === "production" ||
+      value.VERCEL_ENV === "production";
     const hasUrl = Boolean(value.NEXT_PUBLIC_SUPABASE_URL);
     const hasKey = Boolean(value.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
     if (hasUrl !== hasKey) {
@@ -81,18 +88,28 @@ const EnvSchema = z
       });
     }
 
-    if (
-      value.VERCEL_ENV === "production" &&
-      value.APP_DATA_MODE !== "supabase"
-    ) {
+    if (hostedDeployment && value.APP_DATA_MODE !== "supabase") {
       context.addIssue({
         code: "custom",
         path: ["APP_DATA_MODE"],
-        message: "Production deployments must use Supabase data mode.",
+        message: "Hosted deployments must use Supabase data mode.",
       });
     }
 
-    if (value.VERCEL_ENV === "production") {
+    if (
+      hostedDeployment &&
+      ["localhost", "127.0.0.1"].includes(
+        new URL(value.NEXT_PUBLIC_SITE_URL).hostname,
+      )
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_SITE_URL"],
+        message: "Hosted deployments require their exact public site URL.",
+      });
+    }
+
+    if (hostedDeployment) {
       for (const key of [
         "CRON_SECRET",
         "HEALTHCHECK_SECRET",
@@ -111,7 +128,7 @@ const EnvSchema = z
         context.addIssue({
           code: "custom",
           path: ["BGG_ADAPTER_MODE"],
-          message: "Production requires the approved live BGG adapter.",
+          message: "Hosted deployments require the approved live BGG adapter.",
         });
       }
     }

@@ -22,9 +22,24 @@ jobs:
         with:
           node-version: 24.10.0
           cache: npm
-      - run: npm install --global npm@11.17.0 --no-audit --no-fund
+      - run: npm install --global npm@11.13.0 --no-audit --no-fund
       - run: npm ci
       - run: npm run check
+
+  cloudflare-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.10.0
+          cache: npm
+      - run: npm install --global npm@11.13.0 --no-audit --no-fund
+      - run: npm ci
+      - run: npm run cf:types
+      - run: git diff --exit-code -- worker-configuration.d.ts
+      - run: npm run cf:dry-run
 
   browser:
     runs-on: ubuntu-latest
@@ -35,7 +50,7 @@ jobs:
         with:
           node-version: 24.10.0
           cache: npm
-      - run: npm install --global npm@11.17.0 --no-audit --no-fund
+      - run: npm install --global npm@11.13.0 --no-audit --no-fund
       - run: npm ci
       - run: npx playwright install --with-deps chrome firefox webkit
       - run: npm run test:e2e
@@ -49,7 +64,7 @@ jobs:
         with:
           node-version: 24.10.0
           cache: npm
-      - run: npm install --global npm@11.17.0 --no-audit --no-fund
+      - run: npm install --global npm@11.13.0 --no-audit --no-fund
       - uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf # v2
         with:
           version: 2.109.1

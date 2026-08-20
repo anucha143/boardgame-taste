@@ -103,7 +103,7 @@ export function SettingsClient({
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "boardgame-taste-data-export.json";
+    link.download = "boardgametaste-data-export.json";
     link.click();
     URL.revokeObjectURL(url);
   }
