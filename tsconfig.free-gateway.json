@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "lib": ["ES2022"],
+    "types": ["vitest/globals"]
+  },
+  "include": [
+    "cloudflare-free-gateway.ts",
+    "tests/cloudflare-free-gateway.test.ts",
+    "worker-configuration.free-gateway.d.ts"
+  ],
+  "exclude": ["node_modules", ".wrangler-free-gateway"]
+}

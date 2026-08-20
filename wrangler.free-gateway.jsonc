@@ -12,6 +12,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/__edge/*",
+      "/_next/*",
       "/api/*",
       "/en/auth/*",
       "/en/discover*",
@@ -37,6 +38,6 @@
     "PUBLIC_SITE_URL": "https://boardgametaste-free.anucha143.workers.dev",
   },
   "secrets": {
-    "required": ["DYNAMIC_ORIGIN"],
+    "required": ["DYNAMIC_ORIGIN", "VERCEL_AUTOMATION_BYPASS_SECRET"],
   },
 }

@@ -1,15 +1,15 @@
 {
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\cloudflare-free-gateway.ts": {
-    "mtime": 1787257901.1455503,
-    "hash": "a1f805e540f662cf3fbedd4d17252ff8"
+    "mtime": 1787266729.8170986,
+    "hash": "7707e3e704ad7e64f728f3c34cace72c"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\cloudflare-worker.ts": {
     "mtime": 1787255960.5892472,
     "hash": "272b077a8e8bbf6075597a2c6a5610c2"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\eslint.config.mjs": {
-    "mtime": 1787257309.2875452,
-    "hash": "31dac750d18d4345678df15939f58245"
+    "mtime": 1787265016.9972737,
+    "hash": "9e206da89ac53197b21f3acced5f5c42"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\next-env.d.ts": {
     "mtime": 1787256257.9676805,
@@ -42,6 +42,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\worker-configuration.d.ts": {
     "mtime": 1787255961.323392,
     "hash": "a17b6ffc49773e0cad600486ba89a5c2"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\worker-configuration.free-gateway.d.ts": {
+    "mtime": 1787266541.2507374,
+    "hash": "78a9d8202d1c5f4069d7b21d1124108e"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\build-cloudflare-static-shell.mjs": {
     "mtime": 1787256673.5672774,
@@ -76,12 +80,12 @@
     "hash": "a3212eaebd3da7ea37d2aff662e7b5ae"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\package-cloudflare-static-shell.mjs": {
-    "mtime": 1787256673.5980935,
-    "hash": "7081eaab9bc980a989e2d86e72d09986"
+    "mtime": 1787266538.589035,
+    "hash": "b5aaaf9017901e67ad14226251a41406"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\package-cloudflare-static-shell.test.mjs": {
-    "mtime": 1787256660.5857425,
-    "hash": "44ae2ce2610c4f1cd922adc3ca2a3b61"
+    "mtime": 1787265466.136731,
+    "hash": "dc39594f7db708c6adc3d31bb23d538d"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\verify-catalog-discovery-local.mjs": {
     "mtime": 1787255961.0875711,
@@ -1012,8 +1016,8 @@
     "hash": "83be30222686aec5bc87a0deb5428df3"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\cloudflare-free-gateway.test.ts": {
-    "mtime": 1787257901.1465483,
-    "hash": "faa2264248acd20f6d508e51056d5bc0"
+    "mtime": 1787266715.1152678,
+    "hash": "fae1aac5f051f55c043af992fb0df82a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\core-journeys.spec.ts": {
     "mtime": 1787255961.30566,
@@ -1100,8 +1104,8 @@
     "hash": "9c1544b49ce5bf6dc92d596b507d5df5"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md": {
-    "mtime": 1787257901.1485498,
-    "hash": "9ca67ade2c5d2d15241a5ff82c8d49a3"
+    "mtime": 1787267006.0140517,
+    "hash": "714864996ebe033da994d5e005230d2a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\DATA_MODEL.md": {
     "mtime": 1787255960.600806,
@@ -1116,8 +1120,8 @@
     "hash": "37b8e8c50fb98df039bef0c514427907"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\OPERATIONS_RUNBOOK.md": {
-    "mtime": 1787257575.4805753,
-    "hash": "7e5c11c520c4a9bc8529b4fe8564fb06"
+    "mtime": 1787267006.0172365,
+    "hash": "128dcf98bfc804f25c1c89f78433a5ab"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\PRD.md": {
     "mtime": 1787255960.6056354,
@@ -1152,8 +1156,8 @@
     "hash": "49fd186c92648498b6b1db9c5b779572"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-005-cloudflare-free-static-dynamic-split.md": {
-    "mtime": 1787257901.1495495,
-    "hash": "d906cea01f95d1d8d5befb7d30603721"
+    "mtime": 1787267006.015064,
+    "hash": "4300e9cb65d40f2ae3d7f9d1d858a60b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\README.md": {
     "mtime": 1787255961.2840936,

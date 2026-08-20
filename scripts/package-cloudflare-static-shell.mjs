@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -39,6 +39,10 @@ export function stripNextRuntime(html) {
     });
 }
 
+export function relocateStaticAssets(html) {
+  return html.replaceAll("/_next/static/", "/_static-shell/");
+}
+
 function scriptHashes(html) {
   return [...html.matchAll(inlineScriptPattern)].map((match) =>
     createHash("sha256")
@@ -49,6 +53,17 @@ function scriptHashes(html) {
 
 function routeOutputPath(outputRoot, route) {
   return path.join(outputRoot, route.slice(1), "index.html");
+}
+
+async function filesUnder(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const resolved = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...(await filesUnder(resolved)));
+    else files.push(resolved);
+  }
+  return files;
 }
 
 function securityHeaders(hashes, supabaseOrigin) {
@@ -92,7 +107,7 @@ function securityHeaders(hashes, supabaseOrigin) {
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
-/_next/static/*
+/_static-shell/*
   Cache-Control: public, max-age=31536000, immutable
 `;
 }
@@ -125,12 +140,12 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   for (const entry of staticRoutes) {
     const sourcePath = path.join(serverApp, ...entry.source.split("/"));
     const rawHtml = await readFile(sourcePath, "utf8");
-    const html = stripNextRuntime(rawHtml);
+    const html = relocateStaticAssets(stripNextRuntime(rawHtml));
     if (html.includes("self.__next_f") || /<script\b[^>]*\bsrc=/i.test(html)) {
       throw new Error(`Next runtime remained in packaged route ${entry.route}`);
     }
-    if (html.includes("/_next/image?")) {
-      throw new Error(`Dynamic image optimizer remained in ${entry.route}`);
+    if (html.includes("/_next/")) {
+      throw new Error(`Dynamic Next asset remained in ${entry.route}`);
     }
     for (const hash of scriptHashes(html)) allHashes.add(hash);
     const outputPath = routeOutputPath(outputRoot, entry.route);
@@ -138,8 +153,10 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     await writeFile(outputPath, html, "utf8");
   }
 
-  const notFound = stripNextRuntime(
-    await readFile(path.join(serverApp, "_not-found.html"), "utf8"),
+  const notFound = relocateStaticAssets(
+    stripNextRuntime(
+      await readFile(path.join(serverApp, "_not-found.html"), "utf8"),
+    ),
   );
   for (const hash of scriptHashes(notFound)) allHashes.add(hash);
   await writeFile(path.join(outputRoot, "404.html"), notFound, "utf8");
@@ -155,11 +172,16 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     path.join(outputRoot, "powered-by-bgg.svg"),
   );
   for (const directory of ["css", "media"]) {
-    await cp(
-      path.join(nextRoot, "static", directory),
-      path.join(outputRoot, "_next", "static", directory),
-      { recursive: true },
-    );
+    const destination = path.join(outputRoot, "_static-shell", directory);
+    await cp(path.join(nextRoot, "static", directory), destination, {
+      recursive: true,
+    });
+    if (directory === "css") {
+      for (const cssFile of await filesUnder(destination)) {
+        const css = relocateStaticAssets(await readFile(cssFile, "utf8"));
+        await writeFile(cssFile, css, "utf8");
+      }
+    }
   }
 
   const hashes = [...allHashes].sort();

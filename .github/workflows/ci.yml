@@ -52,6 +52,8 @@ jobs:
           cache: npm
       - run: npm install --global npm@11.13.0 --no-audit --no-fund
       - run: npm ci
+      - run: npm run cf:free:types
+      - run: git diff --ignore-space-at-eol --exit-code -- worker-configuration.free-gateway.d.ts
       - run: node --test scripts/package-cloudflare-static-shell.test.mjs
       - run: npx vitest run tests/cloudflare-free-gateway.test.ts
       - run: npm run cf:free:dry-run

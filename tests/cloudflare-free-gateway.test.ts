@@ -4,7 +4,6 @@ import {
   createFreeGateway,
   isDynamicGatewayPath,
   parseDynamicOrigin,
-  type FreeGatewayEnv,
 } from "../cloudflare-free-gateway";
 
 function env(overrides: Partial<FreeGatewayEnv> = {}): FreeGatewayEnv {
@@ -13,12 +12,14 @@ function env(overrides: Partial<FreeGatewayEnv> = {}): FreeGatewayEnv {
       fetch: vi.fn(async () => new Response("static", { status: 200 })),
     },
     ...overrides,
-  };
+  } as FreeGatewayEnv;
 }
 
 describe("Cloudflare Free static/dynamic gateway", () => {
   it("keeps the dynamic allowlist explicit", () => {
     expect(isDynamicGatewayPath("/api/health")).toBe(true);
+    expect(isDynamicGatewayPath("/_next/static/chunks/app.js")).toBe(true);
+    expect(isDynamicGatewayPath("/_next/image")).toBe(true);
     expect(isDynamicGatewayPath("/en/home")).toBe(true);
     expect(isDynamicGatewayPath("/en/u/player")).toBe(true);
     expect(isDynamicGatewayPath("/en")).toBe(false);
@@ -133,6 +134,68 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).toHaveBeenCalledOnce();
   });
 
+  it("injects the configured Vercel bypass and rejects a missing one", async () => {
+    const backendFetch = vi.fn(async (request: Request) => {
+      expect(request.headers.get("x-vercel-protection-bypass")).toBe(
+        "edge-owned-bypass",
+      );
+      expect(request.headers.get("x-vercel-set-bypass-cookie")).toBeNull();
+      return new Response("ok");
+    });
+    const gateway = createFreeGateway(backendFetch);
+    const request = new Request("https://static.example/api/health", {
+      headers: {
+        "x-vercel-protection-bypass": "attacker-value",
+        "x-vercel-set-bypass-cookie": "true",
+      },
+    });
+
+    const accepted = await gateway.fetch(
+      request,
+      env({
+        DYNAMIC_ORIGIN: "https://backend.vercel.app",
+        VERCEL_AUTOMATION_BYPASS_SECRET: "edge-owned-bypass",
+      }),
+    );
+    expect(accepted.status).toBe(200);
+    expect(backendFetch).toHaveBeenCalledOnce();
+
+    const rejected = await gateway.fetch(
+      request,
+      env({ DYNAMIC_ORIGIN: "https://backend.vercel.app" }),
+    );
+    expect(rejected.status).toBe(503);
+    await expect(rejected.json()).resolves.toEqual({
+      error: "VERCEL_BYPASS_UNAVAILABLE",
+    });
+    expect(backendFetch).toHaveBeenCalledOnce();
+  });
+
+  it("never forwards Vercel bypass headers to a non-Vercel backend", async () => {
+    const backendFetch = vi.fn(async (request: Request) => {
+      expect(request.headers.get("x-vercel-protection-bypass")).toBeNull();
+      expect(request.headers.get("x-vercel-set-bypass-cookie")).toBeNull();
+      return new Response("ok");
+    });
+    const gateway = createFreeGateway(backendFetch);
+
+    const response = await gateway.fetch(
+      new Request("https://static.example/api/health", {
+        headers: {
+          "x-vercel-protection-bypass": "attacker-value",
+          "x-vercel-set-bypass-cookie": "true",
+        },
+      }),
+      env({
+        DYNAMIC_ORIGIN: "https://backend.example",
+        VERCEL_AUTOMATION_BYPASS_SECRET: "edge-owned-bypass",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(backendFetch).toHaveBeenCalledOnce();
+  });
+
   it("reports gateway health without revealing the backend origin", async () => {
     const response = await createFreeGateway().fetch(
       new Request("https://static.example/__edge/health"),
@@ -142,6 +205,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
       status: "ok",
       service: "boardgametaste-free-gateway",
       dynamicOriginConfigured: true,
+      vercelBypassConfigured: false,
     });
   });
 });

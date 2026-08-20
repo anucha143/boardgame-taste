@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { stripNextRuntime } from "./package-cloudflare-static-shell.mjs";
+import {
+  relocateStaticAssets,
+  stripNextRuntime,
+} from "./package-cloudflare-static-shell.mjs";
 
 test("stripNextRuntime removes Next hydration code and external scripts", () => {
   const html = `<!doctype html><html><head>
@@ -25,4 +28,12 @@ test("stripNextRuntime preserves only the React streaming reveal helpers", () =>
   assert.match(result, /\$RB=\[\]/);
   assert.match(result, /\$RC=function/);
   assert.doesNotMatch(result, /requestAnimationFrame/);
+});
+
+test("relocateStaticAssets keeps static-shell assets out of the dynamic namespace", () => {
+  const html = `<link rel="stylesheet" href="/_next/static/css/app.css"><img src="/_next/static/media/icon.svg">`;
+  const result = relocateStaticAssets(html);
+  assert.match(result, /\/_static-shell\/css\/app\.css/);
+  assert.match(result, /\/_static-shell\/media\/icon\.svg/);
+  assert.doesNotMatch(result, /\/_next\/static\//);
 });

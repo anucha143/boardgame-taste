@@ -1,17 +1,7 @@
-interface AssetBinding {
-  fetch(request: Request): Promise<Response>;
-}
-
-export interface FreeGatewayEnv {
-  ASSETS: AssetBinding;
-  DEPLOYMENT_ENV?: string;
-  DYNAMIC_ORIGIN?: string;
-  PUBLIC_SITE_URL?: string;
-}
-
 type BackendFetch = (request: Request) => Promise<Response>;
 
 const dynamicPathPatterns = [
+  /^\/_next(?:\/|$)/,
   /^\/api(?:\/|$)/,
   /^\/en\/auth(?:\/|$)/,
   /^\/en\/discover\/?$/,
@@ -153,6 +143,9 @@ export function createFreeGateway(backendFetch: BackendFetch = fetch) {
             dynamicOriginConfigured: Boolean(
               parseDynamicOrigin(env.DYNAMIC_ORIGIN, publicUrl),
             ),
+            vercelBypassConfigured: Boolean(
+              env.VERCEL_AUTOMATION_BYPASS_SECRET,
+            ),
           },
           { headers: { "cache-control": "no-store" } },
         );
@@ -164,6 +157,10 @@ export function createFreeGateway(backendFetch: BackendFetch = fetch) {
 
       const backendOrigin = parseDynamicOrigin(env.DYNAMIC_ORIGIN, publicUrl);
       if (!backendOrigin) return jsonError(503, "DYNAMIC_ORIGIN_UNAVAILABLE");
+      const isVercelBackend = backendOrigin.hostname.endsWith(".vercel.app");
+      if (isVercelBackend && !env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+        return jsonError(503, "VERCEL_BYPASS_UNAVAILABLE");
+      }
 
       const backendUrl = new URL(
         `${publicUrl.pathname}${publicUrl.search}`,
@@ -171,6 +168,14 @@ export function createFreeGateway(backendFetch: BackendFetch = fetch) {
       );
       const forwardedHeaders = new Headers(request.headers);
       for (const name of hopByHopHeaders) forwardedHeaders.delete(name);
+      forwardedHeaders.delete("x-vercel-protection-bypass");
+      forwardedHeaders.delete("x-vercel-set-bypass-cookie");
+      if (isVercelBackend && env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+        forwardedHeaders.set(
+          "x-vercel-protection-bypass",
+          env.VERCEL_AUTOMATION_BYPASS_SECRET,
+        );
+      }
       if (
         !rewriteVerifiedMutationOrigin(
           request,

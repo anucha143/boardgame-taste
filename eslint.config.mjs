@@ -19,5 +19,6 @@ export default defineConfig([
     ".wrangler-free-gateway/**",
     "supabase/.temp/**",
     "worker-configuration.d.ts",
+    "worker-configuration.free-gateway.d.ts",
   ]),
 ]);

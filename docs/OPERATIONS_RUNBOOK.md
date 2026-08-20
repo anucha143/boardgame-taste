@@ -50,7 +50,7 @@ Cloudflare staging เป็น environment ขนานกับ Vercel product
 
 ผล hosted validation วันที่ 2026-08-21 จัด Workers Free เป็น **no-go**: landing/auth/protected SSR ใช้ CPU 36–59 ms, social image สูงสุด 1,251 ms และมี repeat `exceededCpu`/HTTP 503 ที่เพดาน Free 10 ms ห้าม promote หรือเปิด Cron บน Worker นี้ การดำเนินต่อจำเป็นต้องได้รับ owner approval เพื่อทดสอบ Workers Paid หรือ review สถาปัตยกรรม static/split ใหม่ โดยดูหลักฐานครบใน `docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md`
 
-โครงการ static/dynamic split ที่ `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md` เป็น topology ใหม่แยกจาก Worker monolith ข้างต้น และยังอยู่ในขั้น local POC ห้าม deploy gateway จนกว่าจะกำหนด `DYNAMIC_ORIGIN` เป็น backend non-production ที่อนุมัติชัดเจน; ห้าม fallback ไป production โดยปริยาย
+โครงการ static/dynamic split ที่ `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md` เป็น topology ใหม่แยกจาก Worker monolith ข้างต้น ปัจจุบัน isolated staging อยู่ที่ `https://boardgametaste-free.anucha143.workers.dev` และใช้ Vercel Preview branch alias ที่อนุมัติพร้อม automation-bypass secret เฉพาะงานนี้ ผล tail วันที่ 2026-08-21 พบ gateway CPU p95 0 ms ต่อกลุ่มเส้นทางและสูงสุด 3 ms จาก 80 ตัวอย่าง ส่วน static page/CSS 40 คำขอไม่ invoke Worker ห้ามเพิ่ม custom domain, DNS route, Cron หรือเปลี่ยน origin ไป production โดยไม่มี owner gate ใหม่และ acceptance matrix ครบ
 
 ```powershell
 npm ci
@@ -80,19 +80,21 @@ OpenNext ระบุว่า Windows ไม่ใช่ acceptance environment
 
 ## 3. Required environment and secret ownership
 
-| Variable                               | Exposure            | Rotation trigger                                       |
-| -------------------------------------- | ------------------- | ------------------------------------------------------ |
-| `DEPLOYMENT_ENV`                       | Public config       | deployment stage เปลี่ยน                               |
-| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                           |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                        |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                   |
-| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                                  |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation              |
-| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation                       |
-| `CATALOG_DISCOVERY_CURSOR_SECRET`      | Server only         | สงสัยรั่ว, cursor invalidation หรือ scheduled rotation |
-| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว                        |
-| `CRON_SECRET`                          | Server only         | สงสัยรั่วหรือ scheduled rotation                       |
-| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว                           |
+| Variable                               | Exposure            | Rotation trigger                                          |
+| -------------------------------------- | ------------------- | --------------------------------------------------------- |
+| `DEPLOYMENT_ENV`                       | Public config       | deployment stage เปลี่ยน                                  |
+| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                              |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                           |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                      |
+| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                                     |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation                 |
+| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation                          |
+| `CATALOG_DISCOVERY_CURSOR_SECRET`      | Server only         | สงสัยรั่ว, cursor invalidation หรือ scheduled rotation    |
+| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว                           |
+| `CRON_SECRET`                          | Server only         | สงสัยรั่วหรือ scheduled rotation                          |
+| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว                              |
+| `DYNAMIC_ORIGIN`                       | Gateway secret      | compatibility backend เปลี่ยนหรือถูกเลิกใช้               |
+| `VERCEL_AUTOMATION_BYPASS_SECRET`      | Gateway secret      | preview backend เลิกใช้, scheduled rotation หรือสงสัยรั่ว |
 
 หลักปฏิบัติ:
 
