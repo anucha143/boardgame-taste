@@ -43,5 +43,7 @@ next-env.d.ts
 .open-next/
 .wrangler/
 .wrangler-dry-run/
+.cloudflare-static-shell/
+.wrangler-free-gateway/
 .dev.vars
 .dev.vars.*

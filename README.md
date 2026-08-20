@@ -26,6 +26,7 @@
 - [BGG compliance checklist](docs/BGG_COMPLIANCE.md)
 - [Operations and release runbook](docs/OPERATIONS_RUNBOOK.md)
 - [Cloudflare Workers Free migration plan](docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md)
+- [Cloudflare Free static/dynamic redesign](docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md)
 - [Architecture decisions](docs/architecture/)
 
 ## Technology direction

@@ -50,6 +50,8 @@ Cloudflare staging เป็น environment ขนานกับ Vercel product
 
 ผล hosted validation วันที่ 2026-08-21 จัด Workers Free เป็น **no-go**: landing/auth/protected SSR ใช้ CPU 36–59 ms, social image สูงสุด 1,251 ms และมี repeat `exceededCpu`/HTTP 503 ที่เพดาน Free 10 ms ห้าม promote หรือเปิด Cron บน Worker นี้ การดำเนินต่อจำเป็นต้องได้รับ owner approval เพื่อทดสอบ Workers Paid หรือ review สถาปัตยกรรม static/split ใหม่ โดยดูหลักฐานครบใน `docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md`
 
+โครงการ static/dynamic split ที่ `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md` เป็น topology ใหม่แยกจาก Worker monolith ข้างต้น และยังอยู่ในขั้น local POC ห้าม deploy gateway จนกว่าจะกำหนด `DYNAMIC_ORIGIN` เป็น backend non-production ที่อนุมัติชัดเจน; ห้าม fallback ไป production โดยปริยาย
+
 ```powershell
 npm ci
 npm run cf:types

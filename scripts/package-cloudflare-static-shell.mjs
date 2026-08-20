@@ -1,0 +1,208 @@
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const staticRoutes = [
+  { route: "/en", source: "en.html" },
+  {
+    route: "/en/community-guidelines",
+    source: "en/community-guidelines.html",
+  },
+  { route: "/en/data-sources", source: "en/data-sources.html" },
+  { route: "/en/privacy", source: "en/privacy.html" },
+  { route: "/en/terms", source: "en/terms.html" },
+];
+
+const metadataRoutes = [
+  { output: "icon.svg", source: "icon.svg.body" },
+  { output: "manifest.webmanifest", source: "manifest.webmanifest.body" },
+  { output: "robots.txt", source: "robots.txt.body" },
+  { output: "sitemap.xml", source: "sitemap.xml.body" },
+];
+
+const inlineScriptPattern =
+  /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/gi;
+const externalScriptPattern =
+  /<script\b[^>]*\bsrc=(?:"[^"]*"|'[^']*')[^>]*><\/script>/gi;
+const scriptPreloadPattern =
+  /<link\b(?=[^>]*\brel=["'](?:preload|modulepreload)["'])(?=[^>]*\bas=["']script["'])[^>]*>/gi;
+
+export function stripNextRuntime(html) {
+  return html
+    .replace(scriptPreloadPattern, "")
+    .replace(externalScriptPattern, "")
+    .replace(inlineScriptPattern, (full, _attributes, body) => {
+      const keepStreamingReveal =
+        body.includes("$RB=[]") || body.includes("$RC=function");
+      return keepStreamingReveal ? full : "";
+    });
+}
+
+function scriptHashes(html) {
+  return [...html.matchAll(inlineScriptPattern)].map((match) =>
+    createHash("sha256")
+      .update(match.groups?.body ?? "")
+      .digest("base64"),
+  );
+}
+
+function routeOutputPath(outputRoot, route) {
+  return path.join(outputRoot, route.slice(1), "index.html");
+}
+
+function securityHeaders(hashes, supabaseOrigin) {
+  const scriptSources = ["'self'", ...hashes.map((hash) => `'sha256-${hash}'`)];
+  const connectSources = [
+    "'self'",
+    ...(supabaseOrigin ? [supabaseOrigin] : []),
+  ];
+  const imageSources = [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://cf.geekdo-images.com",
+    "https://boardgamegeek.com",
+    ...(supabaseOrigin ? [supabaseOrigin] : []),
+  ];
+  const csp = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    `script-src ${scriptSources.join(" ")}`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    `img-src ${imageSources.join(" ")}`,
+    `connect-src ${connectSources.join(" ")}`,
+    "upgrade-insecure-requests",
+  ].join("; ");
+
+  return `/*
+  Content-Security-Policy: ${csp}
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+}
+
+function redirects() {
+  return `/ /en 307
+/th /en 308
+/th/* /en/:splat 308
+`;
+}
+
+function optionalSupabaseOrigin() {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function packageCloudflareStaticShell({ projectRoot }) {
+  const nextRoot = path.join(projectRoot, ".next");
+  const serverApp = path.join(nextRoot, "server", "app");
+  const outputRoot = path.join(projectRoot, ".cloudflare-static-shell");
+  await rm(outputRoot, { recursive: true, force: true });
+  await mkdir(outputRoot, { recursive: true });
+
+  const allHashes = new Set();
+  for (const entry of staticRoutes) {
+    const sourcePath = path.join(serverApp, ...entry.source.split("/"));
+    const rawHtml = await readFile(sourcePath, "utf8");
+    const html = stripNextRuntime(rawHtml);
+    if (html.includes("self.__next_f") || /<script\b[^>]*\bsrc=/i.test(html)) {
+      throw new Error(`Next runtime remained in packaged route ${entry.route}`);
+    }
+    if (html.includes("/_next/image?")) {
+      throw new Error(`Dynamic image optimizer remained in ${entry.route}`);
+    }
+    for (const hash of scriptHashes(html)) allHashes.add(hash);
+    const outputPath = routeOutputPath(outputRoot, entry.route);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, html, "utf8");
+  }
+
+  const notFound = stripNextRuntime(
+    await readFile(path.join(serverApp, "_not-found.html"), "utf8"),
+  );
+  for (const hash of scriptHashes(notFound)) allHashes.add(hash);
+  await writeFile(path.join(outputRoot, "404.html"), notFound, "utf8");
+
+  for (const entry of metadataRoutes) {
+    await cp(
+      path.join(serverApp, entry.source),
+      path.join(outputRoot, entry.output),
+    );
+  }
+  await cp(
+    path.join(projectRoot, "public", "powered-by-bgg.svg"),
+    path.join(outputRoot, "powered-by-bgg.svg"),
+  );
+  for (const directory of ["css", "media"]) {
+    await cp(
+      path.join(nextRoot, "static", directory),
+      path.join(outputRoot, "_next", "static", directory),
+      { recursive: true },
+    );
+  }
+
+  const hashes = [...allHashes].sort();
+  await writeFile(
+    path.join(outputRoot, "_headers"),
+    securityHeaders(hashes, optionalSupabaseOrigin()),
+    "utf8",
+  );
+  await writeFile(path.join(outputRoot, "_redirects"), redirects(), "utf8");
+  await writeFile(
+    path.join(outputRoot, "static-shell-manifest.json"),
+    `${JSON.stringify(
+      {
+        version: 1,
+        routes: staticRoutes.map(({ route }) => route),
+        runtime: "static-assets",
+        nextClientRuntime: false,
+        inlineScriptHashes: hashes,
+      },
+      null,
+      2,
+    )}\n`,
+    "utf8",
+  );
+
+  return {
+    outputRoot,
+    routes: staticRoutes.map(({ route }) => route),
+    inlineScriptHashes: hashes,
+  };
+}
+
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) ===
+    path.resolve(fileURLToPath(import.meta.url));
+if (isMain) {
+  const projectRoot = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+  );
+  const result = await packageCloudflareStaticShell({ projectRoot });
+  console.log(
+    `Static shell packaged at ${result.outputRoot} (${result.routes.length} routes)`,
+  );
+}
