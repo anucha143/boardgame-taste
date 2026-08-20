@@ -46,7 +46,7 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 
 ### Cloudflare staging gate
 
-Cloudflare staging เป็น environment ขนานกับ Vercel production และใช้ชื่อ Worker `boardgametaste` บน `workers.dev` เท่านั้นจนกว่าจะมี cutover approval ห้ามเพิ่ม custom domain, DNS route หรือ automatic deploy จาก pull request ในขั้นนี้
+Cloudflare staging เป็น environment ขนานกับ Vercel production และใช้ Worker `boardgametaste` ที่ `https://boardgametaste.anucha143.workers.dev` เท่านั้นจนกว่าจะมี cutover approval ห้ามเพิ่ม custom domain, DNS route หรือ automatic deploy จาก pull request ในขั้นนี้
 
 ```powershell
 npm ci

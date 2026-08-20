@@ -24,11 +24,10 @@ allow this application callback URL:
 
 `https://boardgame-taste.vercel.app/en/auth/callback`
 
-ระหว่าง Cloudflare staging ให้เพิ่ม callback ต่อไปนี้ภายหลังจากทราบ account
-subdomain ที่แน่นอนและ owner อนุมัติแล้วเท่านั้น โดยแทน placeholder ทั้งหมดด้วย
-URL จริง:
+Cloudflare Workers account subdomain `anucha143` ถูกสร้างหลัง owner อนุมัติเมื่อ
+2026-08-21 และ staging callback ที่ต้องคงไว้คู่กับ Vercel คือ:
 
-`https://boardgametaste.<account-subdomain>.workers.dev/en/auth/callback`
+`https://boardgametaste.anucha143.workers.dev/en/auth/callback`
 
 เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
 `NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม

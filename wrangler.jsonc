@@ -22,10 +22,10 @@
     "APP_DATA_MODE": "supabase",
     "BGG_ADAPTER_MODE": "live",
     "LOG_LEVEL": "info",
+    "NEXT_PUBLIC_SITE_URL": "https://boardgametaste.anucha143.workers.dev",
   },
   "secrets": {
     "required": [
-      "NEXT_PUBLIC_SITE_URL",
       "NEXT_PUBLIC_SUPABASE_URL",
       "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
       "NEXT_PUBLIC_SUPPORT_EMAIL",

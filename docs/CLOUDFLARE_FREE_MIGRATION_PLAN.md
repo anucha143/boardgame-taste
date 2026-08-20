@@ -1,11 +1,11 @@
 # BoardgameTaste Cloudflare Workers Free Migration Plan
 
-- วันที่ตรวจสอบ: 2026-08-20
+- วันที่ตรวจสอบ: 2026-08-20; อัปเดตสถานะ hosted preflight: 2026-08-21
 - ฐานโค้ด: `origin/master` ที่ commit `09eac9f`
 - worktree: `C:\Users\anuch\OneDrive\เอกสาร\Codex\Project\boardgametaste-cloudflare`
 - branch: `cloudflare/boardgametaste-free-migration`
 
-เอกสารนี้เริ่มจาก planning phase และอัปเดตด้วยผล implementation ใน worktree แยก ไม่มีการ push, deploy, เปลี่ยน DNS, เปลี่ยน Supabase production configuration, ลบ Vercel, rename GitHub repository หรือเปิดใช้ Cron Trigger จริง การตรวจ baseline ก่อนแก้ไขได้ผลดังนี้:
+เอกสารนี้เริ่มจาก planning phase และอัปเดตด้วยผล implementation ใน worktree แยก ปัจจุบัน branch ถูก push และมี draft PR แล้ว แต่ยังไม่มี Worker deployment, DNS change, Supabase production configuration change, Vercel removal, GitHub repository rename หรือ Cron Trigger การตรวจ baseline ก่อนแก้ไขได้ผลดังนี้:
 
 - `npm ci`: ผ่าน; npm รายงานช่องโหว่ระดับ high 4 รายการ แต่ไม่ได้รัน auto-fix เพราะอาจเปลี่ยน dependency นอกขอบเขต
 - `npm run lint`: ผ่าน
@@ -24,8 +24,9 @@
 - Turbopack bundle วัดได้ 3,045.03 KiB gzip ซึ่งชิด Free limit เกินไป จึงใช้ `next build --webpack`; Linux CI เป็น acceptance environment ตามข้อจำกัด Windows ของ OpenNext
 - local workerd พิสูจน์ว่า direct `sharp` import ล้มเหลว จึงย้าย avatar validation/resize/transcode และ WebP normalization ไป Cloudflare Images binding โดยคง lazy `sharp` fallback สำหรับ Vercel; local Worker smoke รอบสุดท้ายผ่าน health, private-cache member fixture page และ PNG share-card 200,973 bytes
 - audit หลังติดตั้ง dependency รายงาน 3 transitive high findings (`nanoid`, `brace-expansion`, `js-yaml`) และ 0 critical; ไม่ได้ auto-fix เพราะต้อง review dependency updates แยกจาก migration
-- Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว โดย local `npm ci --dry-run` ผ่านและรอ GitHub rerun ยืนยัน
-- ยังไม่ได้ deploy, ตั้ง hosted secrets/callback, เปิด cron, รัน remote Worker/CPU measurement หรือ local Supabase/pgTAP; Docker daemon ในเครื่องนี้ยังไม่พร้อมสำหรับ Supabase local stack
+- Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว รอบยืนยัน [GitHub Actions 32394428297](https://github.com/anucha143/boardgame-taste/actions/runs/32394428297) ผ่านครบทั้ง quality, Cloudflare bundle, browser matrix และ Supabase/pgTAP/real-Supabase journey
+- Cloudflare account preflight ยืนยันว่าไม่มี Worker หรือ custom domain เดิม และสร้าง account subdomain `anucha143` แล้ว URL staging ที่แน่นอนคือ `https://boardgametaste.anucha143.workers.dev`
+- ยังไม่ได้ deploy Worker, ตั้ง hosted secrets, เปลี่ยน Supabase production allowlist, เปิด cron หรือรัน remote Worker/CPU measurement; Wrangler OAuth หมดเวลาสองครั้งโดยยังไม่มี authorization callback
 
 Compatibility snapshot ที่ตรวจจาก lockfile และ npm registry วันที่ข้างต้น:
 
@@ -51,7 +52,7 @@ BoardgameTaste มีแนวโน้มย้ายไป Cloudflare Workers 
 1. Next.js 16 บังคับ `proxy.ts` ให้ใช้ Node.js runtime แต่ OpenNext ยังระบุว่า Node.js Middleware ไม่รองรับ จึงต้องย้าย authentication/MFA authorization ออกจาก Proxy ไปยัง server boundary และคง middleware ไว้เฉพาะ session refresh/locale behavior ที่เป็น Edge-compatible เท่านั้น [Next.js ระบุว่า Proxy ใช้ Node.js runtime และเปลี่ยนไม่ได้](https://nextjs.org/docs/app/api-reference/file-conventions/proxy); [Cloudflare ระบุว่า Node.js in Middleware ยังไม่รองรับ](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
 2. Workers Free จำกัด CPU 10 ms ต่อ HTTP request และต่อ Cron Trigger, Worker compressed size 3 MB, memory 128 MB, 50 external subrequests/request และ 100,000 requests/day งาน SSR, XML parsing, `ImageResponse`, `sharp`, export และ cron ของแอปนี้ต้องวัดจริงบน staging ก่อนสรุปว่า Free เพียงพอ [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 
-การ migration ควรเป็น parallel staging: Vercel production คงทำงานและเป็น rollback reference ส่วน Cloudflare ใช้ `https://boardgametaste.<account-subdomain>.workers.dev/en` จนกว่าจะผ่าน security, privacy, behavior parity และ Free-plan gates ทั้งหมด
+การ migration ควรเป็น parallel staging: Vercel production คงทำงานและเป็น rollback reference ส่วน Cloudflare ใช้ `https://boardgametaste.anucha143.workers.dev/en` จนกว่าจะผ่าน security, privacy, behavior parity และ Free-plan gates ทั้งหมด
 
 ## 2. Current Architecture
 
@@ -329,7 +330,7 @@ Landing, locale, create account, sign in, magic link, session refresh, MFA, onbo
 Run the same read-only/browser parity suite against:
 
 - Vercel: `https://boardgame-taste.vercel.app/en`
-- Cloudflare: `https://boardgametaste.<account-subdomain>.workers.dev/en`
+- Cloudflare: `https://boardgametaste.anucha143.workers.dev/en`
 
 Mutation tests must use isolated/synthetic accounts. Cron/account-deletion testing must not target production records. Visual differences from image optimization must be reviewed explicitly.
 
@@ -347,7 +348,7 @@ Mutation tests must use isolated/synthetic accounts. Cron/account-deletion testi
 1. Implement the technical slug and Cloudflare/OpenNext scaffold in the isolated branch.
 2. Resolve Proxy/auth boundary and pass local auth/security tests first.
 3. Build on Linux CI because OpenNext documents Windows tooling limitations; local Windows preview is optional, not the acceptance environment.
-4. Configure top-level Worker name `boardgametaste`, `workers_dev: true`, exact current compatibility date, static assets and observability. The resulting URL is `boardgametaste.<account-subdomain>.workers.dev` because Worker `name` forms the first label [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+4. Configure top-level Worker name `boardgametaste`, `workers_dev: true`, exact current compatibility date, static assets and observability. Account subdomain `anucha143` was created on 2026-08-21, so the resulting URL is `boardgametaste.anucha143.workers.dev`; Worker `name` forms the first label [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 5. Use minimal `open-next.config.ts`; no R2/KV cache initially.
 6. Set public/build values specifically for staging and add secrets without printing them.
 7. Add the exact `/en/auth/callback` to the authorized Supabase configuration only after owner approval; keep all Vercel callbacks.
@@ -420,7 +421,7 @@ Each phase should be a small reviewable commit. After source changes run `graphi
 
 ## 17. Exact Commands and Execution Boundary
 
-Dependency installation, local checks, Playwright fixture journeys, the Windows diagnostic OpenNext build and Wrangler dry-run were executed without deployment. Hosted secret, staging deploy, remote smoke and local Supabase commands below remain future approval/verification steps.
+Dependency installation, local checks, Playwright fixture journeys, the Windows diagnostic OpenNext build and Wrangler dry-run were executed without deployment. Linux CI also passed all four jobs. The Workers account namespace exists, while hosted secrets, staging deployment, remote smoke and CPU measurement remain pending Wrangler authorization.
 
 ```powershell
 # Executed: update only origin/master ref, then create isolated worktree/branch.
@@ -446,9 +447,8 @@ npm run cf:build
 npx wrangler deploy --dry-run --minify --outdir .wrangler-dry-run
 node scripts/check-cloudflare-bundle-size.mjs .wrangler-dry-run
 
-# Pending Linux CI acceptance and hosted/local integration verification.
+# Executed successfully in Linux GitHub Actions, including local Supabase integration.
 npm run cf:dry-run
-npm run cf:preview
 npx supabase start
 npm run db:lint
 npm run db:test
@@ -474,7 +474,7 @@ npx wrangler deployments list
 npx wrangler tail boardgametaste
 
 # Staging smoke; maintenance remains disabled by default.
-$env:PRODUCTION_URL = "https://boardgametaste.<account-subdomain>.workers.dev"
+$env:PRODUCTION_URL = "https://boardgametaste.anucha143.workers.dev"
 node scripts/verify-production.mjs
 Remove-Item Env:PRODUCTION_URL
 
@@ -491,15 +491,15 @@ Do not run `RUN_PRODUCTION_MAINTENANCE=1` against either hosted environment unti
 
 ## 18. Decision Gate
 
-There are no unresolved local scaffold blockers. The Node Proxy incompatibility has been remediated with Edge refresh middleware plus forced-dynamic, fail-closed server page checks, and the minified Webpack bundle has passed the local size guardrail. These remain mandatory pre-deployment gates, not permission to skip:
+There are no unresolved local scaffold blockers. The Node Proxy incompatibility has been remediated with Edge refresh middleware plus forced-dynamic, fail-closed server page checks, and the minified Webpack bundle has passed the local size guardrail. Gate status:
 
-- pass the clean Linux CI OpenNext build and bundle-size gate;
-- obtain the real Cloudflare account subdomain and owner approval for staging auth callback/secrets;
+- **Passed:** clean Linux CI OpenNext build and bundle-size gate;
+- **Passed:** owner approval and real account subdomain `anucha143`; exact callback is recorded locally while hosted Supabase configuration remains unchanged;
 - pass local/remote workerd tests, especially direct `sharp`, `ImageResponse`, upload and scheduled-handler paths;
 - retain the <3 MiB bundle result and pass the 10 ms CPU measurements on real Free staging;
 - use isolated/synthetic data or explicit approval before mutable hosted tests;
 - keep cron disabled until measured and keep Vercel untouched;
-- no push, PR, deploy, DNS, repository rename or production configuration change is authorized by this planning report.
+- การอนุมัติภายหลังจาก owner ครอบคลุม branch push/PR และ Workers staging บน URL ข้างต้นเท่านั้น; DNS, repository rename, production cutover, Cron Trigger และ mutable hosted tests ยังไม่อยู่ในขอบเขต
 
 ```text
 READY TO IMPLEMENT
