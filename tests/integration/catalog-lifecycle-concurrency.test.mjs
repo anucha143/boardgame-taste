@@ -127,7 +127,13 @@ async function runSerializedRace({
     [LOCK_NAMESPACE, LOCK_KEY],
   );
 
-  const waiterPromise = waiterAction(waiter);
+  // Attach both handlers immediately. The expected shrink-guard rejection can
+  // arrive between the holder commit and the later await; leaving the raw
+  // promise temporarily unhandled makes Node's test runner fail by timing.
+  const waiterOutcomePromise = waiterAction(waiter).then(
+    (value) => ({ status: "fulfilled", value }),
+    (reason) => ({ status: "rejected", reason }),
+  );
   let holderCommitted = false;
 
   try {
@@ -135,12 +141,16 @@ async function runSerializedRace({
     await holderAction(holder);
     await holder.query("commit");
     holderCommitted = true;
-    return await waiterPromise;
+    const outcome = await waiterOutcomePromise;
+    if (outcome.status === "rejected") {
+      throw outcome.reason;
+    }
+    return outcome.value;
   } finally {
     if (!holderCommitted) {
       await holder.query("rollback").catch(() => undefined);
     }
-    await waiterPromise.catch(() => undefined);
+    await waiterOutcomePromise;
   }
 }
 

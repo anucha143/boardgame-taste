@@ -9,7 +9,7 @@
       "source_file": "cloudflare-worker.ts",
       "source_location": "L1",
       "id": "cloudflare_worker_ts",
-      "community": 42,
+      "community": 44,
       "norm_label": "cloudflare-worker.ts"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "cloudflare-worker.ts",
       "source_location": "L5",
       "id": "boardgametaste_cloudflare_cloudflare_worker_cronrequest",
-      "community": 42,
+      "community": 44,
       "norm_label": "cronrequest()"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "cloudflare-worker.ts",
       "source_location": "L18",
       "id": "boardgametaste_cloudflare_cloudflare_worker_scheduled",
-      "community": 42,
+      "community": 44,
       "norm_label": "scheduled()"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "eslint.config.mjs",
       "source_location": "L1",
       "id": "eslint_config_mjs",
-      "community": 52,
+      "community": 54,
       "norm_label": "eslint.config.mjs"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "next-env.d.ts",
       "source_location": "L1",
       "id": "next_env_d_ts",
-      "community": 53,
+      "community": 55,
       "norm_label": "next-env.d.ts"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "next.config.ts",
       "source_location": "L1",
       "id": "next_config_ts",
-      "community": 54,
+      "community": 56,
       "norm_label": "next.config.ts"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "open-next.config.ts",
       "source_location": "L1",
       "id": "open_next_config_ts",
-      "community": 55,
+      "community": 57,
       "norm_label": "open-next.config.ts"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "playwright.config.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_playwright_config_ts",
-      "community": 56,
+      "community": 58,
       "norm_label": "playwright.config.ts"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "postcss.config.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_postcss_config_mjs",
-      "community": 57,
+      "community": 59,
       "norm_label": "postcss.config.mjs"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "prettier.config.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_prettier_config_mjs",
-      "community": 58,
+      "community": 60,
       "norm_label": "prettier.config.mjs"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "vitest.config.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_vitest_config_ts",
-      "community": 59,
+      "community": 61,
       "norm_label": "vitest.config.ts"
     },
     {
@@ -495,7 +495,7 @@
       "source_file": "scripts/check-cloudflare-bundle-size.mjs",
       "source_location": "L1",
       "id": "scripts_check_cloudflare_bundle_size_mjs",
-      "community": 48,
+      "community": 50,
       "norm_label": "check-cloudflare-bundle-size.mjs"
     },
     {
@@ -504,7 +504,7 @@
       "source_file": "scripts/check-cloudflare-bundle-size.mjs",
       "source_location": "L8",
       "id": "scripts_check_cloudflare_bundle_size_uploadfiles",
-      "community": 48,
+      "community": 50,
       "norm_label": "uploadfiles()"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "scripts/generate-database-types.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_generate_database_types_mjs",
-      "community": 60,
+      "community": 62,
       "norm_label": "generate-database-types.mjs"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_import_bgg_catalog_snapshot_mjs",
-      "community": 4,
+      "community": 3,
       "norm_label": "import-bgg-catalog-snapshot.mjs"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L33",
       "id": "scripts_import_bgg_catalog_snapshot_normalizecatalogname",
-      "community": 4,
+      "community": 3,
       "norm_label": "normalizecatalogname()"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L41",
       "id": "scripts_import_bgg_catalog_snapshot_createcatalogitem",
-      "community": 4,
+      "community": 3,
       "norm_label": "createcatalogitem()"
     },
     {
@@ -549,7 +549,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L74",
       "id": "scripts_import_bgg_catalog_snapshot_validateimportreport",
-      "community": 4,
+      "community": 3,
       "norm_label": "validateimportreport()"
     },
     {
@@ -558,7 +558,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L111",
       "id": "scripts_import_bgg_catalog_snapshot_parseargs",
-      "community": 4,
+      "community": 3,
       "norm_label": "parseargs()"
     },
     {
@@ -567,7 +567,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L172",
       "id": "scripts_import_bgg_catalog_snapshot_positivenumber",
-      "community": 4,
+      "community": 3,
       "norm_label": "positivenumber()"
     },
     {
@@ -576,7 +576,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L180",
       "id": "scripts_import_bgg_catalog_snapshot_boundednumber",
-      "community": 4,
+      "community": 3,
       "norm_label": "boundednumber()"
     },
     {
@@ -585,7 +585,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L188",
       "id": "scripts_import_bgg_catalog_snapshot_createtempjsonlpath",
-      "community": 4,
+      "community": 3,
       "norm_label": "createtempjsonlpath()"
     },
     {
@@ -594,7 +594,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L195",
       "id": "scripts_import_bgg_catalog_snapshot_makerowwriter",
-      "community": 4,
+      "community": 3,
       "norm_label": "makerowwriter()"
     },
     {
@@ -603,7 +603,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L232",
       "id": "scripts_import_bgg_catalog_snapshot_insertbatches",
-      "community": 4,
+      "community": 3,
       "norm_label": "insertbatches()"
     },
     {
@@ -612,7 +612,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L268",
       "id": "scripts_import_bgg_catalog_snapshot_applysnapshot",
-      "community": 4,
+      "community": 3,
       "norm_label": "applysnapshot()"
     },
     {
@@ -621,7 +621,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L420",
       "id": "scripts_import_bgg_catalog_snapshot_printhelp",
-      "community": 4,
+      "community": 3,
       "norm_label": "printhelp()"
     },
     {
@@ -630,7 +630,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L444",
       "id": "scripts_import_bgg_catalog_snapshot_runimport",
-      "community": 4,
+      "community": 3,
       "norm_label": "runimport()"
     },
     {
@@ -639,7 +639,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_import_bgg_catalog_snapshot_test_mjs",
-      "community": 4,
+      "community": 3,
       "norm_label": "import-bgg-catalog-snapshot.test.mjs"
     },
     {
@@ -648,7 +648,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L34",
       "id": "scripts_import_bgg_catalog_snapshot_test_withisolatedtemp",
-      "community": 4,
+      "community": 3,
       "norm_label": "withisolatedtemp()"
     },
     {
@@ -657,7 +657,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L47",
       "id": "scripts_import_bgg_catalog_snapshot_test_assertnotemporaryjsonl",
-      "community": 4,
+      "community": 3,
       "norm_label": "assertnotemporaryjsonl()"
     },
     {
@@ -666,7 +666,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L54",
       "id": "scripts_import_bgg_catalog_snapshot_test_makequery",
-      "community": 4,
+      "community": 3,
       "norm_label": "makequery()"
     },
     {
@@ -675,7 +675,7 @@
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L72",
       "id": "scripts_import_bgg_catalog_snapshot_test_makeadmin",
-      "community": 4,
+      "community": 3,
       "norm_label": "makeadmin()"
     },
     {
@@ -684,7 +684,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_inspect_bgg_catalog_dump_mjs",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspect-bgg-catalog-dump.mjs"
     },
     {
@@ -693,7 +693,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L32",
       "id": "scripts_inspect_bgg_catalog_dump_dumpinspectionerror",
-      "community": 4,
+      "community": 3,
       "norm_label": "dumpinspectionerror"
     },
     {
@@ -702,7 +702,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L34",
       "id": "scripts_inspect_bgg_catalog_dump_measuredstream",
-      "community": 4,
+      "community": 3,
       "norm_label": "measuredstream"
     },
     {
@@ -711,7 +711,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L35",
       "id": "scripts_inspect_bgg_catalog_dump_measuredstream_constructor",
-      "community": 4,
+      "community": 3,
       "norm_label": ".constructor()"
     },
     {
@@ -720,7 +720,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L42",
       "id": "scripts_inspect_bgg_catalog_dump_measuredstream_transform",
-      "community": 4,
+      "community": 3,
       "norm_label": "._transform()"
     },
     {
@@ -729,7 +729,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L57",
       "id": "scripts_inspect_bgg_catalog_dump_measuredstream_digest",
-      "community": 4,
+      "community": 3,
       "norm_label": ".digest()"
     },
     {
@@ -738,7 +738,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L66",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink",
-      "community": 4,
+      "community": 3,
       "norm_label": "csvrowsink"
     },
     {
@@ -747,7 +747,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L67",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_constructor",
-      "community": 4,
+      "community": 3,
       "norm_label": ".constructor()"
     },
     {
@@ -756,7 +756,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L77",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_write",
-      "community": 4,
+      "community": 3,
       "norm_label": "._write()"
     },
     {
@@ -765,7 +765,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L86",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_final",
-      "community": 4,
+      "community": 3,
       "norm_label": "._final()"
     },
     {
@@ -774,7 +774,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L101",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_consume",
-      "community": 4,
+      "community": 3,
       "norm_label": ".consume()"
     },
     {
@@ -783,7 +783,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L138",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_finishfield",
-      "community": 4,
+      "community": 3,
       "norm_label": ".finishfield()"
     },
     {
@@ -792,7 +792,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L143",
       "id": "scripts_inspect_bgg_catalog_dump_csvrowsink_finishrow",
-      "community": 4,
+      "community": 3,
       "norm_label": ".finishrow()"
     },
     {
@@ -801,7 +801,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L149",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspectionaccumulator"
     },
     {
@@ -810,7 +810,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L150",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator_constructor",
-      "community": 4,
+      "community": 3,
       "norm_label": ".constructor()"
     },
     {
@@ -819,7 +819,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L171",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator_add",
-      "community": 4,
+      "community": 3,
       "norm_label": ".add()"
     },
     {
@@ -828,7 +828,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L234",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator_invalidate",
-      "community": 4,
+      "community": 3,
       "norm_label": ".invalidate()"
     },
     {
@@ -837,7 +837,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L239",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator_recordinvalidreason",
-      "community": 4,
+      "community": 3,
       "norm_label": ".recordinvalidreason()"
     },
     {
@@ -846,7 +846,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L243",
       "id": "scripts_inspect_bgg_catalog_dump_inspectionaccumulator_result",
-      "community": 4,
+      "community": 3,
       "norm_label": ".result()"
     },
     {
@@ -855,7 +855,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L284",
       "id": "scripts_inspect_bgg_catalog_dump_normalizeheader",
-      "community": 4,
+      "community": 3,
       "norm_label": "normalizeheader()"
     },
     {
@@ -864,7 +864,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L293",
       "id": "scripts_inspect_bgg_catalog_dump_resolvecolumnindex",
-      "community": 4,
+      "community": 3,
       "norm_label": "resolvecolumnindex()"
     },
     {
@@ -873,7 +873,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L333",
       "id": "scripts_inspect_bgg_catalog_dump_resolvecolumns",
-      "community": 4,
+      "community": 3,
       "norm_label": "resolvecolumns()"
     },
     {
@@ -882,7 +882,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L365",
       "id": "scripts_inspect_bgg_catalog_dump_parsepositiveinteger",
-      "community": 4,
+      "community": 3,
       "norm_label": "parsepositiveinteger()"
     },
     {
@@ -891,7 +891,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L374",
       "id": "scripts_inspect_bgg_catalog_dump_parsenullablepositiveinteger",
-      "community": 4,
+      "community": 3,
       "norm_label": "parsenullablepositiveinteger()"
     },
     {
@@ -900,7 +900,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L389",
       "id": "scripts_inspect_bgg_catalog_dump_parsenullablerating",
-      "community": 4,
+      "community": 3,
       "norm_label": "parsenullablerating()"
     },
     {
@@ -909,7 +909,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L401",
       "id": "scripts_inspect_bgg_catalog_dump_estimatecapacity",
-      "community": 4,
+      "community": 3,
       "norm_label": "estimatecapacity()"
     },
     {
@@ -918,7 +918,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L442",
       "id": "scripts_inspect_bgg_catalog_dump_inspectstream",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspectstream()"
     },
     {
@@ -927,7 +927,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L480",
       "id": "scripts_inspect_bgg_catalog_dump_inspectfile",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspectfile()"
     },
     {
@@ -936,7 +936,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L489",
       "id": "scripts_inspect_bgg_catalog_dump_inspecturl",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspecturl()"
     },
     {
@@ -945,7 +945,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L537",
       "id": "scripts_inspect_bgg_catalog_dump_parseargs",
-      "community": 4,
+      "community": 3,
       "norm_label": "parseargs()"
     },
     {
@@ -954,7 +954,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L579",
       "id": "scripts_inspect_bgg_catalog_dump_parsepositiveclinumber",
-      "community": 4,
+      "community": 3,
       "norm_label": "parsepositiveclinumber()"
     },
     {
@@ -963,7 +963,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L587",
       "id": "scripts_inspect_bgg_catalog_dump_formatbytes",
-      "community": 4,
+      "community": 3,
       "norm_label": "formatbytes()"
     },
     {
@@ -972,7 +972,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L600",
       "id": "scripts_inspect_bgg_catalog_dump_printhuman",
-      "community": 4,
+      "community": 3,
       "norm_label": "printhuman()"
     },
     {
@@ -981,7 +981,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L627",
       "id": "scripts_inspect_bgg_catalog_dump_printhelp",
-      "community": 4,
+      "community": 3,
       "norm_label": "printhelp()"
     },
     {
@@ -990,7 +990,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L651",
       "id": "scripts_inspect_bgg_catalog_dump_main",
-      "community": 4,
+      "community": 3,
       "norm_label": "main()"
     },
     {
@@ -999,7 +999,7 @@
       "source_file": "scripts/inspect-bgg-catalog-dump.test.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_inspect_bgg_catalog_dump_test_mjs",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspect-bgg-catalog-dump.test.mjs"
     },
     {
@@ -1008,7 +1008,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_scripts_verify_catalog_discovery_local_mjs",
-      "community": 11,
+      "community": 10,
       "norm_label": "verify-catalog-discovery-local.mjs"
     },
     {
@@ -1017,7 +1017,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L43",
       "id": "scripts_verify_catalog_discovery_local_localsupabasestatus",
-      "community": 11,
+      "community": 10,
       "norm_label": "localsupabasestatus()"
     },
     {
@@ -1026,7 +1026,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L85",
       "id": "scripts_verify_catalog_discovery_local_assertlocaldatabaseurl",
-      "community": 11,
+      "community": 10,
       "norm_label": "assertlocaldatabaseurl()"
     },
     {
@@ -1035,7 +1035,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L92",
       "id": "scripts_verify_catalog_discovery_local_readsnapshot",
-      "community": 11,
+      "community": 10,
       "norm_label": "readsnapshot()"
     },
     {
@@ -1044,7 +1044,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L144",
       "id": "scripts_verify_catalog_discovery_local_startlocalnext",
-      "community": 11,
+      "community": 10,
       "norm_label": "startlocalnext()"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L182",
       "id": "scripts_verify_catalog_discovery_local_waitforserver",
-      "community": 11,
+      "community": 10,
       "norm_label": "waitforserver()"
     },
     {
@@ -1062,7 +1062,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L203",
       "id": "scripts_verify_catalog_discovery_local_addsample",
-      "community": 11,
+      "community": 10,
       "norm_label": "addsample()"
     },
     {
@@ -1071,7 +1071,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L208",
       "id": "scripts_verify_catalog_discovery_local_requestdiscovery",
-      "community": 11,
+      "community": 10,
       "norm_label": "requestdiscovery()"
     },
     {
@@ -1080,7 +1080,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L259",
       "id": "scripts_verify_catalog_discovery_local_beginfreshratelimitwindow",
-      "community": 11,
+      "community": 10,
       "norm_label": "beginfreshratelimitwindow()"
     },
     {
@@ -1089,7 +1089,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L265",
       "id": "scripts_verify_catalog_discovery_local_referenceorder",
-      "community": 11,
+      "community": 10,
       "norm_label": "referenceorder()"
     },
     {
@@ -1098,7 +1098,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L282",
       "id": "scripts_verify_catalog_discovery_local_readreferencerows",
-      "community": 11,
+      "community": 10,
       "norm_label": "readreferencerows()"
     },
     {
@@ -1107,7 +1107,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L318",
       "id": "scripts_verify_catalog_discovery_local_verifysort",
-      "community": 11,
+      "community": 10,
       "norm_label": "verifysort()"
     },
     {
@@ -1116,7 +1116,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L372",
       "id": "scripts_verify_catalog_discovery_local_verifyqueriedrelevancepagination",
-      "community": 11,
+      "community": 10,
       "norm_label": "verifyqueriedrelevancepagination()"
     },
     {
@@ -1125,7 +1125,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L418",
       "id": "scripts_verify_catalog_discovery_local_rpcvalues",
-      "community": 11,
+      "community": 10,
       "norm_label": "rpcvalues()"
     },
     {
@@ -1134,7 +1134,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L433",
       "id": "scripts_verify_catalog_discovery_local_verifydeeprpcpagination",
-      "community": 11,
+      "community": 10,
       "norm_label": "verifydeeprpcpagination()"
     },
     {
@@ -1143,7 +1143,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L511",
       "id": "scripts_verify_catalog_discovery_local_collectdeeprpclatency",
-      "community": 11,
+      "community": 10,
       "norm_label": "collectdeeprpclatency()"
     },
     {
@@ -1152,7 +1152,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L553",
       "id": "scripts_verify_catalog_discovery_local_verifysearchandfilters",
-      "community": 11,
+      "community": 10,
       "norm_label": "verifysearchandfilters()"
     },
     {
@@ -1161,7 +1161,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L594",
       "id": "scripts_verify_catalog_discovery_local_verifynullboundaries",
-      "community": 11,
+      "community": 10,
       "norm_label": "verifynullboundaries()"
     },
     {
@@ -1170,7 +1170,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L626",
       "id": "scripts_verify_catalog_discovery_local_collectwarmlatencysamples",
-      "community": 11,
+      "community": 10,
       "norm_label": "collectwarmlatencysamples()"
     },
     {
@@ -1179,7 +1179,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L670",
       "id": "scripts_verify_catalog_discovery_local_percentile",
-      "community": 11,
+      "community": 10,
       "norm_label": "percentile()"
     },
     {
@@ -1188,7 +1188,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L675",
       "id": "scripts_verify_catalog_discovery_local_latencysummary",
-      "community": 11,
+      "community": 10,
       "norm_label": "latencysummary()"
     },
     {
@@ -1197,7 +1197,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L700",
       "id": "scripts_verify_catalog_discovery_local_deeprpclatencysummary",
-      "community": 11,
+      "community": 10,
       "norm_label": "deeprpclatencysummary()"
     },
     {
@@ -1206,7 +1206,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L723",
       "id": "scripts_verify_catalog_discovery_local_enforcelatencythresholds",
-      "community": 11,
+      "community": 10,
       "norm_label": "enforcelatencythresholds()"
     },
     {
@@ -1215,7 +1215,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L770",
       "id": "scripts_verify_catalog_discovery_local_stoplocalnext",
-      "community": 11,
+      "community": 10,
       "norm_label": "stoplocalnext()"
     },
     {
@@ -1224,7 +1224,7 @@
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L782",
       "id": "scripts_verify_catalog_discovery_local_main",
-      "community": 11,
+      "community": 10,
       "norm_label": "main()"
     },
     {
@@ -1269,7 +1269,7 @@
       "source_file": "src/middleware.ts",
       "source_location": "L1",
       "id": "src_middleware_ts",
-      "community": 47,
+      "community": 48,
       "norm_label": "middleware.ts"
     },
     {
@@ -1278,7 +1278,7 @@
       "source_file": "src/middleware.ts",
       "source_location": "L12",
       "id": "src_middleware_refreshsupabasesession",
-      "community": 47,
+      "community": 48,
       "norm_label": "refreshsupabasesession()"
     },
     {
@@ -1287,7 +1287,7 @@
       "source_file": "src/middleware.ts",
       "source_location": "L42",
       "id": "src_middleware_middleware",
-      "community": 47,
+      "community": 48,
       "norm_label": "middleware()"
     },
     {
@@ -1296,7 +1296,7 @@
       "source_file": "src/app/manifest.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_manifest_ts",
-      "community": 43,
+      "community": 45,
       "norm_label": "manifest.ts"
     },
     {
@@ -1305,7 +1305,7 @@
       "source_file": "src/app/manifest.ts",
       "source_location": "L3",
       "id": "app_manifest_manifest",
-      "community": 43,
+      "community": 45,
       "norm_label": "manifest()"
     },
     {
@@ -1314,7 +1314,7 @@
       "source_file": "src/app/robots.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_robots_ts",
-      "community": 44,
+      "community": 46,
       "norm_label": "robots.ts"
     },
     {
@@ -1323,7 +1323,7 @@
       "source_file": "src/app/robots.ts",
       "source_location": "L3",
       "id": "app_robots_robots",
-      "community": 44,
+      "community": 46,
       "norm_label": "robots()"
     },
     {
@@ -1332,7 +1332,7 @@
       "source_file": "src/app/sitemap.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_sitemap_ts",
-      "community": 45,
+      "community": 47,
       "norm_label": "sitemap.ts"
     },
     {
@@ -1341,7 +1341,7 @@
       "source_file": "src/app/sitemap.ts",
       "source_location": "L3",
       "id": "app_sitemap_sitemap",
-      "community": 45,
+      "community": 47,
       "norm_label": "sitemap()"
     },
     {
@@ -1350,7 +1350,7 @@
       "source_file": "src/app/api/auth/magic-link/route.test.ts",
       "source_location": "L1",
       "id": "src_app_api_auth_magic_link_route_test_ts",
-      "community": 10,
+      "community": 15,
       "norm_label": "route.test.ts"
     },
     {
@@ -1359,7 +1359,7 @@
       "source_file": "src/app/api/auth/magic-link/route.test.ts",
       "source_location": "L33",
       "id": "magic_link_route_test_request",
-      "community": 10,
+      "community": 15,
       "norm_label": "request()"
     },
     {
@@ -1368,7 +1368,7 @@
       "source_file": "src/app/api/auth/magic-link/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_auth_magic_link_route_ts",
-      "community": 10,
+      "community": 15,
       "norm_label": "route.ts"
     },
     {
@@ -1377,7 +1377,7 @@
       "source_file": "src/app/api/auth/magic-link/route.ts",
       "source_location": "L34",
       "id": "magic_link_route_post",
-      "community": 10,
+      "community": 15,
       "norm_label": "post()"
     },
     {
@@ -1386,7 +1386,7 @@
       "source_file": "src/app/api/auth/oauth/route.test.ts",
       "source_location": "L1",
       "id": "src_app_api_auth_oauth_route_test_ts",
-      "community": 13,
+      "community": 34,
       "norm_label": "route.test.ts"
     },
     {
@@ -1395,7 +1395,7 @@
       "source_file": "src/app/api/auth/oauth/route.test.ts",
       "source_location": "L34",
       "id": "oauth_route_test_request",
-      "community": 13,
+      "community": 34,
       "norm_label": "request()"
     },
     {
@@ -1404,7 +1404,7 @@
       "source_file": "src/app/api/auth/oauth/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_auth_oauth_route_ts",
-      "community": 13,
+      "community": 34,
       "norm_label": "route.ts"
     },
     {
@@ -1413,7 +1413,7 @@
       "source_file": "src/app/api/auth/oauth/route.ts",
       "source_location": "L34",
       "id": "oauth_route_safenext",
-      "community": 13,
+      "community": 34,
       "norm_label": "safenext()"
     },
     {
@@ -1422,7 +1422,7 @@
       "source_file": "src/app/api/auth/oauth/route.ts",
       "source_location": "L40",
       "id": "oauth_route_isprovideravailable",
-      "community": 13,
+      "community": 34,
       "norm_label": "isprovideravailable()"
     },
     {
@@ -1431,7 +1431,7 @@
       "source_file": "src/app/api/auth/oauth/route.ts",
       "source_location": "L55",
       "id": "oauth_route_post",
-      "community": 13,
+      "community": 34,
       "norm_label": "post()"
     },
     {
@@ -1503,7 +1503,7 @@
       "source_file": "src/app/api/auth/resend-confirmation/route.test.ts",
       "source_location": "L1",
       "id": "src_app_api_auth_resend_confirmation_route_test_ts",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.test.ts"
     },
     {
@@ -1512,7 +1512,7 @@
       "source_file": "src/app/api/auth/resend-confirmation/route.test.ts",
       "source_location": "L29",
       "id": "resend_confirmation_route_test_request",
-      "community": 13,
+      "community": 15,
       "norm_label": "request()"
     },
     {
@@ -1521,7 +1521,7 @@
       "source_file": "src/app/api/auth/resend-confirmation/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_auth_resend_confirmation_route_ts",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.ts"
     },
     {
@@ -1530,7 +1530,7 @@
       "source_file": "src/app/api/auth/resend-confirmation/route.ts",
       "source_location": "L19",
       "id": "resend_confirmation_route_safenext",
-      "community": 13,
+      "community": 15,
       "norm_label": "safenext()"
     },
     {
@@ -1539,7 +1539,7 @@
       "source_file": "src/app/api/auth/resend-confirmation/route.ts",
       "source_location": "L25",
       "id": "resend_confirmation_route_post",
-      "community": 13,
+      "community": 15,
       "norm_label": "post()"
     },
     {
@@ -1548,7 +1548,7 @@
       "source_file": "src/app/api/auth/sign-out/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_auth_sign_out_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -1557,7 +1557,7 @@
       "source_file": "src/app/api/auth/sign-out/route.ts",
       "source_location": "L6",
       "id": "sign_out_route_post",
-      "community": 12,
+      "community": 11,
       "norm_label": "post()"
     },
     {
@@ -1566,7 +1566,7 @@
       "source_file": "src/app/api/catalog/browse/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_catalog_browse_route_ts",
-      "community": 22,
+      "community": 21,
       "norm_label": "route.ts"
     },
     {
@@ -1575,7 +1575,7 @@
       "source_file": "src/app/api/catalog/browse/route.ts",
       "source_location": "L17",
       "id": "browse_route_get",
-      "community": 22,
+      "community": 21,
       "norm_label": "get()"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "src/app/api/catalog/discover/route.test.ts",
       "source_location": "L1",
       "id": "src_app_api_catalog_discover_route_test_ts",
-      "community": 3,
+      "community": 28,
       "norm_label": "route.test.ts"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "src/app/api/catalog/discover/route.test.ts",
       "source_location": "L37",
       "id": "discover_route_test_request",
-      "community": 3,
+      "community": 28,
       "norm_label": "request()"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "src/app/api/catalog/discover/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_catalog_discover_route_ts",
-      "community": 3,
+      "community": 28,
       "norm_label": "route.ts"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "src/app/api/catalog/discover/route.ts",
       "source_location": "L22",
       "id": "discover_route_get",
-      "community": 3,
+      "community": 28,
       "norm_label": "get()"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "src/app/api/catalog/discover/route.ts",
       "source_location": "L244",
       "id": "discover_route_requestidfrom",
-      "community": 3,
+      "community": 28,
       "norm_label": "requestidfrom()"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "src/app/api/catalog/hydration/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_catalog_hydration_route_ts",
-      "community": 30,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "src/app/api/catalog/hydration/route.ts",
       "source_location": "L21",
       "id": "hydration_route_post",
-      "community": 30,
+      "community": 11,
       "norm_label": "post()"
     },
     {
@@ -1710,7 +1710,7 @@
       "source_file": "src/app/api/catalog/hydration/route.ts",
       "source_location": "L88",
       "id": "hydration_route_response",
-      "community": 30,
+      "community": 11,
       "norm_label": "response()"
     },
     {
@@ -1737,7 +1737,7 @@
       "source_file": "src/app/api/cron/bgg-refresh/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_cron_bgg_refresh_route_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "route.ts"
     },
     {
@@ -1746,7 +1746,7 @@
       "source_file": "src/app/api/cron/bgg-refresh/route.ts",
       "source_location": "L14",
       "id": "bgg_refresh_route_secretsmatch",
-      "community": 7,
+      "community": 6,
       "norm_label": "secretsmatch()"
     },
     {
@@ -1755,7 +1755,7 @@
       "source_file": "src/app/api/cron/bgg-refresh/route.ts",
       "source_location": "L20",
       "id": "bgg_refresh_route_get",
-      "community": 7,
+      "community": 6,
       "norm_label": "get()"
     },
     {
@@ -1764,7 +1764,7 @@
       "source_file": "src/app/api/events/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_events_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -1773,7 +1773,7 @@
       "source_file": "src/app/api/events/route.ts",
       "source_location": "L30",
       "id": "events_route_post",
-      "community": 12,
+      "community": 11,
       "norm_label": "post()"
     },
     {
@@ -1809,7 +1809,7 @@
       "source_file": "src/app/api/me/account/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_me_account_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -1818,7 +1818,7 @@
       "source_file": "src/app/api/me/account/route.ts",
       "source_location": "L9",
       "id": "account_route_delete",
-      "community": 12,
+      "community": 11,
       "norm_label": "delete()"
     },
     {
@@ -1908,7 +1908,7 @@
       "source_file": "src/app/api/me/export/route.ts",
       "source_location": "L1",
       "id": "src_app_api_me_export_route_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "route.ts"
     },
     {
@@ -1917,7 +1917,7 @@
       "source_file": "src/app/api/me/export/route.ts",
       "source_location": "L10",
       "id": "export_route_get",
-      "community": 6,
+      "community": 7,
       "norm_label": "get()"
     },
     {
@@ -1953,7 +1953,7 @@
       "source_file": "src/app/api/moderation/reports/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_moderation_reports_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -1962,7 +1962,7 @@
       "source_file": "src/app/api/moderation/reports/route.ts",
       "source_location": "L43",
       "id": "reports_route_moderatorcontext",
-      "community": 12,
+      "community": 11,
       "norm_label": "moderatorcontext()"
     },
     {
@@ -1971,7 +1971,7 @@
       "source_file": "src/app/api/moderation/reports/route.ts",
       "source_location": "L50",
       "id": "reports_route_get",
-      "community": 12,
+      "community": 11,
       "norm_label": "get()"
     },
     {
@@ -1980,7 +1980,7 @@
       "source_file": "src/app/api/moderation/reports/route.ts",
       "source_location": "L88",
       "id": "reports_route_patch",
-      "community": 12,
+      "community": 11,
       "norm_label": "patch()"
     },
     {
@@ -2043,7 +2043,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.test.ts",
       "source_location": "L1",
       "id": "src_app_api_profiles_username_share_card_route_test_ts",
-      "community": 20,
+      "community": 19,
       "norm_label": "route.test.ts"
     },
     {
@@ -2052,7 +2052,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.test.ts",
       "source_location": "L48",
       "id": "share_card_route_test_request",
-      "community": 20,
+      "community": 19,
       "norm_label": "request()"
     },
     {
@@ -2061,7 +2061,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.test.ts",
       "source_location": "L54",
       "id": "share_card_route_test_context",
-      "community": 20,
+      "community": 19,
       "norm_label": "context()"
     },
     {
@@ -2070,7 +2070,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L1",
       "id": "src_app_api_profiles_username_share_card_route_ts",
-      "community": 20,
+      "community": 19,
       "norm_label": "route.ts"
     },
     {
@@ -2079,7 +2079,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L20",
       "id": "share_card_route_errorresponse",
-      "community": 20,
+      "community": 19,
       "norm_label": "errorresponse()"
     },
     {
@@ -2088,7 +2088,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L33",
       "id": "share_card_route_isallowedimageurl",
-      "community": 20,
+      "community": 19,
       "norm_label": "isallowedimageurl()"
     },
     {
@@ -2097,7 +2097,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L50",
       "id": "share_card_route_rendercard",
-      "community": 20,
+      "community": 19,
       "norm_label": "rendercard()"
     },
     {
@@ -2106,7 +2106,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L82",
       "id": "share_card_route_imagedataurl",
-      "community": 20,
+      "community": 19,
       "norm_label": "imagedataurl()"
     },
     {
@@ -2115,7 +2115,7 @@
       "source_file": "src/app/api/profiles/[username]/share-card/route.ts",
       "source_location": "L128",
       "id": "share_card_route_get",
-      "community": 20,
+      "community": 19,
       "norm_label": "get()"
     },
     {
@@ -2124,7 +2124,7 @@
       "source_file": "src/app/api/recommendations/feedback/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_recommendations_feedback_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -2133,7 +2133,7 @@
       "source_file": "src/app/api/recommendations/feedback/route.ts",
       "source_location": "L17",
       "id": "feedback_route_post",
-      "community": 12,
+      "community": 11,
       "norm_label": "post()"
     },
     {
@@ -2142,7 +2142,7 @@
       "source_file": "src/app/api/recommendations/snapshot/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_recommendations_snapshot_route_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts"
     },
     {
@@ -2151,7 +2151,7 @@
       "source_file": "src/app/api/recommendations/snapshot/route.ts",
       "source_location": "L29",
       "id": "snapshot_route_post",
-      "community": 12,
+      "community": 11,
       "norm_label": "post()"
     },
     {
@@ -2160,7 +2160,7 @@
       "source_file": "src/app/api/reports/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_api_reports_route_ts",
-      "community": 31,
+      "community": 30,
       "norm_label": "route.ts"
     },
     {
@@ -2169,7 +2169,7 @@
       "source_file": "src/app/api/reports/route.ts",
       "source_location": "L15",
       "id": "reports_route_post",
-      "community": 31,
+      "community": 30,
       "norm_label": "post()"
     },
     {
@@ -2178,7 +2178,7 @@
       "source_file": "src/app/[locale]/layout.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_layout_tsx",
-      "community": 28,
+      "community": 22,
       "norm_label": "layout.tsx"
     },
     {
@@ -2187,7 +2187,7 @@
       "source_file": "src/app/[locale]/layout.tsx",
       "source_location": "L26",
       "id": "locale_layout_generatestaticparams",
-      "community": 28,
+      "community": 22,
       "norm_label": "generatestaticparams()"
     },
     {
@@ -2196,7 +2196,7 @@
       "source_file": "src/app/[locale]/layout.tsx",
       "source_location": "L30",
       "id": "locale_layout_generatemetadata",
-      "community": 28,
+      "community": 22,
       "norm_label": "generatemetadata()"
     },
     {
@@ -2205,7 +2205,7 @@
       "source_file": "src/app/[locale]/layout.tsx",
       "source_location": "L54",
       "id": "locale_layout_localelayout",
-      "community": 28,
+      "community": 22,
       "norm_label": "localelayout()"
     },
     {
@@ -2214,7 +2214,7 @@
       "source_file": "src/app/[locale]/loading.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_loading_tsx",
-      "community": 61,
+      "community": 63,
       "norm_label": "loading.tsx"
     },
     {
@@ -2223,7 +2223,7 @@
       "source_file": "src/app/[locale]/not-found.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_not_found_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "not-found.tsx"
     },
     {
@@ -2232,7 +2232,7 @@
       "source_file": "src/app/[locale]/not-found.tsx",
       "source_location": "L8",
       "id": "locale_not_found_notfound",
-      "community": 17,
+      "community": 18,
       "norm_label": "notfound()"
     },
     {
@@ -2259,7 +2259,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.test.ts",
       "source_location": "L1",
       "id": "src_app_locale_auth_callback_route_test_ts",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.test.ts"
     },
     {
@@ -2268,7 +2268,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.test.ts",
       "source_location": "L40",
       "id": "callback_route_test_request",
-      "community": 13,
+      "community": 15,
       "norm_label": "request()"
     },
     {
@@ -2277,7 +2277,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.test.ts",
       "source_location": "L46",
       "id": "callback_route_test_context",
-      "community": 13,
+      "community": 15,
       "norm_label": "context()"
     },
     {
@@ -2286,7 +2286,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_auth_callback_route_ts",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.ts"
     },
     {
@@ -2295,7 +2295,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.ts",
       "source_location": "L10",
       "id": "callback_route_safedestination",
-      "community": 13,
+      "community": 15,
       "norm_label": "safedestination()"
     },
     {
@@ -2304,7 +2304,7 @@
       "source_file": "src/app/[locale]/auth/callback/route.ts",
       "source_location": "L19",
       "id": "callback_route_get",
-      "community": 13,
+      "community": 15,
       "norm_label": "get()"
     },
     {
@@ -2313,7 +2313,7 @@
       "source_file": "src/app/[locale]/auth/mfa/mfa-challenge-form.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_auth_mfa_mfa_challenge_form_tsx",
-      "community": 19,
+      "community": 20,
       "norm_label": "mfa-challenge-form.tsx"
     },
     {
@@ -2322,7 +2322,7 @@
       "source_file": "src/app/[locale]/auth/mfa/mfa-challenge-form.tsx",
       "source_location": "L91",
       "id": "mfa_mfa_challenge_form_verify",
-      "community": 19,
+      "community": 20,
       "norm_label": "verify()"
     },
     {
@@ -2331,7 +2331,7 @@
       "source_file": "src/app/[locale]/auth/mfa/mfa-challenge-form.tsx",
       "source_location": "L117",
       "id": "mfa_mfa_challenge_form_signout",
-      "community": 19,
+      "community": 20,
       "norm_label": "signout()"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_file": "src/app/[locale]/auth/mfa/mfa-challenge-form.tsx",
       "source_location": "L182",
       "id": "mfa_mfa_challenge_form_boolean",
-      "community": 19,
+      "community": 20,
       "norm_label": "boolean()"
     },
     {
@@ -2349,7 +2349,7 @@
       "source_file": "src/app/[locale]/auth/mfa/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_auth_mfa_page_tsx",
-      "community": 18,
+      "community": 13,
       "norm_label": "page.tsx"
     },
     {
@@ -2358,7 +2358,7 @@
       "source_file": "src/app/[locale]/auth/mfa/page.tsx",
       "source_location": "L9",
       "id": "mfa_page_generatemetadata",
-      "community": 18,
+      "community": 13,
       "norm_label": "generatemetadata()"
     },
     {
@@ -2367,7 +2367,7 @@
       "source_file": "src/app/[locale]/auth/mfa/page.tsx",
       "source_location": "L20",
       "id": "mfa_page_mfapage",
-      "community": 18,
+      "community": 13,
       "norm_label": "mfapage()"
     },
     {
@@ -2376,7 +2376,7 @@
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_auth_sign_in_page_tsx",
-      "community": 18,
+      "community": 13,
       "norm_label": "page.tsx"
     },
     {
@@ -2385,7 +2385,7 @@
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
       "source_location": "L10",
       "id": "sign_in_page_generatemetadata",
-      "community": 18,
+      "community": 13,
       "norm_label": "generatemetadata()"
     },
     {
@@ -2394,7 +2394,7 @@
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
       "source_location": "L21",
       "id": "sign_in_page_signinpage",
-      "community": 18,
+      "community": 13,
       "norm_label": "signinpage()"
     },
     {
@@ -2484,7 +2484,7 @@
       "source_file": "src/app/[locale]/auth/sign-up/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_auth_sign_up_page_tsx",
-      "community": 18,
+      "community": 40,
       "norm_label": "page.tsx"
     },
     {
@@ -2493,7 +2493,7 @@
       "source_file": "src/app/[locale]/auth/sign-up/page.tsx",
       "source_location": "L10",
       "id": "sign_up_page_generatemetadata",
-      "community": 18,
+      "community": 40,
       "norm_label": "generatemetadata()"
     },
     {
@@ -2502,7 +2502,7 @@
       "source_file": "src/app/[locale]/auth/sign-up/page.tsx",
       "source_location": "L21",
       "id": "sign_up_page_signuppage",
-      "community": 18,
+      "community": 40,
       "norm_label": "signuppage()"
     },
     {
@@ -2511,7 +2511,7 @@
       "source_file": "src/app/[locale]/community-guidelines/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_community_guidelines_page_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx"
     },
     {
@@ -2520,7 +2520,7 @@
       "source_file": "src/app/[locale]/community-guidelines/page.tsx",
       "source_location": "L6",
       "id": "community_guidelines_page_guidelinespage",
-      "community": 17,
+      "community": 18,
       "norm_label": "guidelinespage()"
     },
     {
@@ -2529,7 +2529,7 @@
       "source_file": "src/app/[locale]/data-sources/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_data_sources_page_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx"
     },
     {
@@ -2538,7 +2538,7 @@
       "source_file": "src/app/[locale]/data-sources/page.tsx",
       "source_location": "L6",
       "id": "data_sources_page_sourcespage",
-      "community": 17,
+      "community": 18,
       "norm_label": "sourcespage()"
     },
     {
@@ -2637,7 +2637,7 @@
       "source_file": "src/app/[locale]/games/[bggId]/error.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_games_bggid_error_tsx",
-      "community": 62,
+      "community": 64,
       "norm_label": "error.tsx"
     },
     {
@@ -2772,7 +2772,7 @@
       "source_file": "src/app/[locale]/moderation/moderation-client.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_moderation_moderation_client_tsx",
-      "community": 39,
+      "community": 41,
       "norm_label": "moderation-client.tsx"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "src/app/[locale]/moderation/moderation-client.tsx",
       "source_location": "L91",
       "id": "moderation_moderation_client_moderate",
-      "community": 39,
+      "community": 41,
       "norm_label": "moderate()"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_file": "src/app/[locale]/moderation/moderation-client.tsx",
       "source_location": "L126",
       "id": "moderation_moderation_client_reasonlabel",
-      "community": 39,
+      "community": 41,
       "norm_label": "reasonlabel()"
     },
     {
@@ -2961,7 +2961,7 @@
       "source_file": "src/app/[locale]/plays/new/play-form.test.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_plays_new_play_form_test_tsx",
-      "community": 63,
+      "community": 65,
       "norm_label": "play-form.test.tsx"
     },
     {
@@ -3114,7 +3114,7 @@
       "source_file": "src/app/[locale]/privacy/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_privacy_page_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx"
     },
     {
@@ -3123,7 +3123,7 @@
       "source_file": "src/app/[locale]/privacy/page.tsx",
       "source_location": "L6",
       "id": "privacy_page_privacypage",
-      "community": 17,
+      "community": 18,
       "norm_label": "privacypage()"
     },
     {
@@ -3204,7 +3204,7 @@
       "source_file": "src/app/[locale]/report/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_report_page_tsx",
-      "community": 21,
+      "community": 13,
       "norm_label": "page.tsx"
     },
     {
@@ -3213,7 +3213,7 @@
       "source_file": "src/app/[locale]/report/page.tsx",
       "source_location": "L8",
       "id": "report_page_reportpage",
-      "community": 21,
+      "community": 13,
       "norm_label": "reportpage()"
     },
     {
@@ -3222,7 +3222,7 @@
       "source_file": "src/app/[locale]/report/report-form.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_report_report_form_tsx",
-      "community": 21,
+      "community": 13,
       "norm_label": "report-form.tsx"
     },
     {
@@ -3231,7 +3231,7 @@
       "source_file": "src/app/[locale]/report/report-form.tsx",
       "source_location": "L17",
       "id": "report_report_form_reportform",
-      "community": 21,
+      "community": 13,
       "norm_label": "reportform()"
     },
     {
@@ -3330,7 +3330,7 @@
       "source_file": "src/app/[locale]/terms/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_terms_page_tsx",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx"
     },
     {
@@ -3339,7 +3339,7 @@
       "source_file": "src/app/[locale]/terms/page.tsx",
       "source_location": "L6",
       "id": "terms_page_termspage",
-      "community": 17,
+      "community": 18,
       "norm_label": "termspage()"
     },
     {
@@ -3348,7 +3348,7 @@
       "source_file": "src/app/[locale]/u/[username]/opengraph-image.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_u_username_opengraph_image_tsx",
-      "community": 64,
+      "community": 66,
       "norm_label": "opengraph-image.tsx"
     },
     {
@@ -3357,7 +3357,7 @@
       "source_file": "src/app/[locale]/u/[username]/page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_app_locale_u_username_page_tsx",
-      "community": 21,
+      "community": 39,
       "norm_label": "page.tsx"
     },
     {
@@ -3366,7 +3366,7 @@
       "source_file": "src/app/[locale]/u/[username]/page.tsx",
       "source_location": "L9",
       "id": "username_page_generatemetadata",
-      "community": 21,
+      "community": 39,
       "norm_label": "generatemetadata()"
     },
     {
@@ -3375,7 +3375,7 @@
       "source_file": "src/app/[locale]/u/[username]/page.tsx",
       "source_location": "L33",
       "id": "username_page_publicprofilepage",
-      "community": 21,
+      "community": 39,
       "norm_label": "publicprofilepage()"
     },
     {
@@ -3384,7 +3384,7 @@
       "source_file": "src/components/auth-layout.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_auth_layout_tsx",
-      "community": 18,
+      "community": 13,
       "norm_label": "auth-layout.tsx"
     },
     {
@@ -3393,7 +3393,7 @@
       "source_file": "src/components/auth-layout.tsx",
       "source_location": "L7",
       "id": "components_auth_layout_authlayout",
-      "community": 18,
+      "community": 13,
       "norm_label": "authlayout()"
     },
     {
@@ -3501,7 +3501,7 @@
       "source_file": "src/components/blocked-profiles.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_blocked_profiles_tsx",
-      "community": 46,
+      "community": 49,
       "norm_label": "blocked-profiles.tsx"
     },
     {
@@ -3510,7 +3510,7 @@
       "source_file": "src/components/blocked-profiles.tsx",
       "source_location": "L40",
       "id": "components_blocked_profiles_unblock",
-      "community": 46,
+      "community": 49,
       "norm_label": "unblock()"
     },
     {
@@ -3519,7 +3519,7 @@
       "source_file": "src/components/brand.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_brand_tsx",
-      "community": 21,
+      "community": 13,
       "norm_label": "brand.tsx"
     },
     {
@@ -3528,7 +3528,7 @@
       "source_file": "src/components/brand.tsx",
       "source_location": "L6",
       "id": "components_brand_brand",
-      "community": 21,
+      "community": 13,
       "norm_label": "brand()"
     },
     {
@@ -3663,7 +3663,7 @@
       "source_file": "src/components/legal-page.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_legal_page_tsx",
-      "community": 65,
+      "community": 67,
       "norm_label": "legal-page.tsx"
     },
     {
@@ -3690,7 +3690,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_mfa_settings_tsx",
-      "community": 19,
+      "community": 20,
       "norm_label": "mfa-settings.tsx"
     },
     {
@@ -3699,7 +3699,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L45",
       "id": "components_mfa_settings_refreshfactors",
-      "community": 19,
+      "community": 20,
       "norm_label": "refreshfactors()"
     },
     {
@@ -3708,7 +3708,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L74",
       "id": "components_mfa_settings_startenrollment",
-      "community": 19,
+      "community": 20,
       "norm_label": "startenrollment()"
     },
     {
@@ -3717,7 +3717,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L98",
       "id": "components_mfa_settings_cancelenrollment",
-      "community": 19,
+      "community": 20,
       "norm_label": "cancelenrollment()"
     },
     {
@@ -3726,7 +3726,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L118",
       "id": "components_mfa_settings_verifyenrollment",
-      "community": 19,
+      "community": 20,
       "norm_label": "verifyenrollment()"
     },
     {
@@ -3735,7 +3735,7 @@
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L149",
       "id": "components_mfa_settings_removefactor",
-      "community": 19,
+      "community": 20,
       "norm_label": "removefactor()"
     },
     {
@@ -3762,7 +3762,7 @@
       "source_file": "src/components/offline-status.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_offline_status_tsx",
-      "community": 28,
+      "community": 22,
       "norm_label": "offline-status.tsx"
     },
     {
@@ -3771,7 +3771,7 @@
       "source_file": "src/components/offline-status.tsx",
       "source_location": "L6",
       "id": "components_offline_status_offlinestatus",
-      "community": 28,
+      "community": 22,
       "norm_label": "offlinestatus()"
     },
     {
@@ -3789,7 +3789,7 @@
       "source_file": "src/components/page-header.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_page_header_tsx",
-      "community": 66,
+      "community": 68,
       "norm_label": "page-header.tsx"
     },
     {
@@ -3843,7 +3843,7 @@
       "source_file": "src/components/providers.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_providers_tsx",
-      "community": 6,
+      "community": 22,
       "norm_label": "providers.tsx"
     },
     {
@@ -3852,7 +3852,7 @@
       "source_file": "src/components/providers.tsx",
       "source_location": "L7",
       "id": "components_providers_providers",
-      "community": 6,
+      "community": 22,
       "norm_label": "providers()"
     },
     {
@@ -3879,7 +3879,7 @@
       "source_file": "src/components/section-heading.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_section_heading_tsx",
-      "community": 67,
+      "community": 69,
       "norm_label": "section-heading.tsx"
     },
     {
@@ -3933,7 +3933,7 @@
       "source_file": "src/components/site-header.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_site_header_tsx",
-      "community": 21,
+      "community": 13,
       "norm_label": "site-header.tsx"
     },
     {
@@ -3942,7 +3942,7 @@
       "source_file": "src/components/skip-link.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_components_skip_link_tsx",
-      "community": 28,
+      "community": 22,
       "norm_label": "skip-link.tsx"
     },
     {
@@ -3951,7 +3951,7 @@
       "source_file": "src/components/skip-link.tsx",
       "source_location": "L5",
       "id": "components_skip_link_skiplink",
-      "community": 28,
+      "community": 22,
       "norm_label": "skiplink()"
     },
     {
@@ -4023,7 +4023,7 @@
       "source_file": "src/content/legal.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_content_legal_ts",
-      "community": 17,
+      "community": 18,
       "norm_label": "legal.ts"
     },
     {
@@ -4032,7 +4032,7 @@
       "source_file": "src/content/legal.ts",
       "source_location": "L9",
       "id": "content_legal_getlegaldocuments",
-      "community": 17,
+      "community": 18,
       "norm_label": "getlegaldocuments()"
     },
     {
@@ -4113,7 +4113,7 @@
       "source_file": "src/i18n/index.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_i18n_index_test_ts",
-      "community": 34,
+      "community": 32,
       "norm_label": "index.test.ts"
     },
     {
@@ -4122,7 +4122,7 @@
       "source_file": "src/i18n/index.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_i18n_index_ts",
-      "community": 34,
+      "community": 32,
       "norm_label": "index.ts"
     },
     {
@@ -4140,7 +4140,7 @@
       "source_file": "src/i18n/index.ts",
       "source_location": "L19",
       "id": "i18n_index_resolvelocale",
-      "community": 34,
+      "community": 32,
       "norm_label": "resolvelocale()"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_file": "src/i18n/index.ts",
       "source_location": "L27",
       "id": "i18n_index_getmessage",
-      "community": 34,
+      "community": 32,
       "norm_label": "getmessage()"
     },
     {
@@ -4167,7 +4167,7 @@
       "source_file": "src/i18n/index.ts",
       "source_location": "L43",
       "id": "i18n_index_translate",
-      "community": 34,
+      "community": 32,
       "norm_label": "translate()"
     },
     {
@@ -4176,7 +4176,7 @@
       "source_file": "src/i18n/index.ts",
       "source_location": "L57",
       "id": "i18n_index_localizedpath",
-      "community": 34,
+      "community": 32,
       "norm_label": "localizedpath()"
     },
     {
@@ -4185,7 +4185,7 @@
       "source_file": "src/i18n/types.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_i18n_types_ts",
-      "community": 68,
+      "community": 70,
       "norm_label": "types.ts"
     },
     {
@@ -4194,7 +4194,7 @@
       "source_file": "src/i18n/messages/en.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_i18n_messages_en_ts",
-      "community": 69,
+      "community": 71,
       "norm_label": "en.ts"
     },
     {
@@ -4203,7 +4203,7 @@
       "source_file": "src/lib/env.test.ts",
       "source_location": "L1",
       "id": "src_lib_env_test_ts",
-      "community": 40,
+      "community": 42,
       "norm_label": "env.test.ts"
     },
     {
@@ -4212,7 +4212,7 @@
       "source_file": "src/lib/env.test.ts",
       "source_location": "L27",
       "id": "lib_env_test_replacemanagedenv",
-      "community": 40,
+      "community": 42,
       "norm_label": "replacemanagedenv()"
     },
     {
@@ -4221,7 +4221,7 @@
       "source_file": "src/lib/env.test.ts",
       "source_location": "L32",
       "id": "lib_env_test_hostedenv",
-      "community": 40,
+      "community": 42,
       "norm_label": "hostedenv()"
     },
     {
@@ -4230,7 +4230,7 @@
       "source_file": "src/lib/env.test.ts",
       "source_location": "L54",
       "id": "lib_env_test_loadenvironment",
-      "community": 40,
+      "community": 42,
       "norm_label": "loadenvironment()"
     },
     {
@@ -4239,7 +4239,7 @@
       "source_file": "src/lib/env.ts",
       "source_location": "L1",
       "id": "src_lib_env_ts",
-      "community": 49,
+      "community": 51,
       "norm_label": "env.ts"
     },
     {
@@ -4248,7 +4248,7 @@
       "source_file": "src/lib/env.ts",
       "source_location": "L3",
       "id": "lib_env_emptytoundefined",
-      "community": 49,
+      "community": 51,
       "norm_label": "emptytoundefined()"
     },
     {
@@ -4257,7 +4257,7 @@
       "source_file": "src/lib/image-transform.server.test.ts",
       "source_location": "L1",
       "id": "src_lib_image_transform_server_test_ts",
-      "community": 50,
+      "community": 52,
       "norm_label": "image-transform.server.test.ts"
     },
     {
@@ -4266,7 +4266,7 @@
       "source_file": "src/lib/image-transform.server.test.ts",
       "source_location": "L16",
       "id": "lib_image_transform_server_test_imagebinding",
-      "community": 50,
+      "community": 52,
       "norm_label": "imagebinding()"
     },
     {
@@ -4275,7 +4275,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L1",
       "id": "src_lib_image_transform_server_ts",
-      "community": 20,
+      "community": 19,
       "norm_label": "image-transform.server.ts"
     },
     {
@@ -4284,7 +4284,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L5",
       "id": "lib_image_transform_server_imagestream",
-      "community": 20,
+      "community": 19,
       "norm_label": "imagestream()"
     },
     {
@@ -4293,7 +4293,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L18",
       "id": "lib_image_transform_server_cloudflareimageruntime",
-      "community": 20,
+      "community": 19,
       "norm_label": "cloudflareimageruntime()"
     },
     {
@@ -4302,7 +4302,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L29",
       "id": "lib_image_transform_server_normalizedformat",
-      "community": 20,
+      "community": 19,
       "norm_label": "normalizedformat()"
     },
     {
@@ -4311,7 +4311,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L34",
       "id": "lib_image_transform_server_sanitizeavatarimage",
-      "community": 20,
+      "community": 19,
       "norm_label": "sanitizeavatarimage()"
     },
     {
@@ -4320,7 +4320,7 @@
       "source_file": "src/lib/image-transform.server.ts",
       "source_location": "L93",
       "id": "lib_image_transform_server_normalizewebpforimageresponse",
-      "community": 20,
+      "community": 19,
       "norm_label": "normalizewebpforimageresponse()"
     },
     {
@@ -4365,7 +4365,7 @@
       "source_file": "src/lib/rate-limit.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_rate_limit_server_ts",
-      "community": 30,
+      "community": 28,
       "norm_label": "rate-limit.server.ts"
     },
     {
@@ -4374,7 +4374,7 @@
       "source_file": "src/lib/rate-limit.server.ts",
       "source_location": "L16",
       "id": "lib_rate_limit_server_clientkey",
-      "community": 30,
+      "community": 28,
       "norm_label": "clientkey()"
     },
     {
@@ -4383,7 +4383,7 @@
       "source_file": "src/lib/rate-limit.server.ts",
       "source_location": "L21",
       "id": "lib_rate_limit_server_hashclientkey",
-      "community": 30,
+      "community": 28,
       "norm_label": "hashclientkey()"
     },
     {
@@ -4392,7 +4392,7 @@
       "source_file": "src/lib/rate-limit.server.ts",
       "source_location": "L29",
       "id": "lib_rate_limit_server_consumeratelimit",
-      "community": 30,
+      "community": 28,
       "norm_label": "consumeratelimit()"
     },
     {
@@ -4401,7 +4401,7 @@
       "source_file": "src/lib/request-security.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_request_security_ts",
-      "community": 12,
+      "community": 11,
       "norm_label": "request-security.ts"
     },
     {
@@ -4410,7 +4410,7 @@
       "source_file": "src/lib/request-security.ts",
       "source_location": "L3",
       "id": "lib_request_security_issameoriginmutation",
-      "community": 12,
+      "community": 11,
       "norm_label": "issameoriginmutation()"
     },
     {
@@ -4419,7 +4419,7 @@
       "source_file": "src/lib/time-zones.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_time_zones_ts",
-      "community": 70,
+      "community": 72,
       "norm_label": "time-zones.ts"
     },
     {
@@ -4464,7 +4464,7 @@
       "source_file": "src/lib/supabase/admin.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_supabase_admin_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "admin.server.ts"
     },
     {
@@ -4482,7 +4482,7 @@
       "source_file": "src/lib/supabase/auth.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_supabase_auth_server_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "auth.server.ts"
     },
     {
@@ -4491,7 +4491,7 @@
       "source_file": "src/lib/supabase/auth.server.ts",
       "source_location": "L7",
       "id": "supabase_auth_server_getauthenticateduser",
-      "community": 10,
+      "community": 16,
       "norm_label": "getauthenticateduser()"
     },
     {
@@ -4500,7 +4500,7 @@
       "source_file": "src/lib/supabase/client.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_lib_supabase_client_ts",
-      "community": 19,
+      "community": 20,
       "norm_label": "client.ts"
     },
     {
@@ -4509,7 +4509,7 @@
       "source_file": "src/lib/supabase/client.ts",
       "source_location": "L7",
       "id": "supabase_client_createclient",
-      "community": 19,
+      "community": 20,
       "norm_label": "createclient()"
     },
     {
@@ -4518,7 +4518,7 @@
       "source_file": "src/lib/supabase/protected-access.server.test.ts",
       "source_location": "L1",
       "id": "src_lib_supabase_protected_access_server_test_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "protected-access.server.test.ts"
     },
     {
@@ -4527,7 +4527,7 @@
       "source_file": "src/lib/supabase/protected-access.server.test.ts",
       "source_location": "L11",
       "id": "supabase_protected_access_server_test_authclient",
-      "community": 10,
+      "community": 12,
       "norm_label": "authclient()"
     },
     {
@@ -4536,7 +4536,7 @@
       "source_file": "src/lib/supabase/protected-access.server.ts",
       "source_location": "L1",
       "id": "src_lib_supabase_protected_access_server_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "protected-access.server.ts"
     },
     {
@@ -4545,7 +4545,7 @@
       "source_file": "src/lib/supabase/protected-access.server.ts",
       "source_location": "L23",
       "id": "supabase_protected_access_server_getprotectedaccess",
-      "community": 10,
+      "community": 12,
       "norm_label": "getprotectedaccess()"
     },
     {
@@ -4554,7 +4554,7 @@
       "source_file": "src/lib/supabase/protected-access.server.ts",
       "source_location": "L55",
       "id": "supabase_protected_access_server_redirectpath",
-      "community": 10,
+      "community": 12,
       "norm_label": "redirectpath()"
     },
     {
@@ -4572,7 +4572,7 @@
       "source_file": "src/lib/supabase/server.test.ts",
       "source_location": "L1",
       "id": "src_lib_supabase_server_test_ts",
-      "community": 13,
+      "community": 15,
       "norm_label": "server.test.ts"
     },
     {
@@ -4581,7 +4581,7 @@
       "source_file": "src/lib/supabase/server.ts",
       "source_location": "L1",
       "id": "src_lib_supabase_server_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "server.ts"
     },
     {
@@ -4590,7 +4590,7 @@
       "source_file": "src/lib/supabase/server.ts",
       "source_location": "L7",
       "id": "supabase_server_isserversupabaseconfigured",
-      "community": 10,
+      "community": 12,
       "norm_label": "isserversupabaseconfigured()"
     },
     {
@@ -4599,7 +4599,7 @@
       "source_file": "src/lib/supabase/server.ts",
       "source_location": "L15",
       "id": "supabase_server_createclient",
-      "community": 10,
+      "community": 12,
       "norm_label": "createclient()"
     },
     {
@@ -4608,7 +4608,7 @@
       "source_file": "src/lib/supabase/server.ts",
       "source_location": "L51",
       "id": "supabase_server_createrouteclient",
-      "community": 13,
+      "community": 15,
       "norm_label": "createrouteclient()"
     },
     {
@@ -4617,7 +4617,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_account_repository_server_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "repository.server.ts"
     },
     {
@@ -4626,7 +4626,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L29",
       "id": "account_repository_server_tocanonicalisodatetime",
-      "community": 6,
+      "community": 7,
       "norm_label": "tocanonicalisodatetime()"
     },
     {
@@ -4635,7 +4635,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L33",
       "id": "account_repository_server_assertresult",
-      "community": 6,
+      "community": 7,
       "norm_label": "assertresult()"
     },
     {
@@ -4644,7 +4644,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L44",
       "id": "account_repository_server_persisttaxonomies",
-      "community": 6,
+      "community": 7,
       "norm_label": "persisttaxonomies()"
     },
     {
@@ -4653,7 +4653,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L93",
       "id": "account_repository_server_persistcataloggame",
-      "community": 6,
+      "community": 7,
       "norm_label": "persistcataloggame()"
     },
     {
@@ -4662,7 +4662,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L152",
       "id": "account_repository_server_ensurecataloggames",
-      "community": 6,
+      "community": 7,
       "norm_label": "ensurecataloggames()"
     },
     {
@@ -4671,7 +4671,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L195",
       "id": "account_repository_server_ensurepreferencetaxonomies",
-      "community": 6,
+      "community": 7,
       "norm_label": "ensurepreferencetaxonomies()"
     },
     {
@@ -4680,7 +4680,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L255",
       "id": "account_repository_server_loadaccountstate",
-      "community": 6,
+      "community": 7,
       "norm_label": "loadaccountstate()"
     },
     {
@@ -4689,7 +4689,7 @@
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L444",
       "id": "account_repository_server_prepareaccountstatecatalog",
-      "community": 6,
+      "community": 7,
       "norm_label": "prepareaccountstatecatalog()"
     },
     {
@@ -4698,7 +4698,7 @@
       "source_file": "src/modules/account/state.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_account_state_test_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "state.test.ts"
     },
     {
@@ -4707,7 +4707,7 @@
       "source_file": "src/modules/account/state.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_account_state_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "state.ts"
     },
     {
@@ -4716,7 +4716,7 @@
       "source_file": "src/modules/account/state.ts",
       "source_location": "L69",
       "id": "account_state_boundedrangeschema",
-      "community": 6,
+      "community": 7,
       "norm_label": "boundedrangeschema()"
     },
     {
@@ -4725,7 +4725,7 @@
       "source_file": "src/modules/account/state.ts",
       "source_location": "L208",
       "id": "account_state_parseaccountstate",
-      "community": 6,
+      "community": 7,
       "norm_label": "parseaccountstate()"
     },
     {
@@ -4734,7 +4734,7 @@
       "source_file": "src/modules/auth/consent.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_auth_consent_ts",
-      "community": 71,
+      "community": 73,
       "norm_label": "consent.ts"
     },
     {
@@ -4743,7 +4743,7 @@
       "source_file": "src/modules/auth/mfa.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_auth_mfa_test_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "mfa.test.ts"
     },
     {
@@ -4752,7 +4752,7 @@
       "source_file": "src/modules/auth/mfa.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_auth_mfa_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "mfa.ts"
     },
     {
@@ -4761,7 +4761,7 @@
       "source_file": "src/modules/auth/mfa.ts",
       "source_location": "L25",
       "id": "auth_mfa_getfreshauthenticatorassurance",
-      "community": 10,
+      "community": 12,
       "norm_label": "getfreshauthenticatorassurance()"
     },
     {
@@ -4770,7 +4770,7 @@
       "source_file": "src/modules/auth/mfa.ts",
       "source_location": "L44",
       "id": "auth_mfa_requiresmfa",
-      "community": 10,
+      "community": 12,
       "norm_label": "requiresmfa()"
     },
     {
@@ -4851,7 +4851,7 @@
       "source_file": "src/modules/catalog/bgg-production-adapter.server.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_bgg_production_adapter_server_test_ts",
-      "community": 72,
+      "community": 74,
       "norm_label": "bgg-production-adapter.server.test.ts"
     },
     {
@@ -5238,7 +5238,7 @@
       "source_file": "src/modules/catalog/bgg-xml-mapper.ts",
       "source_location": "L298",
       "id": "catalog_bgg_xml_mapper_normalizebggtext",
-      "community": 7,
+      "community": 6,
       "norm_label": "normalizebggtext()"
     },
     {
@@ -5292,7 +5292,7 @@
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_browse_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "browse.server.ts"
     },
     {
@@ -5301,7 +5301,7 @@
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L49",
       "id": "catalog_browse_server_listindexedgames",
-      "community": 7,
+      "community": 6,
       "norm_label": "listindexedgames()"
     },
     {
@@ -5310,7 +5310,7 @@
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L78",
       "id": "catalog_browse_server_mapindexedgame",
-      "community": 7,
+      "community": 6,
       "norm_label": "mapindexedgame()"
     },
     {
@@ -5319,7 +5319,7 @@
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L115",
       "id": "catalog_browse_server_selecttaxonomies",
-      "community": 7,
+      "community": 6,
       "norm_label": "selecttaxonomies()"
     },
     {
@@ -5328,7 +5328,7 @@
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L127",
       "id": "catalog_browse_server_nullablenumber",
-      "community": 7,
+      "community": 6,
       "norm_label": "nullablenumber()"
     },
     {
@@ -5418,7 +5418,7 @@
       "source_file": "src/modules/catalog/catalog-name.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_catalog_name_test_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalog-name.test.ts"
     },
     {
@@ -5427,7 +5427,7 @@
       "source_file": "src/modules/catalog/catalog-name.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_catalog_name_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalog-name.ts"
     },
     {
@@ -5436,7 +5436,7 @@
       "source_file": "src/modules/catalog/catalog-name.ts",
       "source_location": "L6",
       "id": "catalog_catalog_name_normalizecatalogname",
-      "community": 3,
+      "community": 4,
       "norm_label": "normalizecatalogname()"
     },
     {
@@ -5472,7 +5472,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_demo_source_ts",
-      "community": 22,
+      "community": 21,
       "norm_label": "demo-source.ts"
     },
     {
@@ -5481,7 +5481,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L18",
       "id": "catalog_demo_source_democatalogsource",
-      "community": 22,
+      "community": 21,
       "norm_label": "democatalogsource"
     },
     {
@@ -5490,7 +5490,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L19",
       "id": "catalog_demo_source_democatalogsource_search",
-      "community": 22,
+      "community": 21,
       "norm_label": ".search()"
     },
     {
@@ -5499,7 +5499,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L31",
       "id": "catalog_demo_source_democatalogsource_getgame",
-      "community": 22,
+      "community": 21,
       "norm_label": ".getgame()"
     },
     {
@@ -5508,7 +5508,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L58",
       "id": "catalog_demo_source_democatalogsource_getgames",
-      "community": 22,
+      "community": 21,
       "norm_label": ".getgames()"
     },
     {
@@ -5517,7 +5517,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L62",
       "id": "catalog_demo_source_democatalogsource_hot",
-      "community": 22,
+      "community": 21,
       "norm_label": ".hot()"
     },
     {
@@ -5526,7 +5526,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L74",
       "id": "catalog_demo_source_synthetictaxonomyid",
-      "community": 22,
+      "community": 21,
       "norm_label": "synthetictaxonomyid()"
     },
     {
@@ -5535,7 +5535,7 @@
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L82",
       "id": "catalog_demo_source_tosummary",
-      "community": 22,
+      "community": 21,
       "norm_label": "tosummary()"
     },
     {
@@ -5544,7 +5544,7 @@
       "source_file": "src/modules/catalog/discovery-contract.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_contract_test_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-contract.test.ts"
     },
     {
@@ -5553,7 +5553,7 @@
       "source_file": "src/modules/catalog/discovery-contract.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_contract_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-contract.ts"
     },
     {
@@ -5562,7 +5562,7 @@
       "source_file": "src/modules/catalog/discovery-contract.ts",
       "source_location": "L96",
       "id": "catalog_discovery_contract_normalizecatalogdiscoveryrequest",
-      "community": 3,
+      "community": 4,
       "norm_label": "normalizecatalogdiscoveryrequest()"
     },
     {
@@ -5571,7 +5571,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_cursor_server_test_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-cursor.server.test.ts"
     },
     {
@@ -5580,7 +5580,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.test.ts",
       "source_location": "L42",
       "id": "catalog_discovery_cursor_server_test_decodeenvelope",
-      "community": 3,
+      "community": 4,
       "norm_label": "decodeenvelope()"
     },
     {
@@ -5589,7 +5589,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.test.ts",
       "source_location": "L48",
       "id": "catalog_discovery_cursor_server_test_encodeenvelope",
-      "community": 3,
+      "community": 4,
       "norm_label": "encodeenvelope()"
     },
     {
@@ -5598,7 +5598,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_cursor_server_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-cursor.server.ts"
     },
     {
@@ -5607,7 +5607,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L69",
       "id": "catalog_discovery_cursor_server_catalogdiscoverycursorerror",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalogdiscoverycursorerror"
     },
     {
@@ -5616,7 +5616,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L70",
       "id": "catalog_discovery_cursor_server_catalogdiscoverycursorerror_constructor",
-      "community": 3,
+      "community": 4,
       "norm_label": ".constructor()"
     },
     {
@@ -5625,7 +5625,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L76",
       "id": "catalog_discovery_cursor_server_cursorsecret",
-      "community": 3,
+      "community": 4,
       "norm_label": "cursorsecret()"
     },
     {
@@ -5634,7 +5634,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L86",
       "id": "catalog_discovery_cursor_server_canonicalpayload",
-      "community": 3,
+      "community": 4,
       "norm_label": "canonicalpayload()"
     },
     {
@@ -5643,7 +5643,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L90",
       "id": "catalog_discovery_cursor_server_signaturefor",
-      "community": 3,
+      "community": 4,
       "norm_label": "signaturefor()"
     },
     {
@@ -5652,7 +5652,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L96",
       "id": "catalog_discovery_cursor_server_assertlifetime",
-      "community": 3,
+      "community": 4,
       "norm_label": "assertlifetime()"
     },
     {
@@ -5661,7 +5661,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L107",
       "id": "catalog_discovery_cursor_server_creatediscoveryqueryfingerprint",
-      "community": 3,
+      "community": 4,
       "norm_label": "creatediscoveryqueryfingerprint()"
     },
     {
@@ -5670,7 +5670,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L124",
       "id": "catalog_discovery_cursor_server_encodediscoverycursor",
-      "community": 3,
+      "community": 4,
       "norm_label": "encodediscoverycursor()"
     },
     {
@@ -5679,7 +5679,7 @@
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L145",
       "id": "catalog_discovery_cursor_server_decodediscoverycursor",
-      "community": 3,
+      "community": 4,
       "norm_label": "decodediscoverycursor()"
     },
     {
@@ -5688,7 +5688,7 @@
       "source_file": "src/modules/catalog/discovery-index.server.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_index_server_test_ts",
-      "community": 73,
+      "community": 75,
       "norm_label": "discovery-index.server.test.ts"
     },
     {
@@ -5697,7 +5697,7 @@
       "source_file": "src/modules/catalog/discovery-index.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_index_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "discovery-index.server.ts"
     },
     {
@@ -5706,7 +5706,7 @@
       "source_file": "src/modules/catalog/discovery-index.server.ts",
       "source_location": "L38",
       "id": "catalog_discovery_index_server_selectdiscoverybatches",
-      "community": 7,
+      "community": 6,
       "norm_label": "selectdiscoverybatches()"
     },
     {
@@ -5715,7 +5715,7 @@
       "source_file": "src/modules/catalog/discovery-index.server.ts",
       "source_location": "L63",
       "id": "catalog_discovery_index_server_hydratediscoverycatalog",
-      "community": 7,
+      "community": 6,
       "norm_label": "hydratediscoverycatalog()"
     },
     {
@@ -5724,7 +5724,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_repository_server_test_ts",
-      "community": 74,
+      "community": 76,
       "norm_label": "discovery-repository.server.test.ts"
     },
     {
@@ -5733,7 +5733,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_discovery_repository_server_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-repository.server.ts"
     },
     {
@@ -5742,7 +5742,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L61",
       "id": "catalog_discovery_repository_server_catalogdiscoveryunavailableerror",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalogdiscoveryunavailableerror"
     },
     {
@@ -5751,7 +5751,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L62",
       "id": "catalog_discovery_repository_server_catalogdiscoveryunavailableerror_constructor",
-      "community": 3,
+      "community": 4,
       "norm_label": ".constructor()"
     },
     {
@@ -5760,7 +5760,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L108",
       "id": "catalog_discovery_repository_server_supabasecatalogdiscoveryrepository",
-      "community": 3,
+      "community": 4,
       "norm_label": "supabasecatalogdiscoveryrepository"
     },
     {
@@ -5769,7 +5769,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L109",
       "id": "catalog_discovery_repository_server_supabasecatalogdiscoveryrepository_constructor",
-      "community": 3,
+      "community": 4,
       "norm_label": ".constructor()"
     },
     {
@@ -5778,7 +5778,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L111",
       "id": "catalog_discovery_repository_server_supabasecatalogdiscoveryrepository_discover",
-      "community": 3,
+      "community": 4,
       "norm_label": ".discover()"
     },
     {
@@ -5787,7 +5787,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L223",
       "id": "catalog_discovery_repository_server_supabasecatalogdiscoveryrepository_loadsnapshot",
-      "community": 3,
+      "community": 4,
       "norm_label": ".loadsnapshot()"
     },
     {
@@ -5796,7 +5796,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L251",
       "id": "catalog_discovery_repository_server_democatalogdiscoveryrepository",
-      "community": 3,
+      "community": 4,
       "norm_label": "democatalogdiscoveryrepository"
     },
     {
@@ -5805,7 +5805,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L255",
       "id": "catalog_discovery_repository_server_democatalogdiscoveryrepository_constructor",
-      "community": 3,
+      "community": 4,
       "norm_label": ".constructor()"
     },
     {
@@ -5814,7 +5814,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L259",
       "id": "catalog_discovery_repository_server_democatalogdiscoveryrepository_discover",
-      "community": 3,
+      "community": 4,
       "norm_label": ".discover()"
     },
     {
@@ -5823,7 +5823,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L358",
       "id": "catalog_discovery_repository_server_getcatalogdiscoveryrepository",
-      "community": 3,
+      "community": 4,
       "norm_label": "getcatalogdiscoveryrepository()"
     },
     {
@@ -5832,7 +5832,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L374",
       "id": "catalog_discovery_repository_server_resetcatalogdiscoveryrepositoryfortests",
-      "community": 3,
+      "community": 4,
       "norm_label": "resetcatalogdiscoveryrepositoryfortests()"
     },
     {
@@ -5841,7 +5841,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L378",
       "id": "catalog_discovery_repository_server_normalizerequest",
-      "community": 3,
+      "community": 4,
       "norm_label": "normalizerequest()"
     },
     {
@@ -5850,7 +5850,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L384",
       "id": "catalog_discovery_repository_server_cursorlifetime",
-      "community": 3,
+      "community": 4,
       "norm_label": "cursorlifetime()"
     },
     {
@@ -5859,7 +5859,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L392",
       "id": "catalog_discovery_repository_server_positionfromrow",
-      "community": 3,
+      "community": 4,
       "norm_label": "positionfromrow()"
     },
     {
@@ -5868,7 +5868,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L404",
       "id": "catalog_discovery_repository_server_mapdiscoveryrow",
-      "community": 3,
+      "community": 4,
       "norm_label": "mapdiscoveryrow()"
     },
     {
@@ -5877,7 +5877,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L427",
       "id": "catalog_discovery_repository_server_parsetaxonomies",
-      "community": 3,
+      "community": 4,
       "norm_label": "parsetaxonomies()"
     },
     {
@@ -5886,7 +5886,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L436",
       "id": "catalog_discovery_repository_server_urlornull",
-      "community": 3,
+      "community": 4,
       "norm_label": "urlornull()"
     },
     {
@@ -5895,7 +5895,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L441",
       "id": "catalog_discovery_repository_server_numberornull",
-      "community": 3,
+      "community": 4,
       "norm_label": "numberornull()"
     },
     {
@@ -5904,7 +5904,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L447",
       "id": "catalog_discovery_repository_server_integerornull",
-      "community": 3,
+      "community": 4,
       "norm_label": "integerornull()"
     },
     {
@@ -5913,7 +5913,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L452",
       "id": "catalog_discovery_repository_server_nonnegativeinteger",
-      "community": 3,
+      "community": 4,
       "norm_label": "nonnegativeinteger()"
     },
     {
@@ -5922,7 +5922,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L457",
       "id": "catalog_discovery_repository_server_validdateornull",
-      "community": 3,
+      "community": 4,
       "norm_label": "validdateornull()"
     },
     {
@@ -5931,7 +5931,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L463",
       "id": "catalog_discovery_repository_server_hashydratedfilters",
-      "community": 3,
+      "community": 4,
       "norm_label": "hashydratedfilters()"
     },
     {
@@ -5940,7 +5940,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L474",
       "id": "catalog_discovery_repository_server_relevancescore",
-      "community": 3,
+      "community": 4,
       "norm_label": "relevancescore()"
     },
     {
@@ -5949,7 +5949,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L487",
       "id": "catalog_discovery_repository_server_matchesdemofilters",
-      "community": 3,
+      "community": 4,
       "norm_label": "matchesdemofilters()"
     },
     {
@@ -5958,7 +5958,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L523",
       "id": "catalog_discovery_repository_server_comparerows",
-      "community": 3,
+      "community": 4,
       "norm_label": "comparerows()"
     },
     {
@@ -5967,7 +5967,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L576",
       "id": "catalog_discovery_repository_server_isafter",
-      "community": 3,
+      "community": 4,
       "norm_label": "isafter()"
     },
     {
@@ -5976,7 +5976,7 @@
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L672",
       "id": "catalog_discovery_repository_server_comparepositions",
-      "community": 3,
+      "community": 4,
       "norm_label": "comparepositions()"
     },
     {
@@ -6066,7 +6066,7 @@
       "source_file": "src/modules/catalog/dto.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_dto_ts",
-      "community": 75,
+      "community": 77,
       "norm_label": "dto.ts"
     },
     {
@@ -6381,7 +6381,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_hydration_queue_server_ts",
-      "community": 32,
+      "community": 31,
       "norm_label": "hydration-queue.server.ts"
     },
     {
@@ -6390,7 +6390,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L40",
       "id": "catalog_hydration_queue_server_enqueuecatalogdetailhydration",
-      "community": 32,
+      "community": 31,
       "norm_label": "enqueuecatalogdetailhydration()"
     },
     {
@@ -6399,7 +6399,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L63",
       "id": "catalog_hydration_queue_server_fulfillcataloghydrationdemand",
-      "community": 32,
+      "community": 31,
       "norm_label": "fulfillcataloghydrationdemand()"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L88",
       "id": "catalog_hydration_queue_server_processcataloghydrationqueue",
-      "community": 32,
+      "community": 31,
       "norm_label": "processcataloghydrationqueue()"
     },
     {
@@ -6417,7 +6417,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L160",
       "id": "catalog_hydration_queue_server_processgamedetailbatch",
-      "community": 32,
+      "community": 31,
       "norm_label": "processgamedetailbatch()"
     },
     {
@@ -6426,7 +6426,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L212",
       "id": "catalog_hydration_queue_server_settlejob",
-      "community": 32,
+      "community": 31,
       "norm_label": "settlejob()"
     },
     {
@@ -6435,7 +6435,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L291",
       "id": "catalog_hydration_queue_server_calculatehydrationretryat",
-      "community": 32,
+      "community": 31,
       "norm_label": "calculatehydrationretryat()"
     },
     {
@@ -6444,7 +6444,7 @@
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L303",
       "id": "catalog_hydration_queue_server_isvalidbggid",
-      "community": 32,
+      "community": 31,
       "norm_label": "isvalidbggid()"
     },
     {
@@ -6453,7 +6453,7 @@
       "source_file": "src/modules/catalog/index-item.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_index_item_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "index-item.server.ts"
     },
     {
@@ -6462,7 +6462,7 @@
       "source_file": "src/modules/catalog/index-item.server.ts",
       "source_location": "L19",
       "id": "catalog_index_item_server_getactivecatalogindexgame",
-      "community": 7,
+      "community": 6,
       "norm_label": "getactivecatalogindexgame()"
     },
     {
@@ -6471,7 +6471,7 @@
       "source_file": "src/modules/catalog/index.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_index_ts",
-      "community": 76,
+      "community": 78,
       "norm_label": "index.ts"
     },
     {
@@ -6579,7 +6579,7 @@
       "source_file": "src/modules/catalog/runtime.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_runtime_server_ts",
-      "community": 22,
+      "community": 21,
       "norm_label": "runtime.server.ts"
     },
     {
@@ -6588,7 +6588,7 @@
       "source_file": "src/modules/catalog/runtime.server.ts",
       "source_location": "L16",
       "id": "catalog_runtime_server_getcatalogservice",
-      "community": 22,
+      "community": 21,
       "norm_label": "getcatalogservice()"
     },
     {
@@ -6678,7 +6678,7 @@
       "source_file": "src/modules/catalog/server-only-guard.ts",
       "source_location": "L4",
       "id": "catalog_server_only_guard_assertserveronly",
-      "community": 7,
+      "community": 6,
       "norm_label": "assertserveronly()"
     },
     {
@@ -6687,7 +6687,7 @@
       "source_file": "src/modules/catalog/server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "server.ts"
     },
     {
@@ -6849,7 +6849,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_catalog_supabase_cache_server_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "supabase-cache.server.ts"
     },
     {
@@ -6858,7 +6858,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L18",
       "id": "catalog_supabase_cache_server_requiresuccess",
-      "community": 7,
+      "community": 6,
       "norm_label": "requiresuccess()"
     },
     {
@@ -6867,7 +6867,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L25",
       "id": "catalog_supabase_cache_server_dates",
-      "community": 7,
+      "community": 6,
       "norm_label": "dates()"
     },
     {
@@ -6876,7 +6876,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L38",
       "id": "catalog_supabase_cache_server_supabasecatalogcache",
-      "community": 7,
+      "community": 6,
       "norm_label": "supabasecatalogcache"
     },
     {
@@ -6885,7 +6885,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L39",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_constructor",
-      "community": 7,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -6894,7 +6894,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L41",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_getsearch",
-      "community": 7,
+      "community": 6,
       "norm_label": ".getsearch()"
     },
     {
@@ -6903,7 +6903,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L55",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_putsearch",
-      "community": 7,
+      "community": 6,
       "norm_label": ".putsearch()"
     },
     {
@@ -6912,7 +6912,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L72",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_getgame",
-      "community": 7,
+      "community": 6,
       "norm_label": ".getgame()"
     },
     {
@@ -6921,7 +6921,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L124",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_putgame",
-      "community": 7,
+      "community": 6,
       "norm_label": ".putgame()"
     },
     {
@@ -6930,7 +6930,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L211",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_gethot",
-      "community": 7,
+      "community": 6,
       "norm_label": ".gethot()"
     },
     {
@@ -6939,7 +6939,7 @@
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L225",
       "id": "catalog_supabase_cache_server_supabasecatalogcache_puthot",
-      "community": 7,
+      "community": 6,
       "norm_label": ".puthot()"
     },
     {
@@ -7002,7 +7002,7 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_demo_store_test_tsx",
-      "community": 6,
+      "community": 7,
       "norm_label": "store.test.tsx"
     },
     {
@@ -7011,7 +7011,7 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L20",
       "id": "demo_store_test_accountstate",
-      "community": 6,
+      "community": 7,
       "norm_label": "accountstate()"
     },
     {
@@ -7020,7 +7020,7 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L30",
       "id": "demo_store_test_jsonresponse",
-      "community": 6,
+      "community": 7,
       "norm_label": "jsonresponse()"
     },
     {
@@ -7029,7 +7029,7 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L37",
       "id": "demo_store_test_storeharness",
-      "community": 6,
+      "community": 7,
       "norm_label": "storeharness()"
     },
     {
@@ -7038,7 +7038,7 @@
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L90",
       "id": "demo_store_test_renderhydratedstore",
-      "community": 6,
+      "community": 7,
       "norm_label": "renderhydratedstore()"
     },
     {
@@ -7047,7 +7047,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_demo_store_tsx",
-      "community": 6,
+      "community": 7,
       "norm_label": "store.tsx"
     },
     {
@@ -7056,7 +7056,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L89",
       "id": "demo_store_accountsyncerror",
-      "community": 6,
+      "community": 7,
       "norm_label": "accountsyncerror"
     },
     {
@@ -7065,7 +7065,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L90",
       "id": "demo_store_accountsyncerror_constructor",
-      "community": 6,
+      "community": 7,
       "norm_label": ".constructor()"
     },
     {
@@ -7074,7 +7074,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L102",
       "id": "demo_store_isresolvedaccountconflict",
-      "community": 6,
+      "community": 7,
       "norm_label": "isresolvedaccountconflict()"
     },
     {
@@ -7083,7 +7083,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L106",
       "id": "demo_store_parsepersistedstate",
-      "community": 6,
+      "community": 7,
       "norm_label": "parsepersistedstate()"
     },
     {
@@ -7092,7 +7092,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L129",
       "id": "demo_store_currentlocale",
-      "community": 6,
+      "community": 7,
       "norm_label": "currentlocale()"
     },
     {
@@ -7101,7 +7101,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L133",
       "id": "demo_store_redirecttosignin",
-      "community": 6,
+      "community": 7,
       "norm_label": "redirecttosignin()"
     },
     {
@@ -7110,7 +7110,7 @@
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L141",
       "id": "demo_store_demoprovider",
-      "community": 6,
+      "community": 7,
       "norm_label": "demoprovider()"
     },
     {
@@ -7128,7 +7128,7 @@
       "source_file": "src/modules/demo/types.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_demo_types_ts",
-      "community": 77,
+      "community": 79,
       "norm_label": "types.ts"
     },
     {
@@ -7137,7 +7137,7 @@
       "source_file": "src/modules/moderation/report.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_moderation_report_test_ts",
-      "community": 31,
+      "community": 30,
       "norm_label": "report.test.ts"
     },
     {
@@ -7146,7 +7146,7 @@
       "source_file": "src/modules/moderation/report.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_moderation_report_ts",
-      "community": 31,
+      "community": 30,
       "norm_label": "report.ts"
     },
     {
@@ -7155,7 +7155,7 @@
       "source_file": "src/modules/moderation/report.ts",
       "source_location": "L27",
       "id": "moderation_report_securerandom",
-      "community": 31,
+      "community": 30,
       "norm_label": "securerandom()"
     },
     {
@@ -7164,7 +7164,7 @@
       "source_file": "src/modules/moderation/report.ts",
       "source_location": "L33",
       "id": "moderation_report_createreportreference",
-      "community": 31,
+      "community": 30,
       "norm_label": "createreportreference()"
     },
     {
@@ -7200,7 +7200,7 @@
       "source_file": "src/modules/profiles/preference-options.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_profiles_preference_options_ts",
-      "community": 78,
+      "community": 80,
       "norm_label": "preference-options.ts"
     },
     {
@@ -7236,7 +7236,7 @@
       "source_file": "src/modules/profiles/public-profile.server.test.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_profiles_public_profile_server_test_ts",
-      "community": 79,
+      "community": 81,
       "norm_label": "public-profile.server.test.ts"
     },
     {
@@ -7245,7 +7245,7 @@
       "source_file": "src/modules/profiles/public-profile.server.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_profiles_public_profile_server_ts",
-      "community": 10,
+      "community": 12,
       "norm_label": "public-profile.server.ts"
     },
     {
@@ -7254,7 +7254,7 @@
       "source_file": "src/modules/profiles/public-profile.server.ts",
       "source_location": "L95",
       "id": "profiles_public_profile_server_mappublicprofilerpc",
-      "community": 10,
+      "community": 12,
       "norm_label": "mappublicprofilerpc()"
     },
     {
@@ -7263,7 +7263,7 @@
       "source_file": "src/modules/profiles/share-card.test.tsx",
       "source_location": "L1",
       "id": "src_modules_profiles_share_card_test_tsx",
-      "community": 80,
+      "community": 82,
       "norm_label": "share-card.test.tsx"
     },
     {
@@ -7272,7 +7272,7 @@
       "source_file": "src/modules/profiles/share-card.tsx",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_modules_profiles_share_card_tsx",
-      "community": 41,
+      "community": 43,
       "norm_label": "share-card.tsx"
     },
     {
@@ -7281,7 +7281,7 @@
       "source_file": "src/modules/profiles/share-card.tsx",
       "source_location": "L3",
       "id": "profiles_share_card_initials",
-      "community": 41,
+      "community": 43,
       "norm_label": "initials()"
     },
     {
@@ -7290,7 +7290,7 @@
       "source_file": "src/modules/profiles/share-card.tsx",
       "source_location": "L12",
       "id": "profiles_share_card_compacttext",
-      "community": 41,
+      "community": 43,
       "norm_label": "compacttext()"
     },
     {
@@ -7389,7 +7389,7 @@
       "source_file": "src/test/setup.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_test_setup_ts",
-      "community": 81,
+      "community": 83,
       "norm_label": "setup.ts"
     },
     {
@@ -7398,7 +7398,7 @@
       "source_file": "src/types/database.generated.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_types_database_generated_ts",
-      "community": 82,
+      "community": 84,
       "norm_label": "database.generated.ts"
     },
     {
@@ -7407,7 +7407,7 @@
       "source_file": "src/types/styles.d.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_src_types_styles_d_ts",
-      "community": 83,
+      "community": 85,
       "norm_label": "styles.d.ts"
     },
     {
@@ -7416,7 +7416,7 @@
       "source_file": "tests/e2e/core-journeys.spec.ts",
       "source_location": "L1",
       "id": "tests_e2e_core_journeys_spec_ts",
-      "community": 51,
+      "community": 53,
       "norm_label": "core-journeys.spec.ts"
     },
     {
@@ -7425,7 +7425,7 @@
       "source_file": "tests/e2e/core-journeys.spec.ts",
       "source_location": "L408",
       "id": "e2e_core_journeys_spec_discoveryitem",
-      "community": 51,
+      "community": 53,
       "norm_label": "discoveryitem()"
     },
     {
@@ -7434,7 +7434,7 @@
       "source_file": "tests/e2e/keyboard.spec.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_e2e_keyboard_spec_ts",
-      "community": 84,
+      "community": 86,
       "norm_label": "keyboard.spec.ts"
     },
     {
@@ -7443,7 +7443,7 @@
       "source_file": "tests/e2e/landing.spec.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_e2e_landing_spec_ts",
-      "community": 85,
+      "community": 87,
       "norm_label": "landing.spec.ts"
     },
     {
@@ -7452,7 +7452,7 @@
       "source_file": "tests/e2e/member-accessibility.spec.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_e2e_member_accessibility_spec_ts",
-      "community": 86,
+      "community": 88,
       "norm_label": "member-accessibility.spec.ts"
     },
     {
@@ -7461,7 +7461,7 @@
       "source_file": "tests/e2e/performance.spec.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_e2e_performance_spec_ts",
-      "community": 87,
+      "community": 89,
       "norm_label": "performance.spec.ts"
     },
     {
@@ -7470,7 +7470,7 @@
       "source_file": "tests/e2e/responsive.spec.ts",
       "source_location": "L1",
       "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_e2e_responsive_spec_ts",
-      "community": 88,
+      "community": 90,
       "norm_label": "responsive.spec.ts"
     },
     {
@@ -7532,8 +7532,8 @@
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L1",
-      "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
-      "community": 15,
+      "id": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "community": 17,
       "norm_label": "catalog-lifecycle-concurrency.test.mjs"
     },
     {
@@ -7542,7 +7542,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L11",
       "id": "integration_catalog_lifecycle_concurrency_test_databaseurl",
-      "community": 15,
+      "community": 17,
       "norm_label": "databaseurl()"
     },
     {
@@ -7551,7 +7551,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L19",
       "id": "integration_catalog_lifecycle_concurrency_test_assertlocaldatabase",
-      "community": 15,
+      "community": 17,
       "norm_label": "assertlocaldatabase()"
     },
     {
@@ -7560,7 +7560,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L28",
       "id": "integration_catalog_lifecycle_concurrency_test_sleep",
-      "community": 15,
+      "community": 17,
       "norm_label": "sleep()"
     },
     {
@@ -7569,7 +7569,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L32",
       "id": "integration_catalog_lifecycle_concurrency_test_sourcesha",
-      "community": 15,
+      "community": 17,
       "norm_label": "sourcesha()"
     },
     {
@@ -7578,7 +7578,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L36",
       "id": "integration_catalog_lifecycle_concurrency_test_snapshotid",
-      "community": 15,
+      "community": 17,
       "norm_label": "snapshotid()"
     },
     {
@@ -7587,7 +7587,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L40",
       "id": "integration_catalog_lifecycle_concurrency_test_insertsnapshot",
-      "community": 15,
+      "community": 17,
       "norm_label": "insertsnapshot()"
     },
     {
@@ -7596,7 +7596,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L76",
       "id": "integration_catalog_lifecycle_concurrency_test_activate",
-      "community": 15,
+      "community": 17,
       "norm_label": "activate()"
     },
     {
@@ -7605,7 +7605,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L83",
       "id": "integration_catalog_lifecycle_concurrency_test_restore",
-      "community": 15,
+      "community": 17,
       "norm_label": "restore()"
     },
     {
@@ -7614,7 +7614,7 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L90",
       "id": "integration_catalog_lifecycle_concurrency_test_waitforadvisorywait",
-      "community": 15,
+      "community": 17,
       "norm_label": "waitforadvisorywait()"
     },
     {
@@ -7623,78 +7623,87 @@
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
       "source_location": "L117",
       "id": "integration_catalog_lifecycle_concurrency_test_runserializedrace",
-      "community": 15,
+      "community": 17,
       "norm_label": "runserializedrace()"
     },
     {
       "label": "snapshotMap()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L147",
+      "source_location": "L157",
       "id": "integration_catalog_lifecycle_concurrency_test_snapshotmap",
-      "community": 15,
+      "community": 17,
       "norm_label": "snapshotmap()"
     },
     {
       "label": "assertActiveCount()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L166",
+      "source_location": "L176",
       "id": "integration_catalog_lifecycle_concurrency_test_assertactivecount",
-      "community": 15,
+      "community": 17,
       "norm_label": "assertactivecount()"
     },
     {
       "label": "cleanupSnapshots()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L173",
+      "source_location": "L183",
       "id": "integration_catalog_lifecycle_concurrency_test_cleanupsnapshots",
-      "community": 15,
+      "community": 17,
       "norm_label": "cleanupsnapshots()"
     },
     {
       "label": "itemsForBase()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L192",
+      "source_location": "L202",
       "id": "integration_catalog_lifecycle_concurrency_test_itemsforbase",
-      "community": 15,
+      "community": 17,
       "norm_label": "itemsforbase()"
     },
     {
       "label": "itemsForCandidateA()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L201",
+      "source_location": "L211",
       "id": "integration_catalog_lifecycle_concurrency_test_itemsforcandidatea",
-      "community": 15,
+      "community": 17,
       "norm_label": "itemsforcandidatea()"
     },
     {
       "label": "itemsForCandidateB()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L216",
+      "source_location": "L226",
       "id": "integration_catalog_lifecycle_concurrency_test_itemsforcandidateb",
-      "community": 15,
+      "community": 17,
       "norm_label": "itemsforcandidateb()"
     },
     {
       "label": "itemsForShrunkenCandidate()",
       "file_type": "code",
       "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L231",
+      "source_location": "L241",
       "id": "integration_catalog_lifecycle_concurrency_test_itemsforshrunkencandidate",
-      "community": 15,
+      "community": 17,
       "norm_label": "itemsforshrunkencandidate()"
+    },
+    {
+      "label": "catalog-lifecycle-concurrency.test.mjs",
+      "file_type": "code",
+      "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
+      "source_location": "L1",
+      "community": 17,
+      "norm_label": "catalog-lifecycle-concurrency.test.mjs",
+      "id": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs"
     },
     {
       "label": "playwright.config.ts",
       "file_type": "code",
       "source_file": "playwright.config.ts",
       "source_location": "L1",
-      "community": 89,
+      "community": 91,
       "norm_label": "playwright.config.ts",
       "id": "playwright_config_ts"
     },
@@ -7703,7 +7712,7 @@
       "file_type": "code",
       "source_file": "postcss.config.mjs",
       "source_location": "L1",
-      "community": 90,
+      "community": 92,
       "norm_label": "postcss.config.mjs",
       "id": "postcss_config_mjs"
     },
@@ -7712,7 +7721,7 @@
       "file_type": "code",
       "source_file": "prettier.config.mjs",
       "source_location": "L1",
-      "community": 91,
+      "community": 93,
       "norm_label": "prettier.config.mjs",
       "id": "prettier_config_mjs"
     },
@@ -7721,7 +7730,7 @@
       "file_type": "code",
       "source_file": "vitest.config.ts",
       "source_location": "L1",
-      "community": 92,
+      "community": 94,
       "norm_label": "vitest.config.ts",
       "id": "vitest_config_ts"
     },
@@ -7730,7 +7739,7 @@
       "file_type": "code",
       "source_file": "scripts/generate-database-types.mjs",
       "source_location": "L1",
-      "community": 93,
+      "community": 95,
       "norm_label": "generate-database-types.mjs",
       "id": "scripts_generate_database_types_mjs"
     },
@@ -7739,7 +7748,7 @@
       "file_type": "code",
       "source_file": "scripts/import-bgg-catalog-snapshot.mjs",
       "source_location": "L1",
-      "community": 4,
+      "community": 3,
       "norm_label": "import-bgg-catalog-snapshot.mjs",
       "id": "scripts_import_bgg_catalog_snapshot_mjs"
     },
@@ -7748,7 +7757,7 @@
       "file_type": "code",
       "source_file": "scripts/import-bgg-catalog-snapshot.test.mjs",
       "source_location": "L1",
-      "community": 4,
+      "community": 3,
       "norm_label": "import-bgg-catalog-snapshot.test.mjs",
       "id": "scripts_import_bgg_catalog_snapshot_test_mjs"
     },
@@ -7757,7 +7766,7 @@
       "file_type": "code",
       "source_file": "scripts/inspect-bgg-catalog-dump.mjs",
       "source_location": "L1",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspect-bgg-catalog-dump.mjs",
       "id": "scripts_inspect_bgg_catalog_dump_mjs"
     },
@@ -7766,7 +7775,7 @@
       "file_type": "code",
       "source_file": "scripts/inspect-bgg-catalog-dump.test.mjs",
       "source_location": "L1",
-      "community": 4,
+      "community": 3,
       "norm_label": "inspect-bgg-catalog-dump.test.mjs",
       "id": "scripts_inspect_bgg_catalog_dump_test_mjs"
     },
@@ -7775,7 +7784,7 @@
       "file_type": "code",
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L1",
-      "community": 11,
+      "community": 10,
       "norm_label": "verify-catalog-discovery-local.mjs",
       "id": "scripts_verify_catalog_discovery_local_mjs"
     },
@@ -7793,7 +7802,7 @@
       "file_type": "code",
       "source_file": "src/proxy.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "proxy.ts",
       "id": "src_proxy_ts"
     },
@@ -7802,7 +7811,7 @@
       "file_type": "code",
       "source_file": "src/proxy.ts",
       "source_location": "L11",
-      "community": 10,
+      "community": 12,
       "norm_label": "refreshsupabasesession()",
       "id": "src_proxy_refreshsupabasesession"
     },
@@ -7811,7 +7820,7 @@
       "file_type": "code",
       "source_file": "src/proxy.ts",
       "source_location": "L68",
-      "community": 10,
+      "community": 12,
       "norm_label": "proxy()",
       "id": "src_proxy_proxy"
     },
@@ -7820,7 +7829,7 @@
       "file_type": "code",
       "source_file": "src/app/manifest.ts",
       "source_location": "L1",
-      "community": 43,
+      "community": 45,
       "norm_label": "manifest.ts",
       "id": "src_app_manifest_ts"
     },
@@ -7829,7 +7838,7 @@
       "file_type": "code",
       "source_file": "src/app/robots.ts",
       "source_location": "L1",
-      "community": 44,
+      "community": 46,
       "norm_label": "robots.ts",
       "id": "src_app_robots_ts"
     },
@@ -7838,7 +7847,7 @@
       "file_type": "code",
       "source_file": "src/app/sitemap.ts",
       "source_location": "L1",
-      "community": 45,
+      "community": 47,
       "norm_label": "sitemap.ts",
       "id": "src_app_sitemap_ts"
     },
@@ -7847,7 +7856,7 @@
       "file_type": "code",
       "source_file": "src/app/api/auth/magic-link/route.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "route.ts",
       "id": "src_app_api_auth_magic_link_route_ts"
     },
@@ -7856,7 +7865,7 @@
       "file_type": "code",
       "source_file": "src/app/api/auth/oauth/route.ts",
       "source_location": "L1",
-      "community": 13,
+      "community": 34,
       "norm_label": "route.ts",
       "id": "src_app_api_auth_oauth_route_ts"
     },
@@ -7874,7 +7883,7 @@
       "file_type": "code",
       "source_file": "src/app/api/auth/resend-confirmation/route.ts",
       "source_location": "L1",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.ts",
       "id": "src_app_api_auth_resend_confirmation_route_ts"
     },
@@ -7883,7 +7892,7 @@
       "file_type": "code",
       "source_file": "src/app/api/auth/sign-out/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_auth_sign_out_route_ts"
     },
@@ -7892,7 +7901,7 @@
       "file_type": "code",
       "source_file": "src/app/api/catalog/browse/route.ts",
       "source_location": "L1",
-      "community": 22,
+      "community": 21,
       "norm_label": "route.ts",
       "id": "src_app_api_catalog_browse_route_ts"
     },
@@ -7901,7 +7910,7 @@
       "file_type": "code",
       "source_file": "src/app/api/catalog/discover/route.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 28,
       "norm_label": "route.ts",
       "id": "src_app_api_catalog_discover_route_ts"
     },
@@ -7928,7 +7937,7 @@
       "file_type": "code",
       "source_file": "src/app/api/catalog/hydration/route.ts",
       "source_location": "L1",
-      "community": 30,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_catalog_hydration_route_ts"
     },
@@ -7946,7 +7955,7 @@
       "file_type": "code",
       "source_file": "src/app/api/cron/bgg-refresh/route.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "route.ts",
       "id": "src_app_api_cron_bgg_refresh_route_ts"
     },
@@ -7955,7 +7964,7 @@
       "file_type": "code",
       "source_file": "src/app/api/events/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_events_route_ts"
     },
@@ -7964,7 +7973,7 @@
       "file_type": "code",
       "source_file": "src/app/api/me/account/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_me_account_route_ts"
     },
@@ -7991,7 +8000,7 @@
       "file_type": "code",
       "source_file": "src/app/api/moderation/reports/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_moderation_reports_route_ts"
     },
@@ -8009,7 +8018,7 @@
       "file_type": "code",
       "source_file": "src/app/api/recommendations/feedback/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_recommendations_feedback_route_ts"
     },
@@ -8018,7 +8027,7 @@
       "file_type": "code",
       "source_file": "src/app/api/recommendations/snapshot/route.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "route.ts",
       "id": "src_app_api_recommendations_snapshot_route_ts"
     },
@@ -8027,7 +8036,7 @@
       "file_type": "code",
       "source_file": "src/app/api/reports/route.ts",
       "source_location": "L1",
-      "community": 31,
+      "community": 30,
       "norm_label": "route.ts",
       "id": "src_app_api_reports_route_ts"
     },
@@ -8036,7 +8045,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/layout.tsx",
       "source_location": "L1",
-      "community": 28,
+      "community": 22,
       "norm_label": "layout.tsx",
       "id": "src_app_locale_layout_tsx"
     },
@@ -8045,7 +8054,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/loading.tsx",
       "source_location": "L1",
-      "community": 94,
+      "community": 96,
       "norm_label": "loading.tsx",
       "id": "src_app_locale_loading_tsx"
     },
@@ -8054,7 +8063,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/not-found.tsx",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "not-found.tsx",
       "id": "src_app_locale_not_found_tsx"
     },
@@ -8072,7 +8081,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/callback/route.ts",
       "source_location": "L1",
-      "community": 13,
+      "community": 15,
       "norm_label": "route.ts",
       "id": "src_app_locale_auth_callback_route_ts"
     },
@@ -8081,7 +8090,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/mfa/mfa-challenge-form.tsx",
       "source_location": "L1",
-      "community": 19,
+      "community": 20,
       "norm_label": "mfa-challenge-form.tsx",
       "id": "src_app_locale_auth_mfa_mfa_challenge_form_tsx"
     },
@@ -8090,7 +8099,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/mfa/page.tsx",
       "source_location": "L1",
-      "community": 18,
+      "community": 13,
       "norm_label": "page.tsx",
       "id": "src_app_locale_auth_mfa_page_tsx"
     },
@@ -8099,7 +8108,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/sign-in/page.tsx",
       "source_location": "L1",
-      "community": 18,
+      "community": 13,
       "norm_label": "page.tsx",
       "id": "src_app_locale_auth_sign_in_page_tsx"
     },
@@ -8117,7 +8126,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/sign-up/page.tsx",
       "source_location": "L1",
-      "community": 18,
+      "community": 40,
       "norm_label": "page.tsx",
       "id": "src_app_locale_auth_sign_up_page_tsx"
     },
@@ -8126,7 +8135,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/community-guidelines/page.tsx",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx",
       "id": "src_app_locale_community_guidelines_page_tsx"
     },
@@ -8135,7 +8144,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/data-sources/page.tsx",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx",
       "id": "src_app_locale_data_sources_page_tsx"
     },
@@ -8171,7 +8180,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/games/[bggId]/error.tsx",
       "source_location": "L1",
-      "community": 95,
+      "community": 97,
       "norm_label": "error.tsx",
       "id": "src_app_locale_games_bggid_error_tsx"
     },
@@ -8216,7 +8225,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/moderation/moderation-client.tsx",
       "source_location": "L1",
-      "community": 39,
+      "community": 41,
       "norm_label": "moderation-client.tsx",
       "id": "src_app_locale_moderation_moderation_client_tsx"
     },
@@ -8243,7 +8252,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/plays/new/play-form.test.tsx",
       "source_location": "L1",
-      "community": 96,
+      "community": 98,
       "norm_label": "play-form.test.tsx",
       "id": "src_app_locale_plays_new_play_form_test_tsx"
     },
@@ -8270,7 +8279,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/privacy/page.tsx",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx",
       "id": "src_app_locale_privacy_page_tsx"
     },
@@ -8297,7 +8306,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/report/page.tsx",
       "source_location": "L1",
-      "community": 21,
+      "community": 13,
       "norm_label": "page.tsx",
       "id": "src_app_locale_report_page_tsx"
     },
@@ -8306,7 +8315,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/report/report-form.tsx",
       "source_location": "L1",
-      "community": 21,
+      "community": 13,
       "norm_label": "report-form.tsx",
       "id": "src_app_locale_report_report_form_tsx"
     },
@@ -8315,7 +8324,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/terms/page.tsx",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "page.tsx",
       "id": "src_app_locale_terms_page_tsx"
     },
@@ -8324,7 +8333,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/u/[username]/opengraph-image.tsx",
       "source_location": "L1",
-      "community": 97,
+      "community": 99,
       "norm_label": "opengraph-image.tsx",
       "id": "src_app_locale_u_username_opengraph_image_tsx"
     },
@@ -8333,7 +8342,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/u/[username]/page.tsx",
       "source_location": "L1",
-      "community": 21,
+      "community": 39,
       "norm_label": "page.tsx",
       "id": "src_app_locale_u_username_page_tsx"
     },
@@ -8342,7 +8351,7 @@
       "file_type": "code",
       "source_file": "src/components/auth-layout.tsx",
       "source_location": "L1",
-      "community": 18,
+      "community": 13,
       "norm_label": "auth-layout.tsx",
       "id": "src_components_auth_layout_tsx"
     },
@@ -8378,7 +8387,7 @@
       "file_type": "code",
       "source_file": "src/components/blocked-profiles.tsx",
       "source_location": "L1",
-      "community": 46,
+      "community": 49,
       "norm_label": "blocked-profiles.tsx",
       "id": "src_components_blocked_profiles_tsx"
     },
@@ -8387,7 +8396,7 @@
       "file_type": "code",
       "source_file": "src/components/brand.tsx",
       "source_location": "L1",
-      "community": 21,
+      "community": 13,
       "norm_label": "brand.tsx",
       "id": "src_components_brand_tsx"
     },
@@ -8468,7 +8477,7 @@
       "file_type": "code",
       "source_file": "src/components/legal-page.tsx",
       "source_location": "L1",
-      "community": 98,
+      "community": 100,
       "norm_label": "legal-page.tsx",
       "id": "src_components_legal_page_tsx"
     },
@@ -8486,7 +8495,7 @@
       "file_type": "code",
       "source_file": "src/components/mfa-settings.tsx",
       "source_location": "L1",
-      "community": 19,
+      "community": 20,
       "norm_label": "mfa-settings.tsx",
       "id": "src_components_mfa_settings_tsx"
     },
@@ -8504,7 +8513,7 @@
       "file_type": "code",
       "source_file": "src/components/offline-status.tsx",
       "source_location": "L1",
-      "community": 28,
+      "community": 22,
       "norm_label": "offline-status.tsx",
       "id": "src_components_offline_status_tsx"
     },
@@ -8522,7 +8531,7 @@
       "file_type": "code",
       "source_file": "src/components/page-header.tsx",
       "source_location": "L1",
-      "community": 99,
+      "community": 101,
       "norm_label": "page-header.tsx",
       "id": "src_components_page_header_tsx"
     },
@@ -8558,7 +8567,7 @@
       "file_type": "code",
       "source_file": "src/components/providers.tsx",
       "source_location": "L1",
-      "community": 6,
+      "community": 22,
       "norm_label": "providers.tsx",
       "id": "src_components_providers_tsx"
     },
@@ -8576,7 +8585,7 @@
       "file_type": "code",
       "source_file": "src/components/section-heading.tsx",
       "source_location": "L1",
-      "community": 100,
+      "community": 102,
       "norm_label": "section-heading.tsx",
       "id": "src_components_section_heading_tsx"
     },
@@ -8585,7 +8594,7 @@
       "file_type": "code",
       "source_file": "src/components/site-header.tsx",
       "source_location": "L1",
-      "community": 21,
+      "community": 13,
       "norm_label": "site-header.tsx",
       "id": "src_components_site_header_tsx"
     },
@@ -8594,7 +8603,7 @@
       "file_type": "code",
       "source_file": "src/components/skip-link.tsx",
       "source_location": "L1",
-      "community": 28,
+      "community": 22,
       "norm_label": "skip-link.tsx",
       "id": "src_components_skip_link_tsx"
     },
@@ -8630,7 +8639,7 @@
       "file_type": "code",
       "source_file": "src/content/legal.ts",
       "source_location": "L1",
-      "community": 17,
+      "community": 18,
       "norm_label": "legal.ts",
       "id": "src_content_legal_ts"
     },
@@ -8657,7 +8666,7 @@
       "file_type": "code",
       "source_file": "src/i18n/index.test.ts",
       "source_location": "L1",
-      "community": 34,
+      "community": 32,
       "norm_label": "index.test.ts",
       "id": "src_i18n_index_test_ts"
     },
@@ -8666,7 +8675,7 @@
       "file_type": "code",
       "source_file": "src/i18n/index.ts",
       "source_location": "L1",
-      "community": 34,
+      "community": 32,
       "norm_label": "index.ts",
       "id": "src_i18n_index_ts"
     },
@@ -8675,7 +8684,7 @@
       "file_type": "code",
       "source_file": "src/i18n/types.ts",
       "source_location": "L1",
-      "community": 101,
+      "community": 103,
       "norm_label": "types.ts",
       "id": "src_i18n_types_ts"
     },
@@ -8684,7 +8693,7 @@
       "file_type": "code",
       "source_file": "src/i18n/messages/en.ts",
       "source_location": "L1",
-      "community": 102,
+      "community": 104,
       "norm_label": "en.ts",
       "id": "src_i18n_messages_en_ts"
     },
@@ -8711,7 +8720,7 @@
       "file_type": "code",
       "source_file": "src/lib/rate-limit.server.ts",
       "source_location": "L1",
-      "community": 30,
+      "community": 28,
       "norm_label": "rate-limit.server.ts",
       "id": "src_lib_rate_limit_server_ts"
     },
@@ -8720,7 +8729,7 @@
       "file_type": "code",
       "source_file": "src/lib/request-security.ts",
       "source_location": "L1",
-      "community": 12,
+      "community": 11,
       "norm_label": "request-security.ts",
       "id": "src_lib_request_security_ts"
     },
@@ -8729,7 +8738,7 @@
       "file_type": "code",
       "source_file": "src/lib/time-zones.ts",
       "source_location": "L1",
-      "community": 103,
+      "community": 105,
       "norm_label": "time-zones.ts",
       "id": "src_lib_time_zones_ts"
     },
@@ -8747,7 +8756,7 @@
       "file_type": "code",
       "source_file": "src/lib/supabase/admin.server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "admin.server.ts",
       "id": "src_lib_supabase_admin_server_ts"
     },
@@ -8756,7 +8765,7 @@
       "file_type": "code",
       "source_file": "src/lib/supabase/auth.server.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "auth.server.ts",
       "id": "src_lib_supabase_auth_server_ts"
     },
@@ -8765,7 +8774,7 @@
       "file_type": "code",
       "source_file": "src/lib/supabase/client.ts",
       "source_location": "L1",
-      "community": 19,
+      "community": 20,
       "norm_label": "client.ts",
       "id": "src_lib_supabase_client_ts"
     },
@@ -8774,7 +8783,7 @@
       "file_type": "code",
       "source_file": "src/modules/account/repository.server.ts",
       "source_location": "L1",
-      "community": 6,
+      "community": 7,
       "norm_label": "repository.server.ts",
       "id": "src_modules_account_repository_server_ts"
     },
@@ -8783,7 +8792,7 @@
       "file_type": "code",
       "source_file": "src/modules/account/state.test.ts",
       "source_location": "L1",
-      "community": 6,
+      "community": 7,
       "norm_label": "state.test.ts",
       "id": "src_modules_account_state_test_ts"
     },
@@ -8792,7 +8801,7 @@
       "file_type": "code",
       "source_file": "src/modules/account/state.ts",
       "source_location": "L1",
-      "community": 6,
+      "community": 7,
       "norm_label": "state.ts",
       "id": "src_modules_account_state_ts"
     },
@@ -8801,7 +8810,7 @@
       "file_type": "code",
       "source_file": "src/modules/auth/consent.ts",
       "source_location": "L1",
-      "community": 104,
+      "community": 106,
       "norm_label": "consent.ts",
       "id": "src_modules_auth_consent_ts"
     },
@@ -8810,7 +8819,7 @@
       "file_type": "code",
       "source_file": "src/modules/auth/mfa.test.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "mfa.test.ts",
       "id": "src_modules_auth_mfa_test_ts"
     },
@@ -8819,7 +8828,7 @@
       "file_type": "code",
       "source_file": "src/modules/auth/mfa.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "mfa.ts",
       "id": "src_modules_auth_mfa_ts"
     },
@@ -8837,7 +8846,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/bgg-production-adapter.server.test.ts",
       "source_location": "L1",
-      "community": 105,
+      "community": 107,
       "norm_label": "bgg-production-adapter.server.test.ts",
       "id": "src_modules_catalog_bgg_production_adapter_server_test_ts"
     },
@@ -8873,7 +8882,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/browse.server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "browse.server.ts",
       "id": "src_modules_catalog_browse_server_ts"
     },
@@ -8891,7 +8900,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/catalog-name.test.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalog-name.test.ts",
       "id": "src_modules_catalog_catalog_name_test_ts"
     },
@@ -8900,7 +8909,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/catalog-name.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "catalog-name.ts",
       "id": "src_modules_catalog_catalog_name_ts"
     },
@@ -8927,7 +8936,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/demo-source.ts",
       "source_location": "L1",
-      "community": 22,
+      "community": 21,
       "norm_label": "demo-source.ts",
       "id": "src_modules_catalog_demo_source_ts"
     },
@@ -8936,7 +8945,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-contract.test.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-contract.test.ts",
       "id": "src_modules_catalog_discovery_contract_test_ts"
     },
@@ -8945,7 +8954,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-contract.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-contract.ts",
       "id": "src_modules_catalog_discovery_contract_ts"
     },
@@ -8954,7 +8963,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-cursor.server.test.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-cursor.server.test.ts",
       "id": "src_modules_catalog_discovery_cursor_server_test_ts"
     },
@@ -8963,7 +8972,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-cursor.server.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-cursor.server.ts",
       "id": "src_modules_catalog_discovery_cursor_server_ts"
     },
@@ -8972,7 +8981,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-index.server.test.ts",
       "source_location": "L1",
-      "community": 106,
+      "community": 108,
       "norm_label": "discovery-index.server.test.ts",
       "id": "src_modules_catalog_discovery_index_server_test_ts"
     },
@@ -8981,7 +8990,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-index.server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "discovery-index.server.ts",
       "id": "src_modules_catalog_discovery_index_server_ts"
     },
@@ -8990,7 +8999,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-repository.server.test.ts",
       "source_location": "L1",
-      "community": 107,
+      "community": 109,
       "norm_label": "discovery-repository.server.test.ts",
       "id": "src_modules_catalog_discovery_repository_server_test_ts"
     },
@@ -8999,7 +9008,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/discovery-repository.server.ts",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "discovery-repository.server.ts",
       "id": "src_modules_catalog_discovery_repository_server_ts"
     },
@@ -9026,7 +9035,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/dto.ts",
       "source_location": "L1",
-      "community": 108,
+      "community": 110,
       "norm_label": "dto.ts",
       "id": "src_modules_catalog_dto_ts"
     },
@@ -9062,7 +9071,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/hydration-queue.server.ts",
       "source_location": "L1",
-      "community": 32,
+      "community": 31,
       "norm_label": "hydration-queue.server.ts",
       "id": "src_modules_catalog_hydration_queue_server_ts"
     },
@@ -9071,7 +9080,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/index-item.server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "index-item.server.ts",
       "id": "src_modules_catalog_index_item_server_ts"
     },
@@ -9080,7 +9089,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/index.ts",
       "source_location": "L1",
-      "community": 109,
+      "community": 111,
       "norm_label": "index.ts",
       "id": "src_modules_catalog_index_ts"
     },
@@ -9125,7 +9134,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/runtime.server.ts",
       "source_location": "L1",
-      "community": 22,
+      "community": 21,
       "norm_label": "runtime.server.ts",
       "id": "src_modules_catalog_runtime_server_ts"
     },
@@ -9161,7 +9170,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "server.ts",
       "id": "src_modules_catalog_server_ts"
     },
@@ -9197,7 +9206,7 @@
       "file_type": "code",
       "source_file": "src/modules/catalog/supabase-cache.server.ts",
       "source_location": "L1",
-      "community": 7,
+      "community": 6,
       "norm_label": "supabase-cache.server.ts",
       "id": "src_modules_catalog_supabase_cache_server_ts"
     },
@@ -9224,7 +9233,7 @@
       "file_type": "code",
       "source_file": "src/modules/demo/store.test.tsx",
       "source_location": "L1",
-      "community": 6,
+      "community": 7,
       "norm_label": "store.test.tsx",
       "id": "src_modules_demo_store_test_tsx"
     },
@@ -9233,7 +9242,7 @@
       "file_type": "code",
       "source_file": "src/modules/demo/store.tsx",
       "source_location": "L1",
-      "community": 6,
+      "community": 7,
       "norm_label": "store.tsx",
       "id": "src_modules_demo_store_tsx"
     },
@@ -9242,7 +9251,7 @@
       "file_type": "code",
       "source_file": "src/modules/demo/types.ts",
       "source_location": "L1",
-      "community": 110,
+      "community": 112,
       "norm_label": "types.ts",
       "id": "src_modules_demo_types_ts"
     },
@@ -9251,7 +9260,7 @@
       "file_type": "code",
       "source_file": "src/modules/moderation/report.test.ts",
       "source_location": "L1",
-      "community": 31,
+      "community": 30,
       "norm_label": "report.test.ts",
       "id": "src_modules_moderation_report_test_ts"
     },
@@ -9260,7 +9269,7 @@
       "file_type": "code",
       "source_file": "src/modules/moderation/report.ts",
       "source_location": "L1",
-      "community": 31,
+      "community": 30,
       "norm_label": "report.ts",
       "id": "src_modules_moderation_report_ts"
     },
@@ -9287,7 +9296,7 @@
       "file_type": "code",
       "source_file": "src/modules/profiles/preference-options.ts",
       "source_location": "L1",
-      "community": 111,
+      "community": 113,
       "norm_label": "preference-options.ts",
       "id": "src_modules_profiles_preference_options_ts"
     },
@@ -9314,7 +9323,7 @@
       "file_type": "code",
       "source_file": "src/modules/profiles/public-profile.server.test.ts",
       "source_location": "L1",
-      "community": 112,
+      "community": 114,
       "norm_label": "public-profile.server.test.ts",
       "id": "src_modules_profiles_public_profile_server_test_ts"
     },
@@ -9323,7 +9332,7 @@
       "file_type": "code",
       "source_file": "src/modules/profiles/public-profile.server.ts",
       "source_location": "L1",
-      "community": 10,
+      "community": 12,
       "norm_label": "public-profile.server.ts",
       "id": "src_modules_profiles_public_profile_server_ts"
     },
@@ -9332,7 +9341,7 @@
       "file_type": "code",
       "source_file": "src/modules/profiles/share-card.tsx",
       "source_location": "L1",
-      "community": 41,
+      "community": 43,
       "norm_label": "share-card.tsx",
       "id": "src_modules_profiles_share_card_tsx"
     },
@@ -9368,7 +9377,7 @@
       "file_type": "code",
       "source_file": "src/test/setup.ts",
       "source_location": "L1",
-      "community": 113,
+      "community": 115,
       "norm_label": "setup.ts",
       "id": "src_test_setup_ts"
     },
@@ -9377,7 +9386,7 @@
       "file_type": "code",
       "source_file": "src/types/database.generated.ts",
       "source_location": "L1",
-      "community": 114,
+      "community": 116,
       "norm_label": "database.generated.ts",
       "id": "src_types_database_generated_ts"
     },
@@ -9386,7 +9395,7 @@
       "file_type": "code",
       "source_file": "src/types/styles.d.ts",
       "source_location": "L1",
-      "community": 115,
+      "community": 117,
       "norm_label": "styles.d.ts",
       "id": "src_types_styles_d_ts"
     },
@@ -9395,7 +9404,7 @@
       "file_type": "code",
       "source_file": "tests/e2e/keyboard.spec.ts",
       "source_location": "L1",
-      "community": 116,
+      "community": 118,
       "norm_label": "keyboard.spec.ts",
       "id": "tests_e2e_keyboard_spec_ts"
     },
@@ -9404,7 +9413,7 @@
       "file_type": "code",
       "source_file": "tests/e2e/landing.spec.ts",
       "source_location": "L1",
-      "community": 117,
+      "community": 119,
       "norm_label": "landing.spec.ts",
       "id": "tests_e2e_landing_spec_ts"
     },
@@ -9413,7 +9422,7 @@
       "file_type": "code",
       "source_file": "tests/e2e/member-accessibility.spec.ts",
       "source_location": "L1",
-      "community": 118,
+      "community": 120,
       "norm_label": "member-accessibility.spec.ts",
       "id": "tests_e2e_member_accessibility_spec_ts"
     },
@@ -9422,7 +9431,7 @@
       "file_type": "code",
       "source_file": "tests/e2e/performance.spec.ts",
       "source_location": "L1",
-      "community": 119,
+      "community": 121,
       "norm_label": "performance.spec.ts",
       "id": "tests_e2e_performance_spec_ts"
     },
@@ -9431,18 +9440,9 @@
       "file_type": "code",
       "source_file": "tests/e2e/responsive.spec.ts",
       "source_location": "L1",
-      "community": 120,
+      "community": 122,
       "norm_label": "responsive.spec.ts",
       "id": "tests_e2e_responsive_spec_ts"
-    },
-    {
-      "label": "catalog-lifecycle-concurrency.test.mjs",
-      "file_type": "code",
-      "source_file": "tests/integration/catalog-lifecycle-concurrency.test.mjs",
-      "source_location": "L1",
-      "community": 15,
-      "norm_label": "catalog-lifecycle-concurrency.test.mjs",
-      "id": "tests_integration_catalog_lifecycle_concurrency_test_mjs"
     },
     {
       "label": "clearSlowTimer()",
@@ -9485,7 +9485,7 @@
       "file_type": "code",
       "source_file": "scripts/verify-catalog-discovery-local.mjs",
       "source_location": "L240",
-      "community": 11,
+      "community": 10,
       "norm_label": "readexpectedids()",
       "id": "scripts_verify_catalog_discovery_local_readexpectedids"
     },
@@ -9530,7 +9530,7 @@
       "file_type": "code",
       "source_file": "src/modules/profiles/public-profile.server.ts",
       "source_location": "L91",
-      "community": 10,
+      "community": 12,
       "norm_label": "maprpcprofile()",
       "id": "profiles_public_profile_server_maprpcprofile"
     },
@@ -9539,7 +9539,7 @@
       "file_type": "code",
       "source_file": "src/app/[locale]/auth/sign-in/sign-in-form.tsx",
       "source_location": "L10",
-      "community": 18,
+      "community": 13,
       "norm_label": "signinform()",
       "id": "sign_in_sign_in_form_signinform"
     },
@@ -32031,7 +32031,7 @@
       "source_location": "L11",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_databaseurl"
     },
     {
@@ -32041,7 +32041,7 @@
       "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_assertlocaldatabase"
     },
     {
@@ -32051,7 +32051,7 @@
       "source_location": "L28",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_sleep"
     },
     {
@@ -32061,7 +32061,7 @@
       "source_location": "L32",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_sourcesha"
     },
     {
@@ -32071,7 +32071,7 @@
       "source_location": "L36",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_snapshotid"
     },
     {
@@ -32081,7 +32081,7 @@
       "source_location": "L40",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_insertsnapshot"
     },
     {
@@ -32091,7 +32091,7 @@
       "source_location": "L76",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_activate"
     },
     {
@@ -32101,7 +32101,7 @@
       "source_location": "L83",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_restore"
     },
     {
@@ -32111,7 +32111,7 @@
       "source_location": "L90",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_waitforadvisorywait"
     },
     {
@@ -32121,7 +32121,7 @@
       "source_location": "L117",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_runserializedrace"
     },
     {
@@ -32131,7 +32131,7 @@
       "source_location": "L147",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_snapshotmap"
     },
     {
@@ -32141,7 +32141,7 @@
       "source_location": "L166",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_assertactivecount"
     },
     {
@@ -32151,7 +32151,7 @@
       "source_location": "L173",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_cleanupsnapshots"
     },
     {
@@ -32161,7 +32161,7 @@
       "source_location": "L192",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforbase"
     },
     {
@@ -32171,7 +32171,7 @@
       "source_location": "L201",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforcandidatea"
     },
     {
@@ -32181,7 +32181,7 @@
       "source_location": "L216",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforcandidateb"
     },
     {
@@ -32191,7 +32191,7 @@
       "source_location": "L231",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforshrunkencandidate"
     },
     {
@@ -32201,7 +32201,7 @@
       "source_location": "L11",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_databaseurl"
     },
     {
@@ -32211,7 +32211,7 @@
       "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_assertlocaldatabase"
     },
     {
@@ -32232,7 +32232,7 @@
       "source_location": "L28",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_sleep"
     },
     {
@@ -32253,7 +32253,7 @@
       "source_location": "L32",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_sourcesha"
     },
     {
@@ -32263,7 +32263,7 @@
       "source_location": "L36",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_snapshotid"
     },
     {
@@ -32273,7 +32273,7 @@
       "source_location": "L40",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_insertsnapshot"
     },
     {
@@ -32283,7 +32283,7 @@
       "source_location": "L76",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_activate"
     },
     {
@@ -32293,7 +32293,7 @@
       "source_location": "L83",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_restore"
     },
     {
@@ -32314,7 +32314,7 @@
       "source_location": "L90",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_waitforadvisorywait"
     },
     {
@@ -32324,7 +32324,7 @@
       "source_location": "L117",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_runserializedrace"
     },
     {
@@ -32334,7 +32334,7 @@
       "source_location": "L147",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_snapshotmap"
     },
     {
@@ -32344,7 +32344,7 @@
       "source_location": "L166",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_assertactivecount"
     },
     {
@@ -32354,7 +32354,7 @@
       "source_location": "L173",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_cleanupsnapshots"
     },
     {
@@ -32364,7 +32364,7 @@
       "source_location": "L192",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforbase"
     },
     {
@@ -32374,7 +32374,7 @@
       "source_location": "L201",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforcandidatea"
     },
     {
@@ -32384,7 +32384,7 @@
       "source_location": "L216",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforcandidateb"
     },
     {
@@ -32394,7 +32394,7 @@
       "source_location": "L231",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "tests_integration_catalog_lifecycle_concurrency_test_mjs",
+      "source": "c_users_anuch_onedrive_codex_project_boardgame_tests_integration_catalog_lifecycle_concurrency_test_mjs",
       "target": "integration_catalog_lifecycle_concurrency_test_itemsforshrunkencandidate"
     },
     {
@@ -32616,5 +32616,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "55a74f77d0acc117dc9f2b3b08e20bac441ea38c"
+  "built_at_commit": "fd8b00819836c38f187e48e984ecd9663057df4a"
 }
