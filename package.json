@@ -89,7 +89,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "npm@11.17.0",
+  "packageManager": "npm@11.13.0",
   "overrides": {
     "postcss": "^8.5.23",
     "sharp": "^0.35.3"

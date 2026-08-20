@@ -24,6 +24,7 @@
 - Turbopack bundle วัดได้ 3,045.03 KiB gzip ซึ่งชิด Free limit เกินไป จึงใช้ `next build --webpack`; Linux CI เป็น acceptance environment ตามข้อจำกัด Windows ของ OpenNext
 - local workerd พิสูจน์ว่า direct `sharp` import ล้มเหลว จึงย้าย avatar validation/resize/transcode และ WebP normalization ไป Cloudflare Images binding โดยคง lazy `sharp` fallback สำหรับ Vercel; local Worker smoke รอบสุดท้ายผ่าน health, private-cache member fixture page และ PNG share-card 200,973 bytes
 - audit หลังติดตั้ง dependency รายงาน 3 transitive high findings (`nanoid`, `brace-expansion`, `js-yaml`) และ 0 critical; ไม่ได้ auto-fix เพราะต้อง review dependency updates แยกจาก migration
+- Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว โดย local `npm ci --dry-run` ผ่านและรอ GitHub rerun ยืนยัน
 - ยังไม่ได้ deploy, ตั้ง hosted secrets/callback, เปิด cron, รัน remote Worker/CPU measurement หรือ local Supabase/pgTAP; Docker daemon ในเครื่องนี้ยังไม่พร้อมสำหรับ Supabase local stack
 
 Compatibility snapshot ที่ตรวจจาก lockfile และ npm registry วันที่ข้างต้น:
