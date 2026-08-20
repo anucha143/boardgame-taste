@@ -1,11 +1,11 @@
 # BoardgameTaste Cloudflare Workers Free Migration Plan
 
-- วันที่ตรวจสอบ: 2026-08-20; อัปเดตสถานะ hosted preflight: 2026-08-21
+- วันที่ตรวจสอบ: 2026-08-20; อัปเดตผล hosted Free validation: 2026-08-21
 - ฐานโค้ด: `origin/master` ที่ commit `09eac9f`
 - worktree: `C:\Users\anuch\OneDrive\เอกสาร\Codex\Project\boardgametaste-cloudflare`
 - branch: `cloudflare/boardgametaste-free-migration`
 
-เอกสารนี้เริ่มจาก planning phase และอัปเดตด้วยผล implementation ใน worktree แยก ปัจจุบัน branch ถูก push และมี draft PR แล้ว แต่ยังไม่มี Worker deployment, DNS change, Supabase production configuration change, Vercel removal, GitHub repository rename หรือ Cron Trigger การตรวจ baseline ก่อนแก้ไขได้ผลดังนี้:
+เอกสารนี้เริ่มจาก planning phase และอัปเดตด้วยผล implementation ใน worktree แยก ปัจจุบัน branch ถูก push, มี draft PR และ deploy Worker staging แล้ว โดย append เฉพาะ callback URL ของ staging ใน Supabase Auth allowlist และคง Vercel production ไว้ ไม่มี DNS/custom-domain change, production traffic cutover, Vercel removal, GitHub repository rename หรือ Cron Trigger การตรวจ baseline ก่อนแก้ไขได้ผลดังนี้:
 
 - `npm ci`: ผ่าน; npm รายงานช่องโหว่ระดับ high 4 รายการ แต่ไม่ได้รัน auto-fix เพราะอาจเปลี่ยน dependency นอกขอบเขต
 - `npm run lint`: ผ่าน
@@ -24,11 +24,13 @@
 - Turbopack bundle วัดได้ 3,045.03 KiB gzip ซึ่งชิด Free limit เกินไป จึงใช้ `next build --webpack`; Linux CI เป็น acceptance environment ตามข้อจำกัด Windows ของ OpenNext
 - local workerd พิสูจน์ว่า direct `sharp` import ล้มเหลว จึงย้าย avatar validation/resize/transcode และ WebP normalization ไป Cloudflare Images binding โดยคง lazy `sharp` fallback สำหรับ Vercel; local Worker smoke รอบสุดท้ายผ่าน health, private-cache member fixture page และ PNG share-card 200,973 bytes
 - audit หลังติดตั้ง dependency รายงาน 3 transitive high findings (`nanoid`, `brace-expansion`, `js-yaml`) และ 0 critical; ไม่ได้ auto-fix เพราะต้อง review dependency updates แยกจาก migration
-- Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว รอบยืนยัน [GitHub Actions 32394428297](https://github.com/anucha143/boardgame-taste/actions/runs/32394428297) ผ่านครบทั้ง quality, Cloudflare bundle, browser matrix และ Supabase/pgTAP/real-Supabase journey
+- Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว รอบล่าสุดของ commit `0f13187` คือ [GitHub Actions 32397814486](https://github.com/anucha143/boardgame-taste/actions/runs/32397814486) ผ่านครบทั้ง quality, Cloudflare bundle, browser matrix และ Supabase/pgTAP/real-Supabase journey
 - Cloudflare account preflight ยืนยันว่าไม่มี Worker หรือ custom domain เดิม และสร้าง account subdomain `anucha143` แล้ว URL staging ที่แน่นอนคือ `https://boardgametaste.anucha143.workers.dev`
 - Hosted Supabase `uri_allow_list` ถูก append callback Cloudflare แล้วและอ่านกลับมายืนยันว่าคง production `site_url`/Vercel callback เดิมครบ; ไม่มี provider, SMTP หรือ database change
-- exact-URL OpenNext build จาก commit `e8388fa` ผ่าน และ Wrangler dry-run/minify วัดได้ 8,007.71 KiB raw / 2,412.71 KiB gzip หรือ 2.36 MiB ตาม project guardrail
-- ยังไม่ได้ deploy Worker, ตั้ง hosted Worker secrets, เปิด cron หรือรัน remote Worker/CPU measurement; Wrangler OAuth หมดเวลาสามครั้ง และ Vercel ไม่ export sensitive BGG token จึงไม่ใช้ placeholder deploy
+- exact-URL OpenNext build จาก commit `0f13187` ผ่าน และ Wrangler dry-run/minify วัดได้ 2,412.74 KiB gzip หรือ 2.36 MiB ตาม project guardrail; ไม่พบ build-only placeholder ใน `.open-next`/`.next`
+- deploy Worker `boardgametaste` สำเร็จที่ `https://boardgametaste.anucha143.workers.dev`; active secret-change version คือ `27a49ac3-43b5-4c86-a0c1-324d248d29a0` และมี secret binding ครบ 9 ชื่อโดยไม่บันทึกค่าใน Git
+- remote smoke ผ่าน shallow/deep health, security headers, anonymous protected-route denial, static assets และ Cloudflare Images optimizer; deep health ยืนยัน Supabase database `ok` โดยไม่มี production write
+- Workers telemetry พบ `exceededCpu` ซ้ำใน landing SSR, protected shell, share-card และ OpenGraph image; controlled warm run ของ `/en` ผ่านครั้งแรกที่ 47 ms CPU แล้วครั้งถัดไปถูกตัดที่ 10 ms เป็น 503 จึงตัดสิน **Free plan no-go** ก่อนเปิด Cron หรือ mutable hosted tests
 
 Compatibility snapshot ที่ตรวจจาก lockfile และ npm registry วันที่ข้างต้น:
 
@@ -47,14 +49,15 @@ Compatibility snapshot ที่ตรวจจาก lockfile และ npm reg
 
 ## 1. Executive Summary
 
-คำตัดสิน: **viable with changes**
+คำตัดสินหลังวัดจริง: **not currently viable on Cloudflare Workers Free**
 
-BoardgameTaste มีแนวโน้มย้ายไป Cloudflare Workers ผ่าน OpenNext ได้โดยคง Next.js, Supabase Auth/PostgreSQL/Storage/RLS และ BGG adapter เดิมไว้ เพราะ OpenNext รุ่นปัจจุบันรองรับ Next.js 16.2.11, App Router, RSC, SSR, SSG, ISR, Route Handlers, Server Actions และ streaming แล้ว อย่างไรก็ตาม source ปัจจุบันยัง deploy อย่างปลอดภัยไม่ได้ทันทีด้วยสองเหตุผลหลัก:
+BoardgameTaste deploy ผ่าน OpenNext และทำงานบางเส้นทางบน Cloudflare ได้โดยคง Next.js, Supabase Auth/PostgreSQL/Storage/RLS และ BGG adapter เดิมไว้ แต่ Workers Free ใช้กับ workload ปัจจุบันอย่างเชื่อถือไม่ได้ แม้ bundle, startup, health, static assets และ Images binding จะผ่านก็ตาม เหตุผลที่ตรวจพบมีดังนี้:
 
-1. Next.js 16 บังคับ `proxy.ts` ให้ใช้ Node.js runtime แต่ OpenNext ยังระบุว่า Node.js Middleware ไม่รองรับ จึงต้องย้าย authentication/MFA authorization ออกจาก Proxy ไปยัง server boundary และคง middleware ไว้เฉพาะ session refresh/locale behavior ที่เป็น Edge-compatible เท่านั้น [Next.js ระบุว่า Proxy ใช้ Node.js runtime และเปลี่ยนไม่ได้](https://nextjs.org/docs/app/api-reference/file-conventions/proxy); [Cloudflare ระบุว่า Node.js in Middleware ยังไม่รองรับ](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
-2. Workers Free จำกัด CPU 10 ms ต่อ HTTP request และต่อ Cron Trigger, Worker compressed size 3 MB, memory 128 MB, 50 external subrequests/request และ 100,000 requests/day งาน SSR, XML parsing, `ImageResponse`, `sharp`, export และ cron ของแอปนี้ต้องวัดจริงบน staging ก่อนสรุปว่า Free เพียงพอ [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+1. Next.js 16 บังคับ `proxy.ts` ให้ใช้ Node.js runtime แต่ OpenNext ยังระบุว่า Node.js Middleware ไม่รองรับ Migration นี้จึงย้าย authentication/MFA authorization ไปยัง fail-closed server boundary สำเร็จแล้ว และคง middleware ไว้เฉพาะ session refresh/locale behavior ที่เป็น Edge-compatible [Next.js ระบุว่า Proxy ใช้ Node.js runtime และเปลี่ยนไม่ได้](https://nextjs.org/docs/app/api-reference/file-conventions/proxy); [Cloudflare ระบุว่า Node.js in Middleware ยังไม่รองรับ](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
+2. Workers Free จำกัด CPU 10 ms ต่อ HTTP request และต่อ Cron Trigger ขณะที่ telemetry จริงวัด landing SSR 47–59 ms, sign-in 37 ms, protected shell 36–48 ms, `next/image` 23 ms และ share-card สูงสุด 1,251 ms; หลังใช้ isolate ต่อเนื่อง Cloudflare ตัดหลายคำขอที่ 10 ms ด้วย outcome `exceededCpu`/HTTP 503 ตาม [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+3. การแก้เฉพาะ social image ยังไม่พอ เพราะ landing/auth/protected SSR ก็เกินเพดาน Free อยู่แล้ว การลด OpenNext/Next SSR ทั้งระบบให้ต่ำกว่า 10 ms จะเป็นการปรับสถาปัตยกรรมกว้าง ไม่ใช่ remediation ขนาดเล็กตามหลักของ migration นี้
 
-การ migration ควรเป็น parallel staging: Vercel production คงทำงานและเป็น rollback reference ส่วน Cloudflare ใช้ `https://boardgametaste.anucha143.workers.dev/en` จนกว่าจะผ่าน security, privacy, behavior parity และ Free-plan gates ทั้งหมด
+Vercel production จึงต้องคงทำงานและเป็น rollback reference ต่อไป ห้าม cut over traffic ไป Worker นี้ ทางเลือกถัดไปคือใช้ Workers Paid แล้วรัน full parity/cron suite ต่อ หรือออกแบบ static/pre-generated frontend และแยก dynamic SSR/API เป็นโครงการใหม่ที่ผ่าน review; staging Free ปัจจุบันเก็บไว้เพื่อหลักฐานและยังไม่มี Cron/custom domain
 
 ## 2. Current Architecture
 
@@ -273,6 +276,8 @@ Never copy values into Git or this report. Staging and production values remain 
 
 With a current compatibility date and OpenNext's Node compatibility setup, bindings are exposed through `process.env`; Cloudflare recommends secrets rather than `vars` for sensitive values [environment variables](https://developers.cloudflare.com/workers/configuration/environment-variables/), [Wrangler environments/secrets](https://developers.cloudflare.com/workers/wrangler/environments/).
 
+Hosted bootstrap ใช้ modern Supabase `sb_secret_*` key สำหรับ Worker binding และไม่บันทึกค่า secret ใน repository อย่างไรก็ตามคำสั่ง discovery ของ Supabase CLI เคยแสดง legacy `service_role` JWT ใน local tool transcript แม้ไม่ได้ขอ `--reveal` ให้ถือ legacy JWT นั้นว่า disclosed และวางแผน rotate โดยเร็วใน security maintenance แยกต่างหากหลัง audit ผู้ใช้ key ทั้ง Vercel, CI และงานปฏิบัติการ การ rotate ไม่ได้ทำใน migration นี้เพื่อไม่ให้ production outage
+
 ## 10. Cloudflare Free Feasibility
 
 Relevant current Free limits are 100,000 requests/day, 10 ms CPU per HTTP request, 10 ms CPU per Cron Trigger, 128 MB memory, 50 external subrequests/request, 6 simultaneous outgoing connections, 3 MB compressed Worker, 1 second startup, 64 variables and 5 Cron Triggers/account [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
@@ -303,6 +308,25 @@ Workload-specific probes:
 - observe Workers metrics, invocation status, CPU, duration, subrequests and logs. Workers Logs are available on Free with three-day retention and 200,000 log events/day [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/).
 
 Do not recommend Paid until a Fail condition is observed. A Warning produces a remediation/measurement iteration, not an automatic upgrade.
+
+### Hosted observations — Phase 6/7
+
+ช่วงวัด telemetry คือ 2026-08-21 (Asia/Bangkok) บน Worker version ข้างต้น โดยใช้เฉพาะ request แบบ read-only/anonymous ยกเว้น deep health ที่ใช้ secret ชั่วคราวและ query database แบบ read-only:
+
+| Gate                  | Observation                                                                                                                                 | Result                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Compressed bundle     | 2,412.74 KiB gzip / 2.36 MiB; deploy accepted                                                                                               | Pass                                   |
+| Startup/runtime       | ไม่มี startup rejection; shallow/deep health และ static assets ตอบได้                                                                       | Pass                                   |
+| Critical HTTP CPU     | `/en` 47–59 ms, sign-in 37 ms, protected shell/API 36–48 ms, `/_next/image` 23 ms                                                           | **Fail**                               |
+| Repeat enforcement    | controlled `/en` warm run: 200 at 47 ms, next request 503/`exceededCpu` at exactly 10 ms; subsequent request timed out at client after 20 s | **Fail**                               |
+| Social images         | share-card 503/`exceededCpu`, maximum observed 1,251 ms CPU; OpenGraph image repeatedly terminated at 10 ms                                 | **Fail**                               |
+| Initial remote matrix | 20 invocations: 15 `ok`, 5 `exceededCpu` (25% resource-limit failure)                                                                       | **Fail**                               |
+| Supabase latency      | deep health 200/database `ok`; 18 ms CPU and about 985 ms wall time, confirming network wait is separate from CPU                           | Pass for connectivity; CPU warning     |
+| Auth/privacy smoke    | anonymous member API 401, deep-health/cron denial 401, private/no-store and security headers present                                        | Pass for non-mutating smoke only       |
+| Images                | real BGG cover through `/_next/image` returned JPEG 200 via Images binding                                                                  | Pass functionally; CPU warning         |
+| Cron/mutable journeys | Cron trigger remains absent; account/avatar/MFA/deletion/moderation mutations not run against hosted production data                        | Intentionally not run after Free no-go |
+
+Cloudflare documents that an isolate may infrequently run over its configured CPU limit, which explains successful 36–59 ms samples, but consistent overages are terminated. The repeat 503/`exceededCpu` results satisfy this plan's Fail threshold. Route-local optimization of `ImageResponse` would not remediate the core SSR/auth overage. Workers Paid is now an evidence-based option rather than a precaution; its default 30-second CPU budget covers the maximum observed 1.251 seconds, but Paid still requires the full security, MFA, privacy, mutation and Cron acceptance suite before any cutover.
 
 ## 11. Test Plan
 
@@ -423,7 +447,7 @@ Each phase should be a small reviewable commit. After source changes run `graphi
 
 ## 17. Exact Commands and Execution Boundary
 
-Dependency installation, local checks, Playwright fixture journeys, exact-URL OpenNext build and Wrangler dry-run were executed without deployment. Linux CI also passed all four jobs. The Workers account namespace and Supabase callback exist, while hosted secrets, staging deployment, remote smoke and CPU measurement remain pending Wrangler authorization plus the real BGG application token.
+Dependency installation, local checks, Playwright fixture journeys, exact-URL OpenNext build, Wrangler dry-run, hosted secret binding, workers.dev deploy, remote smoke and Workers telemetry measurement are complete. Linux CI passed all jobs for commit `0f13187`. The Free-plan CPU gate failed before Cron or mutable hosted journeys, so production cutover remains prohibited.
 
 ```powershell
 # Executed: update only origin/master ref, then create isolated worktree/branch.
@@ -493,17 +517,16 @@ Do not run `RUN_PRODUCTION_MAINTENANCE=1` against either hosted environment unti
 
 ## 18. Decision Gate
 
-There are no unresolved local scaffold blockers. The Node Proxy incompatibility has been remediated with Edge refresh middleware plus forced-dynamic, fail-closed server page checks, and the minified Webpack bundle has passed the local size guardrail. Gate status:
+There are no unresolved local scaffold or bundle blockers. The Node Proxy incompatibility has been remediated with Edge refresh middleware plus forced-dynamic, fail-closed server page checks, and the minified Webpack bundle passed the size guardrail. Hosted gate status:
 
-- **Passed:** clean Linux CI OpenNext build and bundle-size gate;
-- **Passed:** owner approval, real account subdomain `anucha143` and hosted Supabase callback append with Vercel settings preserved;
-- **Pending:** authorize Wrangler or provide a least-privilege deploy token, and provide the real BGG application token; never deploy the build-only placeholder;
-- pass local/remote workerd tests, especially direct `sharp`, `ImageResponse`, upload and scheduled-handler paths;
-- retain the <3 MiB bundle result and pass the 10 ms CPU measurements on real Free staging;
-- use isolated/synthetic data or explicit approval before mutable hosted tests;
-- keep cron disabled until measured and keep Vercel untouched;
-- การอนุมัติภายหลังจาก owner ครอบคลุม branch push/PR และ Workers staging บน URL ข้างต้นเท่านั้น; DNS, repository rename, production cutover, Cron Trigger และ mutable hosted tests ยังไม่อยู่ในขอบเขต
+- **Passed:** clean Linux CI, OpenNext build, 2.36 MiB bundle, workers.dev deploy, hosted bindings, shallow/deep health, static assets, Images binding และ non-mutating auth/privacy smoke;
+- **Passed:** Supabase callback append โดยคง production site URL/Vercel callbacks และไม่มี database/provider/SMTP change;
+- **Failed:** repeat `exceededCpu`/503 บน landing, protected shell และ social images; Free plan ไม่ผ่านเกณฑ์ critical-route CPU/error rate;
+- **Phase 7 reviewed:** การ offload social image อย่างเดียวไม่แก้ core SSR/auth ที่ 36–59 ms; ไม่ทำ broad rewrite เพียงเพื่อบีบ Next/OpenNext ทั้งระบบให้ต่ำกว่า 10 ms;
+- **Stopped safely:** ไม่มี Cron Trigger, mutable hosted tests, DNS/custom domain, repository rename หรือ production traffic cutover; Vercel ไม่เปลี่ยนและยังเป็น production/rollback reference;
+- **Owner decision required:** เลือกทดลอง Workers Paid พร้อม full acceptance suite หรือเปิดโครงการออกแบบ static/split architecture แยกต่างหาก;
+- **Security follow-up:** rotate disclosed legacy Supabase JWT หลัง audit consumers; Worker staging ใช้ modern secret key และไม่มีค่า secret ใน Git
 
 ```text
-READY TO IMPLEMENT
+FREE PLAN NO-GO — OWNER DECISION REQUIRED
 ```

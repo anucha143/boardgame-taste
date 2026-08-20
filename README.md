@@ -36,7 +36,7 @@
 - Server-side BGG integration พร้อม cache, retry และ rate limiting
 - Zod สำหรับ input validation; `fast-xml-parser` สำหรับ XML จาก BGG
 - Vitest สำหรับ unit/integration tests และ Playwright สำหรับ critical user journeys
-- Vercel เป็น production/rollback reference ระหว่าง migration และ Cloudflare Workers ผ่าน OpenNext เป็น staging target; ยังไม่มี custom domain หรือ traffic cutover
+- Vercel เป็น production/rollback reference ระหว่าง migration และ Cloudflare Workers ผ่าน OpenNext เป็น staging target; hosted validation พบว่า Free plan เกิน CPU 10 ms ซ้ำ จึงยังไม่มี custom domain, Cron หรือ traffic cutover
 
 สถาปัตยกรรมนี้เป็น implementation ปัจจุบัน การเปลี่ยนขอบเขตสำคัญต้องบันทึกผ่าน Architecture Decision Record (ADR)
 

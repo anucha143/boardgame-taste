@@ -48,6 +48,8 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 
 Cloudflare staging เป็น environment ขนานกับ Vercel production และใช้ Worker `boardgametaste` ที่ `https://boardgametaste.anucha143.workers.dev` เท่านั้นจนกว่าจะมี cutover approval ห้ามเพิ่ม custom domain, DNS route หรือ automatic deploy จาก pull request ในขั้นนี้
 
+ผล hosted validation วันที่ 2026-08-21 จัด Workers Free เป็น **no-go**: landing/auth/protected SSR ใช้ CPU 36–59 ms, social image สูงสุด 1,251 ms และมี repeat `exceededCpu`/HTTP 503 ที่เพดาน Free 10 ms ห้าม promote หรือเปิด Cron บน Worker นี้ การดำเนินต่อจำเป็นต้องได้รับ owner approval เพื่อทดสอบ Workers Paid หรือ review สถาปัตยกรรม static/split ใหม่ โดยดูหลักฐานครบใน `docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md`
+
 ```powershell
 npm ci
 npm run cf:types
