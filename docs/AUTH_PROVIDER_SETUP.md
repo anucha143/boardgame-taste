@@ -29,6 +29,9 @@ Cloudflare Workers account subdomain `anucha143` ถูกสร้างหล�
 
 `https://boardgametaste.anucha143.workers.dev/en/auth/callback`
 
+Hosted Supabase allowlist ถูก append และอ่านกลับมายืนยันแล้วเมื่อ 2026-08-21;
+production `site_url` ยังคงเป็น Vercel และ callback เดิมทั้งหมดไม่ถูกลบ
+
 เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
 `NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม
 ใส่ placeholder ลง Supabase allowlist หรือ Wrangler secret จริง

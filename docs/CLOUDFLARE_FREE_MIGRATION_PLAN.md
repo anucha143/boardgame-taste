@@ -26,7 +26,9 @@
 - audit หลังติดตั้ง dependency รายงาน 3 transitive high findings (`nanoid`, `brace-expansion`, `js-yaml`) และ 0 critical; ไม่ได้ auto-fix เพราะต้อง review dependency updates แยกจาก migration
 - Linux CI รอบแรกพบ npm optional-dependency lockfile regression ที่ตรงกับ [npm/cli#9846](https://github.com/npm/cli/issues/9846); regenerate lockfile จาก clean directory และ pin npm 11.13.0 แล้ว รอบยืนยัน [GitHub Actions 32394428297](https://github.com/anucha143/boardgame-taste/actions/runs/32394428297) ผ่านครบทั้ง quality, Cloudflare bundle, browser matrix และ Supabase/pgTAP/real-Supabase journey
 - Cloudflare account preflight ยืนยันว่าไม่มี Worker หรือ custom domain เดิม และสร้าง account subdomain `anucha143` แล้ว URL staging ที่แน่นอนคือ `https://boardgametaste.anucha143.workers.dev`
-- ยังไม่ได้ deploy Worker, ตั้ง hosted secrets, เปลี่ยน Supabase production allowlist, เปิด cron หรือรัน remote Worker/CPU measurement; Wrangler OAuth หมดเวลาสองครั้งโดยยังไม่มี authorization callback
+- Hosted Supabase `uri_allow_list` ถูก append callback Cloudflare แล้วและอ่านกลับมายืนยันว่าคง production `site_url`/Vercel callback เดิมครบ; ไม่มี provider, SMTP หรือ database change
+- exact-URL OpenNext build จาก commit `e8388fa` ผ่าน และ Wrangler dry-run/minify วัดได้ 8,007.71 KiB raw / 2,412.71 KiB gzip หรือ 2.36 MiB ตาม project guardrail
+- ยังไม่ได้ deploy Worker, ตั้ง hosted Worker secrets, เปิด cron หรือรัน remote Worker/CPU measurement; Wrangler OAuth หมดเวลาสามครั้ง และ Vercel ไม่ export sensitive BGG token จึงไม่ใช้ placeholder deploy
 
 Compatibility snapshot ที่ตรวจจาก lockfile และ npm registry วันที่ข้างต้น:
 
@@ -421,7 +423,7 @@ Each phase should be a small reviewable commit. After source changes run `graphi
 
 ## 17. Exact Commands and Execution Boundary
 
-Dependency installation, local checks, Playwright fixture journeys, the Windows diagnostic OpenNext build and Wrangler dry-run were executed without deployment. Linux CI also passed all four jobs. The Workers account namespace exists, while hosted secrets, staging deployment, remote smoke and CPU measurement remain pending Wrangler authorization.
+Dependency installation, local checks, Playwright fixture journeys, exact-URL OpenNext build and Wrangler dry-run were executed without deployment. Linux CI also passed all four jobs. The Workers account namespace and Supabase callback exist, while hosted secrets, staging deployment, remote smoke and CPU measurement remain pending Wrangler authorization plus the real BGG application token.
 
 ```powershell
 # Executed: update only origin/master ref, then create isolated worktree/branch.
@@ -494,7 +496,8 @@ Do not run `RUN_PRODUCTION_MAINTENANCE=1` against either hosted environment unti
 There are no unresolved local scaffold blockers. The Node Proxy incompatibility has been remediated with Edge refresh middleware plus forced-dynamic, fail-closed server page checks, and the minified Webpack bundle has passed the local size guardrail. Gate status:
 
 - **Passed:** clean Linux CI OpenNext build and bundle-size gate;
-- **Passed:** owner approval and real account subdomain `anucha143`; exact callback is recorded locally while hosted Supabase configuration remains unchanged;
+- **Passed:** owner approval, real account subdomain `anucha143` and hosted Supabase callback append with Vercel settings preserved;
+- **Pending:** authorize Wrangler or provide a least-privilege deploy token, and provide the real BGG application token; never deploy the build-only placeholder;
 - pass local/remote workerd tests, especially direct `sharp`, `ImageResponse`, upload and scheduled-handler paths;
 - retain the <3 MiB bundle result and pass the 10 ms CPU measurements on real Free staging;
 - use isolated/synthetic data or explicit approval before mutable hosted tests;
