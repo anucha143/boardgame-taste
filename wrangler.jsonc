@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "boardgametaste",
+  "main": "cloudflare-worker.ts",
+  "compatibility_date": "2026-08-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "images": {
+    "binding": "IMAGES",
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+  "vars": {
+    "DEPLOYMENT_ENV": "staging",
+    "APP_DATA_MODE": "supabase",
+    "BGG_ADAPTER_MODE": "live",
+    "LOG_LEVEL": "info",
+  },
+  "secrets": {
+    "required": [
+      "NEXT_PUBLIC_SITE_URL",
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "NEXT_PUBLIC_SUPPORT_EMAIL",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "RATE_LIMIT_SECRET",
+      "CATALOG_DISCOVERY_CURSOR_SECRET",
+      "BGG_APPLICATION_TOKEN",
+      "CRON_SECRET",
+      "HEALTHCHECK_SECRET",
+    ],
+  },
+}

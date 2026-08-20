@@ -86,7 +86,7 @@ export function ShareProfile({
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
-      link.download = `${username}-boardgame-taste.png`;
+      link.download = `${username}-boardgametaste.png`;
       document.body.append(link);
       link.click();
       link.remove();

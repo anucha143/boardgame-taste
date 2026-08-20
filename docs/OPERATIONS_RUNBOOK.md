@@ -16,7 +16,7 @@
 - [ ] ตรวจ Terms, Privacy Notice, retention และ subprocessors กับผู้เชี่ยวชาญที่เหมาะสม
 - [ ] ผ่าน release checklist ในหัวข้อ 2 จาก commit เดียวกับที่จะ deploy
 
-Production build มี fail-closed validation: ต้องใช้ Supabase mode, live BGG adapter, BGG token, rate-limit secret, catalog discovery cursor secret, cron secret, health-check secret และ support email
+Hosted staging/production build มี fail-closed validation ผ่าน `DEPLOYMENT_ENV`: ต้องใช้ Supabase mode, exact non-local site URL, live BGG adapter, BGG token, rate-limit secret, catalog discovery cursor secret, cron secret, health-check secret และ support email
 
 ## 2. Release checklist
 
@@ -44,6 +44,23 @@ npx playwright test tests/e2e/performance.spec.ts --project=mobile
 
 CI รัน fixture browser matrix และมี job แยกที่เปิด local Supabase, lint schema, รัน pgTAP, ตรวจ generated types และรัน real Supabase browser journey
 
+### Cloudflare staging gate
+
+Cloudflare staging เป็น environment ขนานกับ Vercel production และใช้ชื่อ Worker `boardgametaste` บน `workers.dev` เท่านั้นจนกว่าจะมี cutover approval ห้ามเพิ่ม custom domain, DNS route หรือ automatic deploy จาก pull request ในขั้นนี้
+
+```powershell
+npm ci
+npm run cf:types
+git diff --exit-code -- worker-configuration.d.ts
+npm run cf:dry-run
+```
+
+`cf:dry-run` ใช้ Webpack production build เพื่อลด bundle duplication, เปิด Wrangler minification และบังคับ project guardrail ที่ gzip ไม่เกิน 2.75 MiB ซึ่งต่ำกว่า Worker Free limit 3 MiB การผ่านขนาด bundle ยังไม่แทนการตรวจ CPU 10 ms, subrequests, image quota, auth/privacy และ remote runtime บน staging จริง
+
+Avatar sanitization และ WebP normalization ใช้ `IMAGES` binding บน Worker เพราะ native `sharp` ไม่ทำงานใน workerd ส่วน Vercel ใช้ lazy `sharp` fallback เดิม การยอมรับ staging ต้องทดสอบ JPEG/PNG/WebP, animated/oversized/malformed input, signed avatar, social card และตรวจ Images unique-transformation quota; ห้ามถอด validation หรือเก็บ raw upload เพื่อแก้ปัญหา runtime
+
+OpenNext ระบุว่า Windows ไม่ใช่ acceptance environment: ให้ใช้ Linux CI เป็นหลัก หาก build ในโฟลเดอร์ OneDrive หรือการสร้าง symlink ล้มเหลว ให้ยืนยันจาก clean Linux checkout; ห้ามแก้ application security/runtime behavior เพียงเพื่อหลบข้อจำกัด filesystem ของเครื่องพัฒนา
+
 ตรวจเพิ่มก่อน promote production:
 
 - `/api/health` ตอบ `200` จาก preview deployment
@@ -61,6 +78,7 @@ CI รัน fixture browser matrix และมี job แยกที่เป
 
 | Variable                               | Exposure            | Rotation trigger                                       |
 | -------------------------------------- | ------------------- | ------------------------------------------------------ |
+| `DEPLOYMENT_ENV`                       | Public config       | deployment stage เปลี่ยน                               |
 | `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                           |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                        |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                   |
@@ -92,20 +110,20 @@ log หรือ chat การเปลี่ยนค่านี้จะท�
 - `GET /api/health`: shallow liveness ไม่มี dependency query และไม่มีข้อมูลลับ
 - `GET /api/health?deep=1` พร้อม `Authorization: Bearer <HEALTHCHECK_SECRET>`: ตรวจ database connectivity; ไม่ส่ง error detail หรือ secret กลับ client
 - `GET /api/cron/bgg-refresh` พร้อม `Authorization: Bearer <CRON_SECRET>`: ทำ BGG refresh, image repair และ account deletion worker
-- บน Vercel Hobby งานนี้รันวันละครั้งเวลา `03:00 UTC` (`10:00 Asia/Bangkok`) ตามข้อจำกัดของแพ็กเกจ; ถ้า queue/retry latency ต้องต่ำกว่านี้ ให้ย้าย scheduler หรืออัปเกรดแพ็กเกจก่อนเปลี่ยนกลับเป็นรายชั่วโมง
+- บน Vercel Hobby งานนี้รันวันละครั้งเวลา `03:00 UTC` (`10:00 Asia/Bangkok`) ตามข้อจำกัดของแพ็กเกจ ระหว่าง Cloudflare staging **ห้าม** เปิด Cron Trigger เพื่อหลีกเลี่ยงการรันซ้ำกับ Vercel; เปิดได้หลัง owner อนุมัติ data target และปิด scheduler เดิมแล้วเท่านั้น
 
 ### Minimum monitors
 
-| Signal               |                   Warning |                  Critical |
-| -------------------- | ------------------------: | ------------------------: |
-| Shallow uptime       |           fail 2 ครั้งติด |       fail 3 ครั้ง/5 นาที |
-| Deep database health |             latency > 1 s |        non-200 2 ครั้งติด |
-| HTTP 5xx             |            > 1% / 10 นาที |             > 5% / 5 นาที |
-| p75 LCP              |                   > 2.5 s |                     > 4 s |
-| BGG 429/5xx          |            > 5% / 15 นาที |           > 20% / 10 นาที |
-| Cron                 | ไม่มี success > 2 ชั่วโมง | ไม่มี success > 4 ชั่วโมง |
-| Account purge        |                failed > 0 |    ค้างเกิน retention SLA |
-| Moderation queue     |      serious > 12 ชั่วโมง |      serious > 24 ชั่วโมง |
+| Signal                |                    Warning |                   Critical |
+| --------------------- | -------------------------: | -------------------------: |
+| Shallow uptime        |            fail 2 ครั้งติด |        fail 3 ครั้ง/5 นาที |
+| Deep database health  |              latency > 1 s |         non-200 2 ครั้งติด |
+| HTTP 5xx              |             > 1% / 10 นาที |              > 5% / 5 นาที |
+| p75 LCP               |                    > 2.5 s |                      > 4 s |
+| BGG 429/5xx           |             > 5% / 15 นาที |            > 20% / 10 นาที |
+| Cron (daily schedule) | ไม่มี success > 26 ชั่วโมง | ไม่มี success > 30 ชั่วโมง |
+| Account purge         |                 failed > 0 |     ค้างเกิน retention SLA |
+| Moderation queue      |       serious > 12 ชั่วโมง |       serious > 24 ชั่วโมง |
 
 Alert ต้องถึง primary และ backup operator พร้อม environment, timestamp, URL/route, request ID และ runbook link ห้ามแนบ request body, email, contact URL, note หรือ moderation snapshot
 
@@ -151,10 +169,11 @@ Alert ต้องถึง primary และ backup operator พร้อม en
 
 ### Web rollback
 
-1. หยุด promote deployment ใหม่
-2. rollback/instant rollback ไปยัง deployment ที่ทราบว่าดี
-3. ตรวจ shallow + deep health และ critical journeys
-4. ถ้า schema ใหม่ไม่ backward compatible ให้ปิด traffic หรือ deploy compatibility fix แทนการ rollback web อย่างเดียว
+1. ระหว่าง Cloudflare staging ให้หยุด/rollback Worker staging; Vercel production และ public traffic ไม่เปลี่ยน
+2. หลัง future cutover ให้ปิด Cloudflare scheduler ก่อนสลับ traffic กลับ Vercel เพื่อไม่ให้ cron ซ้ำ
+3. rollback Worker/Vercel ไปยัง version/deployment ID ที่บันทึกว่าดี แล้วตรวจ shallow + deep health และ critical journeys
+4. เก็บ callback ของทั้งสอง origin ไว้ตลอด rollback window
+5. ถ้า schema ใหม่ไม่ backward compatible ให้ปิด traffic หรือ deploy compatibility fix แทนการ rollback web อย่างเดียว
 
 ### Database recovery
 

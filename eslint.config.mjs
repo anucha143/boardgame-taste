@@ -12,6 +12,10 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "boardgametaste/**",
+    ".open-next/**",
+    ".wrangler/**",
+    ".wrangler-dry-run/**",
     "supabase/.temp/**",
+    "worker-configuration.d.ts",
   ]),
 ]);

@@ -38,3 +38,10 @@ npm-debug.log*
 next-env.d.ts
 
 .vercel
+
+# Cloudflare / OpenNext generated output and local secrets
+.open-next/
+.wrangler/
+.wrangler-dry-run/
+.dev.vars
+.dev.vars.*

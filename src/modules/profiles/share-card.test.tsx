@@ -39,7 +39,7 @@ describe("ProfileShareCard", () => {
           avatar: `data:image/png;base64,${png.toString("base64")}`,
           covers: [],
         },
-        canonicalProfile: "boardgame-taste.vercel.app/en/u/tablefriend",
+        canonicalProfile: "boardgametaste.example/en/u/tablefriend",
       }),
       { width: 1080, height: 1350 },
     );

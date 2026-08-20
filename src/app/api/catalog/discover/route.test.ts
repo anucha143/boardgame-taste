@@ -39,7 +39,7 @@ function request(
   requestId = "00000000-0000-4000-8000-000000000009",
 ) {
   return new NextRequest(
-    `https://boardgame-taste.vercel.app/api/catalog/discover${query}`,
+    `https://boardgametaste.example/api/catalog/discover${query}`,
     {
       headers: { "x-request-id": requestId },
     },

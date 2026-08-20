@@ -31,17 +31,14 @@ vi.mock("@/lib/supabase/server", () => ({
 import { POST } from "./route";
 
 function request(body: unknown) {
-  return new NextRequest(
-    "https://boardgame-taste.vercel.app/api/auth/magic-link",
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        origin: "https://boardgame-taste.vercel.app",
-      },
-      body: JSON.stringify(body),
+  return new NextRequest("https://boardgametaste.example/api/auth/magic-link", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://boardgametaste.example",
     },
-  );
+    body: JSON.stringify(body),
+  });
 }
 
 describe("POST /api/auth/magic-link", () => {
@@ -67,7 +64,7 @@ describe("POST /api/auth/magic-link", () => {
       email: "player@example.com",
       options: {
         emailRedirectTo:
-          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
+          "https://boardgametaste.example/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
         shouldCreateUser: false,
       },
     });

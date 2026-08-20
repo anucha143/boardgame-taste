@@ -8,7 +8,7 @@ The MVP feature surface exists. The next objective is not to add breadth quickly
 
 ## Product decisions that must be preserved
 
-- The canonical public brand is `BoardgameTaste`. Use `boardgame-taste` for repository, deployment, package, and filename slugs.
+- The canonical public brand is `BoardgameTaste`. Use `boardgametaste` for new deployment, package, and filename slugs. The GitHub repository remains `boardgame-taste` until its separately reviewed rename.
 - Preserve legacy internal identifiers such as existing `meeplemate-*` browser storage keys and request headers unless a backwards-compatible migration is included; changing them silently would discard user drafts or break older clients.
 - The public product and all interface copy are English-only.
 - `/en` is the canonical locale-prefixed route. A request without a locale redirects to `/en`.

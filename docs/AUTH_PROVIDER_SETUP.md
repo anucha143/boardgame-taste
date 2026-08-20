@@ -24,6 +24,16 @@ allow this application callback URL:
 
 `https://boardgame-taste.vercel.app/en/auth/callback`
 
+ระหว่าง Cloudflare staging ให้เพิ่ม callback ต่อไปนี้ภายหลังจากทราบ account
+subdomain ที่แน่นอนและ owner อนุมัติแล้วเท่านั้น โดยแทน placeholder ทั้งหมดด้วย
+URL จริง:
+
+`https://boardgametaste.<account-subdomain>.workers.dev/en/auth/callback`
+
+เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
+`NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม
+ใส่ placeholder ลง Supabase allowlist หรือ Wrangler secret จริง
+
 Add the compatibility alias callback too if users can start login there. Never
 put provider secrets in this repository or browser environment variables. If a
 provider is disabled or misconfigured, the app returns a generic recovery

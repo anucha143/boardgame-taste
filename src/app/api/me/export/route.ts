@@ -88,7 +88,7 @@ export async function GET() {
       headers: {
         "cache-control": "no-store, max-age=0",
         "content-disposition":
-          'attachment; filename="boardgame-taste-data-export.json"',
+          'attachment; filename="boardgametaste-data-export.json"',
         "content-type": "application/json; charset=utf-8",
         "x-content-type-options": "nosniff",
       },

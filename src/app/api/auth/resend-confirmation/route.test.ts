@@ -28,12 +28,12 @@ import { POST } from "./route";
 
 function request(body: unknown) {
   return new NextRequest(
-    "https://boardgame-taste.vercel.app/api/auth/resend-confirmation",
+    "https://boardgametaste.example/api/auth/resend-confirmation",
     {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: "https://boardgame-taste.vercel.app",
+        origin: "https://boardgametaste.example",
       },
       body: JSON.stringify(body),
     },
@@ -63,7 +63,7 @@ describe("POST /api/auth/resend-confirmation", () => {
       email: "player@example.com",
       options: {
         emailRedirectTo:
-          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-up&next=%2Fen%2Fsettings",
+          "https://boardgametaste.example/en/auth/callback?intent=sign-up&next=%2Fen%2Fsettings",
       },
     });
     expect(await response.json()).toMatchObject({

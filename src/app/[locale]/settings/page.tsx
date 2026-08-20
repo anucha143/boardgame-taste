@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { MemberShell } from "@/components/member-shell";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
+import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { SettingsClient, type SettingsSection } from "./settings-client";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -34,6 +37,10 @@ export default async function SettingsPage({
     requestedSection === "account"
       ? requestedSection
       : "profile";
+  await requireProtectedPage(
+    locale,
+    `/${locale}/settings?section=${initialSection}`,
+  );
   const m = getMessages(locale);
   return (
     <MemberShell locale={locale}>

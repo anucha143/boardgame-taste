@@ -29,7 +29,7 @@ export async function createClient() {
             cookieStore.set(name, value, options),
           );
         } catch {
-          // A Server Component cannot write cookies. The proxy refreshes the
+          // A Server Component cannot write cookies. The middleware refreshes the
           // session before render, so this is expected for read-only calls.
         }
       },

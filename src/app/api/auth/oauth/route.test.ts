@@ -32,11 +32,11 @@ import { POST } from "./route";
 vi.stubGlobal("fetch", mocks.fetch);
 
 function request(body: unknown) {
-  return new NextRequest("https://boardgame-taste.vercel.app/api/auth/oauth", {
+  return new NextRequest("https://boardgametaste.example/api/auth/oauth", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      origin: "https://boardgame-taste.vercel.app",
+      origin: "https://boardgametaste.example",
     },
     body: JSON.stringify(body),
   });
@@ -69,7 +69,7 @@ describe("POST /api/auth/oauth", () => {
       provider: "x",
       options: {
         redirectTo:
-          "https://boardgame-taste.vercel.app/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
+          "https://boardgametaste.example/en/auth/callback?intent=sign-in&next=%2Fen%2Fsettings",
       },
     });
     expect(await response.json()).toMatchObject({
