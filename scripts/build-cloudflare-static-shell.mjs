@@ -1,0 +1,45 @@
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+import { packageCloudflareStaticShell } from "./package-cloudflare-static-shell.mjs";
+
+const projectRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const nextBin = path.join(
+  projectRoot,
+  "node_modules",
+  "next",
+  "dist",
+  "bin",
+  "next",
+);
+const siteUrl =
+  process.env.FREE_STATIC_SITE_URL ??
+  "https://boardgametaste-free.anucha143.workers.dev";
+
+await new Promise((resolve, reject) => {
+  const child = spawn(process.execPath, [nextBin, "build", "--webpack"], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      APP_DATA_MODE: "fixture",
+      BGG_ADAPTER_MODE: "fixture",
+      NEXT_PUBLIC_SITE_URL: siteUrl,
+      STATIC_SHELL_BUILD: "1",
+    },
+    stdio: "inherit",
+  });
+  child.once("error", reject);
+  child.once("exit", (code) => {
+    if (code === 0) resolve();
+    else reject(new Error(`Next static-shell build exited with code ${code}`));
+  });
+});
+
+const result = await packageCloudflareStaticShell({ projectRoot });
+console.log(
+  `Static shell: ${result.routes.length} routes, ${result.inlineScriptHashes.length} CSP script hashes`,
+);

@@ -1,0 +1,120 @@
+# BoardgameTaste Cloudflare Free static/dynamic redesign
+
+## Objective
+
+Prove whether BoardgameTaste can remain on free hosting by removing the Next/OpenNext server bootstrap from static page requests and decomposing dynamic work into independently measurable boundaries. This project starts from migration evidence commit `b0c231d` on branch `codex/cloudflare-free-static-split-redesign`.
+
+Success still requires security/privacy parity. “Static shell” never means embedding private data or trusting a client redirect as authorization.
+
+## Verified baseline
+
+The 2026-08-21 baseline build contains 6 SSG routes, of which 5 are zero-hydration content candidates for phase 1; `/en/discover` still requires client JavaScript and a catalog API. The same build contains 4 static metadata routes, 18 dynamic page/image routes and 25 API routes. Hosted full-Worker telemetry previously measured:
+
+| Workload            |   Observed CPU |
+| ------------------- | -------------: |
+| Landing SSR         |       47–59 ms |
+| Sign-in SSR         |          37 ms |
+| Protected shell/API |       36–48 ms |
+| `/_next/image`      |          23 ms |
+| Share card          | up to 1,251 ms |
+
+The target for every Worker-executed request remains p95 ≤8 ms with no `exceededCpu`; ≥10 ms or repeat termination fails the Free gate.
+
+## Target topology
+
+```text
+Browser
+  ├─ static allowlist ──> Cloudflare Static Assets
+  │                       landing, legal, metadata, immutable CSS/media
+  │                       no Worker invocation, no Next hydration
+  │
+  └─ dynamic allowlist ─> thin Cloudflare gateway (<8 ms p95 target)
+                          ├─ transition: dedicated compatibility backend
+                          ├─ direct browser Supabase Auth/RLS candidates
+                          ├─ thin Worker/Supabase RPC candidates
+                          └─ background/pre-generation candidates
+```
+
+The gateway keeps the browser same-origin, forwards cookies, rewrites same-backend redirects and strips an exact backend cookie domain. For mutation requests with an `Origin`, it first requires the exact public origin and only then rewrites it to the backend origin so the existing backend CSRF guard remains effective. For a protected Vercel compatibility backend it discards any caller-supplied bypass headers and injects `VERCEL_AUTOMATION_BYPASS_SECRET` from its own binding. It returns 503 when the dynamic origin or required Vercel bypass is unavailable. Neither secret nor a production origin is stored in Git.
+
+## Route split
+
+### Phase 1: static assets now
+
+- `/en`
+- `/en/community-guidelines`
+- `/en/data-sources`
+- `/en/privacy`
+- `/en/terms`
+- `/icon.svg`, `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml`
+- CSS/fonts/media and `powered-by-bgg.svg`
+
+The packaging step reuses Next's prerendered HTML, removes hydration/Flight payloads and external Next scripts, retains only the small React streaming reveal helpers, emits their CSP hashes and rejects any remaining dynamic `/_next/*` dependency. Static CSS/fonts are relocated to `/_static-shell/*`; the original `/_next/*` namespace is reserved for compatibility-backend CSS, JavaScript and image requests from dynamic pages.
+
+### Static/client-shell candidates
+
+| Group          | Routes                                                               | Required change before static acceptance                                                                   |
+| -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Discovery      | `/en/discover`                                                       | standalone client bundle; retain same-origin catalog API and loading/error behavior                        |
+| Auth           | sign-in, sign-up, MFA                                                | parse query client-side; browser Supabase auth; exact callback and fresh MFA checks                        |
+| Member shells  | home, library, plays, recommendations, profile, settings, onboarding | client auth/MFA gate for UX; API and RLS remain fail-closed; never embed user state                        |
+| Game detail    | `/en/games/:bggId`                                                   | bounded popular-game pre-generation plus client fallback; no 179k-page build                               |
+| Public profile | `/en/u/:username`                                                    | pre-generate only public projection with explicit invalidation; private/unlisted stay dynamic              |
+| Social image   | share/OG                                                             | generate on profile publication/update and store static public-only card; no signed/private avatar leakage |
+
+### Dynamic route disposition candidates
+
+| Class                       | Examples                                                                         | First target                                                     |
+| --------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Browser Supabase/RLS        | sign-in/up, MFA, ordinary user state reads/writes                                | remove proxy CPU while retaining Supabase Auth/RLS               |
+| Thin Worker/RPC             | health, cached catalog browse/discover/search, feedback/events/report submission | plain Fetch API router; measure each route independently         |
+| Compatibility backend first | callback, export/deletion, moderation, avatar transform                          | keep on isolated backend until equivalent tests exist            |
+| Background/pre-generated    | BGG XML hydration, full cron, social images                                      | scheduled/background runtime; never force into 10 ms request CPU |
+
+## Security invariants
+
+1. Static output contains no cookies, access tokens, service-role key, signed avatar URL, user profile state or Flight payload.
+2. Protected APIs validate the user and fresh MFA assurance; client gating is navigation UX only.
+3. Supabase RLS/privilege tests remain mandatory and migrations remain forward-only.
+4. Gateway proxying is allowlisted and fail-closed; staging never defaults to production or trusts a caller-supplied Vercel bypass header.
+5. Mutations retain same-origin/CSRF controls, rate limits, audit behavior and `private, no-store` responses.
+6. Public-profile/social artifacts contain only the privacy projection current at generation time and require deterministic invalidation.
+
+## Implementation phases and gates
+
+1. **Static packaging spike:** build/package the five verified SSG routes, dry-run gateway bundle, assert no Next runtime/Flight/image optimizer dependency.
+2. **Local gateway acceptance:** static headers/redirects, dynamic fail-closed behavior, cookie/redirect proxy tests and browser rendering without hydration.
+3. **Isolated remote staging:** create `boardgametaste-free.*.workers.dev` only after review; use a dedicated non-production backend and synthetic accounts.
+4. **Hosted measurement:** static routes must show no Worker invocation; gateway p95 CPU ≤8 ms and zero 1102.
+5. **Client-shell migration:** discovery, auth and member shells in small reviewable groups.
+6. **API decomposition:** move only measured thin routes; preserve compatibility backend for heavy operations.
+7. **Background/pre-generation:** social cards, BGG hydration and Cron with privacy/idempotency evidence.
+8. **Production decision:** only after full auth/MFA/privacy/mutation/browser parity and rollback evidence.
+
+## Current execution boundary
+
+- The isolated staging gateway is deployed at `https://boardgametaste-free.anucha143.workers.dev` and currently proxies dynamic traffic to an approved Vercel Preview branch alias protected by a dedicated automation-bypass secret.
+- The existing `boardgametaste` Worker, Vercel production, Supabase callback/settings, DNS, repository name and Cron are unchanged.
+- Do not attach a custom domain, DNS route or Cron to the new Worker. Do not point `DYNAMIC_ORIGIN` at production without a separate owner decision and the full production acceptance matrix.
+- Revoke the dedicated Vercel automation-bypass secret when the compatibility backend is retired or if it is suspected to be exposed.
+
+## Local POC evidence — 2026-08-21
+
+- `cf:free:static:build` produced the 5 allowlisted routes plus `404.html`, metadata, CSS/fonts and attribution assets: 18 files / 188,922 bytes.
+- Packaged HTML contains no `self.__next_f`, external script source or `/_next/image` URL. The manifest records `nextClientRuntime: false` and one CSP hash for the retained streaming reveal helper.
+- Wrangler dry-run read the static collection successfully; the gateway script is 3,308 bytes raw / 1,564 bytes gzip.
+- Real Chromium navigation rendered the complete landing and privacy pages. The document contained one inline non-Flight script, zero hidden streaming containers and zero browser console errors.
+- Landing loaded only the document, CSS, font and icon/attribution assets. No Next JavaScript chunk or API request was made.
+- `/__edge/health` returned 200/`no-store` with `dynamicOriginConfigured: false`; `/api/health` returned the intentional 503/`no-store` fail-closed response.
+- Local Wrangler accepted all 3 redirect rules and 3 header rules. No remote Worker, secret, callback, Cron or DNS change was made.
+
+## Isolated hosted evidence — 2026-08-21
+
+- Deployed Worker version `82408891-8c93-40cd-a31b-7c573778c8cb` with secret bindings named `DYNAMIC_ORIGIN` and `VERCEL_AUTOMATION_BYPASS_SECRET`; values were not written to Git, logs or this document.
+- `/__edge/health`, `/api/health`, `/en/auth/sign-in` and one representative `/_next/static/chunks/*` asset each completed 20/20 requests with HTTP 200 and Worker outcome `ok`.
+- Wrangler tail reported 0 ms p50 and p95 CPU for each 20-request route group. Observed maxima were 0 ms for edge health, 1 ms for API health and 3 ms for both SSR sign-in and the Next chunk. No `exceededCpu`, 1102 or 5xx occurred.
+- Twenty static `/en/` requests and twenty `/_static-shell/*.css` requests produced zero Worker-tail events, confirming that the static asset allowlist bypasses the gateway. Browser responses also lacked `x-boardgametaste-route`.
+- Chromium loaded the static landing with its CSS/font/icon entirely from the static namespace and produced zero console errors. Dynamic sign-in loaded its Vercel Preview HTML, CSS, JavaScript and media through the gateway and hydrated sufficiently to show client-side invalid-email validation.
+- The only browser console error on the dynamic preview was Vercel's optional preview-toolbar script being rejected by the application's CSP. Application resources loaded successfully; CSP was intentionally not weakened for preview tooling.
+- An anonymous cross-origin `POST /api/events` from `https://attacker.example` was rejected at the gateway with HTTP 403 / `CROSS_ORIGIN_MUTATION`, outcome `ok` and 0 ms CPU.
+- This validates the static/gateway topology and its Free CPU gate only. The Vercel Preview is still a compatibility backend; authenticated MFA/privacy/mutation parity, API decomposition, background work and production cutover remain future gates.

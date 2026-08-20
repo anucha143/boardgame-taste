@@ -29,7 +29,10 @@
   "exclude": [
     "node_modules",
     "boardgametaste",
+    "cloudflare-free-gateway.ts",
     "cloudflare-worker.ts",
+    "tests/cloudflare-free-gateway.test.ts",
+    "worker-configuration.free-gateway.d.ts",
     "worker-configuration.d.ts"
   ]
 }

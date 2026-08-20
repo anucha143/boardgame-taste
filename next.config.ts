@@ -71,6 +71,7 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   images: {
+    unoptimized: process.env.STATIC_SHELL_BUILD === "1",
     remotePatterns: [
       { protocol: "https", hostname: "cf.geekdo-images.com" },
       { protocol: "https", hostname: "boardgamegeek.com" },

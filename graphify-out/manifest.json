@@ -1,1142 +1,1174 @@
 {
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\cloudflare-worker.ts": {
-    "mtime": 1787192899.896041,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\cloudflare-free-gateway.ts": {
+    "mtime": 1787266729.8170986,
+    "hash": "7707e3e704ad7e64f728f3c34cace72c"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\cloudflare-worker.ts": {
+    "mtime": 1787255960.5892472,
     "hash": "272b077a8e8bbf6075597a2c6a5610c2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\eslint.config.mjs": {
-    "mtime": 1787193490.4373348,
-    "hash": "00b7bf662def23b10298a95e58e5cc49"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\eslint.config.mjs": {
+    "mtime": 1787265016.9972737,
+    "hash": "9e206da89ac53197b21f3acced5f5c42"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\next-env.d.ts": {
-    "mtime": 1787190757.4064972,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\next-env.d.ts": {
+    "mtime": 1787256257.9676805,
     "hash": "b698cdd97fe8e3bd16dcd74899ad7cef"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\next.config.ts": {
-    "mtime": 1787193817.820585,
-    "hash": "0bff328c3a2e809a8d475c318fcca9c1"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\next.config.ts": {
+    "mtime": 1787256660.5782762,
+    "hash": "cfd5de1ce8b39020b416ad30fe56723e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\open-next.config.ts": {
-    "mtime": 1787192899.8940356,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\open-next.config.ts": {
+    "mtime": 1787255961.0731084,
     "hash": "eb543162929da5659641c94e5aa34a30"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\playwright.config.ts": {
-    "mtime": 1787190300.8773656,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\playwright.config.ts": {
+    "mtime": 1787255961.0785556,
     "hash": "a3aeab997c61b57890c2ebb83e59bb33"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\postcss.config.mjs": {
-    "mtime": 1787190300.8786063,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\postcss.config.mjs": {
+    "mtime": 1787255961.0785556,
     "hash": "e09d4170464a4ee9d73df0da73f405a6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\prettier.config.mjs": {
-    "mtime": 1787190300.8786063,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\prettier.config.mjs": {
+    "mtime": 1787255961.079565,
     "hash": "021ecefc7fc5ad98f0cc1bcbdf2e7a23"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\vitest.config.ts": {
-    "mtime": 1787190301.139644,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\vitest.config.ts": {
+    "mtime": 1787255961.320389,
     "hash": "44cc85623265033eaa27cae53120dff1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\worker-configuration.d.ts": {
-    "mtime": 1787245810.3558936,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\worker-configuration.d.ts": {
+    "mtime": 1787255961.323392,
     "hash": "a17b6ffc49773e0cad600486ba89a5c2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\check-cloudflare-bundle-size.mjs": {
-    "mtime": 1787241664.17854,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\worker-configuration.free-gateway.d.ts": {
+    "mtime": 1787266541.2507374,
+    "hash": "78a9d8202d1c5f4069d7b21d1124108e"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\build-cloudflare-static-shell.mjs": {
+    "mtime": 1787256673.5672774,
+    "hash": "f75446c87139a2543f8c67a075d84872"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\check-cloudflare-bundle-size.mjs": {
+    "mtime": 1787255961.0825663,
     "hash": "24bd1c5f7fae91c7b590609ffeee1489"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\generate-database-types.mjs": {
-    "mtime": 1787190300.8818672,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\check-cloudflare-free-split.mjs": {
+    "mtime": 1787257263.544896,
+    "hash": "98a8f4bce710229f813b3cc53d9dbcbc"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\generate-database-types.mjs": {
+    "mtime": 1787255961.0835705,
     "hash": "83675b6ed3eef3557ae77a0aae28b48a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\import-bgg-catalog-snapshot.mjs": {
-    "mtime": 1787190300.882871,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\import-bgg-catalog-snapshot.mjs": {
+    "mtime": 1787255961.0845702,
     "hash": "fa05e209c19feb8d4133c927ce33604f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\import-bgg-catalog-snapshot.test.mjs": {
-    "mtime": 1787190300.8838694,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\import-bgg-catalog-snapshot.test.mjs": {
+    "mtime": 1787255961.0845702,
     "hash": "945eb4726cd138bd38a0e87f02a9a8bd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\inspect-bgg-catalog-dump.mjs": {
-    "mtime": 1787190300.8848703,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\inspect-bgg-catalog-dump.mjs": {
+    "mtime": 1787255961.085569,
     "hash": "6fd494bfa1750f730d9f7c3b50de63a1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\inspect-bgg-catalog-dump.test.mjs": {
-    "mtime": 1787190300.8860123,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\inspect-bgg-catalog-dump.test.mjs": {
+    "mtime": 1787255961.0865684,
     "hash": "a3212eaebd3da7ea37d2aff662e7b5ae"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\verify-catalog-discovery-local.mjs": {
-    "mtime": 1787190300.8860123,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\package-cloudflare-static-shell.mjs": {
+    "mtime": 1787266538.589035,
+    "hash": "b5aaaf9017901e67ad14226251a41406"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\package-cloudflare-static-shell.test.mjs": {
+    "mtime": 1787265466.136731,
+    "hash": "dc39594f7db708c6adc3d31bb23d538d"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\verify-catalog-discovery-local.mjs": {
+    "mtime": 1787255961.0875711,
     "hash": "4ee756140b5dd9ecedd3bd4759f37424"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\scripts\\verify-production.mjs": {
-    "mtime": 1787190300.8874679,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\scripts\\verify-production.mjs": {
+    "mtime": 1787255961.0885704,
     "hash": "a7860b41f0f306a3c4be4b2eda30350e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\middleware.ts": {
-    "mtime": 1787192967.8960662,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\middleware.ts": {
+    "mtime": 1787255961.224344,
     "hash": "02de50372e70f2ee0c10e7f5394a3470"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\manifest.ts": {
-    "mtime": 1787190300.976513,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\manifest.ts": {
+    "mtime": 1787255961.1758816,
     "hash": "9ab1957a98f1753e72c41b746634b3bb"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\robots.ts": {
-    "mtime": 1787190300.976513,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\robots.ts": {
+    "mtime": 1787255961.1758816,
     "hash": "553a9ab8cc83a4b3c8a2832e71f8138b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\sitemap.ts": {
-    "mtime": 1787190300.9788475,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\sitemap.ts": {
+    "mtime": 1787255961.177059,
     "hash": "b19b5a980502e058c78ed8749c6fb9e2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\magic-link\\route.test.ts": {
-    "mtime": 1787193461.5653577,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\magic-link\\route.test.ts": {
+    "mtime": 1787255961.140332,
     "hash": "e2786c8b7473e2b8783e3e917c3ce8ae"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\magic-link\\route.ts": {
-    "mtime": 1787190300.93768,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\magic-link\\route.ts": {
+    "mtime": 1787255961.140332,
     "hash": "cfe3c4723c244ccb7320fc9e2450c178"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\oauth\\route.test.ts": {
-    "mtime": 1787193168.0406325,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\oauth\\route.test.ts": {
+    "mtime": 1787255961.1413343,
     "hash": "dc4d52eb3167885dbe577bc52b49266c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\oauth\\route.ts": {
-    "mtime": 1787190300.9391143,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\oauth\\route.ts": {
+    "mtime": 1787255961.1423335,
     "hash": "7a09254cdd971bac59635a59c38ff348"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\password\\route.test.ts": {
-    "mtime": 1787193461.5966134,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\password\\route.test.ts": {
+    "mtime": 1787255961.1433353,
     "hash": "c3c4cd3b88a3f6a09c5af6893511437c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\password\\route.ts": {
-    "mtime": 1787190300.9416072,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\password\\route.ts": {
+    "mtime": 1787255961.1443348,
     "hash": "06d698a9ad417e63c0dd76eb83929b30"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\resend-confirmation\\route.test.ts": {
-    "mtime": 1787193168.038117,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\resend-confirmation\\route.test.ts": {
+    "mtime": 1787255961.1455524,
     "hash": "93a583075f542fd184525c9c1d096f48"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\resend-confirmation\\route.ts": {
-    "mtime": 1787190300.944192,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\resend-confirmation\\route.ts": {
+    "mtime": 1787255961.1465654,
     "hash": "3b9068e9bb32a7e82da84633a66e4ba9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\auth\\sign-out\\route.ts": {
-    "mtime": 1787190300.944192,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\auth\\sign-out\\route.ts": {
+    "mtime": 1787255961.1475637,
     "hash": "7240f690eff32a33874e48bae87ed9ab"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\browse\\route.ts": {
-    "mtime": 1787190300.9466612,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\browse\\route.ts": {
+    "mtime": 1787255961.1485655,
     "hash": "ba428384b88369b3208dbe0f4c61d2b0"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\discover\\route.test.ts": {
-    "mtime": 1787193168.0431154,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\discover\\route.test.ts": {
+    "mtime": 1787255961.1495702,
     "hash": "4ea328b6158bca8f9d9675f50738efc2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\discover\\route.ts": {
-    "mtime": 1787190300.949284,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\discover\\route.ts": {
+    "mtime": 1787255961.1495702,
     "hash": "5da7fd300f7e304aca223127bb9c93ad"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\games\\[bggId]\\route.test.ts": {
-    "mtime": 1787193168.0441513,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\games\\[bggId]\\route.test.ts": {
+    "mtime": 1787255961.151869,
     "hash": "f1d3cea1f595260d906878cb69c451ba"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\games\\[bggId]\\route.ts": {
-    "mtime": 1787190300.9515343,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\games\\[bggId]\\route.ts": {
+    "mtime": 1787255961.151869,
     "hash": "e0a6df0159b5d9547903e3b1e2d0ad97"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\hot\\route.ts": {
-    "mtime": 1787190300.9525323,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\hot\\route.ts": {
+    "mtime": 1787255961.152879,
     "hash": "eb82bd88746a7e4e670524988f7cfd32"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\hydration\\route.ts": {
-    "mtime": 1787190300.9537067,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\hydration\\route.ts": {
+    "mtime": 1787255961.1538787,
     "hash": "1e274e83eedd9d7a028c106161e180d7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\catalog\\search\\route.ts": {
-    "mtime": 1787190300.954707,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\catalog\\search\\route.ts": {
+    "mtime": 1787255961.1548781,
     "hash": "9f49d23fcf847d942e3483541cd68965"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\cron\\bgg-refresh\\route.ts": {
-    "mtime": 1787190300.955748,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\cron\\bgg-refresh\\route.ts": {
+    "mtime": 1787255961.1558788,
     "hash": "93eefff98e68293a79939a470f428a9d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\events\\route.ts": {
-    "mtime": 1787190300.9577496,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\events\\route.ts": {
+    "mtime": 1787255961.156881,
     "hash": "4a9d28ce10a4f54030701b46a2b555ec"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\health\\route.ts": {
-    "mtime": 1787193016.9264235,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\health\\route.ts": {
+    "mtime": 1787255961.158879,
     "hash": "5e4b27b4a2141bc526114532d1a95467"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\me\\account\\route.ts": {
-    "mtime": 1787190300.9597473,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\me\\account\\route.ts": {
+    "mtime": 1787255961.1598814,
     "hash": "07b96765dcdb5e3adcecc3b66bede718"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\me\\avatar\\route.ts": {
-    "mtime": 1787241663.8552675,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\me\\avatar\\route.ts": {
+    "mtime": 1787255961.1618786,
     "hash": "b8994a5ba5cb9c654fbe435528dd42d9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\me\\blocks\\route.ts": {
-    "mtime": 1787190300.961798,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\me\\blocks\\route.ts": {
+    "mtime": 1787255961.1628811,
     "hash": "6d5d8f0f9f98095b2f61db6d0db24b85"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\me\\export\\route.ts": {
-    "mtime": 1787193016.9274204,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\me\\export\\route.ts": {
+    "mtime": 1787255961.163879,
     "hash": "705dde58ae556fc56e790385327970cd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\me\\state\\route.ts": {
-    "mtime": 1787190300.9638004,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\me\\state\\route.ts": {
+    "mtime": 1787255961.163879,
     "hash": "01c74a696fec7c95b090828ce7336d10"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\moderation\\reports\\route.ts": {
-    "mtime": 1787190300.9661267,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\moderation\\reports\\route.ts": {
+    "mtime": 1787255961.1668804,
     "hash": "1c65f85092634961e74611b987f644e3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\profiles\\[username]\\block\\route.ts": {
-    "mtime": 1787190300.9685643,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\profiles\\[username]\\block\\route.ts": {
+    "mtime": 1787255961.1688793,
     "hash": "319cfae7f0461272dc9e4722cecb8ad9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\profiles\\[username]\\share-card\\route.test.ts": {
-    "mtime": 1787193168.037114,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\profiles\\[username]\\share-card\\route.test.ts": {
+    "mtime": 1787255961.1698787,
     "hash": "50119624dceefb40783f07ad568215d6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\profiles\\[username]\\share-card\\route.ts": {
-    "mtime": 1787241055.79487,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\profiles\\[username]\\share-card\\route.ts": {
+    "mtime": 1787255961.1708784,
     "hash": "630df7617a49d5f3aed27354cf943812"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\recommendations\\feedback\\route.ts": {
-    "mtime": 1787190300.9717252,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\recommendations\\feedback\\route.ts": {
+    "mtime": 1787255961.1728795,
     "hash": "d30129b2eafaff9a5d1b24bf762cd8ad"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\recommendations\\snapshot\\route.ts": {
-    "mtime": 1787190300.9727273,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\recommendations\\snapshot\\route.ts": {
+    "mtime": 1787255961.1738782,
     "hash": "b2cb455f777f3cc227cb9a8efd51d82a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\api\\reports\\route.ts": {
-    "mtime": 1787190300.973728,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\api\\reports\\route.ts": {
+    "mtime": 1787255961.1748812,
     "hash": "ec384b9ed405d5f56d956f012d524fe3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\layout.tsx": {
-    "mtime": 1787190300.907963,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\layout.tsx": {
+    "mtime": 1787255961.1074843,
     "hash": "1e642d5b44925cfaf501b7055af6a2f1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\loading.tsx": {
-    "mtime": 1787190300.9105668,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\loading.tsx": {
+    "mtime": 1787255961.1094842,
     "hash": "058d9fb4d72b200900ba86a8ee5d4d6e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\not-found.tsx": {
-    "mtime": 1787190300.9132411,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\not-found.tsx": {
+    "mtime": 1787255961.11249,
     "hash": "e9b3db897d2098b04744cf38802351e1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\page.tsx": {
-    "mtime": 1787190300.91585,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\page.tsx": {
+    "mtime": 1787255961.1154804,
     "hash": "344e8eab390861dd737c873f8e107bbd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\callback\\route.test.ts": {
-    "mtime": 1787193168.0351057,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\callback\\route.test.ts": {
+    "mtime": 1787255961.0905695,
     "hash": "5c07c2c7803a81a172b1baa60df2ad3b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\callback\\route.ts": {
-    "mtime": 1787190300.890752,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\callback\\route.ts": {
+    "mtime": 1787255961.0915687,
     "hash": "989cbebd5498c32f4df7d6d630c554ad"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\mfa\\mfa-challenge-form.tsx": {
-    "mtime": 1787190300.891755,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\mfa\\mfa-challenge-form.tsx": {
+    "mtime": 1787255961.0915687,
     "hash": "f1eb99b9a3c4c2c2bb86ad71578fc4c2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\mfa\\page.tsx": {
-    "mtime": 1787190300.891755,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\mfa\\page.tsx": {
+    "mtime": 1787255961.0925655,
     "hash": "563a48a544e8829eb8b093f4cb529a6b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\sign-in\\page.tsx": {
-    "mtime": 1787190300.8928764,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\sign-in\\page.tsx": {
+    "mtime": 1787255961.0935647,
     "hash": "510a2f3615d9b138fa90717c333332e4"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\sign-in\\sign-in-form.tsx": {
-    "mtime": 1787190300.8940177,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\sign-in\\sign-in-form.tsx": {
+    "mtime": 1787255961.0935647,
     "hash": "269b76c78b491b441cd1863355098086"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\auth\\sign-up\\page.tsx": {
-    "mtime": 1787190300.8953362,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\auth\\sign-up\\page.tsx": {
+    "mtime": 1787255961.0945702,
     "hash": "6170d12525385a4681703c22ff0c4b9b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\community-guidelines\\page.tsx": {
-    "mtime": 1787190300.8953362,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\community-guidelines\\page.tsx": {
+    "mtime": 1787255961.0955954,
     "hash": "d9907d5f455b9d7f2290f758dea70008"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\data-sources\\page.tsx": {
-    "mtime": 1787190300.8967333,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\data-sources\\page.tsx": {
+    "mtime": 1787255961.0955954,
     "hash": "865603a2ed6256a1e5ff176e8981b817"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\discover\\discover-client.tsx": {
-    "mtime": 1787190300.8980017,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\discover\\discover-client.tsx": {
+    "mtime": 1787255961.0981076,
     "hash": "0a2b3d5673529bddcac5d00279dfa0e1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\discover\\discovery-results.tsx": {
-    "mtime": 1787190300.8994944,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\discover\\discovery-results.tsx": {
+    "mtime": 1787255961.0992515,
     "hash": "eebd14cd3926df6496272e142d6e4df2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\discover\\page.tsx": {
-    "mtime": 1787190300.8994944,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\discover\\page.tsx": {
+    "mtime": 1787255961.1004841,
     "hash": "044b484afc61b1d408f88a471af1f9ff"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\games\\[bggId]\\error.tsx": {
-    "mtime": 1787190300.9020627,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\games\\[bggId]\\error.tsx": {
+    "mtime": 1787255961.102482,
     "hash": "20b38d61971444201c069d63cfbf4b4d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\games\\[bggId]\\game-actions.tsx": {
-    "mtime": 1787190300.9036388,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\games\\[bggId]\\game-actions.tsx": {
+    "mtime": 1787255961.1034808,
     "hash": "40a6d373fe770781af24653092bfd497"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\games\\[bggId]\\page.tsx": {
-    "mtime": 1787190300.9036388,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\games\\[bggId]\\page.tsx": {
+    "mtime": 1787255961.1044853,
     "hash": "f8cc481f70b82a6818031ff26f856c58"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\home\\home-client.tsx": {
-    "mtime": 1787190300.9069405,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\home\\home-client.tsx": {
+    "mtime": 1787255961.105485,
     "hash": "2eaa4e06b43816214e78c04be905758b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\home\\page.tsx": {
-    "mtime": 1787193616.1714373,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\home\\page.tsx": {
+    "mtime": 1787255961.1064842,
     "hash": "a6267479e7cd153cb8f8633d746abf91"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\library\\library-client.tsx": {
-    "mtime": 1787190300.9093018,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\library\\library-client.tsx": {
+    "mtime": 1787255961.1084824,
     "hash": "67383563d0a4e92a246a647121ad939a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\library\\page.tsx": {
-    "mtime": 1787193616.1724355,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\library\\page.tsx": {
+    "mtime": 1787255961.1084824,
     "hash": "915af0e2f60bd9b33ac86b0e235744e5"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\moderation\\moderation-client.tsx": {
-    "mtime": 1787190300.911954,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\moderation\\moderation-client.tsx": {
+    "mtime": 1787255961.1104844,
     "hash": "eba4bd07be4935fbd3ab73bfa82087fa"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\moderation\\page.tsx": {
-    "mtime": 1787193616.1744363,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\moderation\\page.tsx": {
+    "mtime": 1787255961.1114843,
     "hash": "11bc27ff54c055fbcc40d62baaef7866"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\onboarding\\onboarding-client.tsx": {
-    "mtime": 1787190300.9144506,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\onboarding\\onboarding-client.tsx": {
+    "mtime": 1787255961.1134899,
     "hash": "47da54c5e87b490f4d6d83838adecb59"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\onboarding\\page.tsx": {
-    "mtime": 1787193616.1754348,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\onboarding\\page.tsx": {
+    "mtime": 1787255961.1144855,
     "hash": "b5fdf4d7f2e15e1cc2d997d40a252eaf"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\history-client.tsx": {
-    "mtime": 1787190300.9203682,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\history-client.tsx": {
+    "mtime": 1787255961.1198206,
     "hash": "411ab64929b843a5890c24d7f7dab35a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\page.tsx": {
-    "mtime": 1787193616.1794357,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\page.tsx": {
+    "mtime": 1787255961.1238203,
     "hash": "d78333f11493ab2de4df37a2edb14258"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\new\\page.tsx": {
-    "mtime": 1787193616.1784365,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\new\\page.tsx": {
+    "mtime": 1787255961.1208196,
     "hash": "9758eea02665b79cd139c31e9ec8a044"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\new\\play-form.test.tsx": {
-    "mtime": 1787190300.9223745,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\new\\play-form.test.tsx": {
+    "mtime": 1787255961.1218176,
     "hash": "7e7a84b25cc9fbbfc176124b06e66c34"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\new\\play-form.tsx": {
-    "mtime": 1787190300.9243689,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\new\\play-form.tsx": {
+    "mtime": 1787255961.1228156,
     "hash": "b8a11048e19dab5cb777cb405188c6df"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\[playId]\\edit\\edit-play-client.tsx": {
-    "mtime": 1787190300.9183643,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\[playId]\\edit\\edit-play-client.tsx": {
+    "mtime": 1787255961.1174822,
     "hash": "09d91c98fe3fb8a03bbe3b8e41300277"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\plays\\[playId]\\edit\\page.tsx": {
-    "mtime": 1787193616.1774364,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\plays\\[playId]\\edit\\page.tsx": {
+    "mtime": 1787255961.118481,
     "hash": "0da9dde524765c4c12017c30de896802"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\privacy\\page.tsx": {
-    "mtime": 1787190300.9253633,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\privacy\\page.tsx": {
+    "mtime": 1787255961.1248205,
     "hash": "f575755b1f0577f840eef53a4e3f58bd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\profile\\page.tsx": {
-    "mtime": 1787193616.1804366,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\profile\\page.tsx": {
+    "mtime": 1787255961.125817,
     "hash": "6de00aa0d18d6b32e24e340a9161456d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\profile\\profile-client.tsx": {
-    "mtime": 1787190300.9274838,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\profile\\profile-client.tsx": {
+    "mtime": 1787255961.1268175,
     "hash": "052dcd5fd680806861fcba970cc095d7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\recommendations\\page.tsx": {
-    "mtime": 1787193616.182435,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\recommendations\\page.tsx": {
+    "mtime": 1787255961.1288183,
     "hash": "e4e37ed12a41c06c77275a0300586918"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\recommendations\\recommendations-client.tsx": {
-    "mtime": 1787190300.929585,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\recommendations\\recommendations-client.tsx": {
+    "mtime": 1787255961.1300182,
     "hash": "44084552be5777e807195869d65cd444"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\report\\page.tsx": {
-    "mtime": 1787190300.9307299,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\report\\page.tsx": {
+    "mtime": 1787255961.1310248,
     "hash": "6d62d9cd6bd565ce9a0f52c7389171c7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\report\\report-form.tsx": {
-    "mtime": 1787190300.9307299,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\report\\report-form.tsx": {
+    "mtime": 1787255961.1321518,
     "hash": "1c4505ff1cfa417ac92af41a44136b2d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\settings\\page.tsx": {
-    "mtime": 1787193616.1834362,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\settings\\page.tsx": {
+    "mtime": 1787255961.1331503,
     "hash": "b5c99377afd1ac0b9dfb4c6c44805641"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\settings\\settings-client.tsx": {
-    "mtime": 1787193016.9294193,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\settings\\settings-client.tsx": {
+    "mtime": 1787255961.1351538,
     "hash": "854f0dba84076f64f1be61529295b20b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\terms\\page.tsx": {
-    "mtime": 1787190300.9330876,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\terms\\page.tsx": {
+    "mtime": 1787255961.1361537,
     "hash": "e2ad16704bb01dc3d946f684e4555572"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\u\\[username]\\opengraph-image.tsx": {
-    "mtime": 1787190300.9355066,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\u\\[username]\\opengraph-image.tsx": {
+    "mtime": 1787255961.137161,
     "hash": "92e7981423439830807556fc9c58af5a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\[locale]\\u\\[username]\\page.tsx": {
-    "mtime": 1787190300.936581,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\[locale]\\u\\[username]\\page.tsx": {
+    "mtime": 1787255961.1381545,
     "hash": "2f37c96db7c93ab61dcc62ca551796c7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\auth-layout.tsx": {
-    "mtime": 1787190300.9799817,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\auth-layout.tsx": {
+    "mtime": 1787255961.1780624,
     "hash": "bcaff7aa21bdef6c8aee58bec0a96094"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\avatar-uploader.tsx": {
-    "mtime": 1787190300.9799817,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\avatar-uploader.tsx": {
+    "mtime": 1787255961.1780624,
     "hash": "bde530be47c58bc62c32d42e20faad4a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\avatar.tsx": {
-    "mtime": 1787190300.9799817,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\avatar.tsx": {
+    "mtime": 1787255961.1790628,
     "hash": "729e2d08bb8098b9aa9b3c35d86580a8"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\bgg-attribution.tsx": {
-    "mtime": 1787190300.982424,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\bgg-attribution.tsx": {
+    "mtime": 1787255961.1800618,
     "hash": "0a58117670bd4c44ccc49ea0b0cc3990"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\blocked-profiles.tsx": {
-    "mtime": 1787190300.982424,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\blocked-profiles.tsx": {
+    "mtime": 1787255961.1810625,
     "hash": "0c9f045f0809d9ddfa0ef12202d0e366"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\brand.tsx": {
-    "mtime": 1787190300.9835074,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\brand.tsx": {
+    "mtime": 1787255961.1820621,
     "hash": "85e55d0951b270f32932babf48a72d47"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\catalog-freshness.test.tsx": {
-    "mtime": 1787190300.984524,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\catalog-freshness.test.tsx": {
+    "mtime": 1787255961.1830716,
     "hash": "84065b456a43e5bc469acfbcf6380007"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\catalog-freshness.tsx": {
-    "mtime": 1787190300.9855244,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\catalog-freshness.tsx": {
+    "mtime": 1787255961.1830716,
     "hash": "769a4c587741a005ab9502dceb1127c9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\catalog-hydration-refresh.tsx": {
-    "mtime": 1787190300.9865224,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\catalog-hydration-refresh.tsx": {
+    "mtime": 1787255961.1850688,
     "hash": "14d2e1dd8f080e2f6cbf03a4ff0243f5"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\complexity-badge.tsx": {
-    "mtime": 1787190300.987521,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\complexity-badge.tsx": {
+    "mtime": 1787255961.186068,
     "hash": "e43e94728daf75d4c9f347c19dd16f37"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\delete-play-dialog.tsx": {
-    "mtime": 1787190300.9886525,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\delete-play-dialog.tsx": {
+    "mtime": 1787255961.186068,
     "hash": "207b3d073cf002714cc77e349ece9889"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\game-card.tsx": {
-    "mtime": 1787190300.9901376,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\game-card.tsx": {
+    "mtime": 1787255961.18707,
     "hash": "84b43a60bbfbe861734edd72f473b652"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\game-cover.tsx": {
-    "mtime": 1787190300.9901376,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\game-cover.tsx": {
+    "mtime": 1787255961.18707,
     "hash": "03b28712a919c71f0b1e9dd95987f469"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\game-view-tracker.tsx": {
-    "mtime": 1787190300.9913616,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\game-view-tracker.tsx": {
+    "mtime": 1787255961.1880674,
     "hash": "93c88e64a8e8168dc3f80b67a8544035"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\legal-page.tsx": {
-    "mtime": 1787190300.9913616,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\legal-page.tsx": {
+    "mtime": 1787255961.189072,
     "hash": "395987dc35a616c18e7b2658131f78bf"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\member-shell.tsx": {
-    "mtime": 1787190300.9924896,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\member-shell.tsx": {
+    "mtime": 1787255961.189072,
     "hash": "94b7d6e212635974fec69d3a407ebae5"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\mfa-settings.tsx": {
-    "mtime": 1787190300.9924896,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\mfa-settings.tsx": {
+    "mtime": 1787255961.1900709,
     "hash": "ab2416ec2df0dcd0a99e34e930fd703c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\motion-reveal.tsx": {
-    "mtime": 1787190300.9938383,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\motion-reveal.tsx": {
+    "mtime": 1787255961.1900709,
     "hash": "46e63428243eb99e958e9d13e4a4907a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\offline-status.tsx": {
-    "mtime": 1787190300.9949462,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\offline-status.tsx": {
+    "mtime": 1787255961.1921449,
     "hash": "ebc003b42aa25d7ca52d7f2827596a54"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\onboarding-game-picker.tsx": {
-    "mtime": 1787190300.9949462,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\onboarding-game-picker.tsx": {
+    "mtime": 1787255961.1921449,
     "hash": "8a018f391690201c8c9b1f0e78c97a8d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\page-header.tsx": {
-    "mtime": 1787190300.9962504,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\page-header.tsx": {
+    "mtime": 1787255961.1931493,
     "hash": "6082562eccdef0dc2db72e4b789dce38"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\play-row.tsx": {
-    "mtime": 1787190300.99725,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\play-row.tsx": {
+    "mtime": 1787255961.194149,
     "hash": "7f9dc965d3f9ecaa38df92481a6c0a63"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\profile-safety-actions.tsx": {
-    "mtime": 1787190300.9982514,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\profile-safety-actions.tsx": {
+    "mtime": 1787255961.194149,
     "hash": "9a641586c0b3360cea84a89c923d18be"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\profile-view.tsx": {
-    "mtime": 1787190300.9992487,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\profile-view.tsx": {
+    "mtime": 1787255961.1951544,
     "hash": "e727dc417b54aaf206276cb75eee3e35"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\providers.tsx": {
-    "mtime": 1787190300.9992487,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\providers.tsx": {
+    "mtime": 1787255961.1961484,
     "hash": "b8faa3da9a11f349573b4856a76fcbe4"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\recommendation-card.tsx": {
-    "mtime": 1787190301.000705,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\recommendation-card.tsx": {
+    "mtime": 1787255961.1971474,
     "hash": "7f89225dcd00379f68deea5e3c834ed0"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\section-heading.tsx": {
-    "mtime": 1787190301.0017025,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\section-heading.tsx": {
+    "mtime": 1787255961.197654,
     "hash": "84a4e904bc8d46c18d1250f78a8ba2b3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\share-profile.tsx": {
-    "mtime": 1787193016.9335847,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\share-profile.tsx": {
+    "mtime": 1787255961.1986604,
     "hash": "5e9d34c547c3467af724a303f31c18f3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\site-header.tsx": {
-    "mtime": 1787190301.0027556,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\site-header.tsx": {
+    "mtime": 1787255961.1986604,
     "hash": "7aa0c488c3a5a87c371bdf85ddc284a5"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\skip-link.tsx": {
-    "mtime": 1787190301.0042632,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\skip-link.tsx": {
+    "mtime": 1787255961.1996617,
     "hash": "bb5fa0614a878affa9bb351a4a1152e3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\stat-card.tsx": {
-    "mtime": 1787190301.0042632,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\stat-card.tsx": {
+    "mtime": 1787255961.2006633,
     "hash": "6079c9828b20936958a6d07300165f99"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\status-button.tsx": {
-    "mtime": 1787190301.0056396,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\status-button.tsx": {
+    "mtime": 1787255961.2006633,
     "hash": "ba680c8ccd7438edf15fa127cf22c10f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\components\\taxonomy-preference-picker.tsx": {
-    "mtime": 1787190301.0067217,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\components\\taxonomy-preference-picker.tsx": {
+    "mtime": 1787255961.2016633,
     "hash": "1000edf022734290c31b10fd2e5f8a3b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\content\\legal.ts": {
-    "mtime": 1787190301.0082786,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\content\\legal.ts": {
+    "mtime": 1787255961.202661,
     "hash": "3f9e457e40bb4e42bde3d3efc8c21f22"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\config.ts": {
-    "mtime": 1787190301.0092862,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\config.ts": {
+    "mtime": 1787255961.2036617,
     "hash": "89f9d35daadf926c1948e2006ed20a4a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\format.ts": {
-    "mtime": 1787190301.011723,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\format.ts": {
+    "mtime": 1787255961.2046618,
     "hash": "427ddec204db6adc37988d4d0925ef73"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\index.test.ts": {
-    "mtime": 1787190301.0128534,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\index.test.ts": {
+    "mtime": 1787255961.2056642,
     "hash": "8460bd9670f1b30f4ea7501006201d69"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\index.ts": {
-    "mtime": 1787190301.0139723,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\index.ts": {
+    "mtime": 1787255961.2066596,
     "hash": "9fa5a0dfca82cfa681a7c3028e645c25"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\types.ts": {
-    "mtime": 1787190301.0170748,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\types.ts": {
+    "mtime": 1787255961.2090957,
     "hash": "bbca1896dac2d8411f24df2df7b6c57b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\i18n\\messages\\en.ts": {
-    "mtime": 1787190301.0150754,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\i18n\\messages\\en.ts": {
+    "mtime": 1787255961.2080104,
     "hash": "ced98c029f4461d261fa9cd5f3ffa86c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\env.test.ts": {
-    "mtime": 1787241097.7356644,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\env.test.ts": {
+    "mtime": 1787255961.210299,
     "hash": "57bcf7307c3f2a5ff10ef9b42edd33b8"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\env.ts": {
-    "mtime": 1787192919.516478,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\env.ts": {
+    "mtime": 1787255961.2113273,
     "hash": "a971968e6ff9d5a5097c87df63aa56fa"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\image-transform.server.test.ts": {
-    "mtime": 1787241646.9827187,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\image-transform.server.test.ts": {
+    "mtime": 1787255961.2123456,
     "hash": "0275f5f9be714fbc4b181694201c8a1e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\image-transform.server.ts": {
-    "mtime": 1787241646.9817183,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\image-transform.server.ts": {
+    "mtime": 1787255961.2133458,
     "hash": "44ed9a0fd3368b37fea350487151263d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\logger.ts": {
-    "mtime": 1787190301.0185802,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\logger.ts": {
+    "mtime": 1787255961.2143426,
     "hash": "a06ddfff2cb94a30ba42e1126bfa34aa"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\product-events.client.ts": {
-    "mtime": 1787190301.0199342,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\product-events.client.ts": {
+    "mtime": 1787255961.215342,
     "hash": "39fb0cb3728254367b98442ab9e6481c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\rate-limit.server.ts": {
-    "mtime": 1787190301.02093,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\rate-limit.server.ts": {
+    "mtime": 1787255961.215342,
     "hash": "42fa5b1b1a7fbc1bc1ccbc2593856da8"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\request-security.ts": {
-    "mtime": 1787190301.0219479,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\request-security.ts": {
+    "mtime": 1787255961.2163446,
     "hash": "89ee6e8270f72c2ae9b837cc108ce2a3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\time-zones.ts": {
-    "mtime": 1787190301.0281875,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\time-zones.ts": {
+    "mtime": 1787255961.2223444,
     "hash": "b56c6dd076d57a5aac2bb708995efa20"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\utils.ts": {
-    "mtime": 1787190301.029188,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\utils.ts": {
+    "mtime": 1787255961.223343,
     "hash": "b4f1426f90769d3286436e14f41b47aa"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\admin.server.ts": {
-    "mtime": 1787190301.022959,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\admin.server.ts": {
+    "mtime": 1787255961.2173448,
     "hash": "c476d2514334291f7838cbe49c325bf3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\auth.server.ts": {
-    "mtime": 1787190301.0240605,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\auth.server.ts": {
+    "mtime": 1787255961.2173448,
     "hash": "800349ec6e424882e925be256de95e32"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\client.ts": {
-    "mtime": 1787190301.0250623,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\client.ts": {
+    "mtime": 1787255961.2183454,
     "hash": "045bf043e0ab6829fe9da1495e939d49"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\protected-access.server.test.ts": {
-    "mtime": 1787193462.0695443,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\protected-access.server.test.ts": {
+    "mtime": 1787255961.2193446,
     "hash": "e979d8adccd384949bc92eb05f13d752"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\protected-access.server.ts": {
-    "mtime": 1787193345.1737316,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\protected-access.server.ts": {
+    "mtime": 1787255961.2203424,
     "hash": "ddd48376a4f7bf3684502a4d97b3ab36"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\server.test.ts": {
-    "mtime": 1787193168.0321105,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\server.test.ts": {
+    "mtime": 1787255961.2213416,
     "hash": "c9c063d226be7e3c8bf24570558e8490"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\lib\\supabase\\server.ts": {
-    "mtime": 1787193345.1747272,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\lib\\supabase\\server.ts": {
+    "mtime": 1787255961.2213416,
     "hash": "45dd875d3af3b053f8d6bb305c619b42"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\account\\repository.server.ts": {
-    "mtime": 1787190301.031283,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\account\\repository.server.ts": {
+    "mtime": 1787255961.2253413,
     "hash": "12e222929b846e1737b4dd393fdb2f18"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\account\\state.test.ts": {
-    "mtime": 1787190301.0323627,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\account\\state.test.ts": {
+    "mtime": 1787255961.2253413,
     "hash": "01e93de71d2098d8431ff6c8d64b811a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\account\\state.ts": {
-    "mtime": 1787190301.0336716,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\account\\state.ts": {
+    "mtime": 1787255961.226341,
     "hash": "c6c2b1ac29aea9034a10dc493f06295d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\auth\\consent.ts": {
-    "mtime": 1787190301.0347745,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\auth\\consent.ts": {
+    "mtime": 1787255961.2273452,
     "hash": "c250e7ffd76cd4c388a337e0ae24bd70"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\auth\\mfa.test.ts": {
-    "mtime": 1787190301.036047,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\auth\\mfa.test.ts": {
+    "mtime": 1787255961.2273452,
     "hash": "c15294395a8d83bc5940584a15b779b9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\auth\\mfa.ts": {
-    "mtime": 1787190301.036047,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\auth\\mfa.ts": {
+    "mtime": 1787255961.228341,
     "hash": "60de6325a6c805a320f9fb462d55497c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\bgg-fixture-adapter.ts": {
-    "mtime": 1787190301.03866,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\bgg-fixture-adapter.ts": {
+    "mtime": 1787255961.2293413,
     "hash": "ee33e2192a0e99986e11f6d280b7e740"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\bgg-production-adapter.server.test.ts": {
-    "mtime": 1787190301.0399094,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\bgg-production-adapter.server.test.ts": {
+    "mtime": 1787255961.2303407,
     "hash": "084c397e708e592c7aacd1f4d7031f79"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\bgg-production-adapter.server.ts": {
-    "mtime": 1787190301.0419104,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\bgg-production-adapter.server.ts": {
+    "mtime": 1787255961.2313418,
     "hash": "fc2f047899b0f11d43a2ded6c00551ac"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\bgg-xml-mapper.test.ts": {
-    "mtime": 1787190301.0419104,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\bgg-xml-mapper.test.ts": {
+    "mtime": 1787255961.2323437,
     "hash": "274e8e9aaf62bd220275be288ca9a889"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\bgg-xml-mapper.ts": {
-    "mtime": 1787190301.0429213,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\bgg-xml-mapper.ts": {
+    "mtime": 1787255961.233345,
     "hash": "d3ca046b93a6defb3df4b55df4bd4001"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\browse.server.ts": {
-    "mtime": 1787190301.0439205,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\browse.server.ts": {
+    "mtime": 1787255961.2343414,
     "hash": "60e58bde7e5ab2914a7107870385d5c6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\cache.ts": {
-    "mtime": 1787190301.0449214,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\cache.ts": {
+    "mtime": 1787255961.2343414,
     "hash": "fd72c9d63fc3dddf5c93c21ab744bdfc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\catalog-name.test.ts": {
-    "mtime": 1787190301.0459228,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\catalog-name.test.ts": {
+    "mtime": 1787255961.2353508,
     "hash": "c055cba0407611349a51de9a991ed9c7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\catalog-name.ts": {
-    "mtime": 1787190301.0469205,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\catalog-name.ts": {
+    "mtime": 1787255961.2363439,
     "hash": "512903357f0bafe05c3682d7cc860704"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\complexity.test.ts": {
-    "mtime": 1787190301.0469205,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\complexity.test.ts": {
+    "mtime": 1787255961.2363439,
     "hash": "ca303d62938730f3b6fd69335602e35a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\complexity.ts": {
-    "mtime": 1787190301.0469205,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\complexity.ts": {
+    "mtime": 1787255961.2373517,
     "hash": "bb12a88e66b2371acf2685535e4e789f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\demo-source.ts": {
-    "mtime": 1787190301.0484078,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\demo-source.ts": {
+    "mtime": 1787255961.2383406,
     "hash": "8a5373e3fac97e22ed2069f275d037c9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-contract.test.ts": {
-    "mtime": 1787190301.0494852,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-contract.test.ts": {
+    "mtime": 1787255961.2383406,
     "hash": "f36496f28ad663676f43ff434a7c05d6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-contract.ts": {
-    "mtime": 1787190301.050561,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-contract.ts": {
+    "mtime": 1787255961.2395587,
     "hash": "d2a479269c3c1a28a80805dfbce87720"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-cursor.server.test.ts": {
-    "mtime": 1787190301.051569,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-cursor.server.test.ts": {
+    "mtime": 1787255961.240571,
     "hash": "8732cd3425a22987286f68c4fe5d1954"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-cursor.server.ts": {
-    "mtime": 1787190301.0525668,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-cursor.server.ts": {
+    "mtime": 1787255961.2415712,
     "hash": "adfe2892da5e7e40d36e3cdee490d26f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-index.server.test.ts": {
-    "mtime": 1787190301.0535603,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-index.server.test.ts": {
+    "mtime": 1787255961.242571,
     "hash": "291079f334ae9465e465d28e305f0bb1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-index.server.ts": {
-    "mtime": 1787190301.0545616,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-index.server.ts": {
+    "mtime": 1787255961.243571,
     "hash": "d10d2010c5d6ada2006b38d219b46b2f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-repository.server.test.ts": {
-    "mtime": 1787190301.0555646,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-repository.server.test.ts": {
+    "mtime": 1787255961.244569,
     "hash": "b0ca7faa4cb9725f7cc82923025d09a6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-repository.server.ts": {
-    "mtime": 1787190301.0570097,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-repository.server.ts": {
+    "mtime": 1787255961.2455716,
     "hash": "db3af6a02e7085a638bbeda0c44c0385"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-url-state.test.ts": {
-    "mtime": 1787190301.0581772,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-url-state.test.ts": {
+    "mtime": 1787255961.2465706,
     "hash": "99016b67da08bbe18868b0ef709a9479"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\discovery-url-state.ts": {
-    "mtime": 1787190301.0591936,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\discovery-url-state.ts": {
+    "mtime": 1787255961.24757,
     "hash": "a3aa3569ede4ddea50954f68e9932dbf"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\dto.ts": {
-    "mtime": 1787190301.0601933,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\dto.ts": {
+    "mtime": 1787255961.24757,
     "hash": "9e0dee2b6dd8dddd01b6c198f00e1216"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\errors.test.ts": {
-    "mtime": 1787190301.0611942,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\errors.test.ts": {
+    "mtime": 1787255961.2485678,
     "hash": "064a6fcb3a3d13f73a6b728bafd7c611"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\errors.ts": {
-    "mtime": 1787190301.0621946,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\errors.ts": {
+    "mtime": 1787255961.2505674,
     "hash": "8ffec73923cd41d20d4a5163ad1f791d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\hydration-queue.server.test.ts": {
-    "mtime": 1787190301.0632815,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\hydration-queue.server.test.ts": {
+    "mtime": 1787255961.2515695,
     "hash": "af773b26eb2058e1b472570cbf4381f6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\hydration-queue.server.ts": {
-    "mtime": 1787190301.064194,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\hydration-queue.server.ts": {
+    "mtime": 1787255961.2515695,
     "hash": "21f1c78a70b144e7fbbf99ff4f700a45"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\index-item.server.ts": {
-    "mtime": 1787190301.0651896,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\index-item.server.ts": {
+    "mtime": 1787255961.252573,
     "hash": "b8f2ff63454a5453e8866e9264638831"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\index.ts": {
-    "mtime": 1787190301.0651896,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\index.ts": {
+    "mtime": 1787255961.2535691,
     "hash": "176463f823af65ab4e81c3bd7ed2c823"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\input-validation.ts": {
-    "mtime": 1787190301.066193,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\input-validation.ts": {
+    "mtime": 1787255961.2535691,
     "hash": "cda1cb1bd574f92078fce121fea1d794"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\ports.ts": {
-    "mtime": 1787190301.0672903,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\ports.ts": {
+    "mtime": 1787255961.255059,
     "hash": "b27ef4c08f0f1980225dd5ba24452078"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\preference-match.test.ts": {
-    "mtime": 1787190301.068502,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\preference-match.test.ts": {
+    "mtime": 1787255961.256061,
     "hash": "d2d77b1be15aa7f9505a87e8c4e9d33b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\preference-match.ts": {
-    "mtime": 1787190301.068502,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\preference-match.ts": {
+    "mtime": 1787255961.256061,
     "hash": "38923dc2f7808c45e038bbfcdea17c40"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\runtime.server.ts": {
-    "mtime": 1787190301.069512,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\runtime.server.ts": {
+    "mtime": 1787255961.2570643,
     "hash": "cb621d9d96e05f4fd4ffc0b8c6441ef8"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\search-preview.test.ts": {
-    "mtime": 1787190301.0705154,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\search-preview.test.ts": {
+    "mtime": 1787255961.2580593,
     "hash": "99585255ce4e08ea4e76e600f71b456d"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\search-preview.ts": {
-    "mtime": 1787190301.071515,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\search-preview.ts": {
+    "mtime": 1787255961.2590604,
     "hash": "50d0f38ec7f1c98c1b31bf7f82e5116e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\server-only-guard.ts": {
-    "mtime": 1787190301.0725515,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\server-only-guard.ts": {
+    "mtime": 1787255961.2600584,
     "hash": "69040d3f4578e1259b7d41708ca6f2fc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\server.ts": {
-    "mtime": 1787190301.0736337,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\server.ts": {
+    "mtime": 1787255961.2600584,
     "hash": "3faa91b15b128e5263e28b609b2946c4"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\service.test.ts": {
-    "mtime": 1787190301.0746465,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\service.test.ts": {
+    "mtime": 1787255961.2610612,
     "hash": "614bbebf0f7b980c4632300555ee96dc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\service.ts": {
-    "mtime": 1787190301.0756464,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\service.ts": {
+    "mtime": 1787255961.262061,
     "hash": "d1c89a9aa547ed5bc2452a6d98a3a4fd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\single-flight.ts": {
-    "mtime": 1787190301.076651,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\single-flight.ts": {
+    "mtime": 1787255961.263069,
     "hash": "09a1ae5af54625e93a39fd5843f83993"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\supabase-cache.server.ts": {
-    "mtime": 1787190301.0776484,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\supabase-cache.server.ts": {
+    "mtime": 1787255961.2640634,
     "hash": "1b0b54af84717f227525cc97adb70d66"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\catalog\\use-catalog-games.ts": {
-    "mtime": 1787190301.0786476,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\catalog\\use-catalog-games.ts": {
+    "mtime": 1787255961.2650623,
     "hash": "ab98ba44b03d9cabfb76d40e3ee422f1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\demo\\data.ts": {
-    "mtime": 1787190301.0796547,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\demo\\data.ts": {
+    "mtime": 1787255961.2660632,
     "hash": "e70c1cf74ae408379871b635186ecb4f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\demo\\store.test.tsx": {
-    "mtime": 1787190301.0811124,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\demo\\store.test.tsx": {
+    "mtime": 1787255961.2660632,
     "hash": "a16ab6fc4e13e584fbfcc6361393e0b0"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\demo\\store.tsx": {
-    "mtime": 1787190301.0821674,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\demo\\store.tsx": {
+    "mtime": 1787255961.267063,
     "hash": "3c0071152c04565ca6b70a872145be0a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\demo\\types.ts": {
-    "mtime": 1787190301.0821674,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\demo\\types.ts": {
+    "mtime": 1787255961.268062,
     "hash": "e2df77558899af9b44132ac0d25bc77c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\moderation\\report.test.ts": {
-    "mtime": 1787190301.083295,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\moderation\\report.test.ts": {
+    "mtime": 1787255961.2690587,
     "hash": "850e94613642ba952d673a97d806f7da"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\moderation\\report.ts": {
-    "mtime": 1787190301.0842977,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\moderation\\report.ts": {
+    "mtime": 1787255961.2690587,
     "hash": "fa9d49911abd3b8f0bc9b1fabc98ff13"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\plays\\statistics.test.ts": {
-    "mtime": 1787190301.085296,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\plays\\statistics.test.ts": {
+    "mtime": 1787255961.2700634,
     "hash": "109c6ede7b4bfc205ea15c4f28819d61"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\plays\\statistics.ts": {
-    "mtime": 1787190301.086301,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\plays\\statistics.ts": {
+    "mtime": 1787255961.2710793,
     "hash": "a1fc9f005e69792a06e25830173dfc81"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\preference-options.ts": {
-    "mtime": 1787190301.0882974,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\preference-options.ts": {
+    "mtime": 1787255961.2730775,
     "hash": "1890beec5bace87f92bc2a74e07b7312"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\privacy.test.ts": {
-    "mtime": 1787190301.0882974,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\privacy.test.ts": {
+    "mtime": 1787255961.2730775,
     "hash": "dfdf4b9e3d2494cd5bce89f99d482fa0"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\privacy.ts": {
-    "mtime": 1787190301.0893066,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\privacy.ts": {
+    "mtime": 1787255961.2740784,
     "hash": "051ce36ca181ce89e5a9146ce9beee51"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\public-profile.server.test.ts": {
-    "mtime": 1787190301.0903046,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\public-profile.server.test.ts": {
+    "mtime": 1787255961.275082,
     "hash": "948803ae2d8611ad7fdd627c29ef4fa6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\public-profile.server.ts": {
-    "mtime": 1787190301.0903046,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\public-profile.server.ts": {
+    "mtime": 1787255961.275082,
     "hash": "14b38a1d65064a00079eaba37250d537"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\share-card.test.tsx": {
-    "mtime": 1787193168.034109,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\share-card.test.tsx": {
+    "mtime": 1787255961.276076,
     "hash": "1d150626e22de51b495673b3f0c2cdbf"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\profiles\\share-card.tsx": {
-    "mtime": 1787190301.0913894,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\profiles\\share-card.tsx": {
+    "mtime": 1787255961.276076,
     "hash": "9ad1c4264b65c1a7af69a81d75f9c1b8"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\recommendations\\scoring.test.ts": {
-    "mtime": 1787190301.093303,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\recommendations\\scoring.test.ts": {
+    "mtime": 1787255961.2770796,
     "hash": "0eb80bb2057f45b63759932f30d66096"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\recommendations\\scoring.ts": {
-    "mtime": 1787190301.0943046,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\recommendations\\scoring.ts": {
+    "mtime": 1787255961.2780788,
     "hash": "dec6460980a283bb9f0e1e8c897c762c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\modules\\recommendations\\use-personalized-recommendations.ts": {
-    "mtime": 1787190301.0953045,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\modules\\recommendations\\use-personalized-recommendations.ts": {
+    "mtime": 1787255961.2790754,
     "hash": "3fb3282ea14058d8f1ad7a5d97eaa881"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\test\\setup.ts": {
-    "mtime": 1787190301.096303,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\test\\setup.ts": {
+    "mtime": 1787255961.2800798,
     "hash": "3709e3aa95abf0544678f0f2d9b46702"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\types\\database.generated.ts": {
-    "mtime": 1787190301.0973032,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\types\\database.generated.ts": {
+    "mtime": 1787255961.2810788,
     "hash": "f7907c452bbf46e59c73668bc4f88b35"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\types\\styles.d.ts": {
-    "mtime": 1787190301.0983026,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\types\\styles.d.ts": {
+    "mtime": 1787255961.2820802,
     "hash": "84928fb2fc7701b85412f4f47da44a01"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\seed.sql": {
-    "mtime": 1787190301.119628,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\seed.sql": {
+    "mtime": 1787255961.300661,
     "hash": "b54c8671bb5e4dd2b7f3ec1d9e87bbc7"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607130001_initial_mvp.sql": {
-    "mtime": 1787190301.1023064,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607130001_initial_mvp.sql": {
+    "mtime": 1787255961.2873433,
     "hash": "bc989b18275834ded5e6d158b38d43c3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150001_atomic_account_state.sql": {
-    "mtime": 1787190301.1038187,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150001_atomic_account_state.sql": {
+    "mtime": 1787255961.288349,
     "hash": "faa9d8fe4c05fa058210193d2b137d4f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150002_account_deletion_request.sql": {
-    "mtime": 1787190301.1048388,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150002_account_deletion_request.sql": {
+    "mtime": 1787255961.2893434,
     "hash": "f5cb29f354a96bf03fc13d3e114d13ce"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150003_private_avatars.sql": {
-    "mtime": 1787190301.1068337,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150003_private_avatars.sql": {
+    "mtime": 1787255961.2903433,
     "hash": "cbe9d4b031cbf96ffd8d1c232f91d364"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150004_consent_and_contact_links.sql": {
-    "mtime": 1787190301.1068337,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150004_consent_and_contact_links.sql": {
+    "mtime": 1787255961.2913435,
     "hash": "c0a38e3fe428b4b032092ac05c4db7fd"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150005_profile_style_and_play_privacy.sql": {
-    "mtime": 1787190301.108912,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150005_profile_style_and_play_privacy.sql": {
+    "mtime": 1787255961.2913435,
     "hash": "7f1e192b066867106ff333a407aef8be"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150006_ordered_profile_pins.sql": {
-    "mtime": 1787190301.110248,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150006_ordered_profile_pins.sql": {
+    "mtime": 1787255961.2923436,
     "hash": "f082f254143fae480643da3132191e0b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150007_granular_privacy_and_moderation_actions.sql": {
-    "mtime": 1787190301.110248,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150007_granular_privacy_and_moderation_actions.sql": {
+    "mtime": 1787255961.2933435,
     "hash": "c7f41dd04bf9acec5652b1db67ba1244"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607150008_library_change_timestamps.sql": {
-    "mtime": 1787190301.1114335,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607150008_library_change_timestamps.sql": {
+    "mtime": 1787255961.294342,
     "hash": "a7e9a941d25e8e99f947705dc101599b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607190001_boardgametaste_identity.sql": {
-    "mtime": 1787190301.1124482,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607190001_boardgametaste_identity.sql": {
+    "mtime": 1787255961.294342,
     "hash": "529f7c6f047425cb473df3924860785b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607300001_harden_function_execute_privileges.sql": {
-    "mtime": 1787190301.1134417,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607300001_harden_function_execute_privileges.sql": {
+    "mtime": 1787255961.295344,
     "hash": "5618c189f0ae82bf027448a10d832c03"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607300002_remove_adult_gate.sql": {
-    "mtime": 1787190301.114506,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607300002_remove_adult_gate.sql": {
+    "mtime": 1787255961.2963438,
     "hash": "61a0fe05070ce88888f1822e10d90458"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202607300003_enforce_optional_mfa_aal.sql": {
-    "mtime": 1787190301.114506,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202607300003_enforce_optional_mfa_aal.sql": {
+    "mtime": 1787255961.2963438,
     "hash": "6ffa902d23bba9e6354e71dc6000bb52"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202608040001_bgg_catalog_snapshots.sql": {
-    "mtime": 1787190301.116447,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202608040001_bgg_catalog_snapshots.sql": {
+    "mtime": 1787255961.2973454,
     "hash": "48e2acec94fe219a94fcaac7873853fc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202608040002_bgg_catalog_discovery.sql": {
-    "mtime": 1787190301.117447,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202608040002_bgg_catalog_discovery.sql": {
+    "mtime": 1787255961.2986593,
     "hash": "0369808aecf5de870b0a9b631a4be981"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\migrations\\202608100001_bgg_detail_hydration_queue.sql": {
-    "mtime": 1787190301.1184485,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\migrations\\202608100001_bgg_detail_hydration_queue.sql": {
+    "mtime": 1787255961.2996564,
     "hash": "539c86bffa4888524c8b5075a1c7125c"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\tests\\bgg_catalog_discovery.test.sql": {
-    "mtime": 1787190301.1206255,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\tests\\bgg_catalog_discovery.test.sql": {
+    "mtime": 1787255961.301658,
     "hash": "6655769930d5807533867a433810fa18"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\tests\\bgg_catalog_snapshots.test.sql": {
-    "mtime": 1787190301.1216247,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\tests\\bgg_catalog_snapshots.test.sql": {
+    "mtime": 1787255961.3026595,
     "hash": "c6f107f237310893f33c1cab57eb9546"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\tests\\bgg_detail_hydration_queue.test.sql": {
-    "mtime": 1787190301.122625,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\tests\\bgg_detail_hydration_queue.test.sql": {
+    "mtime": 1787255961.30366,
     "hash": "8fb244f2c92e9c10337b01e32f5702e1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\tests\\rls_policies.test.sql": {
-    "mtime": 1787190301.1236262,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\tests\\rls_policies.test.sql": {
+    "mtime": 1787255961.3046587,
     "hash": "83be30222686aec5bc87a0deb5428df3"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\core-journeys.spec.ts": {
-    "mtime": 1787193016.9345825,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\cloudflare-free-gateway.test.ts": {
+    "mtime": 1787266715.1152678,
+    "hash": "fae1aac5f051f55c043af992fb0df82a"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\core-journeys.spec.ts": {
+    "mtime": 1787255961.30566,
     "hash": "f7e45ea7249f63ad1e76cac6264eae3f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\keyboard.spec.ts": {
-    "mtime": 1787190301.125639,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\keyboard.spec.ts": {
+    "mtime": 1787255961.3066611,
     "hash": "9110e4d95a8247b81a4e1c00e37f08b1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\landing.spec.ts": {
-    "mtime": 1787190301.1266282,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\landing.spec.ts": {
+    "mtime": 1787255961.3076606,
     "hash": "857d4d99a0673b89c84476d291468d52"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\member-accessibility.spec.ts": {
-    "mtime": 1787190301.1276283,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\member-accessibility.spec.ts": {
+    "mtime": 1787255961.3086598,
     "hash": "69398cf6dbe9b9d9340d0f40194eee06"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\performance.spec.ts": {
-    "mtime": 1787190301.1286292,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\performance.spec.ts": {
+    "mtime": 1787255961.3086598,
     "hash": "49c2432a8965ae524828a737dabc9666"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\responsive.spec.ts": {
-    "mtime": 1787190301.1296275,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\responsive.spec.ts": {
+    "mtime": 1787255961.3096583,
     "hash": "5139e8e4976717bf3996979b484774a2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\e2e\\supabase-mode.spec.ts": {
-    "mtime": 1787193461.91816,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\e2e\\supabase-mode.spec.ts": {
+    "mtime": 1787255961.3106582,
     "hash": "579ade234995f4af92413255e35100cc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\tests\\integration\\catalog-lifecycle-concurrency.test.mjs": {
-    "mtime": 1787244695.489081,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\tests\\integration\\catalog-lifecycle-concurrency.test.mjs": {
+    "mtime": 1787255961.3178782,
     "hash": "b84eeacf88ebae9bf0523476563cb601"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\AGENTS.md": {
-    "mtime": 1787190300.3449426,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\AGENTS.md": {
+    "mtime": 1787255960.5864644,
     "hash": "6a47d64fcc136324ca395065a707ef76"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\README.md": {
-    "mtime": 1787240774.4985738,
-    "hash": "ed4dffb9514f773813064a29bf41ed61"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\README.md": {
+    "mtime": 1787257564.6028662,
+    "hash": "336fae4b6539fa550e6d8bdfa474d02b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\AGENT_HANDOFF_2026-08-02.md": {
-    "mtime": 1787190300.3479996,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\AGENT_HANDOFF_2026-08-02.md": {
+    "mtime": 1787255960.5902658,
     "hash": "417f026ad13e6146b7dc3ea0f46d17d6"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\ARCHITECTURE.md": {
-    "mtime": 1787241663.1776152,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\ARCHITECTURE.md": {
+    "mtime": 1787255960.5912638,
     "hash": "ed4112cf22d60575539720e7446a52ee"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\AUTH_PROVIDER_SETUP.md": {
-    "mtime": 1787245744.9463384,
-    "hash": "a80e9be7f601699fe655a2907dfd669b"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\AUTH_PROVIDER_SETUP.md": {
+    "mtime": 1787255960.5912638,
+    "hash": "dcd13b75594ecd2c33b37b52f236f01e"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_CATALOG_FEASIBILITY_SPIKE_2026-08-03_EN.md": {
-    "mtime": 1787190300.3505986,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_CATALOG_FEASIBILITY_SPIKE_2026-08-03_EN.md": {
+    "mtime": 1787255960.5922658,
     "hash": "099de09d82da71d2b8f04ce46b20a5a9"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_CATALOG_NEXT_AGENT_EXECUTION_PLAN_2026-08-04.md": {
-    "mtime": 1787190300.351643,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_CATALOG_NEXT_AGENT_EXECUTION_PLAN_2026-08-04.md": {
+    "mtime": 1787255960.593265,
     "hash": "1316ef169fc5f249c3492042c48b6d19"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_CATALOG_PLAN_1_REVIEW_REMEDIATION_2026-08-04.md": {
-    "mtime": 1787190300.3530998,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_CATALOG_PLAN_1_REVIEW_REMEDIATION_2026-08-04.md": {
+    "mtime": 1787255960.59448,
     "hash": "fb4f6beecbcd9451c3f90a51bc6c54ee"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_CATALOG_PLAN_2_REVIEW_REMEDIATION_2026-08-05.md": {
-    "mtime": 1787190300.3544588,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_CATALOG_PLAN_2_REVIEW_REMEDIATION_2026-08-05.md": {
+    "mtime": 1787255960.5955093,
     "hash": "4ac353621be19b1e4394da3f91e72081"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_COMPLIANCE.md": {
-    "mtime": 1787190300.3554578,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_COMPLIANCE.md": {
+    "mtime": 1787255960.5965137,
     "hash": "82d6239c3fbd05a0eaff898f82600537"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03.md": {
-    "mtime": 1787190300.356461,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03.md": {
+    "mtime": 1787255960.5977929,
     "hash": "6b43d2368bb7dc8bffc525f013792df1"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03_EN.md": {
-    "mtime": 1787190300.3574607,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\BGG_FULL_CATALOG_AND_DISCOVERY_PLAN_2026-08-03_EN.md": {
+    "mtime": 1787255960.5988083,
     "hash": "4f90275256856993f940a4856035835a"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\CLOUDFLARE_FREE_MIGRATION_PLAN.md": {
-    "mtime": 1787245773.651795,
-    "hash": "53956c72c91980b046fde27522ab0f4d"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\CLOUDFLARE_FREE_MIGRATION_PLAN.md": {
+    "mtime": 1787255960.5998056,
+    "hash": "9c1544b49ce5bf6dc92d596b507d5df5"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\DATA_MODEL.md": {
-    "mtime": 1787190300.3584583,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md": {
+    "mtime": 1787267006.0140517,
+    "hash": "714864996ebe033da994d5e005230d2a"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\DATA_MODEL.md": {
+    "mtime": 1787255960.600806,
     "hash": "2b4f10d73610a2afd43d37a6de4c9321"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\IMPLEMENTATION_PLAN.md": {
-    "mtime": 1787190300.359461,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\IMPLEMENTATION_PLAN.md": {
+    "mtime": 1787255960.6018076,
     "hash": "a0e7da0455d8e4334f0e73c74fb924ad"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\NEXT_DEVELOPMENT_ROADMAP.md": {
-    "mtime": 1787193016.935582,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\NEXT_DEVELOPMENT_ROADMAP.md": {
+    "mtime": 1787255960.6030324,
     "hash": "37b8e8c50fb98df039bef0c514427907"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\OPERATIONS_RUNBOOK.md": {
-    "mtime": 1787245744.9483514,
-    "hash": "6412a6c39682103b9257b080d7f1a77e"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\OPERATIONS_RUNBOOK.md": {
+    "mtime": 1787267006.0172365,
+    "hash": "128dcf98bfc804f25c1c89f78433a5ab"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\PRD.md": {
-    "mtime": 1787190300.3624585,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\PRD.md": {
+    "mtime": 1787255960.6056354,
     "hash": "7e6218023e4fa578586d85bf418f3ed2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\RELEASE_EVIDENCE_2026-07-19.md": {
-    "mtime": 1787190300.363458,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\RELEASE_EVIDENCE_2026-07-19.md": {
+    "mtime": 1787255960.6066356,
     "hash": "aa153b8bd24c0f71aa9c447ae1f5cbb0"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\RELEASE_EVIDENCE_2026-07-30.md": {
-    "mtime": 1787190300.3648112,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\RELEASE_EVIDENCE_2026-07-30.md": {
+    "mtime": 1787255960.6076486,
     "hash": "5af42cad1a7a26845031caf9457ac3cc"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\UX_FLOWS_AND_WIREFRAMES.md": {
-    "mtime": 1787190300.3658712,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\UX_FLOWS_AND_WIREFRAMES.md": {
+    "mtime": 1787255960.6096454,
     "hash": "cead2992de87f320a81eaa6bf06b03f2"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\architecture\\ADR-001-modular-monolith.md": {
-    "mtime": 1787190300.3679698,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-001-modular-monolith.md": {
+    "mtime": 1787255960.6106408,
     "hash": "604f9ca44dbf9ec85611cd6db8065d56"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\architecture\\ADR-002-bgg-adapter-and-cache.md": {
-    "mtime": 1787190300.3690107,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-002-bgg-adapter-and-cache.md": {
+    "mtime": 1787255960.6116374,
     "hash": "56747994112663942cabbc7f8315753b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\architecture\\ADR-003-separate-source-and-user-data.md": {
-    "mtime": 1787190300.3702652,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-003-separate-source-and-user-data.md": {
+    "mtime": 1787255960.6126618,
     "hash": "745a0971969e609b10f7ebad55a68d99"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\docs\\architecture\\ADR-004-bgg-full-catalog-snapshot-and-discovery-index.md": {
-    "mtime": 1787190300.3715043,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-004-bgg-full-catalog-snapshot-and-discovery-index.md": {
+    "mtime": 1787255960.6136625,
     "hash": "49fd186c92648498b6b1db9c5b779572"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\playwright-report\\index.html": {
-    "mtime": 1787242068.5683875,
-    "hash": "7eb17893cc01a66d698750b553092074"
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\docs\\architecture\\ADR-005-cloudflare-free-static-dynamic-split.md": {
+    "mtime": 1787267006.015064,
+    "hash": "4300e9cb65d40f2ae3d7f9d1d858a60b"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\supabase\\README.md": {
-    "mtime": 1787190301.1003041,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\supabase\\README.md": {
+    "mtime": 1787255961.2840936,
     "hash": "559f76652119fedd0c51ff16b5ec0366"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\public\\powered-by-bgg.svg": {
-    "mtime": 1787190300.8808703,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\public\\powered-by-bgg.svg": {
+    "mtime": 1787255961.08156,
     "hash": "a36b36afbf2d155e08d11a14393e950f"
   },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare\\src\\app\\icon.svg": {
-    "mtime": 1787190300.975132,
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\boardgametaste-cloudflare-free-redesign\\src\\app\\icon.svg": {
+    "mtime": 1787255961.1748812,
     "hash": "a288ae746491a390820d1c003ab125f3"
   }
 }

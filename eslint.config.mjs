@@ -13,9 +13,12 @@ export default defineConfig([
     "test-results/**",
     "boardgametaste/**",
     ".open-next/**",
+    ".cloudflare-static-shell/**",
     ".wrangler/**",
     ".wrangler-dry-run/**",
+    ".wrangler-free-gateway/**",
     "supabase/.temp/**",
     "worker-configuration.d.ts",
+    "worker-configuration.free-gateway.d.ts",
   ]),
 ]);

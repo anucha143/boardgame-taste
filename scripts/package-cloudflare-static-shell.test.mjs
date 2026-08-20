@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  relocateStaticAssets,
+  stripNextRuntime,
+} from "./package-cloudflare-static-shell.mjs";
+
+test("stripNextRuntime removes Next hydration code and external scripts", () => {
+  const html = `<!doctype html><html><head>
+    <link rel="preload" as="script" href="/_next/static/runtime.js">
+    <script src="/_next/static/runtime.js"></script>
+  </head><body>
+    <script>self.__next_f=self.__next_f||[]</script>
+    <script>self.__next_f.push([1,"private flight payload"])</script>
+  </body></html>`;
+  const result = stripNextRuntime(html);
+  assert.doesNotMatch(result, /self\.__next_f/);
+  assert.doesNotMatch(result, /<script[^>]+src=/);
+  assert.doesNotMatch(result, /as="script"/);
+});
+
+test("stripNextRuntime preserves only the React streaming reveal helpers", () => {
+  const html = `<script>$RB=[];$RV=function(){}</script>
+    <script>$RC=function(){};$RC("B:0","S:0")</script>
+    <script>requestAnimationFrame(function(){})</script>`;
+  const result = stripNextRuntime(html);
+  assert.match(result, /\$RB=\[\]/);
+  assert.match(result, /\$RC=function/);
+  assert.doesNotMatch(result, /requestAnimationFrame/);
+});
+
+test("relocateStaticAssets keeps static-shell assets out of the dynamic namespace", () => {
+  const html = `<link rel="stylesheet" href="/_next/static/css/app.css"><img src="/_next/static/media/icon.svg">`;
+  const result = relocateStaticAssets(html);
+  assert.match(result, /\/_static-shell\/css\/app\.css/);
+  assert.match(result, /\/_static-shell\/media\/icon\.svg/);
+  assert.doesNotMatch(result, /\/_next\/static\//);
+});
