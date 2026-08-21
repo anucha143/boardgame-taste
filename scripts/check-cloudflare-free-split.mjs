@@ -44,6 +44,29 @@ if (
 if (!Array.isArray(manifest.routes) || manifest.routes.length < 5) {
   throw new Error("Static shell route allowlist unexpectedly shrank");
 }
+const discoverClient = manifest.clientShells?.["/en/discover"];
+if (
+  typeof discoverClient !== "string" ||
+  !discoverClient.startsWith("/_static-shell/client/") ||
+  !discoverClient.endsWith(".js")
+) {
+  throw new Error("Discover static client bundle is missing from the manifest");
+}
+
+const discoverClientPath = path.join(
+  staticRoot,
+  ...discoverClient.split("/").filter(Boolean),
+);
+const discoverClientSource = await readFile(discoverClientPath, "utf8");
+if (
+  discoverClientSource.includes("/_next/") ||
+  discoverClientSource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
+  discoverClientSource.includes("SUPABASE_SERVICE_ROLE_KEY")
+) {
+  throw new Error(
+    "Discover static client contains a dynamic Next path or server-only secret name",
+  );
+}
 
 const staticFiles = await filesUnder(staticRoot);
 let staticBytes = 0;
@@ -66,6 +89,7 @@ console.log(
       bytes: staticBytes,
       limitBytes: staticAssetLimit,
       routes: manifest.routes.length,
+      clientShells: Object.keys(manifest.clientShells ?? {}).length,
     },
   }),
 );

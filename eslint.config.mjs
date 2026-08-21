@@ -13,6 +13,7 @@ export default defineConfig([
     "test-results/**",
     "boardgametaste/**",
     ".open-next/**",
+    ".cloudflare-static-clients/**",
     ".cloudflare-static-shell/**",
     ".wrangler/**",
     ".wrangler-dry-run/**",

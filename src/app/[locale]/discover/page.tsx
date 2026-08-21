@@ -26,6 +26,29 @@ export default async function DiscoverPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = getMessages(locale);
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <div id="discover-static-root" data-locale={locale}>
+        <main
+          id="main-content"
+          className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8"
+        >
+          <PageHeader
+            title={m.search.title}
+            description={m.search.description}
+          />
+          <p className="text-muted mt-8" role="status">
+            {m.common.states.loading}
+          </p>
+          <noscript>
+            <p className="text-muted mt-3">
+              JavaScript is required to browse the catalog.
+            </p>
+          </noscript>
+        </main>
+      </div>
+    );
+  }
   return (
     <MemberShell locale={locale}>
       <main
