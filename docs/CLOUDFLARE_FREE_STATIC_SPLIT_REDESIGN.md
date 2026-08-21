@@ -135,3 +135,12 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - The only browser console error on the dynamic preview was Vercel's optional preview-toolbar script being rejected by the application's CSP. Application resources loaded successfully; CSP was intentionally not weakened for preview tooling.
 - An anonymous cross-origin `POST /api/events` from `https://attacker.example` was rejected at the gateway with HTTP 403 / `CROSS_ORIGIN_MUTATION`, outcome `ok` and 0 ms CPU.
 - This validates the static/gateway topology and its Free CPU gate only. The Vercel Preview is still a compatibility backend; authenticated MFA/privacy/mutation parity, API decomposition, background work and production cutover remain future gates.
+
+## Phase 5 discovery hosted evidence — 2026-08-21
+
+- Deployed isolated Worker version `a877508f-e908-40da-9613-fb60ee18c56e` with `DYNAMIC_ORIGIN` pointing to the approved protected Vercel Preview branch alias. The existing automation-bypass secret was retained; neither secret value was written to Git, logs or this document.
+- Twenty `/en/discover/` document requests and twenty content-hashed discovery-bundle requests completed with HTTP 200, lacked `x-boardgametaste-route` and produced zero matching Worker-tail events. This confirms that both Phase 5 static resources bypass the gateway.
+- Twenty valid `/api/catalog/discover?q=Azul&limit=1` requests completed with HTTP 200, `x-boardgametaste-route: dynamic-gateway` and Worker outcome `ok`. Tail samples reported 0 ms CPU at p50, p95 and maximum; no `exceededCpu`, 1102 or 5xx occurred.
+- Hosted Chromium rendered the discovery shell, searched for `Azul`, applied the two-player filter and displayed catalog cards. The catalog request returned 200; the expected anonymous `/api/me/state` probe returned 401 without breaking the page.
+- Clicking an anonymous account action hydrated the catalog entry with HTTP 202 and redirected to sign-in while preserving the complete discovery URL in `next=`. The dynamic preview's only console issue remained Vercel's optional preview-toolbar script being rejected by the application CSP.
+- A hostile cross-origin `POST /api/events` was rejected before proxying with HTTP 403 and private/no-store response headers. No DNS, custom domain, Cron, Supabase callback or production deployment was changed.
