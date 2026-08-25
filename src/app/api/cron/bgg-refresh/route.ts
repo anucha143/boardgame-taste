@@ -7,6 +7,7 @@ import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { processCatalogHydrationQueue } from "@/modules/catalog/hydration-queue.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
+import { processProfileSocialArtifactQueue } from "@/modules/profiles/social-artifact.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,18 +54,33 @@ export async function GET(request: NextRequest) {
     );
   }
   for (const deletion of deletionClaim.data ?? []) {
-    const profile = await admin
-      .from("profiles")
-      .select("avatar_path")
-      .eq("user_id", deletion.user_id)
-      .maybeSingle();
-    let failureCode = profile.error?.code;
+    const [profile, socialArtifact] = await Promise.all([
+      admin
+        .from("profiles")
+        .select("avatar_path")
+        .eq("user_id", deletion.user_id)
+        .maybeSingle(),
+      admin
+        .from("profile_social_artifacts")
+        .select("object_path")
+        .eq("user_id", deletion.user_id)
+        .maybeSingle(),
+    ]);
+    let failureCode = profile.error?.code ?? socialArtifact.error?.code;
     if (!failureCode && profile.data?.avatar_path) {
       const avatar = await admin.storage
         .from("avatars")
         .remove([profile.data.avatar_path]);
       failureCode = avatar.error
         ? String(avatar.error.statusCode ?? "AVATAR_DELETE_FAILED")
+        : undefined;
+    }
+    if (!failureCode && socialArtifact.data?.object_path) {
+      const artifact = await admin.storage
+        .from("profile-social-cards")
+        .remove([socialArtifact.data.object_path]);
+      failureCode = artifact.error
+        ? String(artifact.error.statusCode ?? "SOCIAL_ARTIFACT_DELETE_FAILED")
         : undefined;
     }
     const purge = failureCode
@@ -103,6 +119,22 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(
       { error: { code: "CRON_JOB_CLAIM_FAILED" } },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  let socialArtifacts;
+  try {
+    socialArtifacts = await processProfileSocialArtifactQueue({
+      admin,
+      workerId: `${workerId}-social`,
+    });
+  } catch (error) {
+    logger.error("cron.profile_social_artifact_claim_failed", {
+      code: error instanceof Error ? error.message.slice(0, 100) : "unknown",
+    });
+    return NextResponse.json(
+      { error: { code: "CRON_SOCIAL_ARTIFACT_FAILED" }, jobs },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
@@ -159,6 +191,7 @@ export async function GET(request: NextRequest) {
       cache: result.cache,
       discovery,
       jobs,
+      socialArtifacts,
       accountDeletions: {
         purged: accountsPurged,
         failed: accountPurgeFailures,

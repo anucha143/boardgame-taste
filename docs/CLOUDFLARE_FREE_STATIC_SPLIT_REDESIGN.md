@@ -8,7 +8,7 @@ Success still requires security/privacy parity. “Static shell” never means e
 
 ## Verified baseline
 
-The 2026-08-21 baseline build contains 6 SSG routes. Five are zero-hydration content routes from phase 1; phase 5 packages `/en/discover` as static HTML plus a standalone client bundle while retaining its catalog and account APIs behind the gateway. The same build contains 4 static metadata routes, 18 dynamic page/image routes and 25 API routes. Hosted full-Worker telemetry previously measured:
+The original 2026-08-21 baseline contained five zero-hydration content routes and the first `/en/discover` client shell. The 2026-08-25 isolated-staging release candidate now packages 16 static routes and 11 standalone client shells, including auth and the allowlisted member routes. Browser-direct account traffic uses Supabase Auth/RLS; callback, MFA and compatibility operations stay dynamic. Thin health/catalog routes and authenticated background dispatch now execute in the isolated gateway. Hosted full-Worker telemetry before this split measured:
 
 | Workload            |   Observed CPU |
 | ------------------- | -------------: |
@@ -26,14 +26,15 @@ The target for every Worker-executed request remains p95 ≤8 ms with no `exceed
 Browser
   ├─ static allowlist ──> Cloudflare Static Assets
   │                       landing, legal, metadata, immutable CSS/media
-  │                       discovery HTML + standalone client bundle
+  │                       discovery, auth and member HTML/client bundles
   │                       no Worker invocation and no Next client runtime
   │
   └─ dynamic allowlist ─> thin Cloudflare gateway (<8 ms p95 target)
-                          ├─ transition: dedicated compatibility backend
-                          ├─ direct browser Supabase Auth/RLS candidates
-                          ├─ thin Worker/Supabase RPC candidates
-                          └─ background/pre-generation candidates
+                          ├─ direct thin health/catalog routes
+                          ├─ authenticated background dispatch
+                          └─ transition: dedicated compatibility backend
+
+Browser-direct Supabase Auth/RLS handles ordinary account reads and writes. The dynamic callback, MFA challenge, destructive/export/moderation operations and other unseparated routes remain fail-closed behind the compatibility backend.
 ```
 
 The gateway keeps the browser same-origin, forwards cookies, rewrites same-backend redirects and strips an exact backend cookie domain. For mutations it rejects foreign `Origin` values and cross-site Fetch Metadata at the public boundary, then rewrites the accepted or absent Origin to the backend origin and removes `Sec-Fetch-Site` before the server-to-server subrequest. This prevents the proxy hop from looking cross-site to the existing backend CSRF guard without trusting a foreign browser request. For a protected Vercel compatibility backend it discards any caller-supplied bypass headers and injects `VERCEL_AUTOMATION_BYPASS_SECRET` from its own binding. It returns 503 when the dynamic origin or required Vercel bypass is unavailable. Neither secret nor a production origin is stored in Git.
@@ -52,20 +53,22 @@ The gateway keeps the browser same-origin, forwards cookies, rewrites same-backe
 
 The packaging step reuses Next's prerendered HTML, removes hydration/Flight payloads and external Next scripts, retains only the small React streaming reveal helpers, emits their CSP hashes and rejects any remaining dynamic `/_next/*` dependency. Static CSS/fonts are relocated to `/_static-shell/*`; the original `/_next/*` namespace is reserved for compatibility-backend CSS, JavaScript and image requests from dynamic pages.
 
-### Phase 5: discovery client shell
+### Phase 5: discovery, auth and member client shells
 
 - `/en/discover` is served from Static Assets as a small placeholder document with no fixture or private account state.
 - A content-hashed bundle under `/_static-shell/client/` mounts the existing `DiscoverClient` and `MemberShell` with production-style remote account mode.
 - Targeted `next/link`, `next/image` and `next/navigation` shims use ordinary anchors, origin images and browser History state. The bundle has no Next router, Flight or `/_next/*` dependency.
-- Catalog reads and hydration remain same-origin `/api/catalog/*` requests through the dynamic gateway. Anonymous account probing remains fail-closed, and account mutations redirect to sign-in with the complete discovery URL.
+- Catalog reads use the thin same-origin `/api/catalog/*` routes. Auth and ordinary account reads/writes use browser-direct Supabase Auth/RLS. Anonymous account access remains fail-closed, and account actions redirect to sign-in with the complete discovery URL.
 - Packaging and dry-run checks reject Next runtime paths and secret names in the document or client bundle. Hosted no-invocation and CPU evidence is still required before this route is accepted remotely.
+
+The static auth shells are `/en/auth/sign-in` and `/en/auth/sign-up`; `/en/auth/callback` and `/en/auth/mfa` remain dynamic. Static member shells are `/en/home`, `/en/library`, `/en/plays`, `/en/plays/new`, `/en/recommendations`, `/en/profile`, `/en/settings` and `/en/onboarding`. They contain no embedded user state and treat client gating only as navigation UX; Supabase RLS and dynamic server boundaries remain authoritative.
 
 ### Remaining static/client-shell candidates
 
 | Group          | Routes                                                               | Required change before static acceptance                                                                   |
 | -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Auth           | MFA                                                                  | sign-in/sign-up are client shells; keep the MFA challenge and fresh AAL checks dynamic                     |
-| Member shells  | home, library, plays, recommendations, profile, settings, onboarding | client auth/MFA gate for UX; API and RLS remain fail-closed; never embed user state                        |
+| Auth           | MFA                                                                  | sign-in/sign-up accepted as client shells; keep the MFA challenge and fresh AAL checks dynamic             |
+| Member shells  | home, library, plays, recommendations, profile, settings, onboarding | accepted on isolated staging; client auth/MFA gate is UX only and RLS remains fail-closed                  |
 | Game detail    | `/en/games/:bggId`                                                   | bounded popular-game pre-generation plus client fallback; no 179k-page build                               |
 | Public profile | `/en/u/:username`                                                    | pre-generate only public projection with explicit invalidation; private/unlisted stay dynamic              |
 | Social image   | share/OG                                                             | generate on profile publication/update and store static public-only card; no signed/private avatar leakage |
@@ -94,10 +97,10 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 2. **Local gateway acceptance:** static headers/redirects, dynamic fail-closed behavior, cookie/redirect proxy tests and browser rendering without hydration.
 3. **Isolated remote staging:** create `boardgametaste-free.*.workers.dev` only after review; use a dedicated non-production backend and synthetic accounts.
 4. **Hosted measurement:** static routes must show no Worker invocation; gateway p95 CPU ≤8 ms and zero 1102.
-5. **Client-shell migration:** discovery first, then auth and member shells in small reviewable groups. Discovery and auth now have local and isolated-hosted acceptance; member shells remain future work.
-6. **API decomposition:** move only measured thin routes; preserve compatibility backend for heavy operations.
-7. **Background/pre-generation:** social cards, BGG hydration and Cron with privacy/idempotency evidence.
-8. **Production decision:** only after full auth/MFA/privacy/mutation/browser parity and rollback evidence.
+5. **Client-shell migration:** discovery, auth and member shells have local and isolated-hosted acceptance. Callback and MFA remain dynamic.
+6. **API decomposition:** health and bounded catalog discover/browse/search are measured thin routes; the compatibility backend remains for heavy operations.
+7. **Background/pre-generation:** authenticated background dispatch, BGG hydration scheduling and privacy-aware social-card pre-generation have local and isolated-hosted evidence.
+8. **Production decision:** engineering acceptance is complete for isolated staging, but production cutover is **NO-GO** until every external owner gate is closed with evidence.
 
 ## Current execution boundary
 
@@ -166,3 +169,43 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - Chromium enrolled and verified a TOTP factor, signed out, signed in again through the static password shell and was redirected to dynamic MFA. The protected API rejected the AAL1 session fail-closed with HTTP 401 / `AUTH_REQUIRED`; after the TOTP challenge raised the session to AAL2, the same API returned HTTP 200.
 - The only browser console issue was Vercel's optional preview-toolbar script being rejected by the existing CSP. Application static, Supabase Auth and compatibility-backend requests completed successfully; CSP was not weakened for preview tooling.
 - Both synthetic users were deleted after the run and the Preview Auth user lookup confirmed zero remaining test accounts. Preview Auth was restored to `mailer_autoconfirm=false` and a 3,600-second JWT lifetime. DNS, custom domains, production Supabase configuration, production Vercel, Cron and the existing production Worker were unchanged.
+
+## Phase 5c–8 isolated-staging release candidate — 2026-08-25
+
+### Release-candidate boundary
+
+- Source branch `codex/cloudflare-free-complete-roadmap`, implementation commit `5c33f40`, packages 16 static routes, 11 standalone client shells and 32 files / 3,153,776 bytes. The allowlist adds `/en/home`, `/en/library`, `/en/plays`, `/en/plays/new`, `/en/recommendations`, `/en/profile`, `/en/settings` and `/en/onboarding` without embedding account state.
+- The client bundles use the dedicated Supabase Preview project `ekbpakytwwgnnxapkmnr`. Packaging rejects missing or empty public values, non-HTTPS or loopback site/Supabase URLs, service-role/secret names and unresolved `process.env.NEXT_PUBLIC_*` expressions. The checked collection contains neither a loopback endpoint nor unresolved public environment access, and CSP explicitly permits only the validated Supabase origin.
+- Ordinary account state is read and written through Supabase Auth/RLS, including a revision-checked `save_account_state_v6` mutation. Authorization, MFA assurance and RLS remain fail-closed. The direct reader retries only the bounded Supabase `PGRST303` future-issued-JWT race immediately after MFA token rotation; permission and all other errors remain terminal.
+- Forward-only Preview migrations through `202608250006_profile_social_artifact_delivery_ensure.sql` add revision-aware privacy-preserving account writes, the minimum authenticated relation lookup grants, private social-artifact state and an atomic service-only delivery enqueue boundary. Preview verification confirmed the function exists and is executable by `service_role` only. No production migration or Supabase configuration was changed.
+- The isolated gateway release candidate is Worker version `b9d368cd-4190-48f5-9d71-242a44a1e867`, with dynamic compatibility traffic pointing to immutable Vercel Preview deployment `dpl_9oNVzquPQFZYu5hBeAwW87XWvaGZ` (`https://boardgame-taste-ds81n1nf6-shiniji123s-projects.vercel.app`). Secret values remain only in the deployment secret managers.
+
+### Phase 5c member-shell evidence
+
+- Twenty representative member-document requests and twenty requests for `/_static-shell/client/member-RGXOB6YB.js` returned HTTP 200, lacked `x-boardgametaste-route` and produced no Wrangler-tail events. Static documents and their client bundle therefore did not invoke the Worker.
+- Hosted Chromium created a disposable Preview account, completed all four onboarding steps, loaded the real catalog taxonomy, selected games and rendered home, profile and settings from browser-direct RLS state. A full reload preserved the account state with zero application console errors.
+- Privacy changed private → public → private through the direct revision-checked mutation. The public transition created a share-card job; the private transition invalidated the public artifact. The shell never used private embedded bootstrap data.
+- A real TOTP enrollment, sign-out and password sign-in produced an AAL1 session that redirected fail-closed to dynamic `/en/auth/mfa`. A valid TOTP challenge raised the session to AAL2 and restored the complete member state. The final run completed with zero application console errors.
+
+### Phase 6 thin-API evidence
+
+- `/api/health`, `/api/catalog/discover`, `/api/catalog/browse` and `/api/catalog/search` execute in the thin gateway with bounded Supabase calls and explicit CORS/cache/error behavior; heavy compatibility routes are unchanged.
+- Twenty hosted requests per route completed 80/80 with HTTP 200, `x-boardgametaste-route: thin-worker`, Worker outcome `ok`, zero 429, zero 5xx, zero 1102 and no CPU termination.
+- Observed CPU p95/max was 0/0 ms for health, 3/4 ms for discover, 4/5 ms for browse and 3/5 ms for search. Combined p95 was 4 ms and maximum was 5 ms, below the 8 ms gate.
+
+### Phase 7 background and pre-generation evidence
+
+- The scheduled/background boundary claims bounded BGG refresh, discovery hydration and social-artifact jobs with leases, retries and idempotent completion. Public request paths enqueue work; they do not perform BGG XML hydration or image rendering inside the request CPU budget.
+- Anonymous background dispatch returned 401. Authenticated staging dispatch returned 200 and processed 50 refresh candidates, 36 discovery candidates and 12/12 claimed jobs successfully in the initial run.
+- The final deterministic fixture run removed only 12 synthetic Preview discovery jobs whose indexed IDs are intentionally absent from `DemoCatalogSource`, expired and re-enqueued all six supported fixture games through `enqueue_bgg_detail_hydration`, then completed 6/6 claimed jobs with zero retryable or failed updates. A read-only follow-up found zero active jobs and all six fixture games fresh. This was isolated Preview queue maintenance; no production data was touched.
+- After a public profile transition, the first social-card request returned 202. One authenticated background run claimed and generated one card; the next request returned a valid 143,245-byte `image/png`. After restoring privacy to private, the card returned 404 and background processing claimed and removed the invalid artifact.
+- Repeated share-card delivery requests use the atomic `ensure_profile_social_artifact_job` boundary, so an existing pending, leased or retryable generation is coalesced instead of having its generation or lease reset.
+- Local real-Supabase Chromium coverage exercises sign-up/callback, direct RLS state, onboarding, preferences, privacy, library/play mutations, recommendations, public/private social-card behavior, export, reporting/moderation, deletion and scheduled background processing. Database pgTAP protects RLS, revision conflict, privacy projection and background-job behavior.
+
+### Phase 8 rollback and production decision
+
+- Rollback was rehearsed without DNS changes against the exact final candidate: isolated staging temporarily moved from `b9d368cd-4190-48f5-9d71-242a44a1e867` to the compatible previous-code/current-secret snapshot `dc6469b4-2cc0-4adf-8599-d5e540e27875`, where edge health and a static route remained 200, then restored the final candidate at 100%. Final health, the member document and `member-RGXOB6YB.js` all returned 200; only health carried the expected `thin-worker` route header.
+- The synthetic account used for hosted auth/MFA/privacy evidence was deleted through the Preview Admin boundary and a follow-up lookup returned 404. Browser state and local credential artifacts were removed after evidence capture.
+- **Isolated-staging engineering decision: GO.** Phase 5c member shells, Phase 6 thin APIs and Phase 7 background/pre-generation meet their security, privacy, CPU and rollback gates on the isolated Worker.
+- **Production-cutover decision: NO-GO.** BGG production approval/token evidence, monitoring and primary/backup alert delivery, an isolated backup restore drill, production SMTP, legal/support/operator ownership, real Safari and manual screen-reader release-candidate evidence, and production incident/rollback contacts remain external owner gates in [NEXT_DEVELOPMENT_ROADMAP.md](NEXT_DEVELOPMENT_ROADMAP.md).
+- No DNS route, custom domain, production Worker, Vercel production deployment, production Supabase project/callback, production Cron or production secret was changed. A production cutover requires a new owner decision against one immutable release candidate after every P0 gate has dated evidence.

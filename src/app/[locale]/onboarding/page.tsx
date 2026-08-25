@@ -3,12 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Brand } from "@/components/brand";
+import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { getMessages, isLocale, localizedPath } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { OnboardingClient } from "./onboarding-client";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -28,8 +27,17 @@ export default async function OnboardingPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireProtectedPage(locale, `/${locale}/onboarding`);
   const m = getMessages(locale);
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <MemberStaticPlaceholder
+        locale={locale}
+        route="onboarding"
+        title={m.onboarding.title}
+      />
+    );
+  }
+  await requireProtectedPage(locale, `/${locale}/onboarding`);
   return (
     <>
       <header className="border-line bg-canvas border-b">

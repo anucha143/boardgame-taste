@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MemberShell } from "@/components/member-shell";
+import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { getMessages, isLocale } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { HomeClient } from "./home-client";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -25,6 +24,15 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <MemberStaticPlaceholder
+        locale={locale}
+        route="home"
+        title={getMessages(locale).navigation.home}
+      />
+    );
+  }
   await requireProtectedPage(locale, `/${locale}/home`);
   return (
     <MemberShell locale={locale}>

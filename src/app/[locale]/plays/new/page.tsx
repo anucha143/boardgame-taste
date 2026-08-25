@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MemberShell } from "@/components/member-shell";
+import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
 
 import { PlayForm } from "./play-form";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -27,9 +26,20 @@ export default async function NewPlayPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ game?: string }>;
 }) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = getMessages(locale);
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <MemberStaticPlaceholder
+        locale={locale}
+        route="plays-new"
+        title={m.play.newTitle}
+        description={m.play.emptyDescription}
+      />
+    );
+  }
+  const query = await searchParams;
   const initialGameId =
     query.game && /^\d+$/.test(query.game) ? Number(query.game) : undefined;
   await requireProtectedPage(

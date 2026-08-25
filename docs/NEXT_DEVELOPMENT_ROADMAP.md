@@ -27,6 +27,8 @@ Before starting new work, verify the repository state instead of assuming histor
 
 The latest deployment record is [RELEASE_EVIDENCE_2026-07-30.md](RELEASE_EVIDENCE_2026-07-30.md). Treat its unchecked owner gates as authoritative until a newer evidence record replaces it.
 
+The 2026-08-25 [Cloudflare Free static/dynamic redesign evidence](CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md#phase-5c8-isolated-staging-release-candidate--2026-08-25) passes its isolated-staging engineering gates through Phase 7 and records a reversible Phase 8 candidate. The immutable hosted evidence uses implementation commit `5c33f40`, Worker version `b9d368cd-4190-48f5-9d71-242a44a1e867` and Vercel Preview deployment `dpl_9oNVzquPQFZYu5hBeAwW87XWvaGZ`. It does not close any P0 owner gate below and remains NO-GO for production cutover.
+
 ```powershell
 npm ci
 npm run check

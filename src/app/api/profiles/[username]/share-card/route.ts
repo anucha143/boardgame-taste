@@ -1,21 +1,26 @@
-import { ImageResponse } from "next/og";
-import { NextRequest, NextResponse } from "next/server";
-import { createElement } from "react";
+import { after, NextRequest, NextResponse } from "next/server";
 
-import { normalizeWebpForImageResponse } from "@/lib/image-transform.server";
-import {
-  ProfileShareCard,
-  type ShareCardImages,
-} from "@/modules/profiles/share-card";
+import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit.server";
+import { isSameOriginMutation } from "@/lib/request-security";
+import { createAdminClient } from "@/lib/supabase/admin.server";
+import { getAuthenticatedUser } from "@/lib/supabase/auth.server";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
+import {
+  downloadProfileSocialArtifact,
+  ensureProfileSocialArtifact,
+  processProfileSocialArtifactForUser,
+  queueProfileSocialArtifact,
+} from "@/modules/profiles/social-artifact.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
-const MAX_REMOTE_IMAGE_BYTES = 4 * 1024 * 1024;
-const IMAGE_FETCH_TIMEOUT_MS = 5_000;
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const FIXTURE_SOCIAL_CARD = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+  "base64",
+);
 
 function errorResponse(code: string, status: number, retryAfter?: string) {
   return NextResponse.json(
@@ -30,99 +35,19 @@ function errorResponse(code: string, status: number, retryAfter?: string) {
   );
 }
 
-function isAllowedImageUrl(value: string) {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:") return false;
-    const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-      : undefined;
-    return (
-      url.hostname === "cf.geekdo-images.com" ||
-      url.hostname === "boardgamegeek.com" ||
-      url.hostname === supabaseHost
-    );
-  } catch {
-    return false;
-  }
+function validUsername(username: string) {
+  return /^[a-z0-9_-]{3,30}$/i.test(username);
 }
 
-async function renderCard(
-  profile: Awaited<ReturnType<typeof loadPublicProfile>>,
-  images: ShareCardImages,
-  canonicalProfile: string,
-  filename: string,
-) {
-  if (!profile) throw new Error("PROFILE_NOT_FOUND");
-  const response = new ImageResponse(
-    createElement(ProfileShareCard, {
-      profile,
-      images,
-      canonicalProfile,
-    }),
-    {
-      width: 1080,
-      height: 1350,
-    },
-  );
-  // Materialize the renderer response here so unsupported or malformed image
-  // data can be retried with a text-only card instead of surfacing as a Vercel
-  // HTML 500 after this handler has already returned.
-  const body = await response.arrayBuffer();
-  return new NextResponse(body, {
+function imageResponse(username: string, image: BodyInit) {
+  return new NextResponse(image, {
     headers: {
       "cache-control": "private, no-store, max-age=0",
-      "content-disposition": `attachment; filename="${filename}"`,
-      "content-type": response.headers.get("content-type") ?? "image/png",
+      "content-disposition": `attachment; filename="${username}-boardgametaste.png"`,
+      "content-type": "image/png",
       "x-content-type-options": "nosniff",
     },
   });
-}
-
-async function imageDataUrl(value?: string | null) {
-  if (!value || !isAllowedImageUrl(value)) return undefined;
-  try {
-    const response = await fetch(value, {
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
-    });
-    if (!response.ok) return undefined;
-    const type = response.headers.get("content-type")?.split(";")[0]?.trim();
-    if (!type || !ALLOWED_IMAGE_TYPES.has(type)) return undefined;
-    const declaredLength = Number(response.headers.get("content-length") ?? 0);
-    if (declaredLength > MAX_REMOTE_IMAGE_BYTES || !response.body) {
-      return undefined;
-    }
-    const reader = response.body.getReader();
-    const chunks: Buffer[] = [];
-    let totalBytes = 0;
-    while (true) {
-      const { done, value: chunk } = await reader.read();
-      if (done) break;
-      totalBytes += chunk.byteLength;
-      if (totalBytes > MAX_REMOTE_IMAGE_BYTES) {
-        await reader.cancel();
-        return undefined;
-      }
-      chunks.push(Buffer.from(chunk));
-    }
-    const buffer = Buffer.concat(chunks, totalBytes);
-    // The private avatar pipeline stores normalized WebP files. Satori's
-    // image decoder is not consistent about WebP support across the Node and
-    // Vercel runtimes, so normalize that format before handing it to
-    // ImageResponse. This keeps a private avatar from turning the whole card
-    // render into a 500 response; cover images may still use their original
-    // JPEG/PNG representation.
-    if (type === "image/webp") {
-      const png = await normalizeWebpForImageResponse(buffer);
-      if (png.byteLength > MAX_REMOTE_IMAGE_BYTES) return undefined;
-      return `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
-    }
-    return `data:${type};base64,${buffer.toString("base64")}`;
-  } catch {
-    return undefined;
-  }
 }
 
 export async function GET(
@@ -133,7 +58,7 @@ export async function GET(
     const allowed = await consumeRateLimit(
       request,
       "profile-share-card",
-      20,
+      60,
       10 * 60 * 1_000,
     );
     if (!allowed) return errorResponse("PROFILE_CARD_RATE_LIMITED", 429, "600");
@@ -141,46 +66,133 @@ export async function GET(
     return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
   }
 
-  const { username } = await params;
-  if (!/^[a-z0-9_-]{3,30}$/i.test(username)) {
+  const { username: rawUsername } = await params;
+  if (!validUsername(rawUsername)) {
     return errorResponse("PROFILE_NOT_FOUND", 404);
   }
-
-  const profile = await loadPublicProfile(username);
-  if (!profile) {
-    return errorResponse("PROFILE_NOT_FOUND", 404);
+  const username = rawUsername.toLowerCase();
+  if (process.env.APP_DATA_MODE === "fixture") {
+    const profile = await loadPublicProfile(username);
+    if (!profile) return errorResponse("PROFILE_NOT_FOUND", 404);
+    return imageResponse(username, FIXTURE_SOCIAL_CARD);
   }
 
-  const [avatar, ...covers] = await Promise.all([
-    imageDataUrl(profile.avatarUrl),
-    ...profile.games.slice(0, 4).map((game) => imageDataUrl(game.thumbnailUrl)),
-  ]);
-  const images: ShareCardImages = { avatar, covers };
-  const filename = `${profile.username}-boardgametaste.png`;
+  const admin = createAdminClient();
+  if (!admin) return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  const publicOwner = await admin
+    .from("profiles")
+    .select("user_id")
+    .eq("username", username)
+    .eq("account_status", "active")
+    .in("profile_visibility", ["public", "unlisted"])
+    .maybeSingle();
+  if (publicOwner.error) {
+    return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  }
+  if (!publicOwner.data) return errorResponse("PROFILE_NOT_FOUND", 404);
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
-  const canonicalProfile = new URL(
-    `/en/u/${profile.username}`,
-    siteUrl,
-  ).toString();
-  const displayProfileUrl = canonicalProfile
-    .replace(/^https?:\/\//, "")
-    .replace(/\/$/, "");
+  try {
+    const artifact = await downloadProfileSocialArtifact(
+      admin,
+      username,
+      siteUrl,
+    );
+    if (!artifact) {
+      await ensureProfileSocialArtifact(
+        admin,
+        publicOwner.data.user_id,
+        "delivery_projection_mismatch",
+      );
+      return errorResponse("PROFILE_CARD_PENDING", 202, "10");
+    }
+    return imageResponse(username, await artifact.arrayBuffer());
+  } catch (error) {
+    logger.error("profile.social_artifact.delivery_failed", {
+      username,
+      code: error instanceof Error ? error.message.slice(0, 100) : "unknown",
+    });
+    return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  }
+}
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ username: string }> },
+) {
+  if (!isSameOriginMutation(request)) {
+    return errorResponse("PROFILE_CARD_ORIGIN_REJECTED", 403);
+  }
+  try {
+    const allowed = await consumeRateLimit(
+      request,
+      "profile-share-card-request",
+      5,
+      10 * 60 * 1_000,
+    );
+    if (!allowed) return errorResponse("PROFILE_CARD_RATE_LIMITED", 429, "600");
+  } catch {
+    return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  }
+
+  const { username: rawUsername } = await params;
+  if (!validUsername(rawUsername)) {
+    return errorResponse("PROFILE_NOT_FOUND", 404);
+  }
+  const auth = await getAuthenticatedUser();
+  if (!auth) return errorResponse("AUTH_REQUIRED", 401);
+
+  const username = rawUsername.toLowerCase();
+  const admin = createAdminClient();
+  if (!admin) return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  const owner = await admin
+    .from("profiles")
+    .select("user_id")
+    .eq("username", username)
+    .eq("account_status", "active")
+    .maybeSingle();
+  if (owner.error) return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
+  if (!owner.data || owner.data.user_id !== auth.user.id) {
+    return errorResponse("PROFILE_NOT_FOUND", 404);
+  }
+  const ownerUserId = owner.data.user_id;
 
   try {
-    return await renderCard(profile, images, displayProfileUrl, filename);
-  } catch {
-    // A single upstream image must never make the privacy-allowlisted card
-    // unavailable. The profile text and initials are still useful and do not
-    // require another external fetch.
-    try {
-      return await renderCard(
-        profile,
-        { covers: [] },
-        displayProfileUrl,
-        filename,
-      );
-    } catch {
-      return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
-    }
+    const generation = await queueProfileSocialArtifact(
+      admin,
+      ownerUserId,
+      "owner_request",
+    );
+    const workerId = `share-card-${crypto.randomUUID()}`;
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
+    after(async () => {
+      try {
+        await processProfileSocialArtifactForUser({
+          admin,
+          userId: ownerUserId,
+          workerId,
+          siteUrl,
+        });
+      } catch (error) {
+        logger.error("profile.social_artifact.owner_generation_failed", {
+          userId: ownerUserId,
+          code:
+            error instanceof Error ? error.message.slice(0, 100) : "unknown",
+        });
+      }
+    });
+    return NextResponse.json(
+      { queued: true, generation },
+      {
+        status: 202,
+        headers: { "cache-control": "private, no-store", "retry-after": "2" },
+      },
+    );
+  } catch (error) {
+    logger.error("profile.social_artifact.owner_queue_failed", {
+      userId: ownerUserId,
+      code: error instanceof Error ? error.message.slice(0, 100) : "unknown",
+    });
+    return errorResponse("PROFILE_CARD_UNAVAILABLE", 503, "60");
   }
 }

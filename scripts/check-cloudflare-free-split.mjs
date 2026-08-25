@@ -70,6 +70,7 @@ const discoverClientPath = path.join(
 );
 const discoverClientSource = await readFile(discoverClientPath, "utf8");
 if (
+  discoverClientSource.includes("process.env.NEXT_PUBLIC_") ||
   discoverClientSource.includes("/_next/") ||
   discoverClientSource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
   discoverClientSource.includes("SUPABASE_SERVICE_ROLE_KEY")
@@ -85,6 +86,7 @@ const authClientPath = path.join(
 );
 const authClientSource = await readFile(authClientPath, "utf8");
 if (
+  authClientSource.includes("process.env.NEXT_PUBLIC_") ||
   authClientSource.includes("/_next/") ||
   authClientSource.includes("/api/auth/password") ||
   /\/api\/auth\/oauth(?!-consent)/.test(authClientSource) ||
@@ -94,6 +96,42 @@ if (
 ) {
   throw new Error(
     "Auth static client contains a dynamic auth proxy, Next path, or server-only secret name",
+  );
+}
+
+const memberRoutes = [
+  "/en/home",
+  "/en/library",
+  "/en/plays",
+  "/en/plays/new",
+  "/en/recommendations",
+  "/en/profile",
+  "/en/settings",
+  "/en/onboarding",
+];
+const memberClient = manifest.clientShells?.[memberRoutes[0]];
+if (
+  typeof memberClient !== "string" ||
+  !memberRoutes.every(
+    (route) => manifest.clientShells?.[route] === memberClient,
+  )
+) {
+  throw new Error("Member static client bundle is missing from the manifest");
+}
+const memberClientPath = path.join(
+  staticRoot,
+  ...memberClient.split("/").filter(Boolean),
+);
+const memberClientSource = await readFile(memberClientPath, "utf8");
+if (
+  memberClientSource.includes("process.env.NEXT_PUBLIC_") ||
+  memberClientSource.includes("/_next/") ||
+  memberClientSource.includes("/api/me/state") ||
+  memberClientSource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
+  memberClientSource.includes("SUPABASE_SERVICE_ROLE_KEY")
+) {
+  throw new Error(
+    "Member static client contains a compatibility state proxy, Next path, or server-only secret name",
   );
 }
 

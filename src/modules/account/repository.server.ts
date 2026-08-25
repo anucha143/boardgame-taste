@@ -138,12 +138,10 @@ async function persistCatalogGame(
       name_type: "alternate",
     })),
   ];
-  const namesResult = await admin
-    .from("game_names")
-    .upsert(names, {
-      onConflict: "game_id,name,name_type",
-      ignoreDuplicates: true,
-    });
+  const namesResult = await admin.from("game_names").upsert(names, {
+    onConflict: "game_id,name,name_type",
+    ignoreDuplicates: true,
+  });
   assertResult(namesResult, "persist game names");
   await persistTaxonomies(admin, gameId, detail);
   return gameId;
@@ -451,4 +449,39 @@ export async function prepareAccountStateCatalog(
     ...state.hiddenRecommendations,
   ]);
   await ensurePreferenceTaxonomies(admin, state);
+}
+
+export async function prepareAccountPreferenceTaxonomies(
+  admin: AdminClient,
+  preferences: Pick<
+    AccountState["profile"],
+    "favoriteMechanics" | "favoriteCategories"
+  >,
+) {
+  await ensurePreferenceTaxonomies(admin, {
+    library: [],
+    plays: [],
+    hiddenRecommendations: [],
+    profile: {
+      displayName: "Catalog preparation",
+      username: "catalog_preparation",
+      bio: "",
+      area: "",
+      timeZone: "UTC",
+      experience: "unspecified",
+      playStyle: "unspecified",
+      openToInvites: false,
+      visibility: "private",
+      showArea: false,
+      showInterests: false,
+      showLibrary: false,
+      showRecentPlays: false,
+      showContactLinks: false,
+      contactLinks: [],
+      preferredPlayers: [2, 4],
+      preferredDuration: [30, 60],
+      preferredComplexity: [1.5, 3],
+      ...preferences,
+    },
+  });
 }

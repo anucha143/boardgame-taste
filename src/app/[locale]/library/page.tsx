@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MemberShell } from "@/components/member-shell";
+import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { LibraryClient } from "./library-client";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -26,8 +25,18 @@ export default async function LibraryPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireProtectedPage(locale, `/${locale}/library`);
   const m = getMessages(locale);
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <MemberStaticPlaceholder
+        locale={locale}
+        route="library"
+        title={m.library.title}
+        description={m.library.description}
+      />
+    );
+  }
+  await requireProtectedPage(locale, `/${locale}/library`);
   return (
     <MemberShell locale={locale}>
       <main

@@ -449,6 +449,95 @@ test.describe("real Supabase member journey", () => {
         )
         .toBe(ownerUsername);
 
+      const shareCardUrl = `${APP_ORIGIN}/api/profiles/${ownerUsername}/share-card`;
+      const shareCardHeaders = { "x-forwarded-for": "203.0.113.77" };
+      const queueShareCard = await page.request.post(shareCardUrl, {
+        headers: { ...shareCardHeaders, origin: APP_ORIGIN },
+      });
+      expect(queueShareCard.status()).toBe(202);
+      await expect
+        .poll(
+          async () => {
+            const artifact = await admin
+              .from("profile_social_artifacts")
+              .select("projection_hash")
+              .eq("user_id", owner.id)
+              .is("invalidated_at", null)
+              .maybeSingle();
+            if (artifact.error) throw artifact.error;
+            return artifact.data?.projection_hash.length ?? 0;
+          },
+          { timeout: 30_000 },
+        )
+        .toBe(64);
+      const generatedShareCard = await page.request.get(shareCardUrl, {
+        headers: shareCardHeaders,
+      });
+      expect(generatedShareCard.status()).toBe(200);
+      expect(generatedShareCard.headers()["content-type"]).toContain(
+        "image/png",
+      );
+      expect([...(await generatedShareCard.body()).subarray(0, 8)]).toEqual([
+        137, 80, 78, 71, 13, 10, 26, 10,
+      ]);
+
+      await page.locator('input[name="visibility"][value="private"]').check();
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(async () => {
+          const profile = await admin
+            .from("profiles")
+            .select("profile_visibility")
+            .eq("user_id", owner.id)
+            .single();
+          if (profile.error) throw profile.error;
+          return profile.data.profile_visibility;
+        })
+        .toBe("private");
+      expect(
+        (
+          await page.request.get(shareCardUrl, { headers: shareCardHeaders })
+        ).status(),
+      ).toBe(404);
+
+      await page.locator('input[name="visibility"][value="public"]').check();
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(async () => {
+          const profile = await admin
+            .from("profiles")
+            .select("profile_visibility")
+            .eq("user_id", owner.id)
+            .single();
+          if (profile.error) throw profile.error;
+          return profile.data.profile_visibility;
+        })
+        .toBe("public");
+      const regenerateShareCard = await page.request.post(shareCardUrl, {
+        headers: { ...shareCardHeaders, origin: APP_ORIGIN },
+      });
+      expect(regenerateShareCard.status()).toBe(202);
+      await expect
+        .poll(
+          async () => {
+            const artifact = await admin
+              .from("profile_social_artifacts")
+              .select("projection_hash")
+              .eq("user_id", owner.id)
+              .is("invalidated_at", null)
+              .maybeSingle();
+            if (artifact.error) throw artifact.error;
+            return artifact.data?.projection_hash.length ?? 0;
+          },
+          { timeout: 30_000 },
+        )
+        .toBe(64);
+      expect(
+        (
+          await page.request.get(shareCardUrl, { headers: shareCardHeaders })
+        ).status(),
+      ).toBe(200);
+
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
       await page.getByRole("button", { name: "8 / 10" }).click();

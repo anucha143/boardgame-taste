@@ -47,3 +47,29 @@ export function useSearchParams() {
   const href = useLocationHref();
   return useMemo(() => new URL(href).searchParams, [href]);
 }
+
+export function useRouter() {
+  return useMemo(
+    () => ({
+      push(href: string) {
+        window.location.assign(href);
+      },
+      replace(href: string) {
+        window.location.replace(href);
+      },
+      refresh() {
+        window.location.reload();
+      },
+      back() {
+        window.history.back();
+      },
+      forward() {
+        window.history.forward();
+      },
+      prefetch() {
+        return undefined;
+      },
+    }),
+    [],
+  );
+}

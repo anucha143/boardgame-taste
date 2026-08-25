@@ -5,6 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AccountState } from "@/modules/account/state";
 
+const mocks = vi.hoisted(() => ({
+  createBrowserClient: vi.fn(),
+  loadAccountStateDirect: vi.fn(),
+  rpc: vi.fn(),
+}));
+
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: mocks.createBrowserClient,
+}));
+vi.mock("@/modules/account/repository.client", () => ({
+  loadAccountStateDirect: mocks.loadAccountStateDirect,
+}));
+
 import { INITIAL_PLAYS, INITIAL_PROFILE } from "./data";
 import { DemoProvider, useDemoStore } from "./store";
 import type { DemoPlay } from "./types";
@@ -25,13 +38,6 @@ function accountState(overrides: Partial<AccountState> = {}): AccountState {
     hiddenRecommendations: [],
     ...overrides,
   };
-}
-
-function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
-  return new Response(JSON.stringify(body), {
-    ...init,
-    headers: { "content-type": "application/json", ...init.headers },
-  });
 }
 
 function StoreHarness() {
@@ -87,6 +93,22 @@ function ImmediateHydratedSaveHarness() {
   return <output data-testid="hydrated">{String(hydrated)}</output>;
 }
 
+function PreferenceSaveHarness() {
+  const { hydrated, updateProfile } = useDemoStore();
+  const started = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!hydrated || started.current) return;
+    started.current = true;
+    updateProfile({
+      favoriteMechanics: ["Tile Placement"],
+      favoriteCategories: ["Puzzle"],
+    });
+  }, [hydrated, updateProfile]);
+
+  return <output data-testid="hydrated">{String(hydrated)}</output>;
+}
+
 async function renderHydratedStore() {
   render(
     <DemoProvider dataMode="supabase">
@@ -98,13 +120,43 @@ async function renderHydratedStore() {
   );
 }
 
-describe("DemoProvider acknowledged play saves", () => {
+describe("DemoProvider direct RLS account saves", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    const client = {
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: "11111111-1111-4111-8111-111111111111" } },
+          error: null,
+        }),
+        getSession: vi.fn().mockResolvedValue({
+          data: { session: { access_token: "test-access-token" } },
+          error: null,
+        }),
+        mfa: {
+          getAuthenticatorAssuranceLevel: vi.fn().mockResolvedValue({
+            data: { currentLevel: "aal1", nextLevel: "aal1" },
+            error: null,
+          }),
+        },
+      },
+      rpc: mocks.rpc,
+    };
+    mocks.createBrowserClient.mockReturnValue(client);
+    mocks.rpc.mockResolvedValue({ data: 2, error: null });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ data: {} }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      ),
+    );
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.clearAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -120,17 +172,10 @@ describe("DemoProvider acknowledged play saves", () => {
       ],
       profile: { ...INITIAL_PROFILE, displayName: "Loaded gamer" },
     });
-    let savedBody: AccountState | undefined;
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, init?: RequestInit) => {
-        if (init?.method === "PUT") {
-          savedBody = JSON.parse(String(init.body)) as AccountState;
-          return jsonResponse({ revision: 2 });
-        }
-        return jsonResponse({ data: initial, revision: 1 });
-      },
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: initial,
+      revision: 1,
+    });
 
     render(
       <DemoProvider dataMode="supabase">
@@ -138,19 +183,89 @@ describe("DemoProvider acknowledged play saves", () => {
       </DemoProvider>,
     );
 
-    await waitFor(() => expect(savedBody).toBeDefined());
-    expect(savedBody?.profile.displayName).toBe("Loaded gamer");
-    expect(savedBody?.library).toEqual(
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalled());
+    const savedBody = mocks.rpc.mock.calls[0]?.[1].p_state as AccountState;
+    expect(mocks.rpc.mock.calls[0]?.[0]).toBe("save_account_state_v6");
+    expect(savedBody.profile.displayName).toBe("Loaded gamer");
+    expect(savedBody.library).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ gameId: 266192 }),
         expect.objectContaining({ gameId: newPlay.gameId }),
       ]),
     );
-    expect(savedBody?.plays).toEqual(
+    expect(savedBody.plays).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: basePlay.id }),
         expect.objectContaining({ gameId: newPlay.gameId }),
       ]),
+    );
+  });
+
+  it("waits for catalog hydration before a browser-direct account save", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState(),
+      revision: 1,
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "hydrating" }), {
+          status: 202,
+          headers: { "retry-after": "0" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { bggId: newPlay.gameId } }), {
+          status: 200,
+        }),
+      );
+
+    await renderHydratedStore();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Add test play" }),
+    );
+
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    const catalogCalls = fetchMock.mock.calls.filter(
+      ([url]) => url === `/api/catalog/games/${newPlay.gameId}`,
+    );
+    expect(catalogCalls).toHaveLength(2);
+    expect(catalogCalls[0]?.[1]).toEqual(
+      expect.objectContaining({ headers: { accept: "application/json" } }),
+    );
+    expect(fetchMock.mock.invocationCallOrder[1]).toBeLessThan(
+      mocks.rpc.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("prepares newly selected taxonomy metadata before the direct RPC", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        profile: {
+          ...INITIAL_PROFILE,
+          favoriteMechanics: [],
+          favoriteCategories: [],
+        },
+      }),
+      revision: 1,
+    });
+
+    render(
+      <DemoProvider dataMode="supabase">
+        <PreferenceSaveHarness />
+      </DemoProvider>,
+    );
+
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalled(), {
+      timeout: 2_000,
+    });
+    const fetchMock = vi.mocked(fetch);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/catalog/preferences",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(fetchMock.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.rpc.mock.invocationCallOrder[0]!,
     );
   });
 
@@ -165,28 +280,25 @@ describe("DemoProvider acknowledged play saves", () => {
       plays: [remotePlay, basePlay],
       profile: { ...INITIAL_PROFILE, displayName: "Remote winner" },
     });
-    let getCount = 0;
     let announceConflictReload: (() => void) | undefined;
     const conflictReloadStarted = new Promise<void>((resolve) => {
       announceConflictReload = resolve;
     });
-    let resolveConflictReload: ((response: Response) => void) | undefined;
-    const conflictReloadResponse = new Promise<Response>((resolve) => {
+    let resolveConflictReload:
+      ((value: { state: AccountState; revision: number }) => void) | undefined;
+    const conflictReload = new Promise<{
+      state: AccountState;
+      revision: number;
+    }>((resolve) => {
       resolveConflictReload = resolve;
     });
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, init?: RequestInit) => {
-        if (init?.method === "PUT") {
-          return new Response(null, { status: 409 });
-        }
-        if (getCount++ === 0) {
-          return jsonResponse({ data: initial, revision: 1 });
-        }
+    mocks.loadAccountStateDirect
+      .mockResolvedValueOnce({ state: initial, revision: 1 })
+      .mockImplementationOnce(async () => {
         announceConflictReload?.();
-        return conflictReloadResponse;
-      },
-    );
-    vi.stubGlobal("fetch", fetchMock);
+        return conflictReload;
+      });
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
 
     await renderHydratedStore();
     await userEvent.click(
@@ -196,7 +308,7 @@ describe("DemoProvider acknowledged play saves", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Edit test play" }),
     );
-    resolveConflictReload?.(jsonResponse({ data: latest, revision: 2 }));
+    resolveConflictReload?.({ state: latest, revision: 2 });
 
     await waitFor(() =>
       expect(screen.getByTestId("save-error")).toHaveTextContent(
@@ -211,21 +323,18 @@ describe("DemoProvider acknowledged play saves", () => {
     );
 
     await new Promise((resolve) => window.setTimeout(resolve, 550));
-    expect(
-      fetchMock.mock.calls.filter(([, init]) => init?.method === "PUT"),
-    ).toHaveLength(1);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
 
-  it("rolls an edited play back when the server rejects the save", async () => {
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, init?: RequestInit) => {
-        if (init?.method === "PUT") {
-          return new Response(null, { status: 503 });
-        }
-        return jsonResponse({ data: accountState(), revision: 1 });
-      },
-    );
-    vi.stubGlobal("fetch", fetchMock);
+  it("rolls an edited play back when Supabase rejects the save", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState(),
+      revision: 1,
+    });
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "PGRST500" },
+    });
 
     await renderHydratedStore();
     await userEvent.click(
@@ -248,20 +357,10 @@ describe("DemoProvider acknowledged play saves", () => {
       plays: [latestPlay],
       profile: { ...INITIAL_PROFILE, displayName: "Latest profile" },
     });
-    let getCount = 0;
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, init?: RequestInit) => {
-        if (init?.method === "PUT") {
-          return new Response(null, { status: 409 });
-        }
-        const payload =
-          getCount++ === 0
-            ? { data: accountState(), revision: 1 }
-            : { data: latest, revision: 2 };
-        return jsonResponse(payload);
-      },
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    mocks.loadAccountStateDirect
+      .mockResolvedValueOnce({ state: accountState(), revision: 1 })
+      .mockResolvedValueOnce({ state: latest, revision: 2 });
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
 
     await renderHydratedStore();
     await userEvent.click(

@@ -925,6 +925,94 @@ export type Database = {
           },
         ]
       }
+      profile_social_artifact_jobs: {
+        Row: {
+          attempts: number
+          generation: number
+          last_error_code: string | null
+          locked_at: string | null
+          locked_by: string | null
+          next_run_at: string
+          reason: string
+          requested_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          generation?: number
+          last_error_code?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          next_run_at?: string
+          reason: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          generation?: number
+          last_error_code?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          next_run_at?: string
+          reason?: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_social_artifact_jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      profile_social_artifacts: {
+        Row: {
+          generated_at: string
+          invalidated_at: string | null
+          object_path: string
+          projection_hash: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          generated_at?: string
+          invalidated_at?: string | null
+          object_path: string
+          projection_hash: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          generated_at?: string
+          invalidated_at?: string | null
+          object_path?: string
+          projection_hash?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_social_artifacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_status: string
@@ -1479,6 +1567,50 @@ export type Database = {
           user_id: string
         }[]
       }
+      claim_profile_social_artifact_job: {
+        Args: { p_user_id: string; p_worker_id: string }
+        Returns: {
+          attempts: number
+          generation: number
+          last_error_code: string | null
+          locked_at: string | null
+          locked_by: string | null
+          next_run_at: string
+          reason: string
+          requested_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profile_social_artifact_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_profile_social_artifact_jobs: {
+        Args: { p_limit?: number; p_worker_id: string }
+        Returns: {
+          attempts: number
+          generation: number
+          last_error_code: string | null
+          locked_at: string | null
+          locked_by: string | null
+          next_run_at: string
+          reason: string
+          requested_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profile_social_artifact_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       consume_api_rate_limit: {
         Args: {
           p_bucket: string
@@ -1545,6 +1677,14 @@ export type Database = {
         Args: { p_bgg_ids: number[]; p_priority: number; p_source: string }
         Returns: number
       }
+      ensure_profile_social_artifact_job: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: number
+      }
+      get_profile_social_projection: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       get_public_profile: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v2: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }
@@ -1563,6 +1703,21 @@ export type Database = {
           p_report_id: string
         }
         Returns: Json
+      }
+      publish_profile_social_artifact: {
+        Args: {
+          p_generation: number
+          p_object_path: string
+          p_projection_hash: string
+          p_user_id: string
+          p_username: string
+          p_worker_id: string
+        }
+        Returns: boolean
+      }
+      queue_profile_social_artifact: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: number
       }
       request_account_deletion: { Args: never; Returns: Json }
       resolve_profile_report: {
@@ -1610,6 +1765,15 @@ export type Database = {
         Returns: number
       }
       save_account_state_v5: {
+        Args: {
+          p_complete_onboarding?: boolean
+          p_expected_revision: number
+          p_locale?: string
+          p_state: Json
+        }
+        Returns: number
+      }
+      save_account_state_v6: {
         Args: {
           p_complete_onboarding?: boolean
           p_expected_revision: number

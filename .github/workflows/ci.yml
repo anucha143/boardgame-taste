@@ -44,6 +44,10 @@ jobs:
   cloudflare-free-split:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FREE_STATIC_SITE_URL: https://boardgametaste-free-ci.example
+      NEXT_PUBLIC_SUPABASE_URL: https://boardgametaste-ci.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-static-shell-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,6 +59,7 @@ jobs:
       - run: npm run cf:free:types
       - run: git diff --ignore-space-at-eol --exit-code -- worker-configuration.free-gateway.d.ts
       - run: node --test scripts/package-cloudflare-static-shell.test.mjs
+      - run: node --test scripts/validate-cloudflare-static-public-env.test.mjs
       - run: npx vitest run tests/cloudflare-free-gateway.test.ts
       - run: npm run cf:free:dry-run
 

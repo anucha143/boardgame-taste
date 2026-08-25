@@ -1,185 +1,186 @@
 // @vitest-environment node
 
 import { NextRequest } from "next/server";
-import sharp from "sharp";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  after: vi.fn(),
   consumeRateLimit: vi.fn(),
-  loadPublicProfile: vi.fn(),
-  imageResponse: vi.fn(),
+  createAdminClient: vi.fn(),
+  downloadArtifact: vi.fn(),
+  ensureArtifact: vi.fn(),
+  getAuthenticatedUser: vi.fn(),
+  processForUser: vi.fn(),
+  queueArtifact: vi.fn(),
 }));
 
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: mocks.after,
+}));
 vi.mock("@/lib/rate-limit.server", () => ({
   consumeRateLimit: mocks.consumeRateLimit,
 }));
-vi.mock("@/modules/profiles/public-profile.server", () => ({
-  loadPublicProfile: mocks.loadPublicProfile,
+vi.mock("@/lib/supabase/admin.server", () => ({
+  createAdminClient: mocks.createAdminClient,
 }));
-vi.mock("next/og", () => ({
-  ImageResponse: function MockImageResponse(
-    element: unknown,
-    options: unknown,
-  ) {
-    mocks.imageResponse(element, options);
-    return new Response("png", {
-      status: 200,
-      headers: { "content-type": "image/png" },
-    });
-  },
+vi.mock("@/lib/supabase/auth.server", () => ({
+  getAuthenticatedUser: mocks.getAuthenticatedUser,
+}));
+vi.mock("@/modules/profiles/social-artifact.server", () => ({
+  downloadProfileSocialArtifact: mocks.downloadArtifact,
+  ensureProfileSocialArtifact: mocks.ensureArtifact,
+  processProfileSocialArtifactForUser: mocks.processForUser,
+  queueProfileSocialArtifact: mocks.queueArtifact,
 }));
 
-import { GET } from "./route";
+import { GET, POST } from "./route";
 
-const PROFILE = {
-  username: "tablefriend",
-  displayName: "Table Friend",
-  bio: "",
-  visibility: "public" as const,
-  openToInvites: false,
-  favoriteMechanics: [],
-  favoriteCategories: [],
-  contactLinks: [],
-  games: [],
-  recentPlays: [],
-  avatarUrl: "https://cf.geekdo-images.com/avatar.png",
-};
-
-function request() {
+function request(method = "GET", headers?: HeadersInit) {
   return new NextRequest(
     "https://boardgametaste.example/api/profiles/tablefriend/share-card",
+    { method, headers },
   );
 }
 
-function context() {
-  return { params: Promise.resolve({ username: "tablefriend" }) };
+function context(username = "tablefriend") {
+  return { params: Promise.resolve({ username }) };
 }
 
-describe("GET /api/profiles/[username]/share-card", () => {
+function ownerLookup(
+  userId: string | null = "00000000-0000-4000-8000-000000000001",
+) {
+  const query = {
+    select: vi.fn(),
+    eq: vi.fn(),
+    in: vi.fn(),
+    maybeSingle: vi.fn().mockResolvedValue({
+      data: userId ? { user_id: userId } : null,
+      error: null,
+    }),
+  };
+  query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
+  query.in.mockReturnValue(query);
+  return { from: vi.fn().mockReturnValue(query) };
+}
+
+describe("profile social artifact route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.consumeRateLimit.mockResolvedValue(true);
-    mocks.loadPublicProfile.mockResolvedValue(PROFILE);
+    mocks.downloadArtifact.mockResolvedValue(new Blob(["png"]));
+    mocks.ensureArtifact.mockResolvedValue(2);
+    mocks.createAdminClient.mockReturnValue(ownerLookup());
+    mocks.getAuthenticatedUser.mockResolvedValue({
+      user: { id: "00000000-0000-4000-8000-000000000001" },
+      supabase: {},
+    });
+    mocks.queueArtifact.mockResolvedValue(2);
+    mocks.processForUser.mockResolvedValue({ generated: 1 });
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("throttles rendering before profile or remote-image work begins", async () => {
+  it("rate-limits delivery before profile or storage reads", async () => {
     mocks.consumeRateLimit.mockResolvedValue(false);
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
 
     const response = await GET(request(), context());
 
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("600");
-    expect(mocks.loadPublicProfile).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mocks.createAdminClient).not.toHaveBeenCalled();
+    expect(mocks.downloadArtifact).not.toHaveBeenCalled();
   });
 
-  it("rejects oversized remote images before buffering them", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(new Uint8Array([1]), {
-        headers: {
-          "content-type": "image/png",
-          "content-length": String(4 * 1024 * 1024 + 1),
-        },
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
+  it("returns only a current pre-generated private artifact", async () => {
     const response = await GET(request(), context());
 
     expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledWith(
-      PROFILE.avatarUrl,
-      expect.objectContaining({
-        cache: "no-store",
-        redirect: "error",
-        signal: expect.any(AbortSignal),
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(await response.text()).toBe("png");
+    expect(mocks.downloadArtifact).toHaveBeenCalledWith(
+      expect.anything(),
+      "tablefriend",
+      "https://boardgametaste.example",
+    );
+  });
+
+  it("reports pending without rendering in the GET request", async () => {
+    mocks.downloadArtifact.mockResolvedValue(null);
+
+    const response = await GET(request(), context());
+
+    expect(response.status).toBe(202);
+    expect(response.headers.get("retry-after")).toBe("10");
+    expect(mocks.ensureArtifact).toHaveBeenCalledWith(
+      expect.anything(),
+      "00000000-0000-4000-8000-000000000001",
+      "delivery_projection_mismatch",
+    );
+    expect(mocks.queueArtifact).not.toHaveBeenCalled();
+  });
+
+  it("coalesces repeated delivery misses through the ensure boundary", async () => {
+    mocks.downloadArtifact.mockResolvedValue(null);
+
+    const first = await GET(request(), context());
+    const second = await GET(request(), context());
+
+    expect(first.status).toBe(202);
+    expect(second.status).toBe(202);
+    expect(mocks.ensureArtifact).toHaveBeenCalledTimes(2);
+    expect(mocks.queueArtifact).not.toHaveBeenCalled();
+  });
+
+  it("rechecks current public visibility before storage delivery", async () => {
+    mocks.createAdminClient.mockReturnValue(ownerLookup(null));
+
+    const response = await GET(request(), context());
+
+    expect(response.status).toBe(404);
+    expect(mocks.downloadArtifact).not.toHaveBeenCalled();
+  });
+
+  it("rejects cross-origin generation before authentication", async () => {
+    const response = await POST(
+      request("POST", {
+        origin: "https://evil.example",
+        "sec-fetch-site": "cross-site",
       }),
+      context(),
     );
-    const element = mocks.imageResponse.mock.calls[0]?.[0] as {
-      props: { images: { avatar?: string }; canonicalProfile: string };
-    };
-    expect(element.props.images.avatar).toBeUndefined();
-    expect(element.props.canonicalProfile).toBe(
-      "boardgametaste.example/en/u/tablefriend",
-    );
+
+    expect(response.status).toBe(403);
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
   });
 
-  it("cancels a chunked response as soon as it crosses the byte limit", async () => {
-    const cancel = vi.fn();
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new Uint8Array(3 * 1024 * 1024));
-        controller.enqueue(new Uint8Array(2 * 1024 * 1024));
-      },
-      cancel,
-    });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(body, {
-          headers: { "content-type": "image/webp" },
-        }),
-      ),
+  it("allows only the MFA-validated owner to enqueue generation", async () => {
+    const response = await POST(
+      request("POST", { origin: "https://boardgametaste.example" }),
+      context(),
     );
 
-    await GET(request(), context());
-
-    expect(cancel).toHaveBeenCalledOnce();
-    const element = mocks.imageResponse.mock.calls[0]?.[0] as {
-      props: { images: { avatar?: string } };
-    };
-    expect(element.props.images.avatar).toBeUndefined();
+    expect(response.status).toBe(202);
+    expect(response.headers.get("retry-after")).toBe("2");
+    expect(await response.json()).toEqual({ queued: true, generation: 2 });
+    expect(mocks.queueArtifact).toHaveBeenCalledWith(
+      expect.anything(),
+      "00000000-0000-4000-8000-000000000001",
+      "owner_request",
+    );
+    expect(mocks.after).toHaveBeenCalledOnce();
   });
 
-  it("embeds a bounded allowlisted image as a data URL", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(new Uint8Array([1, 2, 3]), {
-          headers: { "content-type": "image/jpeg" },
-        }),
-      ),
+  it("hides another user's generation endpoint", async () => {
+    mocks.createAdminClient.mockReturnValue(
+      ownerLookup("00000000-0000-4000-8000-000000000002"),
     );
 
-    await GET(request(), context());
-
-    const element = mocks.imageResponse.mock.calls[0]?.[0] as {
-      props: { images: { avatar?: string } };
-    };
-    expect(element.props.images.avatar).toBe("data:image/jpeg;base64,AQID");
-  });
-
-  it("normalizes private WebP avatars for the card renderer", async () => {
-    const webp = await sharp({
-      create: {
-        width: 2,
-        height: 2,
-        channels: 4,
-        background: { r: 17, g: 111, b: 92, alpha: 1 },
-      },
-    })
-      .webp()
-      .toBuffer();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(webp, {
-          headers: { "content-type": "image/webp" },
-        }),
-      ),
+    const response = await POST(
+      request("POST", { origin: "https://boardgametaste.example" }),
+      context(),
     );
 
-    await GET(request(), context());
-
-    const element = mocks.imageResponse.mock.calls[0]?.[0] as {
-      props: { images: { avatar?: string } };
-    };
-    expect(element.props.images.avatar).toMatch(/^data:image\/png;base64,/);
+    expect(response.status).toBe(404);
+    expect(mocks.queueArtifact).not.toHaveBeenCalled();
   });
 });

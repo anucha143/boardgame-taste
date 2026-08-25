@@ -3,6 +3,8 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
+
 const staticRoutes = [
   { route: "/en", source: "en.html" },
   {
@@ -24,6 +26,38 @@ const staticRoutes = [
     route: "/en/auth/sign-up",
     source: "en/auth/sign-up.html",
     clientEntry: "auth",
+  },
+  { route: "/en/home", source: "en/home.html", clientEntry: "member" },
+  {
+    route: "/en/library",
+    source: "en/library.html",
+    clientEntry: "member",
+  },
+  { route: "/en/plays", source: "en/plays.html", clientEntry: "member" },
+  {
+    route: "/en/plays/new",
+    source: "en/plays/new.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/recommendations",
+    source: "en/recommendations.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/profile",
+    source: "en/profile.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/settings",
+    source: "en/settings.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/onboarding",
+    source: "en/onboarding.html",
+    clientEntry: "member",
   },
   { route: "/en/privacy", source: "en/privacy.html" },
   { route: "/en/terms", source: "en/terms.html" },
@@ -149,17 +183,8 @@ function redirects() {
 `;
 }
 
-function optionalSupabaseOrigin() {
-  try {
-    return process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function packageCloudflareStaticShell({ projectRoot }) {
+  const publicEnv = validateCloudflareStaticPublicEnv();
   const nextRoot = path.join(projectRoot, ".next");
   const serverApp = path.join(nextRoot, "server", "app");
   const staticClientRoot = path.join(projectRoot, ".cloudflare-static-clients");
@@ -242,11 +267,11 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   }
 
   const hashes = [...allHashes].sort();
-  await writeFile(
-    path.join(outputRoot, "_headers"),
-    securityHeaders(hashes, optionalSupabaseOrigin()),
-    "utf8",
-  );
+  const headers = securityHeaders(hashes, publicEnv.supabaseOrigin);
+  if (!headers.includes(`connect-src 'self' ${publicEnv.supabaseOrigin}`)) {
+    throw new Error("Static CSP is missing the validated Supabase origin.");
+  }
+  await writeFile(path.join(outputRoot, "_headers"), headers, "utf8");
   await writeFile(path.join(outputRoot, "_redirects"), redirects(), "utf8");
   await writeFile(
     path.join(outputRoot, "static-shell-manifest.json"),
