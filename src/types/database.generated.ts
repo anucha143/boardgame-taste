@@ -1401,6 +1401,10 @@ export type Database = {
       }
     }
     Functions: {
+      activate_bgg_catalog_snapshot: {
+        Args: { p_max_shrink_percent?: number; p_snapshot_id: string }
+        Returns: undefined
+      }
       activate_oauth_signup: {
         Args: {
           p_privacy_version: string
@@ -1408,10 +1412,6 @@ export type Database = {
           p_user_id: string
         }
         Returns: boolean
-      }
-      activate_bgg_catalog_snapshot: {
-        Args: { p_max_shrink_percent?: number; p_snapshot_id: string }
-        Returns: undefined
       }
       claim_account_state_revision: {
         Args: { p_expected_revision: number; p_user_id: string }
