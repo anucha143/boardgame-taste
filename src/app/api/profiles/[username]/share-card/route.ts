@@ -8,6 +8,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/auth.server";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
 import {
   downloadProfileSocialArtifact,
+  ensureProfileSocialArtifact,
   processProfileSocialArtifactForUser,
   queueProfileSocialArtifact,
 } from "@/modules/profiles/social-artifact.server";
@@ -97,7 +98,14 @@ export async function GET(
       username,
       siteUrl,
     );
-    if (!artifact) return errorResponse("PROFILE_CARD_PENDING", 202, "10");
+    if (!artifact) {
+      await ensureProfileSocialArtifact(
+        admin,
+        publicOwner.data.user_id,
+        "delivery_projection_mismatch",
+      );
+      return errorResponse("PROFILE_CARD_PENDING", 202, "10");
+    }
     return imageResponse(username, await artifact.arrayBuffer());
   } catch (error) {
     logger.error("profile.social_artifact.delivery_failed", {

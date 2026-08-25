@@ -170,6 +170,30 @@ function accountPreferenceKeys(state: AccountState) {
   ];
 }
 
+async function prepareCatalogGameForDirectSave(bggId: number) {
+  const maxAttempts = 4;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let response: Response;
+    try {
+      response = await fetch(`/api/catalog/games/${bggId}`, {
+        headers: { accept: "application/json" },
+      });
+    } catch {
+      throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+    }
+    if (response.status === 200) return;
+    if (response.status !== 202 || attempt === maxAttempts - 1) {
+      throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+    }
+
+    const retryAfterSeconds = Number(response.headers.get("retry-after"));
+    const delayMs = Number.isFinite(retryAfterSeconds)
+      ? Math.min(2_000, Math.max(0, retryAfterSeconds * 1_000))
+      : 1_000;
+    await new Promise((resolve) => window.setTimeout(resolve, delayMs));
+  }
+}
+
 export function DemoProvider({
   children,
   dataMode = "fixture",
@@ -301,12 +325,7 @@ export function DemoProvider({
             (id) => !persistedCatalogIdsRef.current.has(id),
           );
           for (const bggId of missingCatalogIds) {
-            const prepared = await fetch(`/api/catalog/games/${bggId}`, {
-              headers: { accept: "application/json" },
-            });
-            if (!prepared.ok) {
-              throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
-            }
+            await prepareCatalogGameForDirectSave(bggId);
             persistedCatalogIdsRef.current.add(bggId);
           }
           const missingPreferenceKeys = accountPreferenceKeys(nextState).filter(

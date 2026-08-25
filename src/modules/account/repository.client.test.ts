@@ -212,4 +212,28 @@ describe("browser-direct account repository", () => {
     expect(loaded.revision).toBe(7);
     expect(revisionReads).toBe(2);
   });
+
+  it("does not retry unrelated PostgREST JWT validation failures", async () => {
+    const results = accountResults();
+    let revisionReads = 0;
+    Object.defineProperty(results, "account_state_versions", {
+      configurable: true,
+      get: () => {
+        revisionReads += 1;
+        return {
+          data: null,
+          error: { code: "PGRST303", message: "JWT expired" },
+        };
+      },
+    });
+
+    await expect(
+      loadAccountStateDirect(
+        clientWith(results) as never,
+        "11111111-1111-4111-8111-111111111111",
+        { futureJwtRetryDelaysMs: [0] },
+      ),
+    ).rejects.toThrow("load account revision: PGRST303 (JWT expired)");
+    expect(revisionReads).toBe(1);
+  });
 });

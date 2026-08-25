@@ -313,6 +313,19 @@ export async function queueProfileSocialArtifact(
   return queued.data;
 }
 
+export async function ensureProfileSocialArtifact(
+  admin: AdminClient,
+  userId: string,
+  reason: string,
+) {
+  const ensured = await admin.rpc("ensure_profile_social_artifact_job", {
+    p_reason: reason,
+    p_user_id: userId,
+  });
+  if (ensured.error) throw new Error(`artifact_ensure_${ensured.error.code}`);
+  return ensured.data;
+}
+
 export async function downloadProfileSocialArtifact(
   admin: AdminClient,
   username: string,

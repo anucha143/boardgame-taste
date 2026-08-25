@@ -101,8 +101,9 @@ export class AccountDirectReadError extends Error {
   constructor(
     readonly code: string,
     operation: string,
+    readonly databaseMessage: string,
   ) {
-    super(`${operation}: ${code}`);
+    super(`${operation}: ${code} (${databaseMessage})`);
     this.name = "AccountDirectReadError";
   }
 }
@@ -112,6 +113,7 @@ function assertResult(result: QueryResult, operation: string) {
     throw new AccountDirectReadError(
       result.error.code ?? "DATABASE_ERROR",
       operation,
+      result.error.message,
     );
   }
 }
@@ -300,6 +302,7 @@ export async function loadAccountStateDirect(
       if (
         !(error instanceof AccountDirectReadError) ||
         error.code !== "PGRST303" ||
+        !/\bjwt issued at future\b/i.test(error.databaseMessage) ||
         delay === undefined
       ) {
         throw error;

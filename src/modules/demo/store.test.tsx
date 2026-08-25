@@ -201,6 +201,43 @@ describe("DemoProvider direct RLS account saves", () => {
     );
   });
 
+  it("waits for catalog hydration before a browser-direct account save", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState(),
+      revision: 1,
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "hydrating" }), {
+          status: 202,
+          headers: { "retry-after": "0" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { bggId: newPlay.gameId } }), {
+          status: 200,
+        }),
+      );
+
+    await renderHydratedStore();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Add test play" }),
+    );
+
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    const catalogCalls = fetchMock.mock.calls.filter(
+      ([url]) => url === `/api/catalog/games/${newPlay.gameId}`,
+    );
+    expect(catalogCalls).toHaveLength(2);
+    expect(catalogCalls[0]?.[1]).toEqual(
+      expect.objectContaining({ headers: { accept: "application/json" } }),
+    );
+    expect(fetchMock.mock.invocationCallOrder[1]).toBeLessThan(
+      mocks.rpc.mock.invocationCallOrder[0]!,
+    );
+  });
+
   it("prepares newly selected taxonomy metadata before the direct RPC", async () => {
     mocks.loadAccountStateDirect.mockResolvedValue({
       state: accountState({

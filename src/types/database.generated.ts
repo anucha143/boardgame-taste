@@ -1677,6 +1677,10 @@ export type Database = {
         Args: { p_bgg_ids: number[]; p_priority: number; p_source: string }
         Returns: number
       }
+      ensure_profile_social_artifact_job: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: number
+      }
       get_profile_social_projection: {
         Args: { p_user_id: string }
         Returns: Json

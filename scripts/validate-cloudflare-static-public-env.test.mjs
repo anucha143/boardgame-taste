@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
+
+const VALID_ENV = {
+  NEXT_PUBLIC_SITE_URL: "https://boardgametaste-free.example/",
+  NEXT_PUBLIC_SUPABASE_URL: "https://preview-project.supabase.co",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "public-preview-key",
+};
+
+test("validates complete hosted static public configuration", () => {
+  assert.deepEqual(validateCloudflareStaticPublicEnv(VALID_ENV), {
+    publishableKey: "public-preview-key",
+    siteUrl: "https://boardgametaste-free.example/",
+    siteOrigin: "https://boardgametaste-free.example",
+    supabaseUrl: "https://preview-project.supabase.co/",
+    supabaseOrigin: "https://preview-project.supabase.co",
+  });
+});
+
+for (const [name, value] of [
+  ["NEXT_PUBLIC_SUPABASE_URL", ""],
+  ["NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321"],
+  ["NEXT_PUBLIC_SUPABASE_URL", "https://localhost:54321"],
+  ["NEXT_PUBLIC_SITE_URL", "http://localhost:3000"],
+  ["NEXT_PUBLIC_SITE_URL", "not-a-url"],
+  ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", ""],
+]) {
+  test(`rejects unsafe or missing ${name}`, () => {
+    assert.throws(
+      () => validateCloudflareStaticPublicEnv({ ...VALID_ENV, [name]: value }),
+      new RegExp(name),
+    );
+  });
+}

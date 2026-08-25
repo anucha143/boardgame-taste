@@ -1,10 +1,13 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 import { build } from "esbuild";
 
+import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
+
 export async function buildCloudflareStaticClients({ projectRoot }) {
+  const publicEnv = validateCloudflareStaticPublicEnv();
   const outputRoot = path.join(projectRoot, ".cloudflare-static-clients");
   await rm(outputRoot, { recursive: true, force: true });
   await mkdir(outputRoot, { recursive: true });
@@ -29,14 +32,12 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     define: {
       "process.env.NODE_ENV": '"production"',
       "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(
-        process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+        publicEnv.supabaseUrl,
       ),
       "process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+        publicEnv.publishableKey,
       ),
-      "process.env.NEXT_PUBLIC_SITE_URL": JSON.stringify(
-        process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-      ),
+      "process.env.NEXT_PUBLIC_SITE_URL": JSON.stringify(publicEnv.siteUrl),
     },
     alias: {
       "next/image": path.join(projectRoot, "src/static-shell/next-image.tsx"),
@@ -57,6 +58,14 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
   const memberOutput = outputFor("src/static-shell/member-entry.tsx");
   if (!authOutput || !discoverOutput || !memberOutput) {
     throw new Error("A required static client output was not generated.");
+  }
+  for (const output of [authOutput, discoverOutput, memberOutput]) {
+    const source = await readFile(path.join(projectRoot, output), "utf8");
+    if (!source.includes(publicEnv.supabaseOrigin)) {
+      throw new Error(
+        `Static client ${path.basename(output)} is missing the validated Supabase origin.`,
+      );
+    }
   }
 
   const manifest = {

@@ -65,5 +65,20 @@ describe("profile social artifact projection hash", () => {
     expect(
       profileSocialProjectionHash(PROFILE, "https://staging.example"),
     ).not.toBe(baseline);
+    expect(
+      profileSocialProjectionHash(
+        {
+          ...PROFILE,
+          games: [{ ...PROFILE.games[0]!, title: "Corrected title" }],
+        },
+        "https://boardgametaste.example",
+      ),
+    ).not.toBe(baseline);
+    expect(
+      profileSocialProjectionHash(
+        { ...PROFILE, games: [{ ...PROFILE.games[0]!, year: 2025 }] },
+        "https://boardgametaste.example",
+      ),
+    ).not.toBe(baseline);
   });
 });

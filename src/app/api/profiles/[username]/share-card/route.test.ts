@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   consumeRateLimit: vi.fn(),
   createAdminClient: vi.fn(),
   downloadArtifact: vi.fn(),
+  ensureArtifact: vi.fn(),
   getAuthenticatedUser: vi.fn(),
   processForUser: vi.fn(),
   queueArtifact: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock("@/lib/supabase/auth.server", () => ({
 }));
 vi.mock("@/modules/profiles/social-artifact.server", () => ({
   downloadProfileSocialArtifact: mocks.downloadArtifact,
+  ensureProfileSocialArtifact: mocks.ensureArtifact,
   processProfileSocialArtifactForUser: mocks.processForUser,
   queueProfileSocialArtifact: mocks.queueArtifact,
 }));
@@ -68,6 +70,7 @@ describe("profile social artifact route", () => {
     vi.clearAllMocks();
     mocks.consumeRateLimit.mockResolvedValue(true);
     mocks.downloadArtifact.mockResolvedValue(new Blob(["png"]));
+    mocks.ensureArtifact.mockResolvedValue(2);
     mocks.createAdminClient.mockReturnValue(ownerLookup());
     mocks.getAuthenticatedUser.mockResolvedValue({
       user: { id: "00000000-0000-4000-8000-000000000001" },
@@ -108,6 +111,24 @@ describe("profile social artifact route", () => {
 
     expect(response.status).toBe(202);
     expect(response.headers.get("retry-after")).toBe("10");
+    expect(mocks.ensureArtifact).toHaveBeenCalledWith(
+      expect.anything(),
+      "00000000-0000-4000-8000-000000000001",
+      "delivery_projection_mismatch",
+    );
+    expect(mocks.queueArtifact).not.toHaveBeenCalled();
+  });
+
+  it("coalesces repeated delivery misses through the ensure boundary", async () => {
+    mocks.downloadArtifact.mockResolvedValue(null);
+
+    const first = await GET(request(), context());
+    const second = await GET(request(), context());
+
+    expect(first.status).toBe(202);
+    expect(second.status).toBe(202);
+    expect(mocks.ensureArtifact).toHaveBeenCalledTimes(2);
+    expect(mocks.queueArtifact).not.toHaveBeenCalled();
   });
 
   it("rechecks current public visibility before storage delivery", async () => {

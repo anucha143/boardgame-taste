@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(20);
+select extensions.plan(25);
 
 select extensions.has_table(
   'public', 'profile_social_artifacts',
@@ -59,6 +59,13 @@ select extensions.throws_ok(
   'anonymous visitors cannot enqueue artifact work'
 );
 select extensions.throws_ok(
+  $$select public.ensure_profile_social_artifact_job(
+      '77777777-7777-4777-8777-777777777777', 'delivery_miss'
+    )$$,
+  '42501', null,
+  'anonymous visitors cannot ensure artifact work'
+);
+select extensions.throws_ok(
   $$select public.get_profile_social_projection(
       '77777777-7777-4777-8777-777777777777'
     )$$,
@@ -82,6 +89,13 @@ select extensions.is(
   ),
   1::bigint,
   'service role can create the initial generation'
+);
+select extensions.is(
+  public.ensure_profile_social_artifact_job(
+    '77777777-7777-4777-8777-777777777777', 'delivery_miss'
+  ),
+  1::bigint,
+  'delivery repair reuses an existing pending generation'
 );
 
 reset role;
@@ -112,11 +126,32 @@ select extensions.ok(
 
 set local role service_role;
 select extensions.is(
+  public.ensure_profile_social_artifact_job(
+    '77777777-7777-4777-8777-777777777777', 'delivery_miss'
+  ),
+  2::bigint,
+  'repeated delivery repair does not advance a pending generation'
+);
+
+select extensions.is(
   (select locked_by from public.claim_profile_social_artifact_job(
     '77777777-7777-4777-8777-777777777777', 'artifact-worker'
   )),
   'artifact-worker',
   'the requested user job is leased to one worker'
+);
+select extensions.is(
+  public.ensure_profile_social_artifact_job(
+    '77777777-7777-4777-8777-777777777777', 'delivery_miss'
+  ),
+  2::bigint,
+  'delivery polling does not advance a running generation'
+);
+select extensions.is(
+  (select locked_by from public.profile_social_artifact_jobs
+   where user_id = '77777777-7777-4777-8777-777777777777'),
+  'artifact-worker',
+  'delivery polling preserves the running worker lease'
 );
 select extensions.is(
   public.publish_profile_social_artifact(
