@@ -3,7 +3,7 @@ type BackendFetch = (request: Request) => Promise<Response>;
 const dynamicPathPatterns = [
   /^\/_next(?:\/|$)/,
   /^\/api(?:\/|$)/,
-  /^\/en\/auth(?:\/|$)/,
+  /^\/en\/auth\/(?:callback|mfa)(?:\/|$)/,
   /^\/en\/games(?:\/|$)/,
   /^\/en\/(?:home|library|moderation|onboarding|plays|profile|recommendations|report|settings)(?:\/|$)/,
   /^\/en\/u(?:\/|$)/,

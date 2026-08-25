@@ -64,7 +64,7 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 
 | Group          | Routes                                                               | Required change before static acceptance                                                                   |
 | -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Auth           | sign-in, sign-up, MFA                                                | parse query client-side; browser Supabase auth; exact callback and fresh MFA checks                        |
+| Auth           | MFA                                                                  | sign-in/sign-up are client shells; keep the MFA challenge and fresh AAL checks dynamic                     |
 | Member shells  | home, library, plays, recommendations, profile, settings, onboarding | client auth/MFA gate for UX; API and RLS remain fail-closed; never embed user state                        |
 | Game detail    | `/en/games/:bggId`                                                   | bounded popular-game pre-generation plus client fallback; no 179k-page build                               |
 | Public profile | `/en/u/:username`                                                    | pre-generate only public projection with explicit invalidation; private/unlisted stay dynamic              |
@@ -94,14 +94,14 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 2. **Local gateway acceptance:** static headers/redirects, dynamic fail-closed behavior, cookie/redirect proxy tests and browser rendering without hydration.
 3. **Isolated remote staging:** create `boardgametaste-free.*.workers.dev` only after review; use a dedicated non-production backend and synthetic accounts.
 4. **Hosted measurement:** static routes must show no Worker invocation; gateway p95 CPU ≤8 ms and zero 1102.
-5. **Client-shell migration:** discovery first, then auth and member shells in small reviewable groups. Discovery has local acceptance; hosted measurement remains pending.
+5. **Client-shell migration:** discovery first, then auth and member shells in small reviewable groups. Discovery and auth now have local and isolated-hosted acceptance; member shells remain future work.
 6. **API decomposition:** move only measured thin routes; preserve compatibility backend for heavy operations.
 7. **Background/pre-generation:** social cards, BGG hydration and Cron with privacy/idempotency evidence.
 8. **Production decision:** only after full auth/MFA/privacy/mutation/browser parity and rollback evidence.
 
 ## Current execution boundary
 
-- The isolated staging gateway is deployed at `https://boardgametaste-free.anucha143.workers.dev` and currently proxies dynamic traffic to an approved Vercel Preview branch alias protected by a dedicated automation-bypass secret.
+- The isolated staging gateway is deployed at `https://boardgametaste-free.anucha143.workers.dev` and currently proxies dynamic traffic to an approved immutable Vercel Preview deployment protected by a dedicated automation-bypass secret.
 - The existing `boardgametaste` Worker, Vercel production, Supabase callback/settings, DNS, repository name and Cron are unchanged.
 - Do not attach a custom domain, DNS route or Cron to the new Worker. Do not point `DYNAMIC_ORIGIN` at production without a separate owner decision and the full production acceptance matrix.
 - Revoke the dedicated Vercel automation-bypass secret when the compatibility backend is retired or if it is suspected to be exposed.
@@ -144,3 +144,25 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - Hosted Chromium rendered the discovery shell, searched for `Azul`, applied the two-player filter and displayed catalog cards. The catalog request returned 200; the expected anonymous `/api/me/state` probe returned 401 without breaking the page.
 - Clicking an anonymous account action hydrated the catalog entry with HTTP 202 and redirected to sign-in while preserving the complete discovery URL in `next=`. The dynamic preview's only console issue remained Vercel's optional preview-toolbar script being rejected by the application CSP.
 - A hostile cross-origin `POST /api/events` was rejected before proxying with HTTP 403 and private/no-store response headers. No DNS, custom domain, Cron, Supabase callback or production deployment was changed.
+
+## Phase 5b auth-shell local evidence — 2026-08-25
+
+- `/en/auth/sign-in` and `/en/auth/sign-up` now package as static HTML and share one content-hashed auth bundle. Query parsing, locale-scoped `next` validation and callback error recovery run in the browser.
+- Password sign-in, password sign-up, confirmation resend and OAuth authorization call Supabase Auth from the browser. OAuth sign-up makes one same-origin request only to obtain a short-lived, provider-bound consent ticket; the browser still starts the Supabase PKCE flow directly.
+- OAuth identities are provisioned as private `pending_consent` accounts. The dynamic callback verifies the signed ticket and activates the account through a service-role-only RPC; missing, expired or tampered consent signs out and removes the unusable identity.
+- `/en/auth/callback` and `/en/auth/mfa` remain on the dynamic gateway allowlist. The callback fetches fresh MFA assurance before profile reads, and indeterminate assurance redirects to MFA. Existing protected page/API boundaries continue to validate identity and fresh AAL fail-closed.
+- `cf:free:dry-run` packaged 8 static routes and 23 files / 1,675,242 bytes. The shared auth bundle is 828,677 bytes before transfer compression. The full static collection remains below the 5 MB guardrail, and the gateway is 1,602 bytes gzip.
+- Real Chromium rendered both auth shells, preserved `/en/settings` in `next=`, navigated between sign-in and sign-up and showed client-side invalid-email validation. The initial smoke exposed an unnecessary `/api/me/state` probe, which was removed with the unused member-data provider. The final browser smoke loaded only the static document, CSS, font, icon and auth bundle before user action, with zero console errors or warnings.
+- Local responses for the sign-in document and auth bundle returned 200 without `x-boardgametaste-route`; the callback failed closed with 503/`DYNAMIC_ORIGIN_UNAVAILABLE` when the compatibility origin was intentionally absent.
+- Unit coverage verifies direct Supabase password/sign-up/OAuth calls, safe callback construction, provider-bound consent tickets, callback activation/rejection, fresh-AAL failure behavior and the static/dynamic gateway allowlist.
+
+## Phase 5b auth-shell hosted evidence — 2026-08-25
+
+- Deployed isolated Worker version `60fefae7-f1cf-4259-9a5c-0969281fe1fc`. `DYNAMIC_ORIGIN` points to immutable Vercel Preview deployment `dpl_Ag47KJD78sFfk72wSMqC6D9qKB8w`; the existing automation-bypass secret remains secret-managed. The branch deployment uses dedicated Supabase Preview project `ekbpakytwwgnnxapkmnr` and migration `202608250001_oauth_signup_consent.sql`.
+- Twenty requests each to `/en/auth/sign-in/`, `/en/auth/sign-up/` and `/_static-shell/client/auth-6T4GNIPL.js` returned HTTP 200 without `x-boardgametaste-route` and produced zero Worker-tail events. Both documents and their client bundle therefore bypass the Worker.
+- Independent 20-event dynamic samples all had Worker outcome `ok`, zero 5xx, zero `exceededCpu` and zero 1102. Consent CPU was 1 ms p95 / 1 ms max; callback was 1/1 ms; MFA was 1/1 ms; and the protected API was 1/2 ms. Consent first returned valid tickets and then its expected 429 responses after the staging rate-limit bucket was consumed; callback returned 307, MFA 200 and anonymous protected access 401.
+- Hosted Chromium created a disposable account through the static sign-up shell and Preview Supabase Auth directly, traversed the dynamic callback with HTTP 307 and reached onboarding. A separate confirmation-required account traversed the callback's `token_hash` verification path and also reached onboarding.
+- After a one-minute staging JWT expiry, Chromium observed browser-direct `POST /auth/v1/token?grant_type=refresh_token` responses from Preview Supabase with HTTP 200 while the protected account state remained available.
+- Chromium enrolled and verified a TOTP factor, signed out, signed in again through the static password shell and was redirected to dynamic MFA. The protected API rejected the AAL1 session fail-closed with HTTP 401 / `AUTH_REQUIRED`; after the TOTP challenge raised the session to AAL2, the same API returned HTTP 200.
+- The only browser console issue was Vercel's optional preview-toolbar script being rejected by the existing CSP. Application static, Supabase Auth and compatibility-backend requests completed successfully; CSP was not weakened for preview tooling.
+- Both synthetic users were deleted after the run and the Preview Auth user lookup confirmed zero remaining test accounts. Preview Auth was restored to `mailer_autoconfirm=false` and a 3,600-second JWT lifetime. DNS, custom domains, production Supabase configuration, production Vercel, Cron and the existing production Worker were unchanged.

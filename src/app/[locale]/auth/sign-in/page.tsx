@@ -27,6 +27,17 @@ export default async function SignInPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <div id="auth-static-root" data-locale={locale} data-intent="sign-in">
+        <AuthLayout locale={locale}>
+          <p className="text-muted" role="status">
+            {getMessages(locale).common.states.loading}
+          </p>
+        </AuthLayout>
+      </div>
+    );
+  }
   const query = await searchParams;
   const requestedNext = query.next;
   const next =

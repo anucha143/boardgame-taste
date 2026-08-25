@@ -53,6 +53,17 @@ if (
   throw new Error("Discover static client bundle is missing from the manifest");
 }
 
+const authSignInClient = manifest.clientShells?.["/en/auth/sign-in"];
+const authSignUpClient = manifest.clientShells?.["/en/auth/sign-up"];
+if (
+  typeof authSignInClient !== "string" ||
+  authSignInClient !== authSignUpClient ||
+  !authSignInClient.startsWith("/_static-shell/client/") ||
+  !authSignInClient.endsWith(".js")
+) {
+  throw new Error("Auth static client bundle is missing from the manifest");
+}
+
 const discoverClientPath = path.join(
   staticRoot,
   ...discoverClient.split("/").filter(Boolean),
@@ -65,6 +76,24 @@ if (
 ) {
   throw new Error(
     "Discover static client contains a dynamic Next path or server-only secret name",
+  );
+}
+
+const authClientPath = path.join(
+  staticRoot,
+  ...authSignInClient.split("/").filter(Boolean),
+);
+const authClientSource = await readFile(authClientPath, "utf8");
+if (
+  authClientSource.includes("/_next/") ||
+  authClientSource.includes("/api/auth/password") ||
+  /\/api\/auth\/oauth(?!-consent)/.test(authClientSource) ||
+  authClientSource.includes("/api/auth/resend-confirmation") ||
+  authClientSource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
+  authClientSource.includes("SUPABASE_SERVICE_ROLE_KEY")
+) {
+  throw new Error(
+    "Auth static client contains a dynamic auth proxy, Next path, or server-only secret name",
   );
 }
 

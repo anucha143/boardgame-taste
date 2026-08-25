@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { isLocale } from "@/i18n";
+import { createAdminClient } from "@/lib/supabase/admin.server";
 import { createRouteClient } from "@/lib/supabase/server";
 import {
   getFreshAuthenticatorAssurance,
   requiresMfa,
 } from "@/modules/auth/mfa";
+import {
+  isOAuthProvider,
+  verifyOAuthConsentTicket,
+} from "@/modules/auth/oauth-consent.server";
 
 function safeDestination(
   locale: string,
@@ -24,6 +29,7 @@ export async function GET(
   const safeLocale = isLocale(locale) ? locale : "en";
   const query = request.nextUrl.searchParams;
   const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
+  const provider = query.get("provider");
   const code = query.get("code");
   const tokenHash = query.get("token_hash");
   const passwordSession = query.get("password") === "1";
@@ -35,14 +41,22 @@ export async function GET(
   const routeClient = createRouteClient(request);
 
   if (!routeClient || query.has("error")) {
-    errorPage.searchParams.set("error", "invalid_or_expired");
+    errorPage.searchParams.set(
+      "error",
+      query.has("error") ? "oauth_failed" : "invalid_or_expired",
+    );
+    if (provider) errorPage.searchParams.set("provider", provider);
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return NextResponse.redirect(errorPage);
   }
 
   let verificationError: unknown = null;
+  let verifiedUser: Awaited<
+    ReturnType<typeof routeClient.client.auth.getUser>
+  >["data"]["user"] = null;
   if (passwordSession) {
     const currentUser = await routeClient.client.auth.getUser();
+    verifiedUser = currentUser.data.user;
     verificationError =
       currentUser.error ??
       (currentUser.data.user ? null : new Error("Missing auth session."));
@@ -63,6 +77,7 @@ export async function GET(
 
   if (verificationError) {
     errorPage.searchParams.set("error", "invalid_or_expired");
+    if (provider) errorPage.searchParams.set("provider", provider);
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return routeClient.applyTo(NextResponse.redirect(errorPage));
   }
@@ -80,10 +95,81 @@ export async function GET(
     return routeClient.applyTo(NextResponse.redirect(mfaUrl));
   }
 
-  const { data: profile } = await routeClient.client
-    .from("profiles")
-    .select("onboarding_completed_at")
-    .maybeSingle();
+  const currentUser = verifiedUser
+    ? { data: { user: verifiedUser }, error: null }
+    : await routeClient.client.auth.getUser();
+  if (currentUser.error || !currentUser.data.user) {
+    errorPage.searchParams.set("error", "invalid_or_expired");
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
+  }
+
+  const admin = createAdminClient();
+  if (provider && !admin) {
+    await routeClient.client.auth.signOut();
+    errorPage.searchParams.set("error", "oauth_failed");
+    errorPage.searchParams.set("provider", provider);
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
+  }
+  const profileResult = admin
+    ? await admin
+        .from("profiles")
+        .select("account_status, onboarding_completed_at")
+        .eq("user_id", currentUser.data.user.id)
+        .maybeSingle()
+    : await routeClient.client
+        .from("profiles")
+        .select("account_status, onboarding_completed_at")
+        .maybeSingle();
+  let profile = profileResult.data;
+  if (profileResult.error || (provider && !profile)) {
+    await routeClient.client.auth.signOut();
+    errorPage.searchParams.set("error", "oauth_failed");
+    if (provider) errorPage.searchParams.set("provider", provider);
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
+  }
+
+  if (profile?.account_status === "pending_consent") {
+    const consent =
+      intent === "sign-up" && isOAuthProvider(provider)
+        ? verifyOAuthConsentTicket(query.get("consent"), provider)
+        : null;
+    if (!consent || !admin) {
+      await routeClient.client.auth.signOut();
+      if (admin) await admin.auth.admin.deleteUser(currentUser.data.user.id);
+      errorPage.searchParams.set("error", "consent_required");
+      if (provider) errorPage.searchParams.set("provider", provider);
+      return routeClient.applyTo(NextResponse.redirect(errorPage));
+    }
+
+    const activation = await admin.rpc("activate_oauth_signup", {
+      p_user_id: currentUser.data.user.id,
+      p_terms_version: consent.termsVersion,
+      p_privacy_version: consent.privacyVersion,
+    });
+    if (activation.error || !activation.data) {
+      await routeClient.client.auth.signOut();
+      await admin.auth.admin.deleteUser(currentUser.data.user.id);
+      errorPage.searchParams.set("error", "oauth_failed");
+      if (provider) errorPage.searchParams.set("provider", provider);
+      return routeClient.applyTo(NextResponse.redirect(errorPage));
+    }
+    profile = { ...profile, account_status: "active" };
+  }
+
+  if (profile?.account_status === "deleting") {
+    const deletionUrl = new URL(
+      `/${safeLocale}/settings`,
+      request.nextUrl.origin,
+    );
+    deletionUrl.searchParams.set("section", "account");
+    deletionUrl.searchParams.set("deletion", "pending");
+    return routeClient.applyTo(NextResponse.redirect(deletionUrl));
+  }
+  if (profile && profile.account_status !== "active") {
+    await routeClient.client.auth.signOut();
+    errorPage.searchParams.set("error", "invalid_or_expired");
+    return routeClient.applyTo(NextResponse.redirect(errorPage));
+  }
   const destination = profile?.onboarding_completed_at
     ? (safeNext ?? `/${safeLocale}/home`)
     : `/${safeLocale}/onboarding`;

@@ -1405,6 +1405,14 @@ export type Database = {
         Args: { p_max_shrink_percent?: number; p_snapshot_id: string }
         Returns: undefined
       }
+      activate_oauth_signup: {
+        Args: {
+          p_privacy_version: string
+          p_terms_version: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       claim_account_state_revision: {
         Args: { p_expected_revision: number; p_user_id: string }
         Returns: number

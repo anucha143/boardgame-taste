@@ -15,6 +15,16 @@ const staticRoutes = [
     source: "en/discover.html",
     clientEntry: "discover",
   },
+  {
+    route: "/en/auth/sign-in",
+    source: "en/auth/sign-in.html",
+    clientEntry: "auth",
+  },
+  {
+    route: "/en/auth/sign-up",
+    source: "en/auth/sign-up.html",
+    clientEntry: "auth",
+  },
   { route: "/en/privacy", source: "en/privacy.html" },
   { route: "/en/terms", source: "en/terms.html" },
 ];
@@ -211,7 +221,7 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     "client",
   );
   await mkdir(staticClientDestination, { recursive: true });
-  for (const source of Object.values(clientShells)) {
+  for (const source of new Set(Object.values(clientShells))) {
     const filename = path.basename(source);
     await cp(
       path.join(staticClientRoot, filename),
