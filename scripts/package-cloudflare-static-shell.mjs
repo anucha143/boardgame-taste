@@ -10,6 +10,11 @@ const staticRoutes = [
     source: "en/community-guidelines.html",
   },
   { route: "/en/data-sources", source: "en/data-sources.html" },
+  {
+    route: "/en/discover",
+    source: "en/discover.html",
+    clientEntry: "discover",
+  },
   { route: "/en/privacy", source: "en/privacy.html" },
   { route: "/en/terms", source: "en/terms.html" },
 ];
@@ -44,10 +49,25 @@ export function relocateStaticAssets(html) {
 }
 
 function scriptHashes(html) {
-  return [...html.matchAll(inlineScriptPattern)].map((match) =>
-    createHash("sha256")
-      .update(match.groups?.body ?? "")
-      .digest("base64"),
+  return [...html.matchAll(inlineScriptPattern)]
+    .filter((match) => !/\bsrc=/i.test(match.groups?.attributes ?? ""))
+    .map((match) =>
+      createHash("sha256")
+        .update(match.groups?.body ?? "")
+        .digest("base64"),
+    );
+}
+
+export function injectStaticClient(html, source) {
+  if (!source.startsWith("/_static-shell/client/") || !source.endsWith(".js")) {
+    throw new Error(`Invalid static client source: ${source}`);
+  }
+  if (!html.includes("</body>")) {
+    throw new Error("Static client document is missing </body>.");
+  }
+  return html.replace(
+    "</body>",
+    `<script defer src="${source}"></script></body>`,
   );
 }
 
@@ -132,15 +152,20 @@ function optionalSupabaseOrigin() {
 export async function packageCloudflareStaticShell({ projectRoot }) {
   const nextRoot = path.join(projectRoot, ".next");
   const serverApp = path.join(nextRoot, "server", "app");
+  const staticClientRoot = path.join(projectRoot, ".cloudflare-static-clients");
+  const staticClientManifest = JSON.parse(
+    await readFile(path.join(staticClientRoot, "manifest.json"), "utf8"),
+  );
   const outputRoot = path.join(projectRoot, ".cloudflare-static-shell");
   await rm(outputRoot, { recursive: true, force: true });
   await mkdir(outputRoot, { recursive: true });
 
   const allHashes = new Set();
+  const clientShells = {};
   for (const entry of staticRoutes) {
     const sourcePath = path.join(serverApp, ...entry.source.split("/"));
     const rawHtml = await readFile(sourcePath, "utf8");
-    const html = relocateStaticAssets(stripNextRuntime(rawHtml));
+    let html = relocateStaticAssets(stripNextRuntime(rawHtml));
     if (html.includes("self.__next_f") || /<script\b[^>]*\bsrc=/i.test(html)) {
       throw new Error(`Next runtime remained in packaged route ${entry.route}`);
     }
@@ -148,6 +173,15 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
       throw new Error(`Dynamic Next asset remained in ${entry.route}`);
     }
     for (const hash of scriptHashes(html)) allHashes.add(hash);
+    if (entry.clientEntry) {
+      const filename = staticClientManifest.entries?.[entry.clientEntry];
+      if (!/^[a-z0-9][a-z0-9_-]*\.js$/i.test(filename ?? "")) {
+        throw new Error(`Static client entry is invalid: ${entry.clientEntry}`);
+      }
+      const clientSource = `/_static-shell/client/${filename}`;
+      html = injectStaticClient(html, clientSource);
+      clientShells[entry.route] = clientSource;
+    }
     const outputPath = routeOutputPath(outputRoot, entry.route);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await writeFile(outputPath, html, "utf8");
@@ -171,6 +205,19 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     path.join(projectRoot, "public", "powered-by-bgg.svg"),
     path.join(outputRoot, "powered-by-bgg.svg"),
   );
+  const staticClientDestination = path.join(
+    outputRoot,
+    "_static-shell",
+    "client",
+  );
+  await mkdir(staticClientDestination, { recursive: true });
+  for (const source of Object.values(clientShells)) {
+    const filename = path.basename(source);
+    await cp(
+      path.join(staticClientRoot, filename),
+      path.join(staticClientDestination, filename),
+    );
+  }
   for (const directory of ["css", "media"]) {
     const destination = path.join(outputRoot, "_static-shell", directory);
     await cp(path.join(nextRoot, "static", directory), destination, {
@@ -199,6 +246,7 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
         routes: staticRoutes.map(({ route }) => route),
         runtime: "static-assets",
         nextClientRuntime: false,
+        clientShells,
         inlineScriptHashes: hashes,
       },
       null,
@@ -210,6 +258,7 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   return {
     outputRoot,
     routes: staticRoutes.map(({ route }) => route),
+    clientShells,
     inlineScriptHashes: hashes,
   };
 }

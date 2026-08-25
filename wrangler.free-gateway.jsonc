@@ -15,7 +15,6 @@
       "/_next/*",
       "/api/*",
       "/en/auth/*",
-      "/en/discover*",
       "/en/games/*",
       "/en/home*",
       "/en/library*",

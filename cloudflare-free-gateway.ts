@@ -4,7 +4,6 @@ const dynamicPathPatterns = [
   /^\/_next(?:\/|$)/,
   /^\/api(?:\/|$)/,
   /^\/en\/auth(?:\/|$)/,
-  /^\/en\/discover\/?$/,
   /^\/en\/games(?:\/|$)/,
   /^\/en\/(?:home|library|moderation|onboarding|plays|profile|recommendations|report|settings)(?:\/|$)/,
   /^\/en\/u(?:\/|$)/,
@@ -48,13 +47,19 @@ function rewriteVerifiedMutationOrigin(
 ) {
   if (!mutationMethods.has(request.method.toUpperCase())) return true;
   const origin = headers.get("origin");
-  if (!origin) return true;
-  try {
-    if (new URL(origin).origin !== publicOrigin.origin) return false;
-  } catch {
+  const fetchSite = headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
     return false;
   }
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== publicOrigin.origin) return false;
+    } catch {
+      return false;
+    }
+  }
   headers.set("origin", backendOrigin.origin);
+  headers.delete("sec-fetch-site");
   return true;
 }
 

@@ -52,11 +52,16 @@ Cloudflare staging เป็น environment ขนานกับ Vercel product
 
 โครงการ static/dynamic split ที่ `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md` เป็น topology ใหม่แยกจาก Worker monolith ข้างต้น ปัจจุบัน isolated staging อยู่ที่ `https://boardgametaste-free.anucha143.workers.dev` และใช้ Vercel Preview branch alias ที่อนุมัติพร้อม automation-bypass secret เฉพาะงานนี้ ผล tail วันที่ 2026-08-21 พบ gateway CPU p95 0 ms ต่อกลุ่มเส้นทางและสูงสุด 3 ms จาก 80 ตัวอย่าง ส่วน static page/CSS 40 คำขอไม่ invoke Worker ห้ามเพิ่ม custom domain, DNS route, Cron หรือเปลี่ยน origin ไป production โดยไม่มี owner gate ใหม่และ acceptance matrix ครบ
 
+Phase 5 เพิ่ม `/en/discover` เป็น static document + content-hashed client bundle โดยคง `/api/catalog/*` และ account API ไว้หลัง gateway ผล hosted วันที่ 2026-08-21 ยืนยันว่า document และ client bundle รวม 40 คำขอไม่ปรากฏใน Worker tail และไม่มี `x-boardgametaste-route`; catalog API 20 คำขอผ่าน gateway ด้วย HTTP 200/outcome `ok` และ CPU p95/สูงสุด 0 ms ส่วน browser journey ค้นหา กรอง hydrate และ redirect ไป sign-in พร้อม `next=` สำเร็จ Bundle ไม่มี account fixture, secret หรือ `/_next/*` ตาม packaging gate หลักฐานครบอยู่ใน `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md`
+
 ```powershell
 npm ci
 npm run cf:types
 git diff --exit-code -- worker-configuration.d.ts
 npm run cf:dry-run
+npm run cf:free:types
+git diff --exit-code --ignore-space-at-eol -- worker-configuration.free-gateway.d.ts
+npm run cf:free:dry-run
 ```
 
 `cf:dry-run` ใช้ Webpack production build เพื่อลด bundle duplication, เปิด Wrangler minification และบังคับ project guardrail ที่ gzip ไม่เกิน 2.75 MiB ซึ่งต่ำกว่า Worker Free limit 3 MiB การผ่านขนาด bundle ยังไม่แทนการตรวจ CPU 10 ms, subrequests, image quota, auth/privacy และ remote runtime บน staging จริง

@@ -22,6 +22,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(isDynamicGatewayPath("/_next/image")).toBe(true);
     expect(isDynamicGatewayPath("/en/home")).toBe(true);
     expect(isDynamicGatewayPath("/en/u/player")).toBe(true);
+    expect(isDynamicGatewayPath("/en/discover")).toBe(false);
     expect(isDynamicGatewayPath("/en")).toBe(false);
     expect(isDynamicGatewayPath("/en/privacy")).toBe(false);
     expect(isDynamicGatewayPath("/not-an-api/path")).toBe(false);
@@ -105,6 +106,8 @@ describe("Cloudflare Free static/dynamic gateway", () => {
   it("preserves the backend CSRF guard without trusting a foreign origin", async () => {
     const backendFetch = vi.fn(async (request: Request) => {
       expect(request.headers.get("origin")).toBe("https://backend.example");
+      expect(request.headers.get("x-forwarded-host")).toBe("static.example");
+      expect(request.headers.get("sec-fetch-site")).toBeNull();
       return new Response(null, { status: 204 });
     });
     const gateway = createFreeGateway(backendFetch);
@@ -113,12 +116,32 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     const accepted = await gateway.fetch(
       new Request("https://static.example/api/events", {
         method: "POST",
-        headers: { origin: "https://static.example" },
+        headers: {
+          origin: "https://static.example",
+          "sec-fetch-site": "same-origin",
+        },
       }),
       bindings,
     );
     expect(accepted.status).toBe(204);
     expect(backendFetch).toHaveBeenCalledOnce();
+
+    const acceptedWithoutOrigin = await gateway.fetch(
+      new Request("https://static.example/api/events", { method: "POST" }),
+      bindings,
+    );
+    expect(acceptedWithoutOrigin.status).toBe(204);
+    expect(backendFetch).toHaveBeenCalledTimes(2);
+
+    const rejectedByFetchMetadata = await gateway.fetch(
+      new Request("https://static.example/api/events", {
+        method: "POST",
+        headers: { "sec-fetch-site": "cross-site" },
+      }),
+      bindings,
+    );
+    expect(rejectedByFetchMetadata.status).toBe(403);
+    expect(backendFetch).toHaveBeenCalledTimes(2);
 
     const rejected = await gateway.fetch(
       new Request("https://static.example/api/events", {
@@ -131,7 +154,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     await expect(rejected.json()).resolves.toEqual({
       error: "CROSS_ORIGIN_MUTATION",
     });
-    expect(backendFetch).toHaveBeenCalledOnce();
+    expect(backendFetch).toHaveBeenCalledTimes(2);
   });
 
   it("injects the configured Vercel bypass and rejects a missing one", async () => {

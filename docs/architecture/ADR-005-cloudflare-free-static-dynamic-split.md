@@ -1,6 +1,6 @@
 # ADR-005: Cloudflare Free static-assets-first split
 
-- Status: Accepted for isolated staging spike
+- Status: Accepted for isolated staging and phased decomposition
 - Date: 2026-08-21
 
 ## Context
@@ -14,16 +14,18 @@ The existing application already separates most protected page rendering from cl
 Build a second, isolated deployment topology:
 
 1. Cloudflare Static Assets serves an allowlisted zero-hydration HTML shell for landing/legal content. Its CSS/fonts use a dedicated `/_static-shell/*` namespace so matching asset requests do not invoke a Worker; `/_next/*` remains a dynamic compatibility-backend namespace.
-2. A small gateway Worker runs only for an explicit dynamic-route allowlist. It fails closed when no dedicated staging backend is configured and never defaults to production. Same-origin mutations are checked at the public boundary before their `Origin` is rewritten for the backend's existing CSRF guard. When the compatibility backend is a protected Vercel preview, the gateway replaces caller-supplied bypass headers with a Cloudflare secret binding.
-3. The first spike may proxy dynamic requests to a dedicated compatibility backend so static CPU can be measured independently. This is a transition boundary, not the final architecture.
-4. Dynamic functions are then migrated route-by-route to browser Supabase/RLS, thin Workers, pre-generated artifacts or an explicitly selected background runtime. Every migrated group must pass the 10 ms hosted CPU gate.
-5. Private/unlisted data, signed avatar URLs, authenticated HTML and MFA state are never pre-generated into public assets.
+2. Interactive public routes may add a content-hashed standalone client bundle in the static namespace. The bundle must not depend on Next's router, Flight protocol, image optimizer or server runtime, and the static document must contain no account state.
+3. A small gateway Worker runs only for an explicit dynamic-route allowlist. It fails closed when no dedicated staging backend is configured and never defaults to production. Mutation Origin and Fetch Metadata are checked at the public boundary before Origin is rewritten for the backend's existing CSRF guard. Accepted browser metadata is removed from the server-to-server hop. When the compatibility backend is a protected Vercel preview, the gateway replaces caller-supplied bypass headers with a Cloudflare secret binding.
+4. The first spike may proxy dynamic requests to a dedicated compatibility backend so static CPU can be measured independently. This is a transition boundary, not the final architecture.
+5. Dynamic functions are then migrated route-by-route to browser Supabase/RLS, thin Workers, pre-generated artifacts or an explicitly selected background runtime. Every migrated group must pass the 10 ms hosted CPU gate.
+6. Private/unlisted data, signed avatar URLs, authenticated HTML and MFA state are never pre-generated into public assets.
 
 ## Consequences
 
 - Public static requests become unlimited/free Cloudflare asset requests and avoid the OpenNext bootstrap.
 - The gateway preserves a same-origin browser surface while backend decomposition proceeds.
 - Static page navigation in the first spike uses ordinary document navigation; Next hydration/Flight payloads are removed intentionally.
+- Phase 5 applies the same boundary to `/en/discover`: Static Assets serve its document and standalone client bundle, while catalog/account APIs remain dynamic and fail closed.
 - Dynamic behavior still depends on the compatibility backend until its route group is replaced.
 - A client-side auth gate may improve navigation UX but never replaces API authentication, fresh MFA assurance or RLS.
 - Production Vercel, the existing Cloudflare Worker, DNS and Cron remain unchanged during the spike.

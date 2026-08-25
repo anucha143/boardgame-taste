@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+import { buildCloudflareStaticClients } from "./build-cloudflare-static-clients.mjs";
 import { packageCloudflareStaticShell } from "./package-cloudflare-static-shell.mjs";
 
 const projectRoot = path.resolve(
@@ -39,6 +40,7 @@ await new Promise((resolve, reject) => {
   });
 });
 
+await buildCloudflareStaticClients({ projectRoot });
 const result = await packageCloudflareStaticShell({ projectRoot });
 console.log(
   `Static shell: ${result.routes.length} routes, ${result.inlineScriptHashes.length} CSP script hashes`,

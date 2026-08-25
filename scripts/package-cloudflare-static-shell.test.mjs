@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  injectStaticClient,
   relocateStaticAssets,
   stripNextRuntime,
 } from "./package-cloudflare-static-shell.mjs";
@@ -36,4 +37,19 @@ test("relocateStaticAssets keeps static-shell assets out of the dynamic namespac
   assert.match(result, /\/_static-shell\/css\/app\.css/);
   assert.match(result, /\/_static-shell\/media\/icon\.svg/);
   assert.doesNotMatch(result, /\/_next\/static\//);
+});
+
+test("injectStaticClient adds only an immutable static-shell bundle", () => {
+  const result = injectStaticClient(
+    "<!doctype html><html><body><main>Discover</main></body></html>",
+    "/_static-shell/client/discover-ABC123.js",
+  );
+  assert.match(
+    result,
+    /<script defer src="\/_static-shell\/client\/discover-ABC123\.js"><\/script>/,
+  );
+  assert.throws(
+    () => injectStaticClient(result, "/_next/static/discover.js"),
+    /Invalid static client source/,
+  );
 });

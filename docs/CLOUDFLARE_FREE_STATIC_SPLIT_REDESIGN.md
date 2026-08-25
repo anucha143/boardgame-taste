@@ -8,7 +8,7 @@ Success still requires security/privacy parity. “Static shell” never means e
 
 ## Verified baseline
 
-The 2026-08-21 baseline build contains 6 SSG routes, of which 5 are zero-hydration content candidates for phase 1; `/en/discover` still requires client JavaScript and a catalog API. The same build contains 4 static metadata routes, 18 dynamic page/image routes and 25 API routes. Hosted full-Worker telemetry previously measured:
+The 2026-08-21 baseline build contains 6 SSG routes. Five are zero-hydration content routes from phase 1; phase 5 packages `/en/discover` as static HTML plus a standalone client bundle while retaining its catalog and account APIs behind the gateway. The same build contains 4 static metadata routes, 18 dynamic page/image routes and 25 API routes. Hosted full-Worker telemetry previously measured:
 
 | Workload            |   Observed CPU |
 | ------------------- | -------------: |
@@ -26,7 +26,8 @@ The target for every Worker-executed request remains p95 ≤8 ms with no `exceed
 Browser
   ├─ static allowlist ──> Cloudflare Static Assets
   │                       landing, legal, metadata, immutable CSS/media
-  │                       no Worker invocation, no Next hydration
+  │                       discovery HTML + standalone client bundle
+  │                       no Worker invocation and no Next client runtime
   │
   └─ dynamic allowlist ─> thin Cloudflare gateway (<8 ms p95 target)
                           ├─ transition: dedicated compatibility backend
@@ -35,7 +36,7 @@ Browser
                           └─ background/pre-generation candidates
 ```
 
-The gateway keeps the browser same-origin, forwards cookies, rewrites same-backend redirects and strips an exact backend cookie domain. For mutation requests with an `Origin`, it first requires the exact public origin and only then rewrites it to the backend origin so the existing backend CSRF guard remains effective. For a protected Vercel compatibility backend it discards any caller-supplied bypass headers and injects `VERCEL_AUTOMATION_BYPASS_SECRET` from its own binding. It returns 503 when the dynamic origin or required Vercel bypass is unavailable. Neither secret nor a production origin is stored in Git.
+The gateway keeps the browser same-origin, forwards cookies, rewrites same-backend redirects and strips an exact backend cookie domain. For mutations it rejects foreign `Origin` values and cross-site Fetch Metadata at the public boundary, then rewrites the accepted or absent Origin to the backend origin and removes `Sec-Fetch-Site` before the server-to-server subrequest. This prevents the proxy hop from looking cross-site to the existing backend CSRF guard without trusting a foreign browser request. For a protected Vercel compatibility backend it discards any caller-supplied bypass headers and injects `VERCEL_AUTOMATION_BYPASS_SECRET` from its own binding. It returns 503 when the dynamic origin or required Vercel bypass is unavailable. Neither secret nor a production origin is stored in Git.
 
 ## Route split
 
@@ -51,11 +52,18 @@ The gateway keeps the browser same-origin, forwards cookies, rewrites same-backe
 
 The packaging step reuses Next's prerendered HTML, removes hydration/Flight payloads and external Next scripts, retains only the small React streaming reveal helpers, emits their CSP hashes and rejects any remaining dynamic `/_next/*` dependency. Static CSS/fonts are relocated to `/_static-shell/*`; the original `/_next/*` namespace is reserved for compatibility-backend CSS, JavaScript and image requests from dynamic pages.
 
-### Static/client-shell candidates
+### Phase 5: discovery client shell
+
+- `/en/discover` is served from Static Assets as a small placeholder document with no fixture or private account state.
+- A content-hashed bundle under `/_static-shell/client/` mounts the existing `DiscoverClient` and `MemberShell` with production-style remote account mode.
+- Targeted `next/link`, `next/image` and `next/navigation` shims use ordinary anchors, origin images and browser History state. The bundle has no Next router, Flight or `/_next/*` dependency.
+- Catalog reads and hydration remain same-origin `/api/catalog/*` requests through the dynamic gateway. Anonymous account probing remains fail-closed, and account mutations redirect to sign-in with the complete discovery URL.
+- Packaging and dry-run checks reject Next runtime paths and secret names in the document or client bundle. Hosted no-invocation and CPU evidence is still required before this route is accepted remotely.
+
+### Remaining static/client-shell candidates
 
 | Group          | Routes                                                               | Required change before static acceptance                                                                   |
 | -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Discovery      | `/en/discover`                                                       | standalone client bundle; retain same-origin catalog API and loading/error behavior                        |
 | Auth           | sign-in, sign-up, MFA                                                | parse query client-side; browser Supabase auth; exact callback and fresh MFA checks                        |
 | Member shells  | home, library, plays, recommendations, profile, settings, onboarding | client auth/MFA gate for UX; API and RLS remain fail-closed; never embed user state                        |
 | Game detail    | `/en/games/:bggId`                                                   | bounded popular-game pre-generation plus client fallback; no 179k-page build                               |
@@ -86,7 +94,7 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 2. **Local gateway acceptance:** static headers/redirects, dynamic fail-closed behavior, cookie/redirect proxy tests and browser rendering without hydration.
 3. **Isolated remote staging:** create `boardgametaste-free.*.workers.dev` only after review; use a dedicated non-production backend and synthetic accounts.
 4. **Hosted measurement:** static routes must show no Worker invocation; gateway p95 CPU ≤8 ms and zero 1102.
-5. **Client-shell migration:** discovery, auth and member shells in small reviewable groups.
+5. **Client-shell migration:** discovery first, then auth and member shells in small reviewable groups. Discovery has local acceptance; hosted measurement remains pending.
 6. **API decomposition:** move only measured thin routes; preserve compatibility backend for heavy operations.
 7. **Background/pre-generation:** social cards, BGG hydration and Cron with privacy/idempotency evidence.
 8. **Production decision:** only after full auth/MFA/privacy/mutation/browser parity and rollback evidence.
@@ -108,6 +116,15 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - `/__edge/health` returned 200/`no-store` with `dynamicOriginConfigured: false`; `/api/health` returned the intentional 503/`no-store` fail-closed response.
 - Local Wrangler accepted all 3 redirect rules and 3 header rules. No remote Worker, secret, callback, Cron or DNS change was made.
 
+## Phase 5 discovery local evidence — 2026-08-21
+
+- The packaged discovery document is 1,877 bytes and contains no `self.__next_f`, `/_next/*`, external Next script or fixture profile data. Its only external script is the content-hashed discovery bundle under `/_static-shell/client/`.
+- The complete static collection contains 6 routes, 20 files and 834,242 bytes. The standalone discovery bundle is 643,333 bytes before transfer compression and remains below the 5 MB Static Assets gate.
+- Wrangler dry-run accepts the static collection and reports one client shell. The gateway remains approximately 1.6 KB gzip, below the 32 KB project gate.
+- Real Chromium loaded the shell, searched for `Azul`, applied a 2-player filter, changed list/cards layout and preserved those values in the URL. Catalog reads returned 200 through the dynamic gateway.
+- Clicking an account action while anonymous requested catalog hydration successfully, then navigated to sign-in with the full discovery URL in `next=`. The expected anonymous `/api/me/state` probe returned 401; there were no application exceptions or failed static/catalog resources.
+- Mutation proxy checks accept the exact public or non-browser absent Origin after rewriting for the backend, reject a foreign Origin or cross-site Fetch Metadata with 403 and remove accepted browser metadata that would otherwise cause a false CSRF rejection on the proxy hop.
+
 ## Isolated hosted evidence — 2026-08-21
 
 - Deployed Worker version `82408891-8c93-40cd-a31b-7c573778c8cb` with secret bindings named `DYNAMIC_ORIGIN` and `VERCEL_AUTOMATION_BYPASS_SECRET`; values were not written to Git, logs or this document.
@@ -118,3 +135,12 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - The only browser console error on the dynamic preview was Vercel's optional preview-toolbar script being rejected by the application's CSP. Application resources loaded successfully; CSP was intentionally not weakened for preview tooling.
 - An anonymous cross-origin `POST /api/events` from `https://attacker.example` was rejected at the gateway with HTTP 403 / `CROSS_ORIGIN_MUTATION`, outcome `ok` and 0 ms CPU.
 - This validates the static/gateway topology and its Free CPU gate only. The Vercel Preview is still a compatibility backend; authenticated MFA/privacy/mutation parity, API decomposition, background work and production cutover remain future gates.
+
+## Phase 5 discovery hosted evidence — 2026-08-21
+
+- Deployed isolated Worker version `a877508f-e908-40da-9613-fb60ee18c56e` with `DYNAMIC_ORIGIN` pointing to the approved protected Vercel Preview branch alias. The existing automation-bypass secret was retained; neither secret value was written to Git, logs or this document.
+- Twenty `/en/discover/` document requests and twenty content-hashed discovery-bundle requests completed with HTTP 200, lacked `x-boardgametaste-route` and produced zero matching Worker-tail events. This confirms that both Phase 5 static resources bypass the gateway.
+- Twenty valid `/api/catalog/discover?q=Azul&limit=1` requests completed with HTTP 200, `x-boardgametaste-route: dynamic-gateway` and Worker outcome `ok`. Tail samples reported 0 ms CPU at p50, p95 and maximum; no `exceededCpu`, 1102 or 5xx occurred.
+- Hosted Chromium rendered the discovery shell, searched for `Azul`, applied the two-player filter and displayed catalog cards. The catalog request returned 200; the expected anonymous `/api/me/state` probe returned 401 without breaking the page.
+- Clicking an anonymous account action hydrated the catalog entry with HTTP 202 and redirected to sign-in while preserving the complete discovery URL in `next=`. The dynamic preview's only console issue remained Vercel's optional preview-toolbar script being rejected by the application CSP.
+- A hostile cross-origin `POST /api/events` was rejected before proxying with HTTP 403 and private/no-store response headers. No DNS, custom domain, Cron, Supabase callback or production deployment was changed.

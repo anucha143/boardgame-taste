@@ -11,6 +11,7 @@
     "cf:dry-run": "opennextjs-cloudflare build && wrangler deploy --dry-run --minify --outdir .wrangler-dry-run && node scripts/check-cloudflare-bundle-size.mjs",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:types": "wrangler types --env-interface CloudflareEnv --strict-vars false",
+    "cf:free:static:clients": "node scripts/build-cloudflare-static-clients.mjs",
     "cf:free:static:build": "node scripts/build-cloudflare-static-shell.mjs",
     "cf:free:static:package": "node scripts/package-cloudflare-static-shell.mjs",
     "cf:free:types": "wrangler types --config wrangler.free-gateway.jsonc worker-configuration.free-gateway.d.ts --env-interface FreeGatewayEnv --strict-vars false",

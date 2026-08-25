@@ -30,6 +30,7 @@ import {
   toCatalogDiscoveryRequestSearchParams,
   toCatalogDiscoveryUrlSearchParams,
 } from "@/modules/catalog/discovery-url-state";
+import { useDemoStore } from "@/modules/demo/store";
 
 import { DiscoveryResults } from "./discovery-results";
 
@@ -48,6 +49,8 @@ const CATALOG_LAYOUT_STORAGE_KEY = "meeplemate-catalog-layout";
 
 export function DiscoverClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
+  const { authenticated } = useDemoStore();
+  const authenticatedRef = useRef(authenticated);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const urlState = useMemo(
@@ -80,6 +83,10 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
     null,
   );
   const hydratedFetchKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    authenticatedRef.current = authenticated;
+  }, [authenticated]);
 
   if (queryDraft.source !== urlState.q) {
     setQueryDraft({ source: urlState.q, value: urlState.q });
@@ -177,10 +184,12 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
           loadState: "success",
           isSlow: false,
         });
-        trackProductEvent("search_completed", {
-          resultCount: payload.resultCount ?? payload.items.length,
-          cache: "snapshot",
-        });
+        if (authenticatedRef.current) {
+          trackProductEvent("search_completed", {
+            resultCount: payload.resultCount ?? payload.items.length,
+            cache: "snapshot",
+          });
+        }
       })
       .catch((error: unknown) => {
         if (isAbortError(error)) return;
