@@ -2,6 +2,8 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+import nextEnv from "@next/env";
+
 import { buildCloudflareStaticClients } from "./build-cloudflare-static-clients.mjs";
 import { packageCloudflareStaticShell } from "./package-cloudflare-static-shell.mjs";
 
@@ -9,6 +11,7 @@ const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
+nextEnv.loadEnvConfig(projectRoot, false);
 const nextBin = path.join(
   projectRoot,
   "node_modules",

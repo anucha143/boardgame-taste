@@ -12,6 +12,7 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
   const result = await build({
     absWorkingDir: projectRoot,
     entryPoints: {
+      auth: "src/static-shell/auth-entry.tsx",
       discover: "src/static-shell/discover-entry.tsx",
     },
     outdir: outputRoot,
@@ -26,6 +27,12 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     legalComments: "none",
     define: {
       "process.env.NODE_ENV": '"production"',
+      "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(
+        process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+      ),
+      "process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+      ),
     },
     alias: {
       "next/image": path.join(projectRoot, "src/static-shell/next-image.tsx"),
@@ -37,17 +44,20 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     },
   });
 
-  const discoverOutput = Object.entries(result.metafile.outputs).find(
-    ([, output]) =>
-      output.entryPoint?.endsWith("src/static-shell/discover-entry.tsx"),
-  )?.[0];
-  if (!discoverOutput) {
-    throw new Error("Discover static client output was not generated.");
+  const outputFor = (entryPoint) =>
+    Object.entries(result.metafile.outputs).find(([, output]) =>
+      output.entryPoint?.endsWith(entryPoint),
+    )?.[0];
+  const authOutput = outputFor("src/static-shell/auth-entry.tsx");
+  const discoverOutput = outputFor("src/static-shell/discover-entry.tsx");
+  if (!authOutput || !discoverOutput) {
+    throw new Error("A required static client output was not generated.");
   }
 
   const manifest = {
     version: 1,
     entries: {
+      auth: path.basename(authOutput),
       discover: path.basename(discoverOutput),
     },
   };

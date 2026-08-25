@@ -10,5 +10,13 @@ export function createClient() {
   if (!url || !key) {
     throw new Error("Supabase browser client is not configured.");
   }
-  return createBrowserClient<Database>(url, key);
+  return createBrowserClient<Database>(url, key, {
+    isSingleton: true,
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+      flowType: "pkce",
+    },
+  });
 }

@@ -53,3 +53,11 @@ test("injectStaticClient adds only an immutable static-shell bundle", () => {
     /Invalid static client source/,
   );
 });
+
+test("injectStaticClient accepts the shared auth shell bundle", () => {
+  const result = injectStaticClient(
+    "<!doctype html><html><body><main>Sign in</main></body></html>",
+    "/_static-shell/client/auth-ABC123.js",
+  );
+  assert.match(result, /client\/auth-ABC123\.js/);
+});

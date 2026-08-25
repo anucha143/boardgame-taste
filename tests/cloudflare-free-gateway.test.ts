@@ -22,6 +22,10 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(isDynamicGatewayPath("/_next/image")).toBe(true);
     expect(isDynamicGatewayPath("/en/home")).toBe(true);
     expect(isDynamicGatewayPath("/en/u/player")).toBe(true);
+    expect(isDynamicGatewayPath("/en/auth/callback")).toBe(true);
+    expect(isDynamicGatewayPath("/en/auth/mfa")).toBe(true);
+    expect(isDynamicGatewayPath("/en/auth/sign-in")).toBe(false);
+    expect(isDynamicGatewayPath("/en/auth/sign-up")).toBe(false);
     expect(isDynamicGatewayPath("/en/discover")).toBe(false);
     expect(isDynamicGatewayPath("/en")).toBe(false);
     expect(isDynamicGatewayPath("/en/privacy")).toBe(false);

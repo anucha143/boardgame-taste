@@ -64,7 +64,7 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 
 | Group          | Routes                                                               | Required change before static acceptance                                                                   |
 | -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Auth           | sign-in, sign-up, MFA                                                | parse query client-side; browser Supabase auth; exact callback and fresh MFA checks                        |
+| Auth           | MFA                                                                  | sign-in/sign-up are client shells; keep the MFA challenge and fresh AAL checks dynamic                     |
 | Member shells  | home, library, plays, recommendations, profile, settings, onboarding | client auth/MFA gate for UX; API and RLS remain fail-closed; never embed user state                        |
 | Game detail    | `/en/games/:bggId`                                                   | bounded popular-game pre-generation plus client fallback; no 179k-page build                               |
 | Public profile | `/en/u/:username`                                                    | pre-generate only public projection with explicit invalidation; private/unlisted stay dynamic              |
@@ -144,3 +144,20 @@ The packaging step reuses Next's prerendered HTML, removes hydration/Flight payl
 - Hosted Chromium rendered the discovery shell, searched for `Azul`, applied the two-player filter and displayed catalog cards. The catalog request returned 200; the expected anonymous `/api/me/state` probe returned 401 without breaking the page.
 - Clicking an anonymous account action hydrated the catalog entry with HTTP 202 and redirected to sign-in while preserving the complete discovery URL in `next=`. The dynamic preview's only console issue remained Vercel's optional preview-toolbar script being rejected by the application CSP.
 - A hostile cross-origin `POST /api/events` was rejected before proxying with HTTP 403 and private/no-store response headers. No DNS, custom domain, Cron, Supabase callback or production deployment was changed.
+
+## Phase 5b auth-shell local evidence — 2026-08-25
+
+- `/en/auth/sign-in` and `/en/auth/sign-up` now package as static HTML and share one content-hashed auth bundle. Query parsing, locale-scoped `next` validation and callback error recovery run in the browser.
+- Password sign-in, password sign-up, confirmation resend and OAuth authorization call Supabase Auth from the browser. OAuth sign-up makes one same-origin request only to obtain a short-lived, provider-bound consent ticket; the browser still starts the Supabase PKCE flow directly.
+- OAuth identities are provisioned as private `pending_consent` accounts. The dynamic callback verifies the signed ticket and activates the account through a service-role-only RPC; missing, expired or tampered consent signs out and removes the unusable identity.
+- `/en/auth/callback` and `/en/auth/mfa` remain on the dynamic gateway allowlist. The callback fetches fresh MFA assurance before profile reads, and indeterminate assurance redirects to MFA. Existing protected page/API boundaries continue to validate identity and fresh AAL fail-closed.
+- `cf:free:dry-run` packaged 8 static routes and 23 files / 1,674,935 bytes. The shared auth bundle is 828,452 bytes before transfer compression. The full static collection remains below the 5 MB guardrail, and the gateway is 1,602 bytes gzip.
+- Real Chromium rendered both auth shells, preserved `/en/settings` in `next=`, navigated between sign-in and sign-up and showed client-side invalid-email validation. The initial smoke exposed an unnecessary `/api/me/state` probe, which was removed with the unused member-data provider. The final browser smoke loaded only the static document, CSS, font, icon and auth bundle before user action, with zero console errors or warnings.
+- Local responses for the sign-in document and auth bundle returned 200 without `x-boardgametaste-route`; the callback failed closed with 503/`DYNAMIC_ORIGIN_UNAVAILABLE` when the compatibility origin was intentionally absent.
+- Unit coverage verifies direct Supabase password/sign-up/OAuth calls, safe callback construction, provider-bound consent tickets, callback activation/rejection, fresh-AAL failure behavior and the static/dynamic gateway allowlist.
+
+### Phase 5b hosted gate (pending)
+
+- Deploy only to the isolated `workers.dev` staging Worker and its dedicated compatibility backend. Do not change DNS, custom domains, production callbacks or Cron.
+- With a disposable synthetic staging account, prove password sign-up, confirmation callback, password sign-in, token refresh after expiry, MFA enrollment/challenge and rejection of AAL1 access at protected API/server boundaries.
+- Send at least 20 requests each to both auth documents and the content-hashed auth bundle; they must produce no matching Worker-tail events. Measure the consent API, callback, MFA and a representative protected API independently; each dynamic group must remain at CPU p95 ≤8 ms with no `exceededCpu`, 1102 or 5xx.

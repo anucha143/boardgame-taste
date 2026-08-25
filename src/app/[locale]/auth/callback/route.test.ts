@@ -10,6 +10,11 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   maybeSingle: vi.fn(),
   assurance: vi.fn(),
+  signOut: vi.fn(),
+  createAdminClient: vi.fn(),
+  adminMaybeSingle: vi.fn(),
+  activateOAuthSignup: vi.fn(),
+  deleteUser: vi.fn(),
   applyTo: vi.fn((response: Response) => response),
 }));
 
@@ -21,6 +26,7 @@ vi.mock("@/lib/supabase/server", () => ({
         verifyOtp: mocks.verifyOtp,
         getUser: mocks.getUser,
         getSession: mocks.getSession,
+        signOut: mocks.signOut,
         mfa: {
           getAuthenticatorAssuranceLevel: mocks.assurance,
         },
@@ -34,8 +40,12 @@ vi.mock("@/lib/supabase/server", () => ({
     applyTo: mocks.applyTo,
   }),
 }));
+vi.mock("@/lib/supabase/admin.server", () => ({
+  createAdminClient: mocks.createAdminClient,
+}));
 
 import { GET } from "./route";
+import { issueOAuthConsentTicket } from "@/modules/auth/oauth-consent.server";
 
 function request(query: string) {
   return new NextRequest(
@@ -61,8 +71,22 @@ describe("GET /[locale]/auth/callback", () => {
       error: null,
     });
     mocks.maybeSingle.mockResolvedValue({
-      data: { onboarding_completed_at: "2026-07-30T00:00:00Z" },
+      data: {
+        account_status: "active",
+        onboarding_completed_at: "2026-07-30T00:00:00Z",
+      },
     });
+    mocks.signOut.mockResolvedValue({ error: null });
+    mocks.createAdminClient.mockReturnValue(null);
+    mocks.adminMaybeSingle.mockResolvedValue({
+      data: {
+        account_status: "active",
+        onboarding_completed_at: "2026-07-30T00:00:00Z",
+      },
+      error: null,
+    });
+    mocks.activateOAuthSignup.mockResolvedValue({ data: true, error: null });
+    mocks.deleteUser.mockResolvedValue({ error: null });
     mocks.assurance.mockResolvedValue({
       data: { currentLevel: "aal1", nextLevel: "aal1" },
       error: null,
@@ -139,5 +163,107 @@ describe("GET /[locale]/auth/callback", () => {
     );
     expect(mocks.assurance).toHaveBeenCalledWith("fresh-access-jwt");
     expect(mocks.maybeSingle).not.toHaveBeenCalled();
+  });
+
+  it("fails closed to MFA when assurance cannot be established", async () => {
+    mocks.assurance.mockResolvedValue({
+      data: null,
+      error: new Error("Auth assurance unavailable"),
+    });
+    const response = await GET(
+      request("password=1&next=%2Fen%2Fsettings"),
+      context(),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/auth/mfa?next=%2Fen%2Fsettings",
+    );
+    expect(mocks.maybeSingle).not.toHaveBeenCalled();
+  });
+
+  it("activates a pending OAuth signup only with a valid consent ticket", async () => {
+    mocks.createAdminClient.mockReturnValue({
+      from: () => ({
+        select: () => ({
+          eq: () => ({ maybeSingle: mocks.adminMaybeSingle }),
+        }),
+      }),
+      rpc: mocks.activateOAuthSignup,
+      auth: { admin: { deleteUser: mocks.deleteUser } },
+    });
+    mocks.adminMaybeSingle.mockResolvedValue({
+      data: {
+        account_status: "pending_consent",
+        onboarding_completed_at: null,
+      },
+      error: null,
+    });
+    const ticket = issueOAuthConsentTicket("google");
+
+    const response = await GET(
+      request(
+        `code=pkce-code&intent=sign-up&provider=google&consent=${encodeURIComponent(ticket)}`,
+      ),
+      context(),
+    );
+
+    expect(mocks.activateOAuthSignup).toHaveBeenCalledWith(
+      "activate_oauth_signup",
+      expect.objectContaining({
+        p_user_id: "user-1",
+        p_terms_version: "2026-07-30",
+        p_privacy_version: "2026-07-30",
+      }),
+    );
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/onboarding",
+    );
+  });
+
+  it("deletes an unconsented pending OAuth identity before redirecting", async () => {
+    mocks.createAdminClient.mockReturnValue({
+      from: () => ({
+        select: () => ({
+          eq: () => ({ maybeSingle: mocks.adminMaybeSingle }),
+        }),
+      }),
+      rpc: mocks.activateOAuthSignup,
+      auth: { admin: { deleteUser: mocks.deleteUser } },
+    });
+    mocks.adminMaybeSingle.mockResolvedValue({
+      data: {
+        account_status: "pending_consent",
+        onboarding_completed_at: null,
+      },
+      error: null,
+    });
+
+    const response = await GET(
+      request("code=pkce-code&intent=sign-in&provider=google"),
+      context(),
+    );
+
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(mocks.deleteUser).toHaveBeenCalledWith("user-1");
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/auth/sign-in?error=consent_required&provider=google",
+    );
+  });
+
+  it("signs out a suspended profile instead of routing it to member pages", async () => {
+    mocks.maybeSingle.mockResolvedValue({
+      data: {
+        account_status: "suspended",
+        onboarding_completed_at: "2026-07-30T00:00:00Z",
+      },
+      error: null,
+    });
+
+    const response = await GET(request("password=1"), context());
+
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/auth/sign-in?error=invalid_or_expired",
+    );
   });
 });

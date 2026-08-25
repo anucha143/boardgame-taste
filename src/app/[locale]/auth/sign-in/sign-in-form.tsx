@@ -14,24 +14,21 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { createClient } from "@/lib/supabase/client";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/modules/auth/consent";
 import { isValidPassword, PASSWORD_MIN_LENGTH } from "@/modules/auth/password";
+import {
+  authCallbackUrl,
+  type AuthIntent,
+  type OAuthProvider,
+} from "@/modules/auth/redirects";
 import type { DataMode } from "@/modules/demo/store";
 
-type AuthIntent = "sign-in" | "sign-up";
-type OAuthProvider = "google" | "facebook" | "x";
 type ErrorTarget =
   "email" | "password" | "password-confirmation" | "consent" | "form" | null;
 
-type AuthResponse = {
-  mode?:
-    | "fixture"
-    | "authenticated"
-    | "accepted"
-    | "redirect"
-    | "email-confirmation-required";
-  code?: string;
-  redirectTo?: string;
-  url?: string;
+type OAuthConsentResponse = {
+  ticket?: string;
 };
 
 function authHref(locale: Locale, path: string, next?: string) {
@@ -94,6 +91,20 @@ export function EmailAuthForm({
       : (next ?? localizedPath(locale, "/home"));
   }
 
+  function callbackUrl(options?: {
+    passwordSession?: boolean;
+    provider?: OAuthProvider;
+    consent?: string;
+  }) {
+    return authCallbackUrl({
+      origin: window.location.origin,
+      locale,
+      intent,
+      next,
+      ...options,
+    });
+  }
+
   async function requestPassword() {
     if (!validateEmailAndConsent()) return;
     if (!isValidPassword(password)) {
@@ -110,51 +121,48 @@ export function EmailAuthForm({
     setSending(true);
     clearError();
     try {
-      const response = await fetch("/api/auth/password", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email,
-          locale,
-          intent,
-          next,
-          password,
-          ...(signingUp ? { passwordConfirmation, agreementsAccepted } : {}),
-        }),
-      });
-      const payload = (await response
-        .json()
-        .catch(() => null)) as AuthResponse | null;
-      if (!response.ok) {
-        setError(
-          response.status === 429
-            ? m.auth.rateLimited
-            : payload?.code === "AUTH_INVALID_CREDENTIALS"
-              ? m.auth.invalidCredentials
-              : signingUp
-                ? m.auth.passwordSignUpError
-                : m.auth.passwordError,
-        );
-        setErrorTarget("form");
-        return;
-      }
-      if (payload?.mode === "fixture") {
+      if (dataMode === "fixture") {
         window.location.assign(fixtureDestination());
         return;
       }
-      if (
-        payload?.mode === "authenticated" &&
-        typeof payload.redirectTo === "string"
-      ) {
-        window.location.assign(payload.redirectTo);
+
+      const supabase = createClient();
+      if (!signingUp) {
+        const result = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (result.error || !result.data.session) {
+          setError(m.auth.invalidCredentials);
+          setErrorTarget("form");
+          return;
+        }
+        window.location.assign(callbackUrl({ passwordSession: true }));
         return;
       }
-      if (payload?.mode === "email-confirmation-required") {
+
+      const result = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: callbackUrl(),
+          data: {
+            terms_version: TERMS_VERSION,
+            privacy_version: PRIVACY_VERSION,
+            consented_at: new Date().toISOString(),
+          },
+        },
+      });
+      if (result.error || !result.data.user) {
+        setError(m.auth.passwordSignUpError);
+        setErrorTarget("form");
+        return;
+      }
+      if (!result.data.session) {
         setEmailConfirmationPending(true);
         return;
       }
-      setError(m.auth.passwordError);
-      setErrorTarget("form");
+      window.location.assign(callbackUrl({ passwordSession: true }));
     } catch {
       setError(m.common.states.offline);
       setErrorTarget("form");
@@ -173,15 +181,16 @@ export function EmailAuthForm({
     setError("");
     setResendMessage("");
     try {
-      const response = await fetch("/api/auth/resend-confirmation", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, locale, next }),
+      if (dataMode === "fixture") {
+        setResendMessage(m.auth.confirmationResent);
+        return;
+      }
+      const result = await createClient().auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: callbackUrl() },
       });
-      const payload = (await response
-        .json()
-        .catch(() => null)) as AuthResponse | null;
-      if (!response.ok || payload?.mode !== "accepted") {
+      if (result.error) {
         setError(m.auth.confirmationResendError);
         return;
       }
@@ -203,37 +212,44 @@ export function EmailAuthForm({
     setBusyProvider(provider);
     clearError();
     try {
-      const response = await fetch("/api/auth/oauth", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          locale,
-          intent,
-          next,
-          provider,
-          ...(signingUp ? { agreementsAccepted } : {}),
-        }),
-      });
-      const payload = (await response
-        .json()
-        .catch(() => null)) as AuthResponse | null;
-      if (!response.ok) {
-        setError(
-          response.status === 429 ? m.auth.rateLimited : m.auth.oauthError,
-        );
-        setErrorTarget("form");
-        return;
-      }
-      if (payload?.mode === "fixture") {
+      if (dataMode === "fixture") {
         window.location.assign(fixtureDestination());
         return;
       }
-      if (payload?.mode === "redirect" && typeof payload.url === "string") {
-        window.location.assign(payload.url);
+
+      let consent: string | undefined;
+      if (signingUp) {
+        const response = await fetch("/api/auth/oauth-consent", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ provider, agreementsAccepted }),
+        });
+        const payload = (await response
+          .json()
+          .catch(() => null)) as OAuthConsentResponse | null;
+        if (!response.ok || !payload?.ticket) {
+          setError(
+            response.status === 429 ? m.auth.rateLimited : m.auth.oauthError,
+          );
+          setErrorTarget("form");
+          return;
+        }
+        consent = payload.ticket;
+      }
+
+      const result = await createClient().auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: callbackUrl({ provider, consent }),
+          skipBrowserRedirect: true,
+        },
+      });
+      if (result.error || !result.data.url) {
+        setError(m.auth.oauthError);
+        setErrorTarget("form");
         return;
       }
-      setError(m.auth.oauthError);
-      setErrorTarget("form");
+      window.location.assign(result.data.url);
     } catch {
       setError(m.common.states.offline);
       setErrorTarget("form");
