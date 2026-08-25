@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { DEMO_GAMES, getDemoGame } from "@/modules/demo/data";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoPlay } from "@/modules/demo/types";
@@ -88,12 +89,18 @@ export function PlayForm({
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState("");
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const catalogInitialGame = useCatalogGames(
+    initialGameId ? [initialGameId] : [],
+  ).get(initialGameId ?? -1);
+  const resolvedInitialGame = initialGame ?? catalogInitialGame;
   const selectedGame =
     getDemoGame(Number(draft.gameId)) ??
-    (initialGame?.bggId === Number(draft.gameId) ? initialGame : undefined);
+    (resolvedInitialGame?.bggId === Number(draft.gameId)
+      ? resolvedInitialGame
+      : undefined);
   const availableGames =
-    initialGame && !getDemoGame(initialGame.bggId)
-      ? [...DEMO_GAMES, initialGame]
+    resolvedInitialGame && !getDemoGame(resolvedInitialGame.bggId)
+      ? [...DEMO_GAMES, resolvedInitialGame]
       : DEMO_GAMES;
   const accountReady = dataMode === "fixture" || hydrated;
 
@@ -243,7 +250,9 @@ export function PlayForm({
   if (savedId) {
     const game = savedPlay
       ? (getDemoGame(savedPlay.gameId) ??
-        (initialGame?.bggId === savedPlay.gameId ? initialGame : undefined))
+        (resolvedInitialGame?.bggId === savedPlay.gameId
+          ? resolvedInitialGame
+          : undefined))
       : undefined;
     return (
       <section

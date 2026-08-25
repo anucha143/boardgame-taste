@@ -10,9 +10,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { parseAccountState, type AccountState } from "@/modules/account/state";
+import { loadAccountStateDirect } from "@/modules/account/repository.client";
 import { trackProductEvent } from "@/lib/product-events.client";
+import {
+  getFreshAuthenticatorAssurance,
+  requiresMfa,
+} from "@/modules/auth/mfa";
+import type { Database } from "@/types/database.generated";
 
 import { INITIAL_LIBRARY, INITIAL_PLAYS, INITIAL_PROFILE } from "./data";
 import type { DemoPlay, DemoProfile, GameStatus, LibraryEntry } from "./types";
@@ -138,12 +146,38 @@ function redirectToSignIn() {
   );
 }
 
+function redirectToMfa() {
+  const locale = currentLocale();
+  const next = `${window.location.pathname}${window.location.search}`;
+  window.location.assign(
+    `/${locale}/auth/mfa?next=${encodeURIComponent(next)}`,
+  );
+}
+
+function accountGameIds(state: AccountState) {
+  return [
+    ...new Set([
+      ...state.library.map((entry) => entry.gameId),
+      ...state.plays.map((play) => play.gameId),
+    ]),
+  ];
+}
+
+function accountPreferenceKeys(state: AccountState) {
+  return [
+    ...state.profile.favoriteMechanics.map((name) => `mechanic:${name}`),
+    ...state.profile.favoriteCategories.map((name) => `category:${name}`),
+  ];
+}
+
 export function DemoProvider({
   children,
   dataMode = "fixture",
+  requireAuth = false,
 }: {
   children: ReactNode;
   dataMode?: DataMode;
+  requireAuth?: boolean;
 }) {
   const [state, setState] = useState<AccountState>(
     dataMode === "fixture" ? defaultState : emptyRemoteState,
@@ -158,6 +192,9 @@ export function DemoProvider({
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
   const conflictEpochRef = useRef(0);
   const directSaveSerializedRef = useRef<string | null>(null);
+  const persistedCatalogIdsRef = useRef(new Set<number>());
+  const persistedPreferenceKeysRef = useRef(new Set<string>());
+  const supabaseRef = useRef<SupabaseClient<Database> | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -175,41 +212,58 @@ export function DemoProvider({
       return () => window.clearTimeout(timer);
     }
 
-    const controller = new AbortController();
-    void fetch("/api/me/state", {
-      headers: { accept: "application/json" },
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (response.status === 401) {
+    let active = true;
+    const supabase = createBrowserClient();
+    supabaseRef.current = supabase;
+    void (async () => {
+      let failureStage: "auth" | "assurance" | "account" = "auth";
+      try {
+        const userResult = await supabase.auth.getUser();
+        if (userResult.error || !userResult.data.user) {
           setAuthenticated(false);
           setState(emptyRemoteState);
+          if (requireAuth) redirectToSignIn();
           return;
         }
-        if (!response.ok) throw new Error("Account data is unavailable.");
-        const payload = (await response.json()) as {
-          data: unknown;
-          revision: number;
-        };
-        const loaded = parseAccountState(payload.data);
-        revisionRef.current = payload.revision;
-        lastSyncedRef.current = JSON.stringify(loaded);
-        stateRef.current = loaded;
-        setState(loaded);
+        failureStage = "assurance";
+        const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
+        if (requiresMfa(assurance)) {
+          setAuthenticated(false);
+          setState(emptyRemoteState);
+          if (requireAuth) redirectToMfa();
+          return;
+        }
+        failureStage = "account";
+        const loaded = await loadAccountStateDirect(
+          supabase,
+          userResult.data.user.id,
+        );
+        if (!active) return;
+        revisionRef.current = loaded.revision;
+        const state = parseAccountState(loaded.state);
+        persistedCatalogIdsRef.current = new Set(accountGameIds(state));
+        persistedPreferenceKeysRef.current = new Set(
+          accountPreferenceKeys(state),
+        );
+        lastSyncedRef.current = JSON.stringify(state);
+        stateRef.current = state;
+        setState(state);
         setAuthenticated(true);
         setSyncStatus("saved");
-      })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
+      } catch {
+        if (!active) return;
+        setAuthenticated(false);
+        setState(emptyRemoteState);
         setSyncStatus("error");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setHydrated(true);
-      });
-    return () => controller.abort();
-  }, [dataMode]);
+        if (requireAuth && failureStage === "assurance") redirectToMfa();
+      } finally {
+        if (active) setHydrated(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [dataMode, requireAuth]);
 
   useEffect(() => {
     if (dataMode === "fixture" && hydrated) {
@@ -241,41 +295,74 @@ export function DemoProvider({
             return;
           }
           setSyncStatus("syncing");
-          const response = await fetch("/api/me/state", {
-            method: "PUT",
-            headers: {
-              accept: "application/json",
-              "content-type": "application/json",
-              "if-match": String(revisionRef.current),
-              "x-meeplemate-locale": currentLocale(),
-              ...(options.completeOnboarding
-                ? { "x-meeplemate-onboarding-complete": "true" }
-                : {}),
-            },
-            body: serialized,
+          const supabase = supabaseRef.current;
+          if (!supabase) throw new AccountSyncError("AUTH_REQUIRED");
+          const missingCatalogIds = accountGameIds(nextState).filter(
+            (id) => !persistedCatalogIdsRef.current.has(id),
+          );
+          for (const bggId of missingCatalogIds) {
+            const prepared = await fetch(`/api/catalog/games/${bggId}`, {
+              headers: { accept: "application/json" },
+            });
+            if (!prepared.ok) {
+              throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+            }
+            persistedCatalogIdsRef.current.add(bggId);
+          }
+          const missingPreferenceKeys = accountPreferenceKeys(nextState).filter(
+            (key) => !persistedPreferenceKeysRef.current.has(key),
+          );
+          if (missingPreferenceKeys.length > 0) {
+            const prepared = await fetch("/api/catalog/preferences", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                favoriteMechanics: nextState.profile.favoriteMechanics,
+                favoriteCategories: nextState.profile.favoriteCategories,
+              }),
+            });
+            if (!prepared.ok) {
+              throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+            }
+            for (const key of missingPreferenceKeys) {
+              persistedPreferenceKeysRef.current.add(key);
+            }
+          }
+          const saved = await supabase.rpc("save_account_state_v6", {
+            p_expected_revision: revisionRef.current,
+            p_state:
+              nextState as unknown as Database["public"]["Functions"]["save_account_state_v6"]["Args"]["p_state"],
+            p_locale: currentLocale(),
+            p_complete_onboarding: options.completeOnboarding ?? false,
           });
-          if (response.status === 401) {
+          if (saved.error?.code === "42501") {
             setAuthenticated(false);
+            const assurance = await getFreshAuthenticatorAssurance(
+              supabase.auth,
+            );
+            if (requiresMfa(assurance)) redirectToMfa();
             throw new AccountSyncError("AUTH_REQUIRED");
           }
-          if (response.status === 409) {
+          if (saved.error) throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+          if (saved.data === null) {
             try {
-              const latestResponse = await fetch("/api/me/state", {
-                headers: { accept: "application/json" },
-                cache: "no-store",
-              });
-              if (!latestResponse.ok) {
-                throw new Error("ACCOUNT_CONFLICT_RELOAD_FAILED");
-              }
-              const latestPayload = (await latestResponse.json()) as {
-                data: unknown;
-                revision: number;
-              };
-              const latest = parseAccountState(latestPayload.data);
-              revisionRef.current = latestPayload.revision;
-              lastSyncedRef.current = JSON.stringify(latest);
-              stateRef.current = latest;
-              setState(latest);
+              const user = await supabase.auth.getUser();
+              if (user.error || !user.data.user)
+                throw new Error("AUTH_REQUIRED");
+              const latest = await loadAccountStateDirect(
+                supabase,
+                user.data.user.id,
+              );
+              revisionRef.current = latest.revision;
+              persistedCatalogIdsRef.current = new Set(
+                accountGameIds(latest.state),
+              );
+              persistedPreferenceKeysRef.current = new Set(
+                accountPreferenceKeys(latest.state),
+              );
+              lastSyncedRef.current = JSON.stringify(latest.state);
+              stateRef.current = latest.state;
+              setState(latest.state);
             } catch {
               conflictEpochRef.current += 1;
               throw new AccountSyncError("ACCOUNT_CONFLICT_RELOAD_FAILED");
@@ -283,11 +370,7 @@ export function DemoProvider({
             conflictEpochRef.current += 1;
             throw new AccountSyncError("ACCOUNT_CONFLICT");
           }
-          if (!response.ok) {
-            throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
-          }
-          const result = (await response.json()) as { revision: number };
-          revisionRef.current = result.revision;
+          revisionRef.current = Number(saved.data);
           lastSyncedRef.current = serialized;
           setSyncStatus("saved");
         })

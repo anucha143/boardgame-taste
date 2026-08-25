@@ -29,7 +29,12 @@ export async function GET() {
   const admin = createAdminClient();
   if (!admin) {
     return NextResponse.json(
-      { error: { code: "SERVICE_UNAVAILABLE", message: "Account storage is not configured." } },
+      {
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Account storage is not configured.",
+        },
+      },
       { status: 503, headers: responseHeaders },
     );
   }
@@ -54,7 +59,12 @@ export async function GET() {
       error: error instanceof Error ? error.message : "unknown",
     });
     return NextResponse.json(
-      { error: { code: "ACCOUNT_LOAD_FAILED", message: "Account data is unavailable." } },
+      {
+        error: {
+          code: "ACCOUNT_LOAD_FAILED",
+          message: "Account data is unavailable.",
+        },
+      },
       { status: 503, headers: responseHeaders },
     );
   }
@@ -63,14 +73,24 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   if (!isSameOriginMutation(request)) {
     return NextResponse.json(
-      { error: { code: "ORIGIN_REJECTED", message: "Request origin was rejected." } },
+      {
+        error: {
+          code: "ORIGIN_REJECTED",
+          message: "Request origin was rejected.",
+        },
+      },
       { status: 403, headers: responseHeaders },
     );
   }
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 2_000_000) {
     return NextResponse.json(
-      { error: { code: "PAYLOAD_TOO_LARGE", message: "Account payload is too large." } },
+      {
+        error: {
+          code: "PAYLOAD_TOO_LARGE",
+          message: "Account payload is too large.",
+        },
+      },
       { status: 413, headers: responseHeaders },
     );
   }
@@ -85,7 +105,12 @@ export async function PUT(request: NextRequest) {
   const admin = createAdminClient();
   if (!admin) {
     return NextResponse.json(
-      { error: { code: "SERVICE_UNAVAILABLE", message: "Account storage is not configured." } },
+      {
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Account storage is not configured.",
+        },
+      },
       { status: 503, headers: responseHeaders },
     );
   }
@@ -94,7 +119,12 @@ export async function PUT(request: NextRequest) {
   );
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
     return NextResponse.json(
-      { error: { code: "REVISION_REQUIRED", message: "Reload account data before saving." } },
+      {
+        error: {
+          code: "REVISION_REQUIRED",
+          message: "Reload account data before saving.",
+        },
+      },
       { status: 428, headers: responseHeaders },
     );
   }
@@ -104,14 +134,24 @@ export async function PUT(request: NextRequest) {
     body = await request.json();
   } catch {
     return NextResponse.json(
-      { error: { code: "INVALID_JSON", message: "The request body is invalid." } },
+      {
+        error: {
+          code: "INVALID_JSON",
+          message: "The request body is invalid.",
+        },
+      },
       { status: 400, headers: responseHeaders },
     );
   }
   const parsed = AccountStateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: { code: "ACCOUNT_INPUT_INVALID", message: "Check the account fields." } },
+      {
+        error: {
+          code: "ACCOUNT_INPUT_INVALID",
+          message: "Check the account fields.",
+        },
+      },
       { status: 400, headers: responseHeaders },
     );
   }
@@ -122,14 +162,15 @@ export async function PUT(request: NextRequest) {
     request.headers.get("x-meeplemate-onboarding-complete") === "true";
   try {
     await prepareAccountStateCatalog(admin, parsed.data as AccountState);
-    const saved = await auth.supabase.rpc("save_account_state_v5", {
+    const saved = await auth.supabase.rpc("save_account_state_v6", {
       p_expected_revision: expectedRevision,
       p_state: parsed.data,
       p_complete_onboarding: completeOnboarding,
       ...(locale ? { p_locale: locale } : {}),
     });
     if (saved.error) {
-      const conflict = saved.error.code === "23505" || saved.error.code === "23514";
+      const conflict =
+        saved.error.code === "23505" || saved.error.code === "23514";
       logger.error("account.state.save_failed", {
         userId: auth.user.id,
         code: saved.error.code,
@@ -148,7 +189,12 @@ export async function PUT(request: NextRequest) {
     }
     if (saved.data === null) {
       return NextResponse.json(
-        { error: { code: "ACCOUNT_CONFLICT", message: "Account data changed on another device." } },
+        {
+          error: {
+            code: "ACCOUNT_CONFLICT",
+            message: "Account data changed on another device.",
+          },
+        },
         { status: 409, headers: responseHeaders },
       );
     }

@@ -14,6 +14,7 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     entryPoints: {
       auth: "src/static-shell/auth-entry.tsx",
       discover: "src/static-shell/discover-entry.tsx",
+      member: "src/static-shell/member-entry.tsx",
     },
     outdir: outputRoot,
     entryNames: "[name]-[hash]",
@@ -50,7 +51,8 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     )?.[0];
   const authOutput = outputFor("src/static-shell/auth-entry.tsx");
   const discoverOutput = outputFor("src/static-shell/discover-entry.tsx");
-  if (!authOutput || !discoverOutput) {
+  const memberOutput = outputFor("src/static-shell/member-entry.tsx");
+  if (!authOutput || !discoverOutput || !memberOutput) {
     throw new Error("A required static client output was not generated.");
   }
 
@@ -59,6 +61,7 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     entries: {
       auth: path.basename(authOutput),
       discover: path.basename(discoverOutput),
+      member: path.basename(memberOutput),
     },
   };
   await writeFile(

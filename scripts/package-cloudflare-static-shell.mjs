@@ -25,6 +25,38 @@ const staticRoutes = [
     source: "en/auth/sign-up.html",
     clientEntry: "auth",
   },
+  { route: "/en/home", source: "en/home.html", clientEntry: "member" },
+  {
+    route: "/en/library",
+    source: "en/library.html",
+    clientEntry: "member",
+  },
+  { route: "/en/plays", source: "en/plays.html", clientEntry: "member" },
+  {
+    route: "/en/plays/new",
+    source: "en/plays/new.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/recommendations",
+    source: "en/recommendations.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/profile",
+    source: "en/profile.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/settings",
+    source: "en/settings.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/onboarding",
+    source: "en/onboarding.html",
+    clientEntry: "member",
+  },
   { route: "/en/privacy", source: "en/privacy.html" },
   { route: "/en/terms", source: "en/terms.html" },
 ];

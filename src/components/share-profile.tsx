@@ -77,10 +77,23 @@ export function ShareProfile({
     setDownloading(true);
     setDownloadError("");
     try {
-      const response = await fetch(
-        `/api/profiles/${encodeURIComponent(username)}/share-card`,
-        { cache: "no-store" },
-      );
+      const cardUrl = `/api/profiles/${encodeURIComponent(username)}/share-card`;
+      let response = await fetch(cardUrl, { cache: "no-store" });
+      const isOwner =
+        store.authenticated &&
+        store.profile.username === username.toLowerCase();
+      if (response.status === 202 && isOwner) {
+        const queued = await fetch(cardUrl, { method: "POST" });
+        if (!queued.ok) throw new Error("generation failed");
+        for (
+          let attempt = 0;
+          attempt < 5 && response.status === 202;
+          attempt += 1
+        ) {
+          await new Promise((resolve) => window.setTimeout(resolve, 750));
+          response = await fetch(cardUrl, { cache: "no-store" });
+        }
+      }
       if (!response.ok) throw new Error("download failed");
       const blob = await response.blob();
       const objectUrl = URL.createObjectURL(blob);

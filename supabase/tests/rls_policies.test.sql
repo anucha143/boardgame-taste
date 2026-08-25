@@ -316,7 +316,7 @@ select extensions.throws_ok(
   'anonymous users cannot call membership-role helpers'
 );
 select extensions.throws_ok(
-  $$select public.save_account_state_v5(0, '{}'::jsonb, 'en', false)$$,
+  $$select public.save_account_state_v6(0, '{}'::jsonb, 'en', false)$$,
   '42501', null,
   'anonymous users cannot call the account snapshot writer'
 );
@@ -485,7 +485,7 @@ as $$
 $$;
 
 select extensions.is(
-  public.save_account_state_v5(0, pg_temp.owner_snapshot(), 'en', false),
+  public.save_account_state_v6(0, pg_temp.owner_snapshot(), 'en', false),
   1::bigint,
   'authenticated owner atomically saves the expected snapshot revision'
 );
@@ -546,7 +546,7 @@ select extensions.throws_ok(
   'one owner cannot assign the same profile position to two games'
 );
 select extensions.throws_ok(
-  $$select public.save_account_state_v5(
+  $$select public.save_account_state_v6(
       1,
       jsonb_set(
         pg_temp.owner_snapshot(),
@@ -611,11 +611,11 @@ select extensions.is(
   'snapshot persists every selected mechanic and category'
 );
 select extensions.ok(
-  public.save_account_state_v5(0, pg_temp.owner_snapshot(), 'en', false) is null,
+  public.save_account_state_v6(0, pg_temp.owner_snapshot(), 'en', false) is null,
   'stale snapshot revision cannot overwrite newer data'
 );
 select extensions.is(
-  public.save_account_state_v5(1, pg_temp.owner_snapshot(), 'en', true),
+  public.save_account_state_v6(1, pg_temp.owner_snapshot(), 'en', true),
   2::bigint,
   'explicit completion saves the final snapshot and advances its revision'
 );
@@ -625,7 +625,7 @@ select extensions.ok(
   'onboarding completion changes only on the explicit final save'
 );
 select extensions.throws_ok(
-  $$select public.save_account_state_v5(
+  $$select public.save_account_state_v6(
       2,
       jsonb_set(
         pg_temp.owner_snapshot(),
@@ -639,7 +639,7 @@ select extensions.throws_ok(
   'future play dates are rejected at the database transaction boundary'
 );
 select extensions.throws_ok(
-  $$select public.save_account_state_v5(
+  $$select public.save_account_state_v6(
       2,
       jsonb_set(
         pg_temp.owner_snapshot(),
@@ -653,7 +653,7 @@ select extensions.throws_ok(
   'an unavailable taxonomy aborts the whole snapshot transaction'
 );
 select extensions.throws_ok(
-  $$select public.save_account_state_v5(
+  $$select public.save_account_state_v6(
       2,
       jsonb_set(pg_temp.owner_snapshot(), '{library,0,gameId}', '9999'::jsonb),
       'en',
@@ -663,7 +663,7 @@ select extensions.throws_ok(
   'missing catalog references abort the whole snapshot transaction'
 );
 select extensions.is(
-  public.save_account_state_v5(2, pg_temp.owner_snapshot(), 'en', false),
+  public.save_account_state_v6(2, pg_temp.owner_snapshot(), 'en', false),
   3::bigint,
   'failed snapshot leaves the expected revision available for a retry'
 );
