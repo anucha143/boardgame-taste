@@ -32,6 +32,15 @@ Cloudflare Workers account subdomain `anucha143` ถูกสร้างหล�
 Hosted Supabase allowlist ถูก append และอ่านกลับมายืนยันแล้วเมื่อ 2026-08-21;
 production `site_url` ยังคงเป็น Vercel และ callback เดิมทั้งหมดไม่ถูกลบ
 
+Phase 5b ใช้ Supabase Preview แยกต่างหากกับ isolated Worker และ allowlist เฉพาะ
+staging callback นี้:
+
+`https://boardgametaste-free.anucha143.workers.dev/en/auth/callback`
+
+Preview `site_url` ชี้ไปที่ isolated Worker เท่านั้น และต้องไม่คัดลอกค่านี้ไปทับ
+production Supabase URL configuration. Hosted gate เมื่อ 2026-08-25 ไม่ได้แก้
+production callback, DNS หรือ custom domain
+
 เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
 `NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม
 ใส่ placeholder ลง Supabase allowlist หรือ Wrangler secret จริง
@@ -57,8 +66,10 @@ the application rate limit.
 If Supabase rejects signup or cannot send the confirmation email, the
 application now shows a safe signup error instead of falsely claiming that a
 confirmation message was sent. The provider error detail is never returned to
-the browser. A working SMTP configuration is still required for delivery; the
-resend button cannot repair a disabled or misconfigured Supabase mailer.
+the browser. The confirmation screen asks Supabase Auth directly to resend with
+the configured locale callback; Supabase's rate limits still apply. A working
+SMTP configuration is required for delivery, and resend cannot repair a
+disabled or misconfigured mailer.
 
 The Email link endpoint remains in the repository for backward-compatible
 callbacks and recovery, but it is not exposed as a runtime login option. The
