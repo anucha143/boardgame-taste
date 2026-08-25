@@ -177,11 +177,39 @@ describe("browser-direct account repository", () => {
       error: { code: "42501", message: "permission denied" },
     };
 
+    const client = clientWith(results);
     await expect(
       loadAccountStateDirect(
-        clientWith(results) as never,
+        client as never,
         "11111111-1111-4111-8111-111111111111",
       ),
     ).rejects.toThrow("load library: 42501");
+    expect(client.from).toHaveBeenCalledTimes(8);
+  });
+
+  it("retries only PostgREST future-JWT skew after MFA token rotation", async () => {
+    const results = accountResults();
+    let revisionReads = 0;
+    Object.defineProperty(results, "account_state_versions", {
+      configurable: true,
+      get: () => {
+        revisionReads += 1;
+        return revisionReads === 1
+          ? {
+              data: null,
+              error: { code: "PGRST303", message: "JWT issued at future" },
+            }
+          : { data: { revision: 7 }, error: null };
+      },
+    });
+
+    const loaded = await loadAccountStateDirect(
+      clientWith(results) as never,
+      "11111111-1111-4111-8111-111111111111",
+      { futureJwtRetryDelaysMs: [0] },
+    );
+
+    expect(loaded.revision).toBe(7);
+    expect(revisionReads).toBe(2);
   });
 });

@@ -97,9 +97,22 @@ type HiddenRow = {
   games: { bgg_id: number } | Array<{ bgg_id: number }>;
 };
 
+export class AccountDirectReadError extends Error {
+  constructor(
+    readonly code: string,
+    operation: string,
+  ) {
+    super(`${operation}: ${code}`);
+    this.name = "AccountDirectReadError";
+  }
+}
+
 function assertResult(result: QueryResult, operation: string) {
   if (result.error) {
-    throw new Error(`${operation}: ${result.error.code ?? "DATABASE_ERROR"}`);
+    throw new AccountDirectReadError(
+      result.error.code ?? "DATABASE_ERROR",
+      operation,
+    );
   }
 }
 
@@ -108,7 +121,7 @@ function one<T>(value: T | T[]): T | undefined {
 }
 
 /** Load one account through the signed-in browser JWT and restrictive RLS. */
-export async function loadAccountStateDirect(
+async function loadAccountStateDirectOnce(
   client: SupabaseClient<Database>,
   userId: string,
 ): Promise<{ state: AccountState; revision: number }> {
@@ -266,4 +279,32 @@ export async function loadAccountStateDirect(
   });
 
   return { state, revision: Number(revision.revision) };
+}
+
+/**
+ * Supabase Auth and PostgREST can disagree by a few seconds immediately after
+ * an MFA verification rotates the JWT. Retry only PostgREST's explicit
+ * future-issued-token error; every other auth/RLS failure remains fail-closed.
+ */
+export async function loadAccountStateDirect(
+  client: SupabaseClient<Database>,
+  userId: string,
+  options: { futureJwtRetryDelaysMs?: number[] } = {},
+): Promise<{ state: AccountState; revision: number }> {
+  const retryDelays = options.futureJwtRetryDelaysMs ?? [750, 1_500];
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await loadAccountStateDirectOnce(client, userId);
+    } catch (error) {
+      const delay = retryDelays[attempt];
+      if (
+        !(error instanceof AccountDirectReadError) ||
+        error.code !== "PGRST303" ||
+        delay === undefined
+      ) {
+        throw error;
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, delay));
+    }
+  }
 }

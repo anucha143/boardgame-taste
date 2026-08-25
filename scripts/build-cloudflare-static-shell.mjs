@@ -23,6 +23,7 @@ const nextBin = path.join(
 const siteUrl =
   process.env.FREE_STATIC_SITE_URL ??
   "https://boardgametaste-free.anucha143.workers.dev";
+process.env.NEXT_PUBLIC_SITE_URL = siteUrl;
 
 await new Promise((resolve, reject) => {
   const child = spawn(process.execPath, [nextBin, "build", "--webpack"], {
