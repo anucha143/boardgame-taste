@@ -25,11 +25,19 @@ async function filesUnder(directory) {
 }
 
 const gateway = await readFile(gatewayPath);
+const gatewaySource = gateway.toString("utf8");
 const gatewayGzipBytes = gzipSync(gateway).byteLength;
 if (gatewayGzipBytes > gatewayGzipLimit) {
   throw new Error(
     `Free gateway gzip ${gatewayGzipBytes} exceeds ${gatewayGzipLimit} byte guardrail`,
   );
+}
+if (
+  gatewaySource.includes("DYNAMIC_ORIGIN") ||
+  gatewaySource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
+  gatewaySource.includes("x-vercel-protection-bypass")
+) {
+  throw new Error("Free gateway still contains a Vercel compatibility backend");
 }
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
@@ -55,6 +63,8 @@ if (
 
 const authSignInClient = manifest.clientShells?.["/en/auth/sign-in"];
 const authSignUpClient = manifest.clientShells?.["/en/auth/sign-up"];
+const authCallbackClient = manifest.clientShells?.["/en/auth/callback"];
+const authMfaClient = manifest.clientShells?.["/en/auth/mfa"];
 if (
   typeof authSignInClient !== "string" ||
   authSignInClient !== authSignUpClient ||
@@ -62,6 +72,13 @@ if (
   !authSignInClient.endsWith(".js")
 ) {
   throw new Error("Auth static client bundle is missing from the manifest");
+}
+if (
+  typeof authCallbackClient !== "string" ||
+  typeof authMfaClient !== "string" ||
+  authCallbackClient === authMfaClient
+) {
+  throw new Error("Auth callback or MFA static bundle is missing");
 }
 
 const discoverClientPath = path.join(
@@ -99,7 +116,23 @@ if (
   );
 }
 
+for (const authFlowClient of [authCallbackClient, authMfaClient]) {
+  const source = await readFile(
+    path.join(staticRoot, ...authFlowClient.split("/").filter(Boolean)),
+    "utf8",
+  );
+  if (
+    source.includes("process.env.NEXT_PUBLIC_") ||
+    source.includes("/_next/") ||
+    source.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
+    source.includes("SUPABASE_SERVICE_ROLE_KEY")
+  ) {
+    throw new Error("Auth flow bundle contains a server-only dependency");
+  }
+}
+
 const memberRoutes = [
+  "/",
   "/en/home",
   "/en/library",
   "/en/plays",
@@ -108,6 +141,8 @@ const memberRoutes = [
   "/en/profile",
   "/en/settings",
   "/en/onboarding",
+  "/en/moderation",
+  "/en/report",
 ];
 const memberClient = manifest.clientShells?.[memberRoutes[0]];
 if (
@@ -127,6 +162,7 @@ if (
   memberClientSource.includes("process.env.NEXT_PUBLIC_") ||
   memberClientSource.includes("/_next/") ||
   memberClientSource.includes("/api/me/state") ||
+  memberClientSource.includes("/api/me/export") ||
   memberClientSource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
   memberClientSource.includes("SUPABASE_SERVICE_ROLE_KEY")
 ) {

@@ -22,6 +22,8 @@ import { AvatarUploader } from "@/components/avatar-uploader";
 import { BlockedProfiles } from "@/components/blocked-profiles";
 import { MfaSettings } from "@/components/mfa-settings";
 import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
+import { edgeApiFetch } from "@/lib/edge-api.client";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { useDemoStore } from "@/modules/demo/store";
@@ -29,6 +31,35 @@ import type { DemoProfile } from "@/modules/demo/types";
 
 export type SettingsSection = "profile" | "preferences" | "privacy" | "account";
 const DELETE_CONFIRMATION = "DELETE";
+
+async function blobToBase64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error ?? new Error("Read failed"));
+    reader.onload = () => {
+      const value = reader.result;
+      if (typeof value !== "string") {
+        reject(new Error("Unexpected file result"));
+        return;
+      }
+      resolve(value.slice(value.indexOf(",") + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function downloadJson(document: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(document, null, 2)], {
+      type: "application/json",
+    }),
+  );
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = "boardgametaste-data-export.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function SettingsClient({
   locale,
@@ -83,29 +114,92 @@ export function SettingsClient({
     setSavedSection(section);
   }
 
-  function exportData() {
+  async function exportData() {
     if (store.dataMode === "supabase") {
-      window.location.assign("/api/me/export");
+      setAccountError("");
+      try {
+        const supabase = createClient();
+        const [userResult, consent, profile] = await Promise.all([
+          supabase.auth.getUser(),
+          supabase
+            .from("account_consents")
+            .select(
+              "terms_version,privacy_version,terms_accepted_at,privacy_acknowledged_at,created_at",
+            )
+            .single(),
+          supabase.from("profiles").select("avatar_path,created_at").single(),
+        ]);
+        const user = userResult.data.user;
+        if (
+          userResult.error ||
+          !user ||
+          consent.error ||
+          !consent.data ||
+          profile.error ||
+          !profile.data
+        ) {
+          throw new Error("Export metadata is unavailable");
+        }
+
+        let avatar: {
+          fileName: string;
+          contentType: string;
+          base64: string;
+        } | null = null;
+        if (profile.data.avatar_path) {
+          const avatarResponse = await edgeApiFetch("/api/me/avatar", {
+            cache: "no-store",
+          });
+          const avatarPayload = (await avatarResponse
+            .json()
+            .catch(() => null)) as { avatarUrl?: string | null } | null;
+          if (!avatarResponse.ok || !avatarPayload?.avatarUrl) {
+            throw new Error("Avatar export is unavailable");
+          }
+          const download = await fetch(avatarPayload.avatarUrl, {
+            cache: "no-store",
+          });
+          if (!download.ok) throw new Error("Avatar download failed");
+          const blob = await download.blob();
+          avatar = {
+            fileName: "profile-image.webp",
+            contentType: blob.type || "image/webp",
+            base64: await blobToBase64(blob),
+          };
+        }
+
+        downloadJson({
+          exportedAt: new Date().toISOString(),
+          account: {
+            id: user.id,
+            email: user.email ?? null,
+            createdAt: user.created_at,
+            profileCreatedAt: profile.data.created_at,
+          },
+          consent: {
+            termsVersion: consent.data.terms_version,
+            privacyVersion: consent.data.privacy_version,
+            termsAcceptedAt: consent.data.terms_accepted_at,
+            privacyAcknowledgedAt: consent.data.privacy_acknowledged_at,
+            recordedAt: consent.data.created_at,
+          },
+          avatar,
+          profile: store.profile,
+          library: store.library,
+          plays: store.plays,
+          hiddenRecommendations: store.hiddenRecommendations,
+        });
+      } catch {
+        setAccountError(m.common.states.error);
+      }
       return;
     }
-    const data = JSON.stringify(
-      {
-        exportedAt: new Date().toISOString(),
-        profile: store.profile,
-        library: store.library,
-        plays: store.plays,
-      },
-      null,
-      2,
-    );
-    const url = URL.createObjectURL(
-      new Blob([data], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "boardgametaste-data-export.json";
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadJson({
+      exportedAt: new Date().toISOString(),
+      profile: store.profile,
+      library: store.library,
+      plays: store.plays,
+    });
   }
 
   async function deleteAccount() {
@@ -117,8 +211,11 @@ export function SettingsClient({
     setDeleting(true);
     setAccountError("");
     try {
-      const response = await fetch("/api/me/account", { method: "DELETE" });
+      const response = await edgeApiFetch("/api/me/account", {
+        method: "DELETE",
+      });
       if (!response.ok) throw new Error("delete failed");
+      await createClient().auth.signOut();
       router.replace(localizedPath(locale));
       router.refresh();
     } catch {
@@ -128,8 +225,8 @@ export function SettingsClient({
   }
 
   async function signOut() {
-    const response = await fetch("/api/auth/sign-out", { method: "POST" });
-    if (!response.ok) {
+    const result = await createClient().auth.signOut();
+    if (result.error) {
       setAccountError(m.common.states.error);
       return;
     }
@@ -792,7 +889,7 @@ export function SettingsClient({
               </p>
               <button
                 type="button"
-                onClick={exportData}
+                onClick={() => void exportData()}
                 className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
               >
                 <Download aria-hidden="true" className="size-4" />

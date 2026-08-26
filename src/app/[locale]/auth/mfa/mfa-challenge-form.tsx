@@ -115,7 +115,7 @@ export function MfaChallengeForm({
   }
 
   async function signOut() {
-    await fetch("/api/auth/sign-out", { method: "POST" });
+    await createClient().auth.signOut();
     router.replace(localizedPath(locale, "/auth/sign-in"));
     router.refresh();
   }

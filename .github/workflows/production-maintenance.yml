@@ -1,0 +1,53 @@
+name: Production maintenance
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-maintenance
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.PRODUCTION_MAINTENANCE_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.10.0
+          cache: npm
+      - run: npm install --global npm@11.13.0 --no-audit --no-fund
+      - run: npm ci
+      - name: Build isolated maintenance server
+        run: npm run build
+        env:
+          DEPLOYMENT_ENV: local
+          APP_DATA_MODE: fixture
+          BGG_ADAPTER_MODE: fixture
+          LOG_LEVEL: silent
+          NEXT_PUBLIC_SITE_URL: https://boardgametaste-free.anucha143.workers.dev
+      - name: Run production maintenance
+        run: npm run maintenance:run
+        env:
+          DEPLOYMENT_ENV: production
+          APP_DATA_MODE: supabase
+          BGG_ADAPTER_MODE: live
+          LOG_LEVEL: info
+          NEXT_PUBLIC_SITE_URL: https://boardgametaste-free.anucha143.workers.dev
+          NEXT_PUBLIC_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY }}
+          RATE_LIMIT_SECRET: ${{ secrets.PRODUCTION_RATE_LIMIT_SECRET }}
+          CATALOG_DISCOVERY_CURSOR_SECRET: ${{ secrets.PRODUCTION_CATALOG_DISCOVERY_CURSOR_SECRET }}
+          BGG_APPLICATION_TOKEN: ${{ secrets.BGG_APPLICATION_TOKEN }}
+          CRON_SECRET: ${{ secrets.PRODUCTION_CRON_SECRET }}
+          HEALTHCHECK_SECRET: ${{ secrets.PRODUCTION_HEALTHCHECK_SECRET }}

@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const managedKeys = [
   "NODE_ENV",
-  "VERCEL_ENV",
   "DEPLOYMENT_ENV",
   "APP_DATA_MODE",
   "NEXT_PUBLIC_SITE_URL",

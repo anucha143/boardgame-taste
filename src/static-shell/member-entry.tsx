@@ -8,15 +8,20 @@ import { HistoryClient } from "@/app/[locale]/plays/history-client";
 import { PlayForm } from "@/app/[locale]/plays/new/play-form";
 import { ProfileClient } from "@/app/[locale]/profile/profile-client";
 import { RecommendationsClient } from "@/app/[locale]/recommendations/recommendations-client";
+import { ModerationClient } from "@/app/[locale]/moderation/moderation-client";
+import { EditPlayClient } from "@/app/[locale]/plays/[playId]/edit/edit-play-client";
+import { ReportForm } from "@/app/[locale]/report/report-form";
 import {
   SettingsClient,
   type SettingsSection,
 } from "@/app/[locale]/settings/settings-client";
 import { Brand } from "@/components/brand";
+import { GameDetailClient } from "@/components/game-detail-client";
 import { MemberShell } from "@/components/member-shell";
 import { OfflineStatus } from "@/components/offline-status";
 import { PageHeader } from "@/components/page-header";
 import { Providers } from "@/components/providers";
+import { PublicProfileClient } from "@/components/public-profile-client";
 import { getMessages, isLocale, localizedPath, type Locale } from "@/i18n";
 
 const rootElement = document.getElementById("member-static-root");
@@ -24,7 +29,24 @@ if (!rootElement) throw new Error("Member static root was not found.");
 
 const localeValue = rootElement.dataset.locale;
 const locale = isLocale(localeValue) ? localeValue : "en";
-const route = rootElement.dataset.route ?? "home";
+const configuredRoute = rootElement.dataset.route ?? "home";
+const pathSegments = window.location.pathname.split("/").filter(Boolean);
+const automaticRoute =
+  pathSegments[0] === locale &&
+  pathSegments[1] === "games" &&
+  pathSegments.length === 3
+    ? "game-detail"
+    : pathSegments[0] === locale &&
+        pathSegments[1] === "u" &&
+        pathSegments.length === 3
+      ? "public-profile"
+      : pathSegments[0] === locale &&
+          pathSegments[1] === "plays" &&
+          pathSegments[3] === "edit" &&
+          pathSegments.length === 4
+        ? "play-edit"
+        : "not-found";
+const route = configuredRoute === "auto" ? automaticRoute : configuredRoute;
 const messages = getMessages(locale);
 
 function shell(children: React.ReactNode) {
@@ -65,6 +87,93 @@ function requestedSettingsSection(): SettingsSection {
 }
 
 function MemberRoute({ locale }: { locale: Locale }) {
+  if (route === "not-found") {
+    return (
+      <main
+        id="main-content"
+        className="mx-auto max-w-3xl px-4 py-16 text-center"
+      >
+        <h1 className="text-3xl font-black">{messages.common.states.empty}</h1>
+        <a
+          href={localizedPath(locale)}
+          className="bg-brand mt-6 inline-flex min-h-11 items-center rounded-xl px-4 font-bold text-white"
+        >
+          {messages.navigation.home}
+        </a>
+      </main>
+    );
+  }
+  if (route === "game-detail") {
+    const rawId = window.location.pathname.split("/").filter(Boolean).at(-1);
+    const bggId = rawId && /^\d+$/.test(rawId) ? Number(rawId) : 0;
+    return shell(
+      bggId > 0 ? (
+        <GameDetailClient locale={locale} bggId={bggId} />
+      ) : (
+        <main id="main-content" className="mx-auto max-w-3xl px-4 py-16">
+          <p className="text-muted font-bold">{messages.common.states.empty}</p>
+        </main>
+      ),
+    );
+  }
+  if (route === "play-edit") {
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    const playId = segments.at(-2) ?? "";
+    return standardPage(
+      messages.play.editTitle,
+      <EditPlayClient locale={locale} playId={playId} />,
+      { description: messages.play.emptyDescription },
+    );
+  }
+  if (route === "moderation") {
+    return standardPage(
+      messages.moderation.queueTitle,
+      <ModerationClient locale={locale} dataMode="supabase" />,
+      { narrow: true, description: messages.moderation.auditLog },
+    );
+  }
+  if (route === "public-profile") {
+    const username =
+      window.location.pathname.split("/").filter(Boolean).at(-1) ?? "";
+    return (
+      <>
+        <header className="border-line bg-canvas border-b">
+          <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <Brand locale={locale} />
+          </div>
+        </header>
+        <main id="main-content">
+          <PublicProfileClient locale={locale} username={username} />
+        </main>
+      </>
+    );
+  }
+  if (route === "report") {
+    const rawUsername =
+      new URLSearchParams(window.location.search)
+        .get("profile")
+        ?.toLocaleLowerCase() ?? "anya-plays";
+    const username = /^[a-z0-9][a-z0-9_-]{2,29}$/.test(rawUsername)
+      ? rawUsername
+      : "anya-plays";
+    return (
+      <>
+        <header className="border-line bg-canvas border-b">
+          <div className="mx-auto flex min-h-17 max-w-4xl items-center justify-between px-4 sm:px-6">
+            <Brand locale={locale} />
+          </div>
+        </header>
+        <main
+          id="main-content"
+          className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14"
+        >
+          <div className="border-line bg-surface shadow-card rounded-[2rem] border p-6 sm:p-8">
+            <ReportForm locale={locale} username={username} />
+          </div>
+        </main>
+      </>
+    );
+  }
   if (route === "home") return shell(<HomeClient locale={locale} />);
   if (route === "library") {
     return standardPage(
@@ -150,7 +259,12 @@ function MemberRoute({ locale }: { locale: Locale }) {
 }
 
 createRoot(rootElement).render(
-  <Providers dataMode="supabase" requireAuth>
+  <Providers
+    dataMode="supabase"
+    requireAuth={
+      route !== "public-profile" && route !== "report" && route !== "not-found"
+    }
+  >
     <MemberRoute locale={locale} />
     <OfflineStatus message={messages.common.states.offline} />
   </Providers>,

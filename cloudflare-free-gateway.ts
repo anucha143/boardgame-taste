@@ -1,27 +1,8 @@
-type BackendFetch = (request: Request) => Promise<Response>;
-
 const dynamicPathPatterns = [
   /^\/_next(?:\/|$)/,
   /^\/api(?:\/|$)/,
-  /^\/en\/auth\/(?:callback|mfa)(?:\/|$)/,
-  /^\/en\/games(?:\/|$)/,
-  /^\/en\/(?:moderation|report)(?:\/|$)/,
-  /^\/en\/plays\/[^/]+\/edit(?:\/|$)/,
-  /^\/en\/u(?:\/|$)/,
+  /^\/__edge(?:\/|$)/,
 ];
-
-const hopByHopHeaders = [
-  "connection",
-  "keep-alive",
-  "proxy-authenticate",
-  "proxy-authorization",
-  "te",
-  "trailer",
-  "transfer-encoding",
-  "upgrade",
-];
-
-const mutationMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 type CatalogSort =
   "relevance" | "rank" | "rating" | "name" | "year" | "complexity";
@@ -102,6 +83,11 @@ const catalogSorts = new Set<CatalogSort>([
 ]);
 const cursorTtlSeconds = 15 * 60;
 const cursorDomain = "boardgame-taste:catalog-discovery:v2";
+const oauthConsentDomain = "boardgametaste-oauth-consent:v1";
+const oauthConsentTtlMs = 15 * 60 * 1_000;
+const oauthProviders = new Set(["google", "facebook", "x"]);
+const termsVersion = "2026-07-30";
+const privacyVersion = "2026-07-30";
 const complexityBounds = {
   light: [0, 1.5],
   easy: [1.5, 2.5],
@@ -352,6 +338,15 @@ function supabaseBase(env: FreeGatewayEnv) {
   }
 }
 
+function setSupabaseApiKeyHeaders(headers: Headers, apiKey: string) {
+  headers.set("apikey", apiKey);
+  if (apiKey.startsWith("sb_publishable_") || apiKey.startsWith("sb_secret_")) {
+    headers.delete("authorization");
+  } else {
+    headers.set("authorization", `Bearer ${apiKey}`);
+  }
+}
+
 async function supabaseRequest(
   env: FreeGatewayEnv,
   path: string,
@@ -362,8 +357,7 @@ async function supabaseRequest(
     throw new Error("SUPABASE_UNAVAILABLE");
   }
   const headers = new Headers(init.headers);
-  headers.set("apikey", env.SUPABASE_SERVICE_ROLE_KEY);
-  headers.set("authorization", `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`);
+  setSupabaseApiKeyHeaders(headers, env.SUPABASE_SERVICE_ROLE_KEY);
   headers.set("accept", "application/json");
   if (init.body) headers.set("content-type", "application/json");
   return fetch(new URL(path, base), { ...init, headers });
@@ -374,6 +368,7 @@ async function consumeThinRateLimit(
   env: FreeGatewayEnv,
   bucket: string,
   limit: number,
+  windowMs = 60_000,
 ) {
   if (!env.RATE_LIMIT_SECRET) throw new Error("RATE_LIMIT_UNAVAILABLE");
   const clientKey =
@@ -382,7 +377,6 @@ async function consumeThinRateLimit(
     "unknown";
   const keyHash = bytesToHex(await hmac(clientKey, env.RATE_LIMIT_SECRET));
   const now = Date.now();
-  const windowMs = 60_000;
   const windowStart = Math.floor(now / windowMs) * windowMs;
   const response = await supabaseRequest(
     env,
@@ -400,6 +394,308 @@ async function consumeThinRateLimit(
   );
   if (!response.ok) throw new Error("RATE_LIMIT_UNAVAILABLE");
   return Boolean(await response.json());
+}
+
+function acceptedSameOriginMutation(request: Request) {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
+    return false;
+  }
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+async function issueOAuthConsentTicket(
+  provider: string,
+  secret: string,
+  now = Date.now(),
+) {
+  const payload = {
+    version: 1,
+    provider,
+    termsVersion,
+    privacyVersion,
+    acceptedAt: new Date(now).toISOString(),
+    expiresAt: now + oauthConsentTtlMs,
+    nonce: crypto.randomUUID(),
+  };
+  const encoded = bytesToBase64Url(
+    new TextEncoder().encode(JSON.stringify(payload)),
+  );
+  const signature = bytesToBase64Url(
+    await hmac(`${oauthConsentDomain}:${encoded}`, secret),
+  );
+  return `${encoded}.${signature}`;
+}
+
+async function verifyOAuthConsentTicket(
+  ticket: unknown,
+  provider: string,
+  secret: string,
+  now = Date.now(),
+) {
+  if (typeof ticket !== "string" || ticket.length > 2_000) return null;
+  const [encoded, supplied, extra] = ticket.split(".");
+  if (!encoded || !supplied || extra) return null;
+  let suppliedBytes: Uint8Array;
+  try {
+    suppliedBytes = base64UrlToBytes(supplied);
+  } catch {
+    return null;
+  }
+  const expected = await hmac(`${oauthConsentDomain}:${encoded}`, secret);
+  if (!constantEqual(expected, suppliedBytes)) return null;
+  try {
+    const payload = JSON.parse(
+      new TextDecoder(undefined, { fatal: true, ignoreBOM: false }).decode(
+        base64UrlToBytes(encoded),
+      ),
+    ) as Record<string, unknown>;
+    if (
+      payload.version !== 1 ||
+      payload.provider !== provider ||
+      payload.termsVersion !== termsVersion ||
+      payload.privacyVersion !== privacyVersion ||
+      typeof payload.acceptedAt !== "string" ||
+      typeof payload.expiresAt !== "number" ||
+      typeof payload.nonce !== "string" ||
+      payload.expiresAt <= now ||
+      payload.expiresAt > now + oauthConsentTtlMs
+    ) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function bearerToken(request: Request) {
+  const header = request.headers.get("authorization") ?? "";
+  const match = /^Bearer\s+([^\s]+)$/i.exec(header);
+  return match?.[1] ?? null;
+}
+
+async function supabaseUserRequest(
+  env: FreeGatewayEnv,
+  token: string,
+  path: string,
+  init: RequestInit = {},
+) {
+  const base = supabaseBase(env);
+  const apiKey = env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !apiKey) {
+    throw new Error("SUPABASE_UNAVAILABLE");
+  }
+  const headers = new Headers(init.headers);
+  headers.set("apikey", apiKey);
+  headers.set("authorization", `Bearer ${token}`);
+  headers.set("accept", "application/json");
+  if (init.body) headers.set("content-type", "application/json");
+  return fetch(new URL(path, base), { ...init, headers });
+}
+
+async function supabasePublicRequest(
+  env: FreeGatewayEnv,
+  path: string,
+  init: RequestInit = {},
+) {
+  const base = supabaseBase(env);
+  if (!base || !env.SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("SUPABASE_UNAVAILABLE");
+  }
+  const headers = new Headers(init.headers);
+  setSupabaseApiKeyHeaders(headers, env.SUPABASE_PUBLISHABLE_KEY);
+  headers.set("accept", "application/json");
+  if (init.body) headers.set("content-type", "application/json");
+  return fetch(new URL(path, base), { ...init, headers });
+}
+
+async function authenticatedUser(request: Request, env: FreeGatewayEnv) {
+  const token = bearerToken(request);
+  if (!token) return null;
+  const userResponse = await supabaseUserRequest(env, token, "/auth/v1/user");
+  if (!userResponse.ok) return null;
+  const user = (await userResponse.json()) as { id?: unknown };
+  if (typeof user.id !== "string") return null;
+  const assuranceResponse = await supabaseUserRequest(
+    env,
+    token,
+    "/rest/v1/rpc/has_sufficient_aal",
+    { method: "POST", body: "{}" },
+  );
+  if (!assuranceResponse.ok || (await assuranceResponse.json()) !== true) {
+    return { userId: user.id, token, sufficientAal: false };
+  }
+  return { userId: user.id, token, sufficientAal: true };
+}
+
+async function handleOAuthConsent(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson(
+      { ok: false, code: "AUTH_ORIGIN_REJECTED" },
+      403,
+      requestId,
+    );
+  }
+  let allowed = false;
+  try {
+    allowed = await consumeThinRateLimit(
+      request,
+      env,
+      "oauth-consent",
+      10,
+      oauthConsentTtlMs,
+    );
+  } catch {
+    return thinJson({ ok: false, code: "AUTH_UNAVAILABLE" }, 503, requestId);
+  }
+  if (!allowed) {
+    return thinJson({ ok: false, code: "AUTH_RATE_LIMITED" }, 429, requestId, {
+      "retry-after": "900",
+    });
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "agreementsAccepted,provider" ||
+    body.agreementsAccepted !== true ||
+    typeof body.provider !== "string" ||
+    !oauthProviders.has(body.provider) ||
+    !env.RATE_LIMIT_SECRET
+  ) {
+    return thinJson({ ok: false, code: "AUTH_INPUT_INVALID" }, 400, requestId);
+  }
+  return thinJson(
+    {
+      ok: true,
+      ticket: await issueOAuthConsentTicket(
+        body.provider,
+        env.RATE_LIMIT_SECRET,
+      ),
+      requestId,
+    },
+    200,
+    requestId,
+  );
+}
+
+async function deletePendingOAuthUser(env: FreeGatewayEnv, userId: string) {
+  try {
+    await supabaseRequest(env, `/auth/v1/admin/users/${userId}`, {
+      method: "DELETE",
+    });
+  } catch {
+    // The pending profile remains fail-closed and can be cleaned by maintenance.
+  }
+}
+
+async function handleOAuthActivation(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ code: "METHOD_NOT_ALLOWED" }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ code: "AUTH_ORIGIN_REJECTED" }, 403, requestId);
+  }
+  let auth: Awaited<ReturnType<typeof authenticatedUser>>;
+  try {
+    auth = await authenticatedUser(request, env);
+  } catch {
+    return thinJson({ code: "AUTH_UNAVAILABLE" }, 503, requestId);
+  }
+  if (!auth) return thinJson({ code: "AUTH_REQUIRED" }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ code: "AUTH_MFA_REQUIRED" }, 401, requestId);
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "consent,intent,provider" ||
+    typeof body.provider !== "string" ||
+    !oauthProviders.has(body.provider) ||
+    (body.intent !== "sign-in" && body.intent !== "sign-up") ||
+    (body.consent !== null && typeof body.consent !== "string")
+  ) {
+    return thinJson({ code: "AUTH_INPUT_INVALID" }, 400, requestId);
+  }
+
+  const profileResponse = await supabaseRequest(
+    env,
+    `/rest/v1/profiles?select=account_status,onboarding_completed_at&user_id=eq.${encodeURIComponent(auth.userId)}&limit=1`,
+  );
+  if (!profileResponse.ok) {
+    return thinJson({ code: "AUTH_UNAVAILABLE" }, 503, requestId);
+  }
+  const profiles = (await profileResponse.json()) as Array<{
+    account_status?: unknown;
+    onboarding_completed_at?: unknown;
+  }>;
+  const profile = profiles[0];
+  if (!profile || typeof profile.account_status !== "string") {
+    return thinJson({ code: "AUTH_PROFILE_MISSING" }, 409, requestId);
+  }
+
+  if (profile.account_status === "pending_consent") {
+    const consent = env.RATE_LIMIT_SECRET
+      ? await verifyOAuthConsentTicket(
+          body.consent,
+          body.provider,
+          env.RATE_LIMIT_SECRET,
+        )
+      : null;
+    if (body.intent !== "sign-up" || !consent) {
+      await deletePendingOAuthUser(env, auth.userId);
+      return thinJson({ code: "AUTH_CONSENT_REQUIRED" }, 403, requestId);
+    }
+    const activation = await supabaseRequest(
+      env,
+      "/rest/v1/rpc/activate_oauth_signup",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          p_user_id: auth.userId,
+          p_terms_version: termsVersion,
+          p_privacy_version: privacyVersion,
+        }),
+      },
+    );
+    if (!activation.ok || (await activation.json()) !== true) {
+      await deletePendingOAuthUser(env, auth.userId);
+      return thinJson({ code: "AUTH_ACTIVATION_FAILED" }, 503, requestId);
+    }
+    profile.account_status = "active";
+  }
+
+  return thinJson(
+    {
+      profile: {
+        accountStatus: profile.account_status,
+        onboardingCompletedAt:
+          typeof profile.onboarding_completed_at === "string"
+            ? profile.onboarding_completed_at
+            : null,
+      },
+      requestId,
+    },
+    200,
+    requestId,
+  );
 }
 
 function nullableNumber(value: unknown) {
@@ -765,64 +1061,2068 @@ async function handleThinCatalogProjection(
   );
 }
 
+type CachedGameRow = {
+  bgg_id: number;
+  game_type: string;
+  primary_name: string;
+  year_published: number | null;
+  thumbnail_url: string | null;
+  description: string | null;
+  image_url: string | null;
+  min_players: number | null;
+  max_players: number | null;
+  min_playtime_minutes: number | null;
+  max_playtime_minutes: number | null;
+  min_age: number | null;
+  bgg_rating: number | string | null;
+  bayes_rating: number | string | null;
+  complexity_weight: number | string | null;
+  source_fetched_at: string;
+  fresh_until: string;
+  stale_until: string;
+  game_names?: Array<{ name: string; name_type: string }>;
+  game_taxonomies?: Array<{
+    taxonomies:
+      | { bgg_id: number; name: string; taxonomy_type: string }
+      | Array<{ bgg_id: number; name: string; taxonomy_type: string }>
+      | null;
+  }>;
+};
+
+function restPath(table: string, params: Record<string, string>) {
+  const query = new URLSearchParams(params);
+  return `/rest/v1/${table}?${query.toString()}`;
+}
+
+function cachedGame(row: CachedGameRow) {
+  const taxonomies = (row.game_taxonomies ?? []).flatMap((link) => {
+    if (!link.taxonomies) return [];
+    return Array.isArray(link.taxonomies) ? link.taxonomies : [link.taxonomies];
+  });
+  return {
+    bggId: Number(row.bgg_id),
+    type: row.game_type,
+    primaryName: row.primary_name,
+    yearPublished: row.year_published,
+    thumbnailUrl: row.thumbnail_url,
+    bggUrl: `https://boardgamegeek.com/boardgame/${row.bgg_id}`,
+    alternateNames: (row.game_names ?? [])
+      .filter((name) => name.name_type === "alternate")
+      .map((name) => name.name),
+    description: row.description,
+    imageUrl: row.image_url,
+    minPlayers: row.min_players,
+    maxPlayers: row.max_players,
+    minPlaytimeMinutes: row.min_playtime_minutes,
+    maxPlaytimeMinutes: row.max_playtime_minutes,
+    minAge: row.min_age,
+    bggRating: nullableNumber(row.bgg_rating),
+    bayesRating: nullableNumber(row.bayes_rating),
+    complexityWeight: nullableNumber(row.complexity_weight),
+    categories: taxonomies
+      .filter((item) => item.taxonomy_type === "category")
+      .map((item) => ({ bggId: Number(item.bgg_id), name: item.name })),
+    mechanics: taxonomies
+      .filter((item) => item.taxonomy_type === "mechanic")
+      .map((item) => ({ bggId: Number(item.bgg_id), name: item.name })),
+  };
+}
+
+const cachedGameSelect =
+  "bgg_id,game_type,primary_name,year_published,thumbnail_url,description,image_url,min_players,max_players,min_playtime_minutes,max_playtime_minutes,min_age,bgg_rating,bayes_rating,complexity_weight,source_fetched_at,fresh_until,stale_until,game_names(name,name_type),game_taxonomies(taxonomies(bgg_id,name,taxonomy_type))";
+
+async function enqueueCatalogHydration(env: FreeGatewayEnv, bggIds: number[]) {
+  if (bggIds.length === 0) return;
+  await supabaseRequest(env, "/rest/v1/rpc/enqueue_bgg_detail_hydration", {
+    method: "POST",
+    body: JSON.stringify({
+      p_bgg_ids: bggIds,
+      p_source: "detail_open",
+    }),
+  });
+}
+
+async function handleThinCatalogGame(
+  request: Request,
+  env: FreeGatewayEnv,
+  context: ExecutionContext | undefined,
+  rawId: string,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET" || !/^\d+$/.test(rawId) || Number(rawId) < 1) {
+    return thinJson(
+      {
+        error: { code: "CATALOG_INPUT_INVALID", message: "Invalid game ID." },
+        requestId,
+      },
+      request.method === "GET" ? 400 : 405,
+      requestId,
+    );
+  }
+  try {
+    if (!(await consumeThinRateLimit(request, env, "catalog-game", 120))) {
+      return thinJson(
+        { error: { code: "RATE_LIMITED" }, requestId },
+        429,
+        requestId,
+        { "retry-after": "60" },
+      );
+    }
+    const gameResponse = await supabaseRequest(
+      env,
+      restPath("games", {
+        select: cachedGameSelect,
+        bgg_id: `eq.${rawId}`,
+        limit: "1",
+      }),
+    );
+    if (!gameResponse.ok) throw new Error("CATALOG_UNAVAILABLE");
+    const rows = (await gameResponse.json()) as CachedGameRow[];
+    const row = rows[0];
+    if (row) {
+      const now = Date.now();
+      const cache =
+        now <= Date.parse(row.fresh_until)
+          ? "fresh"
+          : now <= Date.parse(row.stale_until)
+            ? "stale"
+            : "expired";
+      if (cache !== "fresh") {
+        const pending = enqueueCatalogHydration(env, [Number(rawId)]).catch(
+          () => undefined,
+        );
+        if (context) context.waitUntil(pending);
+        else await pending;
+      }
+      return thinJson(
+        {
+          data: cachedGame(row),
+          cache,
+          fetchedAt: row.source_fetched_at,
+          requestId,
+        },
+        200,
+        requestId,
+      );
+    }
+
+    const snapshotResponse = await supabaseRequest(
+      env,
+      restPath("bgg_catalog_snapshots", {
+        select: "id",
+        status: "eq.active",
+        limit: "1",
+      }),
+    );
+    if (!snapshotResponse.ok) throw new Error("CATALOG_UNAVAILABLE");
+    const snapshots = (await snapshotResponse.json()) as Array<{ id: string }>;
+    if (!snapshots[0]) {
+      return thinJson(
+        { error: { code: "CATALOG_NOT_FOUND" }, requestId },
+        404,
+        requestId,
+      );
+    }
+    const indexResponse = await supabaseRequest(
+      env,
+      restPath("bgg_catalog_items", {
+        select:
+          "bgg_id,primary_name,game_rank,average_rating,source_fetched_at",
+        snapshot_id: `eq.${snapshots[0].id}`,
+        bgg_id: `eq.${rawId}`,
+        limit: "1",
+      }),
+    );
+    if (!indexResponse.ok) throw new Error("CATALOG_UNAVAILABLE");
+    const indexed = (await indexResponse.json()) as Array<
+      Record<string, unknown>
+    >;
+    if (!indexed[0]) {
+      return thinJson(
+        { error: { code: "CATALOG_NOT_FOUND" }, requestId },
+        404,
+        requestId,
+      );
+    }
+    const pending = enqueueCatalogHydration(env, [Number(rawId)]).catch(
+      () => undefined,
+    );
+    if (context) context.waitUntil(pending);
+    else await pending;
+    return thinJson(
+      {
+        status: "hydrating",
+        data: {
+          bggId: Number(indexed[0].bgg_id),
+          primaryName: String(indexed[0].primary_name),
+          gameRank: nullableNumber(indexed[0].game_rank),
+          averageRating: nullableNumber(indexed[0].average_rating),
+          sourceFetchedAt: String(indexed[0].source_fetched_at),
+        },
+        requestId,
+      },
+      202,
+      requestId,
+      { "retry-after": "2" },
+    );
+  } catch {
+    return thinJson(
+      { error: { code: "CATALOG_UNAVAILABLE" }, requestId },
+      503,
+      requestId,
+    );
+  }
+}
+
+async function handleThinCatalogHot(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  try {
+    if (!(await consumeThinRateLimit(request, env, "catalog-hot", 30))) {
+      return thinJson(
+        { error: { code: "RATE_LIMITED" }, requestId },
+        429,
+        requestId,
+        { "retry-after": "60" },
+      );
+    }
+    const hotResponse = await supabaseRequest(
+      env,
+      restPath("bgg_hot_cache", {
+        select: "response_payload,source_fetched_at,fresh_until,stale_until",
+        game_type: "eq.boardgame",
+        limit: "1",
+      }),
+    );
+    if (!hotResponse.ok) throw new Error("CATALOG_UNAVAILABLE");
+    const rows = (await hotResponse.json()) as Array<{
+      response_payload?: { games?: Array<Record<string, unknown>> };
+      source_fetched_at: string;
+      fresh_until: string;
+      stale_until: string;
+    }>;
+    const row = rows[0];
+    if (!row?.response_payload?.games) throw new Error("CATALOG_UNAVAILABLE");
+    const summaries = row.response_payload.games.slice(0, 50);
+    const ids = summaries
+      .map((item) => Number(item.bggId))
+      .filter((id) => Number.isSafeInteger(id) && id > 0);
+    const gameResponse = await supabaseRequest(
+      env,
+      restPath("games", {
+        select: cachedGameSelect,
+        bgg_id: `in.(${ids.join(",")})`,
+      }),
+    );
+    const games = gameResponse.ok
+      ? ((await gameResponse.json()) as CachedGameRow[])
+      : [];
+    const byId = new Map(games.map((game) => [Number(game.bgg_id), game]));
+    const projected = summaries.map((summary) => {
+      const detail = byId.get(Number(summary.bggId));
+      return detail
+        ? { ...cachedGame(detail), rank: Number(summary.rank) }
+        : summary;
+    });
+    return thinJson(
+      {
+        data: { games: projected },
+        cache: Date.now() <= Date.parse(row.fresh_until) ? "fresh" : "stale",
+        fetchedAt: row.source_fetched_at,
+        requestId,
+      },
+      200,
+      requestId,
+    );
+  } catch {
+    return thinJson(
+      { error: { code: "CATALOG_UNAVAILABLE" }, requestId },
+      503,
+      requestId,
+    );
+  }
+}
+
+async function handleThinCatalogHydration(
+  request: Request,
+  env: FreeGatewayEnv,
+  context: ExecutionContext | undefined,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson(
+      { error: { code: "HYDRATION_ORIGIN_REJECTED" }, requestId },
+      403,
+      requestId,
+    );
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "bggId,source" ||
+    !Number.isSafeInteger(body.bggId) ||
+    Number(body.bggId) < 1 ||
+    body.source !== "library"
+  ) {
+    return thinJson(
+      { error: { code: "CATALOG_INPUT_INVALID" }, requestId },
+      400,
+      requestId,
+    );
+  }
+  try {
+    if (!(await consumeThinRateLimit(request, env, "catalog-hydration", 30))) {
+      return thinJson(
+        { error: { code: "RATE_LIMITED" }, requestId },
+        429,
+        requestId,
+        { "retry-after": "60" },
+      );
+    }
+    const pending = enqueueCatalogHydration(env, [Number(body.bggId)]);
+    if (context) context.waitUntil(pending);
+    else await pending;
+    return thinJson({ accepted: true, requestId }, 202, requestId);
+  } catch {
+    return thinJson(
+      { error: { code: "HYDRATION_UNAVAILABLE" }, requestId },
+      503,
+      requestId,
+    );
+  }
+}
+
+async function handleThinCatalogPreferences(
+  request: Request,
+  env: FreeGatewayEnv,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const categories = body?.favoriteCategories;
+  const mechanics = body?.favoriteMechanics;
+  const valid = (value: unknown) =>
+    Array.isArray(value) &&
+    value.length <= 30 &&
+    value.every(
+      (item) =>
+        typeof item === "string" &&
+        item.trim().length > 0 &&
+        item.trim().length <= 300,
+    );
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !==
+      "favoriteCategories,favoriteMechanics" ||
+    !valid(categories) ||
+    !valid(mechanics)
+  ) {
+    return thinJson(
+      { error: { code: "CATALOG_INPUT_INVALID" }, requestId },
+      400,
+      requestId,
+    );
+  }
+  const selected = [
+    ...(categories as string[]).map((name) => ({
+      name: name.trim(),
+      taxonomy_type: "category",
+    })),
+    ...(mechanics as string[]).map((name) => ({
+      name: name.trim(),
+      taxonomy_type: "mechanic",
+    })),
+  ];
+  if (selected.length === 0) {
+    return thinJson({ prepared: true, requestId }, 200, requestId);
+  }
+  const names = [...new Set(selected.map((item) => item.name))];
+  const response = await supabaseRequest(
+    env,
+    restPath("taxonomies", {
+      select: "name,taxonomy_type",
+      name: `in.(${names.map((name) => JSON.stringify(name)).join(",")})`,
+    }),
+  ).catch(() => null);
+  if (!response?.ok) {
+    return thinJson(
+      { error: { code: "CATALOG_PREFERENCES_UNAVAILABLE" }, requestId },
+      503,
+      requestId,
+    );
+  }
+  const existing = (await response.json()) as Array<{
+    name: string;
+    taxonomy_type: string;
+  }>;
+  const missing = selected.some(
+    (item) =>
+      !existing.some(
+        (candidate) =>
+          candidate.name === item.name &&
+          candidate.taxonomy_type === item.taxonomy_type,
+      ),
+  );
+  return missing
+    ? thinJson(
+        { error: { code: "CATALOG_PREFERENCES_UNAVAILABLE" }, requestId },
+        503,
+        requestId,
+      )
+    : thinJson({ prepared: true, requestId }, 200, requestId);
+}
+
+type RecommendationSnapshotItem = {
+  gameId: number;
+  score: number;
+  scoreComponents: Record<string, number>;
+  reasonCodes: string[];
+};
+
+function validRecommendationSnapshotItem(
+  value: unknown,
+): value is RecommendationSnapshotItem {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  const components = item.scoreComponents;
+  return (
+    Object.keys(item).sort().join(",") ===
+      "gameId,reasonCodes,score,scoreComponents" &&
+    Number.isSafeInteger(item.gameId) &&
+    Number(item.gameId) > 0 &&
+    typeof item.score === "number" &&
+    Number.isFinite(item.score) &&
+    item.score >= 0 &&
+    item.score <= 100 &&
+    !!components &&
+    typeof components === "object" &&
+    !Array.isArray(components) &&
+    Object.keys(components).length <= 50 &&
+    Object.entries(components).every(
+      ([key, component]) =>
+        key.length <= 100 &&
+        typeof component === "number" &&
+        Number.isFinite(component),
+    ) &&
+    Array.isArray(item.reasonCodes) &&
+    item.reasonCodes.length <= 5 &&
+    item.reasonCodes.every(
+      (reason) => typeof reason === "string" && reason.length <= 200,
+    )
+  );
+}
+
+async function recommendationFingerprint(items: RecommendationSnapshotItem[]) {
+  const canonical = items.map((item) => ({
+    gameId: item.gameId,
+    score: item.score,
+    scoreComponents: Object.fromEntries(
+      Object.entries(item.scoreComponents).sort(([left], [right]) =>
+        left.localeCompare(right),
+      ),
+    ),
+    reasonCodes: item.reasonCodes,
+  }));
+  return bytesToHex(await sha256(JSON.stringify(canonical)));
+}
+
+async function handleThinRecommendationSnapshot(
+  request: Request,
+  env: FreeGatewayEnv,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  try {
+    if (
+      !(await consumeThinRateLimit(
+        request,
+        env,
+        "recommendation-snapshot",
+        30,
+        3_600_000,
+      ))
+    ) {
+      return thinJson(
+        { error: { code: "RECOMMENDATION_RATE_LIMITED" } },
+        429,
+        requestId,
+        { "retry-after": "3600" },
+      );
+    }
+  } catch {
+    return thinJson(
+      { error: { code: "RECOMMENDATION_RATE_LIMIT_UNAVAILABLE" } },
+      503,
+      requestId,
+    );
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const items = body?.items;
+  if (
+    !body ||
+    Object.keys(body).join(",") !== "items" ||
+    !Array.isArray(items) ||
+    items.length > 50 ||
+    !items.every(validRecommendationSnapshotItem)
+  ) {
+    return thinJson(
+      { error: { code: "RECOMMENDATION_INPUT_INVALID" } },
+      400,
+      requestId,
+    );
+  }
+
+  try {
+    const typedItems = items as RecommendationSnapshotItem[];
+    const bggIds = [...new Set(typedItems.map((item) => item.gameId))];
+    const gamesResponse = bggIds.length
+      ? await supabaseRequest(
+          env,
+          restPath("games", {
+            select: "id,bgg_id",
+            bgg_id: `in.(${bggIds.join(",")})`,
+          }),
+        )
+      : Response.json([]);
+    if (!gamesResponse.ok) throw new Error("GAME_LOOKUP_FAILED");
+    const games = (await gamesResponse.json()) as Array<{
+      id: string;
+      bgg_id: number;
+    }>;
+    const gameIds = new Map(
+      games.map((game) => [Number(game.bgg_id), game.id]),
+    );
+    const missing = bggIds.filter((bggId) => !gameIds.has(bggId));
+    if (missing.length > 0) {
+      const queued = await supabaseRequest(
+        env,
+        "/rest/v1/rpc/enqueue_bgg_detail_hydration",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            p_bgg_ids: missing,
+            p_source: "detail_open",
+          }),
+        },
+      );
+      if (!queued.ok) throw new Error("HYDRATION_QUEUE_FAILED");
+    }
+    const usable = typedItems.filter((item) => gameIds.has(item.gameId));
+    const fingerprintValue = await recommendationFingerprint(usable);
+    const recentResponse = await supabaseRequest(
+      env,
+      restPath("recommendation_runs", {
+        select: "id",
+        user_id: `eq.${auth.userId}`,
+        algorithm_version: "eq.deterministic-v1",
+        context: `cs.${JSON.stringify({ fingerprint: fingerprintValue })}`,
+        created_at: `gte.${new Date(Date.now() - 15 * 60_000).toISOString()}`,
+        order: "created_at.desc",
+        limit: "1",
+      }),
+    );
+    if (!recentResponse.ok) throw new Error("RECENT_LOOKUP_FAILED");
+    const recent = (await recentResponse.json()) as Array<{ id: string }>;
+    if (recent[0]) {
+      return thinJson(
+        { data: { runId: recent[0].id, reused: true } },
+        200,
+        requestId,
+      );
+    }
+
+    const runResponse = await supabaseRequest(
+      env,
+      "/rest/v1/recommendation_runs?select=id",
+      {
+        method: "POST",
+        headers: { prefer: "return=representation" },
+        body: JSON.stringify({
+          user_id: auth.userId,
+          algorithm_version: "deterministic-v1",
+          context: {
+            candidateCount: typedItems.length,
+            fingerprint: fingerprintValue,
+          },
+        }),
+      },
+    );
+    if (!runResponse.ok) throw new Error("RUN_INSERT_FAILED");
+    const run = (await runResponse.json()) as Array<{ id: string }>;
+    const runId = run[0]?.id;
+    if (!runId) throw new Error("RUN_INSERT_FAILED");
+
+    if (usable.length > 0) {
+      const itemResponse = await supabaseRequest(
+        env,
+        "/rest/v1/recommendation_items",
+        {
+          method: "POST",
+          headers: { prefer: "return=minimal" },
+          body: JSON.stringify(
+            usable.map((item, index) => ({
+              run_id: runId,
+              game_id: gameIds.get(item.gameId),
+              rank: index + 1,
+              score: item.score,
+              score_components: item.scoreComponents,
+              reason_codes: item.reasonCodes,
+            })),
+          ),
+        },
+      );
+      if (!itemResponse.ok) {
+        await supabaseRequest(
+          env,
+          restPath("recommendation_runs", { id: `eq.${runId}` }),
+          { method: "DELETE" },
+        );
+        throw new Error("ITEM_INSERT_FAILED");
+      }
+    }
+    await supabaseRequest(env, "/rest/v1/product_events", {
+      method: "POST",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({
+        user_id: auth.userId,
+        event_name: "recommendation_impression",
+        properties: { runId, count: usable.length },
+      }),
+    });
+    return thinJson({ data: { runId } }, 201, requestId);
+  } catch {
+    return thinJson(
+      { error: { code: "RECOMMENDATION_SAVE_FAILED" } },
+      503,
+      requestId,
+    );
+  }
+}
+
+const recommendationFeedbackValues = new Set([
+  "not_interested",
+  "save_for_later",
+  "undo_not_interested",
+]);
+
+async function handleThinRecommendationFeedback(
+  request: Request,
+  env: FreeGatewayEnv,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  try {
+    if (
+      !(await consumeThinRateLimit(
+        request,
+        env,
+        "recommendation-feedback",
+        120,
+        3_600_000,
+      ))
+    ) {
+      return thinJson(
+        { error: { code: "FEEDBACK_RATE_LIMITED" } },
+        429,
+        requestId,
+        { "retry-after": "3600" },
+      );
+    }
+  } catch {
+    return thinJson(
+      { error: { code: "FEEDBACK_RATE_LIMIT_UNAVAILABLE" } },
+      503,
+      requestId,
+    );
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "feedback,gameId" ||
+    !Number.isSafeInteger(body.gameId) ||
+    Number(body.gameId) <= 0 ||
+    typeof body.feedback !== "string" ||
+    !recommendationFeedbackValues.has(body.feedback)
+  ) {
+    return thinJson(
+      { error: { code: "FEEDBACK_INPUT_INVALID" } },
+      400,
+      requestId,
+    );
+  }
+
+  try {
+    const gameResponse = await supabaseRequest(
+      env,
+      restPath("games", {
+        select: "id",
+        bgg_id: `eq.${Number(body.gameId)}`,
+        limit: "1",
+      }),
+    );
+    if (!gameResponse.ok) throw new Error("GAME_LOOKUP_FAILED");
+    const games = (await gameResponse.json()) as Array<{ id: string }>;
+    const gameId = games[0]?.id;
+    if (gameId) {
+      const itemResponse = await supabaseRequest(
+        env,
+        restPath("recommendation_items", {
+          select: "id,recommendation_runs!inner(user_id,created_at)",
+          game_id: `eq.${gameId}`,
+          "recommendation_runs.user_id": `eq.${auth.userId}`,
+          order: "recommendation_runs(created_at).desc",
+          limit: "1",
+        }),
+      );
+      if (!itemResponse.ok) throw new Error("ITEM_LOOKUP_FAILED");
+      const recommendationItems = (await itemResponse.json()) as Array<{
+        id: string;
+      }>;
+      if (recommendationItems[0]) {
+        const feedbackResponse = await supabaseRequest(
+          env,
+          "/rest/v1/recommendation_feedback",
+          {
+            method: "POST",
+            headers: { prefer: "return=minimal" },
+            body: JSON.stringify({
+              user_id: auth.userId,
+              recommendation_item_id: recommendationItems[0].id,
+              feedback: body.feedback,
+            }),
+          },
+        );
+        if (!feedbackResponse.ok) throw new Error("FEEDBACK_INSERT_FAILED");
+      }
+    }
+    await supabaseRequest(env, "/rest/v1/product_events", {
+      method: "POST",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({
+        user_id: auth.userId,
+        event_name: "recommendation_feedback",
+        properties: { gameId: body.gameId, feedback: body.feedback },
+      }),
+    });
+    return thinJson({ ok: true }, 200, requestId);
+  } catch {
+    return thinJson(
+      { error: { code: "FEEDBACK_SAVE_FAILED" } },
+      503,
+      requestId,
+    );
+  }
+}
+
+async function handleThinAccountDeletion(
+  request: Request,
+  env: FreeGatewayEnv,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "DELETE") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  const deletion = await supabaseUserRequest(
+    env,
+    auth.token,
+    "/rest/v1/rpc/request_account_deletion",
+    { method: "POST", body: "{}" },
+  ).catch(() => null);
+  if (!deletion?.ok) {
+    return thinJson({ error: { code: "DELETE_FAILED" } }, 503, requestId);
+  }
+  return thinJson(
+    { ok: true, deletion: await deletion.json(), requestId },
+    202,
+    requestId,
+  );
+}
+
+const productEventNames = new Set([
+  "onboarding_completed",
+  "search_completed",
+  "game_detail_viewed",
+  "library_status_changed",
+  "play_logged",
+  "recommendation_impression",
+  "recommendation_feedback",
+  "profile_shared",
+]);
+
+async function handleThinProductEvent(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const properties = body?.properties;
+  const validProperties =
+    properties &&
+    typeof properties === "object" &&
+    !Array.isArray(properties) &&
+    Object.entries(properties).every(
+      ([key, value]) =>
+        key.length <= 80 &&
+        (value === null ||
+          typeof value === "boolean" ||
+          (typeof value === "number" && Number.isFinite(value)) ||
+          (typeof value === "string" && value.length <= 500)),
+    );
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "eventName,properties" ||
+    typeof body.eventName !== "string" ||
+    !productEventNames.has(body.eventName) ||
+    !validProperties
+  ) {
+    return thinJson({ error: { code: "EVENT_INPUT_INVALID" } }, 400, requestId);
+  }
+  try {
+    if (
+      !(await consumeThinRateLimit(
+        request,
+        env,
+        "product-event",
+        300,
+        3_600_000,
+      ))
+    ) {
+      return thinJson(
+        { error: { code: "EVENT_RATE_LIMITED" } },
+        429,
+        requestId,
+        { "retry-after": "3600" },
+      );
+    }
+    const insert = await supabaseRequest(env, "/rest/v1/product_events", {
+      method: "POST",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({
+        user_id: auth.userId,
+        event_name: body.eventName,
+        properties,
+      }),
+    });
+    return insert.ok
+      ? new Response(null, {
+          status: 204,
+          headers: {
+            "cache-control": "no-store",
+            "x-request-id": requestId,
+            "x-boardgametaste-route": "thin-worker",
+          },
+        })
+      : thinJson({ error: { code: "EVENT_SAVE_FAILED" } }, 503, requestId);
+  } catch {
+    return thinJson(
+      { error: { code: "EVENT_RATE_LIMIT_UNAVAILABLE" } },
+      503,
+      requestId,
+    );
+  }
+}
+
+async function loadProfileTarget(env: FreeGatewayEnv, username: string) {
+  const response = await supabaseRequest(
+    env,
+    restPath("profiles", {
+      select: "user_id,username,display_name",
+      username: `eq.${username.toLowerCase()}`,
+      account_status: "eq.active",
+      limit: "1",
+    }),
+  );
+  if (!response.ok) throw new Error("PROFILE_UNAVAILABLE");
+  return (
+    (await response.json()) as Array<{
+      user_id: string;
+      username: string;
+      display_name: string;
+    }>
+  )[0];
+}
+
+function mapPublicProfileProjection(input: unknown) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const profile = input as Record<string, unknown>;
+  if (
+    typeof profile.username !== "string" ||
+    typeof profile.displayName !== "string" ||
+    typeof profile.bio !== "string" ||
+    (profile.visibility !== "public" &&
+      profile.visibility !== "unlisted" &&
+      profile.visibility !== "private") ||
+    typeof profile.openToInvites !== "boolean" ||
+    !Array.isArray(profile.contactLinks) ||
+    !Array.isArray(profile.games) ||
+    !Array.isArray(profile.recentPlays)
+  ) {
+    return null;
+  }
+  const preferences =
+    profile.preferences &&
+    typeof profile.preferences === "object" &&
+    !Array.isArray(profile.preferences)
+      ? (profile.preferences as Record<string, unknown>)
+      : null;
+  const contactLinks = profile.contactLinks.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const link = item as Record<string, unknown>;
+    if (typeof link.label !== "string" || typeof link.url !== "string") {
+      return [];
+    }
+    try {
+      const url = new URL(link.url);
+      return url.protocol === "http:" || url.protocol === "https:"
+        ? [{ label: link.label, url: url.toString() }]
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const games = profile.games.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const game = item as Record<string, unknown>;
+    const bggId = Number(game.bggId);
+    if (
+      !Number.isSafeInteger(bggId) ||
+      bggId <= 0 ||
+      typeof game.name !== "string" ||
+      typeof game.pinned !== "boolean"
+    ) {
+      return [];
+    }
+    return [
+      {
+        bggId,
+        title: game.name,
+        year:
+          game.yearPublished === null
+            ? null
+            : Number.isSafeInteger(Number(game.yearPublished))
+              ? Number(game.yearPublished)
+              : null,
+        thumbnailUrl:
+          typeof game.thumbnailUrl === "string" ? game.thumbnailUrl : null,
+        pinned: game.pinned,
+      },
+    ];
+  });
+  const recentPlays = profile.recentPlays.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const play = item as Record<string, unknown>;
+    if (
+      typeof play.id !== "string" ||
+      !Number.isSafeInteger(Number(play.bggId)) ||
+      typeof play.gameName !== "string" ||
+      typeof play.playedOn !== "string"
+    ) {
+      return [];
+    }
+    return [
+      {
+        id: play.id,
+        gameId: Number(play.bggId),
+        gameTitle: play.gameName,
+        playedOn: play.playedOn,
+      },
+    ];
+  });
+  const numericPair = (minimum: unknown, maximum: unknown) =>
+    Number.isFinite(Number(minimum)) && Number.isFinite(Number(maximum))
+      ? ([Number(minimum), Number(maximum)] as [number, number])
+      : undefined;
+  const playStyle =
+    typeof profile.playStyle === "string" &&
+    new Set([
+      "unspecified",
+      "casual",
+      "competitive",
+      "cooperative",
+      "mixed",
+    ]).has(profile.playStyle)
+      ? profile.playStyle
+      : undefined;
+  const publicStats =
+    profile.publicStats &&
+    typeof profile.publicStats === "object" &&
+    !Array.isArray(profile.publicStats)
+      ? (profile.publicStats as Record<string, unknown>)
+      : null;
+  const favoriteMechanics = Array.isArray(preferences?.favoriteMechanics)
+    ? preferences.favoriteMechanics.filter(
+        (value): value is string => typeof value === "string",
+      )
+    : [];
+  const favoriteCategories = Array.isArray(preferences?.favoriteCategories)
+    ? preferences.favoriteCategories.filter(
+        (value): value is string => typeof value === "string",
+      )
+    : [];
+  return {
+    profile: {
+      username: profile.username,
+      displayName: profile.displayName,
+      bio: profile.bio,
+      visibility: profile.visibility,
+      ...(typeof profile.area === "string" ? { area: profile.area } : {}),
+      openToInvites: profile.openToInvites,
+      ...(playStyle ? { playStyle } : {}),
+      ...(preferences
+        ? {
+            preferredPlayers: numericPair(
+              preferences.minPlayers,
+              preferences.maxPlayers,
+            ),
+            preferredDuration: numericPair(
+              preferences.minDurationMinutes,
+              preferences.maxDurationMinutes,
+            ),
+          }
+        : {}),
+      favoriteMechanics,
+      favoriteCategories,
+      contactLinks,
+      ...(publicStats
+        ? {
+            publicStats: {
+              totalSessions: Number(publicStats.totalSessions) || 0,
+              uniqueGames: Number(publicStats.uniqueGames) || 0,
+              totalDurationMinutes:
+                Number(publicStats.totalDurationMinutes) || 0,
+              durationRecordedSessions:
+                Number(publicStats.durationRecordedSessions) || 0,
+            },
+          }
+        : {}),
+      games,
+      recentPlays,
+    },
+    avatarPath:
+      typeof profile.avatarPath === "string" ? profile.avatarPath : null,
+  };
+}
+
+async function handleThinPublicProfile(
+  request: Request,
+  env: FreeGatewayEnv,
+  encodedUsername: string,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  let username = "";
+  try {
+    username = decodeURIComponent(encodedUsername).trim().toLowerCase();
+  } catch {
+    // Invalid encodings are handled as missing profiles.
+  }
+  if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  try {
+    const auth = await authenticatedUser(request, env).catch(() => null);
+    const response = auth?.sufficientAal
+      ? await supabaseUserRequest(
+          env,
+          auth.token,
+          "/rest/v1/rpc/get_public_profile_v5",
+          { method: "POST", body: JSON.stringify({ p_username: username }) },
+        )
+      : await supabasePublicRequest(env, "/rest/v1/rpc/get_public_profile_v5", {
+          method: "POST",
+          body: JSON.stringify({ p_username: username }),
+        });
+    if (!response.ok) throw new Error("PROFILE_UNAVAILABLE");
+    const mapped = mapPublicProfileProjection(await response.json());
+    if (!mapped) {
+      return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+    }
+    const avatarUrl = mapped.avatarPath
+      ? await signedAvatarUrl(env, mapped.avatarPath).catch(() => null)
+      : null;
+    return thinJson(
+      {
+        data: {
+          ...mapped.profile,
+          ...(avatarUrl ? { avatarUrl } : {}),
+        },
+      },
+      200,
+      requestId,
+    );
+  } catch {
+    return thinJson({ error: { code: "PROFILE_UNAVAILABLE" } }, 503, requestId);
+  }
+}
+
+async function handleThinBlocks(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  const blocksResponse = await supabaseRequest(
+    env,
+    restPath("profile_blocks", {
+      select: "blocked_user_id",
+      blocker_user_id: `eq.${auth.userId}`,
+    }),
+  ).catch(() => null);
+  if (!blocksResponse?.ok) {
+    return thinJson({ error: { code: "BLOCKS_UNAVAILABLE" } }, 503, requestId);
+  }
+  const ids = (
+    (await blocksResponse.json()) as Array<{ blocked_user_id: string }>
+  ).map((item) => item.blocked_user_id);
+  if (ids.length === 0) return thinJson({ data: [] }, 200, requestId);
+  const profilesResponse = await supabaseRequest(
+    env,
+    restPath("profiles", {
+      select: "username,display_name",
+      user_id: `in.(${ids.join(",")})`,
+    }),
+  ).catch(() => null);
+  if (!profilesResponse?.ok) {
+    return thinJson({ error: { code: "BLOCKS_UNAVAILABLE" } }, 503, requestId);
+  }
+  const profiles = (await profilesResponse.json()) as Array<{
+    username: string;
+    display_name: string;
+  }>;
+  return thinJson(
+    {
+      data: profiles.map((profile) => ({
+        username: profile.username,
+        displayName: profile.display_name,
+      })),
+    },
+    200,
+    requestId,
+  );
+}
+
+async function handleThinProfileBlock(
+  request: Request,
+  env: FreeGatewayEnv,
+  encodedUsername: string,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  let username: string;
+  try {
+    username = decodeURIComponent(encodedUsername).trim().toLowerCase();
+  } catch {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  if (
+    request.method !== "GET" &&
+    request.method !== "POST" &&
+    request.method !== "DELETE"
+  ) {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (request.method !== "GET" && !acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth) {
+    return request.method === "GET"
+      ? thinJson({ authenticated: false, blocked: false }, 200, requestId)
+      : thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  }
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+  const target = await loadProfileTarget(env, username).catch(() => null);
+  if (!target || target.user_id === auth.userId) {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  const filter = restPath("profile_blocks", {
+    blocker_user_id: `eq.${auth.userId}`,
+    blocked_user_id: `eq.${target.user_id}`,
+    ...(request.method === "GET" ? { select: "blocked_user_id" } : {}),
+  });
+  if (request.method === "GET") {
+    const result = await supabaseRequest(env, filter);
+    const rows = result.ok ? ((await result.json()) as unknown[]) : [];
+    return result.ok
+      ? thinJson(
+          { authenticated: true, blocked: rows.length > 0 },
+          200,
+          requestId,
+        )
+      : thinJson({ error: { code: "BLOCKS_UNAVAILABLE" } }, 503, requestId);
+  }
+  const result =
+    request.method === "POST"
+      ? await supabaseRequest(env, "/rest/v1/profile_blocks", {
+          method: "POST",
+          headers: {
+            prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify({
+            blocker_user_id: auth.userId,
+            blocked_user_id: target.user_id,
+          }),
+        })
+      : await supabaseRequest(env, filter, { method: "DELETE" });
+  return result.ok
+    ? thinJson({ blocked: request.method === "POST" }, 200, requestId)
+    : thinJson({ error: { code: "BLOCK_UPDATE_FAILED" } }, 503, requestId);
+}
+
+const reportReasons = new Set([
+  "harassment",
+  "explicit",
+  "impersonation",
+  "personal_info",
+  "spam",
+  "copyright",
+  "other",
+]);
+
+function reportReference() {
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const random = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+  const suffix = Math.floor(random * 36 ** 5)
+    .toString(36)
+    .padStart(5, "0")
+    .toUpperCase();
+  return `MM-${date}-${suffix}`;
+}
+
+async function handleThinReport(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (!acceptedSameOriginMutation(request)) {
+    return thinJson(
+      { error: { code: "REPORT_ORIGIN_REJECTED" }, requestId },
+      403,
+      requestId,
+    );
+  }
+  try {
+    if (
+      !(await consumeThinRateLimit(
+        request,
+        env,
+        "profile-report",
+        5,
+        3_600_000,
+      ))
+    ) {
+      return thinJson(
+        { error: { code: "REPORT_RATE_LIMITED" }, requestId },
+        429,
+        requestId,
+        { "retry-after": "3600" },
+      );
+    }
+  } catch {
+    return thinJson(
+      { error: { code: "REPORT_UNAVAILABLE" }, requestId },
+      503,
+      requestId,
+    );
+  }
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const username =
+    typeof body?.username === "string"
+      ? body.username.trim().toLowerCase()
+      : "";
+  const details = typeof body?.details === "string" ? body.details.trim() : "";
+  if (
+    !body ||
+    Object.keys(body).sort().join(",") !== "details,reason,username" ||
+    !/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username) ||
+    typeof body.reason !== "string" ||
+    !reportReasons.has(body.reason) ||
+    details.length > 2_000
+  ) {
+    return thinJson(
+      { error: { code: "REPORT_INPUT_INVALID" }, requestId },
+      400,
+      requestId,
+    );
+  }
+  const targetResponse = await supabaseRequest(
+    env,
+    restPath("profiles", {
+      select: "user_id,username,display_name,bio,profile_visibility",
+      username: `eq.${username}`,
+      account_status: "eq.active",
+      profile_visibility: "in.(public,unlisted)",
+      limit: "1",
+    }),
+  ).catch(() => null);
+  if (!targetResponse?.ok) {
+    return thinJson({ error: { code: "REPORT_UNAVAILABLE" } }, 503, requestId);
+  }
+  const target = (
+    (await targetResponse.json()) as Array<Record<string, unknown>>
+  )[0];
+  if (!target) {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  const optionalAuth = await authenticatedUser(request, env).catch(() => null);
+  let reference = "";
+  let persisted = false;
+  for (let attempt = 0; attempt < 3 && !persisted; attempt += 1) {
+    reference = reportReference();
+    const insert = await supabaseRequest(env, "/rest/v1/profile_reports", {
+      method: "POST",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({
+        public_reference: reference,
+        reporter_user_id: optionalAuth?.sufficientAal
+          ? optionalAuth.userId
+          : null,
+        reported_user_id: target.user_id,
+        reason: body.reason,
+        details: details || null,
+        content_snapshot: {
+          username: target.username,
+          displayName: target.display_name,
+          bio: target.bio,
+          visibility: target.profile_visibility,
+        },
+      }),
+    });
+    persisted = insert.ok;
+    if (!insert.ok && insert.status !== 409) break;
+  }
+  return persisted
+    ? thinJson({ reference, requestId }, 201, requestId)
+    : thinJson({ error: { code: "REPORT_UNAVAILABLE" } }, 503, requestId);
+}
+
+const moderationActions = new Set([
+  "dismiss",
+  "hide_profile",
+  "remove_content",
+  "suspend_account",
+]);
+const moderationContentFields = new Set([
+  "bio",
+  "avatar",
+  "area",
+  "contact_links",
+]);
+
+async function moderatorAuth(request: Request, env: FreeGatewayEnv) {
+  const auth = await authenticatedUser(request, env);
+  if (!auth?.sufficientAal) return null;
+  const response = await supabaseUserRequest(
+    env,
+    auth.token,
+    "/rest/v1/rpc/is_moderator",
+    { method: "POST", body: "{}" },
+  );
+  return response.ok && (await response.json()) === true ? auth : null;
+}
+
+async function handleThinModerationReports(
+  request: Request,
+  env: FreeGatewayEnv,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET" && request.method !== "PATCH") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (request.method === "PATCH" && !acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await moderatorAuth(request, env).catch(() => null);
+  if (!auth) {
+    return thinJson({ error: { code: "MODERATOR_REQUIRED" } }, 403, requestId);
+  }
+
+  if (request.method === "GET") {
+    const response = await supabaseUserRequest(
+      env,
+      auth.token,
+      restPath("profile_reports", {
+        select:
+          "id,public_reference,reason,details,content_snapshot,status,created_at",
+        status: "eq.open",
+        order: "created_at.asc",
+        limit: "100",
+      }),
+    ).catch(() => null);
+    if (!response?.ok) {
+      return thinJson(
+        { error: { code: "MODERATION_QUEUE_UNAVAILABLE" } },
+        503,
+        requestId,
+      );
+    }
+    const reports = (await response.json()) as Array<{
+      id: string;
+      public_reference: string;
+      reason: string;
+      details: string | null;
+      content_snapshot: unknown;
+      status: string;
+      created_at: string;
+    }>;
+    return thinJson(
+      {
+        data: reports.map((report) => ({
+          id: report.id,
+          reference: report.public_reference,
+          reason: report.reason,
+          details: report.details,
+          snapshot: report.content_snapshot,
+          status: report.status,
+          createdAt: report.created_at,
+        })),
+      },
+      200,
+      requestId,
+    );
+  }
+
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const contentField = body?.contentField;
+  const action = body?.action;
+  const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+  const validKeys = body
+    ? Object.keys(body).every((key) =>
+        ["id", "action", "reason", "contentField"].includes(key),
+      )
+    : false;
+  if (
+    !body ||
+    !validKeys ||
+    typeof body.id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      body.id,
+    ) ||
+    typeof action !== "string" ||
+    !moderationActions.has(action) ||
+    reason.length < 3 ||
+    reason.length > 2_000 ||
+    (action === "remove_content"
+      ? typeof contentField !== "string" ||
+        !moderationContentFields.has(contentField)
+      : contentField !== undefined)
+  ) {
+    return thinJson(
+      { error: { code: "MODERATION_INPUT_INVALID" } },
+      400,
+      requestId,
+    );
+  }
+  const response = await supabaseUserRequest(
+    env,
+    auth.token,
+    "/rest/v1/rpc/moderate_profile_report",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        p_action: action,
+        p_content_field: contentField ?? null,
+        p_report_id: body.id,
+        p_reason: reason,
+      }),
+    },
+  ).catch(() => null);
+  if (!response?.ok) {
+    return thinJson(
+      { error: { code: "MODERATION_UPDATE_FAILED" } },
+      409,
+      requestId,
+    );
+  }
+  const result = (await response.json()) as Record<string, unknown> | null;
+  const removedAvatarPath = result?.removedAvatarPath;
+  if (typeof removedAvatarPath === "string" && removedAvatarPath) {
+    await supabaseStorageRequest(
+      env,
+      `/storage/v1/object/avatars/${storageObjectPath(removedAvatarPath)}`,
+      { method: "DELETE" },
+    ).catch(() => undefined);
+  }
+  return thinJson(
+    {
+      data: result
+        ? Object.fromEntries(
+            Object.entries(result).filter(
+              ([key]) => key !== "removedAvatarPath",
+            ),
+          )
+        : null,
+    },
+    200,
+    requestId,
+  );
+}
+
+function canonicalProfileUrl(siteUrl: string, username: string) {
+  return new URL(`/en/u/${username}`, siteUrl)
+    .toString()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "");
+}
+
+async function socialProjection(env: FreeGatewayEnv, username: string) {
+  const owner = await supabaseRequest(
+    env,
+    restPath("profiles", {
+      select: "user_id",
+      username: `eq.${username}`,
+      account_status: "eq.active",
+      profile_visibility: "in.(public,unlisted)",
+      limit: "1",
+    }),
+  );
+  if (!owner.ok) throw new Error("PROFILE_UNAVAILABLE");
+  const owners = (await owner.json()) as Array<{ user_id: string }>;
+  const userId = owners[0]?.user_id;
+  if (!userId) return null;
+  const response = await supabaseRequest(
+    env,
+    "/rest/v1/rpc/get_profile_social_projection",
+    {
+      method: "POST",
+      body: JSON.stringify({ p_user_id: userId }),
+    },
+  );
+  if (!response.ok) throw new Error("PROFILE_UNAVAILABLE");
+  const envelope = (await response.json()) as {
+    userId?: unknown;
+    profile?: unknown;
+  } | null;
+  if (!envelope || envelope.userId !== userId) return null;
+  const mapped = mapPublicProfileProjection(envelope.profile);
+  if (!mapped || mapped.profile.username.toLowerCase() !== username)
+    return null;
+  const profile = {
+    ...mapped.profile,
+    games: mapped.profile.games.map((game) => ({
+      bggId: game.bggId,
+      title: game.title,
+      year: game.year,
+      pinned: game.pinned,
+    })),
+  };
+  const projectionHash = bytesToHex(
+    await sha256(
+      JSON.stringify({
+        version: 1,
+        canonicalProfile: canonicalProfileUrl(env.PUBLIC_SITE_URL, username),
+        profile,
+      }),
+    ),
+  );
+  return { userId, projectionHash };
+}
+
+async function ensureSocialArtifact(
+  env: FreeGatewayEnv,
+  userId: string,
+  reason: string,
+) {
+  const response = await supabaseRequest(
+    env,
+    "/rest/v1/rpc/ensure_profile_social_artifact_job",
+    {
+      method: "POST",
+      body: JSON.stringify({ p_user_id: userId, p_reason: reason }),
+    },
+  );
+  if (!response.ok) throw new Error("PROFILE_CARD_UNAVAILABLE");
+  return response.json();
+}
+
+async function handleThinProfileShareCard(
+  request: Request,
+  env: FreeGatewayEnv,
+  encodedUsername: string,
+) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (request.method !== "GET" && request.method !== "POST") {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  let username = "";
+  try {
+    username = decodeURIComponent(encodedUsername).trim().toLowerCase();
+  } catch {
+    // Invalid encodings are handled as missing profiles.
+  }
+  if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
+    return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+  }
+  if (request.method === "POST" && !acceptedSameOriginMutation(request)) {
+    return thinJson(
+      { error: { code: "PROFILE_CARD_ORIGIN_REJECTED" } },
+      403,
+      requestId,
+    );
+  }
+  try {
+    const allowed = await consumeThinRateLimit(
+      request,
+      env,
+      request.method === "GET"
+        ? "profile-share-card"
+        : "profile-share-card-request",
+      request.method === "GET" ? 60 : 5,
+      10 * 60_000,
+    );
+    if (!allowed) {
+      return thinJson(
+        { error: { code: "PROFILE_CARD_RATE_LIMITED" } },
+        429,
+        requestId,
+        { "retry-after": "600" },
+      );
+    }
+  } catch {
+    return thinJson(
+      { error: { code: "PROFILE_CARD_UNAVAILABLE" } },
+      503,
+      requestId,
+      { "retry-after": "60" },
+    );
+  }
+
+  try {
+    const projection = await socialProjection(env, username);
+    if (!projection) {
+      return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
+    }
+    if (request.method === "POST") {
+      const auth = await authenticatedUser(request, env).catch(() => null);
+      if (!auth)
+        return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+      if (!auth.sufficientAal) {
+        return thinJson(
+          { error: { code: "AUTH_MFA_REQUIRED" } },
+          401,
+          requestId,
+        );
+      }
+      if (auth.userId !== projection.userId) {
+        return thinJson(
+          { error: { code: "PROFILE_NOT_FOUND" } },
+          404,
+          requestId,
+        );
+      }
+      const queued = await supabaseRequest(
+        env,
+        "/rest/v1/rpc/queue_profile_social_artifact",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            p_user_id: projection.userId,
+            p_reason: "owner_request",
+          }),
+        },
+      );
+      if (!queued.ok) throw new Error("PROFILE_CARD_UNAVAILABLE");
+      return thinJson(
+        { queued: true, generation: await queued.json() },
+        202,
+        requestId,
+        { "retry-after": "2" },
+      );
+    }
+
+    const artifactResponse = await supabaseRequest(
+      env,
+      restPath("profile_social_artifacts", {
+        select: "object_path,projection_hash",
+        username: `eq.${username}`,
+        invalidated_at: "is.null",
+        limit: "1",
+      }),
+    );
+    if (!artifactResponse.ok) throw new Error("PROFILE_CARD_UNAVAILABLE");
+    const artifacts = (await artifactResponse.json()) as Array<{
+      object_path: string;
+      projection_hash: string;
+    }>;
+    const artifact = artifacts[0];
+    if (!artifact || artifact.projection_hash !== projection.projectionHash) {
+      await ensureSocialArtifact(
+        env,
+        projection.userId,
+        "delivery_projection_mismatch",
+      );
+      return thinJson(
+        { error: { code: "PROFILE_CARD_PENDING" } },
+        202,
+        requestId,
+        { "retry-after": "10" },
+      );
+    }
+    const image = await supabaseStorageRequest(
+      env,
+      `/storage/v1/object/profile-social-cards/${storageObjectPath(artifact.object_path)}`,
+    );
+    if (!image.ok || !image.body) throw new Error("PROFILE_CARD_UNAVAILABLE");
+    return new Response(image.body, {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store, max-age=0",
+        "content-disposition": `attachment; filename="${username}-boardgametaste.png"`,
+        "content-type": "image/png",
+        "x-content-type-options": "nosniff",
+        "x-request-id": requestId,
+        "x-boardgametaste-route": "thin-worker",
+      },
+    });
+  } catch {
+    return thinJson(
+      { error: { code: "PROFILE_CARD_UNAVAILABLE" } },
+      503,
+      requestId,
+      { "retry-after": "60" },
+    );
+  }
+}
+
+function storageObjectPath(path: string) {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
+function byteStream(bytes: Uint8Array) {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+}
+
+async function supabaseStorageRequest(
+  env: FreeGatewayEnv,
+  path: string,
+  init: RequestInit = {},
+) {
+  const base = supabaseBase(env);
+  if (!base || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("SUPABASE_UNAVAILABLE");
+  }
+  const headers = new Headers(init.headers);
+  setSupabaseApiKeyHeaders(headers, env.SUPABASE_SERVICE_ROLE_KEY);
+  return fetch(new URL(path, base), { ...init, headers });
+}
+
+async function profileAvatarPath(env: FreeGatewayEnv, userId: string) {
+  const response = await supabaseRequest(
+    env,
+    restPath("profiles", {
+      select: "avatar_path",
+      user_id: `eq.${userId}`,
+      limit: "1",
+    }),
+  );
+  if (!response.ok) throw new Error("AVATAR_UNAVAILABLE");
+  const profile = (
+    (await response.json()) as Array<{ avatar_path: string | null }>
+  )[0];
+  if (!profile) throw new Error("AVATAR_UNAVAILABLE");
+  return profile.avatar_path;
+}
+
+async function signedAvatarUrl(env: FreeGatewayEnv, path: string) {
+  const response = await supabaseStorageRequest(
+    env,
+    `/storage/v1/object/sign/avatars/${storageObjectPath(path)}`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ expiresIn: 3_600 }),
+    },
+  );
+  if (!response.ok) throw new Error("AVATAR_UNAVAILABLE");
+  const payload = (await response.json()) as {
+    signedURL?: string;
+    signedUrl?: string;
+  };
+  const signed = payload.signedURL ?? payload.signedUrl;
+  const base = supabaseBase(env);
+  if (!signed || !base) throw new Error("AVATAR_UNAVAILABLE");
+  return signed.startsWith("http")
+    ? signed
+    : `${base}/storage/v1${signed.startsWith("/") ? signed : `/${signed}`}`;
+}
+
+async function handleThinAvatar(request: Request, env: FreeGatewayEnv) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  if (
+    request.method !== "GET" &&
+    request.method !== "POST" &&
+    request.method !== "DELETE"
+  ) {
+    return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
+  }
+  if (request.method !== "GET" && !acceptedSameOriginMutation(request)) {
+    return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
+  }
+  const auth = await authenticatedUser(request, env).catch(() => null);
+  if (!auth)
+    return thinJson({ error: { code: "AUTH_REQUIRED" } }, 401, requestId);
+  if (!auth.sufficientAal) {
+    return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
+  }
+
+  let currentPath: string | null;
+  try {
+    currentPath = await profileAvatarPath(env, auth.userId);
+  } catch {
+    return thinJson({ error: { code: "AVATAR_UNAVAILABLE" } }, 503, requestId);
+  }
+
+  if (request.method === "GET") {
+    if (!currentPath) return thinJson({ avatarUrl: null }, 200, requestId);
+    try {
+      return thinJson(
+        { avatarUrl: await signedAvatarUrl(env, currentPath) },
+        200,
+        requestId,
+      );
+    } catch {
+      return thinJson(
+        { error: { code: "AVATAR_UNAVAILABLE" } },
+        503,
+        requestId,
+      );
+    }
+  }
+
+  const path = `${auth.userId}/avatar-${crypto.randomUUID()}.webp`;
+  if (request.method === "DELETE") {
+    const cleared = await supabaseRequest(
+      env,
+      restPath("profiles", { user_id: `eq.${auth.userId}` }),
+      {
+        method: "PATCH",
+        headers: { prefer: "return=minimal" },
+        body: JSON.stringify({ avatar_path: null }),
+      },
+    ).catch(() => null);
+    if (!cleared?.ok) {
+      return thinJson(
+        { error: { code: "AVATAR_REMOVE_FAILED" } },
+        503,
+        requestId,
+      );
+    }
+    if (currentPath) {
+      await supabaseStorageRequest(
+        env,
+        `/storage/v1/object/avatars/${storageObjectPath(currentPath)}`,
+        { method: "DELETE" },
+      ).catch(() => undefined);
+    }
+    return thinJson({ ok: true }, 200, requestId);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 2 * 1024 * 1024 + 128 * 1024) {
+    return thinJson({ error: { code: "AVATAR_TOO_LARGE" } }, 413, requestId);
+  }
+  try {
+    if (
+      !(await consumeThinRateLimit(
+        request,
+        env,
+        "avatar-upload",
+        20,
+        3_600_000,
+      ))
+    ) {
+      return thinJson(
+        { error: { code: "AVATAR_RATE_LIMITED" } },
+        429,
+        requestId,
+        { "retry-after": "3600" },
+      );
+    }
+  } catch {
+    return thinJson({ error: { code: "AVATAR_UNAVAILABLE" } }, 503, requestId);
+  }
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("avatar");
+  if (!(file instanceof File) || file.size === 0) {
+    return thinJson({ error: { code: "AVATAR_REQUIRED" } }, 400, requestId);
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    return thinJson({ error: { code: "AVATAR_TOO_LARGE" } }, 413, requestId);
+  }
+  if (!env.IMAGES) {
+    return thinJson({ error: { code: "AVATAR_UNAVAILABLE" } }, 503, requestId);
+  }
+  try {
+    const input = new Uint8Array(await file.arrayBuffer());
+    const info = await env.IMAGES.info(byteStream(input));
+    const format = info.format.toLowerCase().replace(/^image\//, "");
+    if (
+      !("width" in info) ||
+      !new Set(["jpeg", "jpg", "png", "webp"]).has(format) ||
+      !info.width ||
+      !info.height ||
+      info.width > 4096 ||
+      info.height > 4096
+    ) {
+      return thinJson({ error: { code: "AVATAR_INVALID" } }, 400, requestId);
+    }
+    const transformed = await env.IMAGES.input(byteStream(input))
+      .transform({
+        width: 512,
+        height: 512,
+        fit: "cover",
+        gravity: "auto",
+      })
+      .output({ format: "image/webp", quality: 82, anim: false });
+    const image = new Uint8Array(await transformed.response().arrayBuffer());
+    const upload = await supabaseStorageRequest(
+      env,
+      `/storage/v1/object/avatars/${storageObjectPath(path)}`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "image/webp",
+          "x-upsert": "true",
+          "cache-control": "max-age=3600",
+        },
+        body: image,
+      },
+    );
+    if (!upload.ok) throw new Error("AVATAR_UPLOAD_FAILED");
+    const updated = await supabaseRequest(
+      env,
+      restPath("profiles", { user_id: `eq.${auth.userId}` }),
+      {
+        method: "PATCH",
+        headers: { prefer: "return=minimal" },
+        body: JSON.stringify({ avatar_path: path }),
+      },
+    );
+    if (!updated.ok) {
+      await supabaseStorageRequest(
+        env,
+        `/storage/v1/object/avatars/${storageObjectPath(path)}`,
+        { method: "DELETE" },
+      );
+      throw new Error("AVATAR_UPLOAD_FAILED");
+    }
+    if (currentPath && currentPath !== path) {
+      await supabaseStorageRequest(
+        env,
+        `/storage/v1/object/avatars/${storageObjectPath(currentPath)}`,
+        { method: "DELETE" },
+      ).catch(() => undefined);
+    }
+    return thinJson(
+      { avatarUrl: await signedAvatarUrl(env, path) },
+      201,
+      requestId,
+    );
+  } catch {
+    return thinJson(
+      { error: { code: "AVATAR_UPLOAD_FAILED" } },
+      503,
+      requestId,
+    );
+  }
+}
+
 async function secretMatches(provided: string, expected: string | undefined) {
   if (!provided || !expected) return false;
   return constantEqual(await sha256(provided), await sha256(expected));
-}
-
-async function runBackgroundRefresh(
-  env: FreeGatewayEnv,
-  backendFetch: BackendFetch,
-) {
-  const publicUrl = new URL(env.PUBLIC_SITE_URL);
-  const backendOrigin = parseDynamicOrigin(env.DYNAMIC_ORIGIN, publicUrl);
-  if (!backendOrigin || !env.CRON_SECRET) {
-    return jsonError(503, "BACKGROUND_UNAVAILABLE");
-  }
-  const headers = new Headers({
-    authorization: `Bearer ${env.CRON_SECRET}`,
-    "x-boardgametaste-edge-background": "1",
-  });
-  if (backendOrigin.hostname.endsWith(".vercel.app")) {
-    if (!env.VERCEL_AUTOMATION_BYPASS_SECRET) {
-      return jsonError(503, "VERCEL_BYPASS_UNAVAILABLE");
-    }
-    headers.set(
-      "x-vercel-protection-bypass",
-      env.VERCEL_AUTOMATION_BYPASS_SECRET,
-    );
-  }
-  const response = await backendFetch(
-    new Request(new URL("/api/cron/bgg-refresh", backendOrigin), {
-      method: "GET",
-      headers,
-    }),
-  );
-  const responseHeaders = new Headers();
-  responseHeaders.set("cache-control", "private, no-store");
-  responseHeaders.set(
-    "content-type",
-    response.headers.get("content-type") ?? "application/json",
-  );
-  responseHeaders.set("x-boardgametaste-route", "background-orchestrator");
-  return new Response(response.body, {
-    status: response.status,
-    headers: responseHeaders,
-  });
-}
-
-async function handleBackgroundInvocation(
-  request: Request,
-  env: FreeGatewayEnv,
-  backendFetch: BackendFetch,
-) {
-  if (request.method !== "POST") return jsonError(405, "METHOD_NOT_ALLOWED");
-  const provided =
-    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!(await secretMatches(provided, env.BACKGROUND_TRIGGER_SECRET))) {
-    return jsonError(401, "BACKGROUND_UNAUTHORIZED");
-  }
-  return runBackgroundRefresh(env, backendFetch);
 }
 
 export function isDynamicGatewayPath(pathname: string) {
@@ -842,103 +3142,7 @@ function jsonError(status: number, code: string) {
   );
 }
 
-function rewriteVerifiedMutationOrigin(
-  request: Request,
-  publicOrigin: URL,
-  backendOrigin: URL,
-  headers: Headers,
-) {
-  if (!mutationMethods.has(request.method.toUpperCase())) return true;
-  const origin = headers.get("origin");
-  const fetchSite = headers.get("sec-fetch-site");
-  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
-    return false;
-  }
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== publicOrigin.origin) return false;
-    } catch {
-      return false;
-    }
-  }
-  headers.set("origin", backendOrigin.origin);
-  headers.delete("sec-fetch-site");
-  return true;
-}
-
-export function parseDynamicOrigin(value: string | undefined, requestUrl: URL) {
-  if (!value) return null;
-  try {
-    const origin = new URL(value);
-    const localHostnames = new Set(["127.0.0.1", "localhost", "::1"]);
-    const localDevelopment =
-      localHostnames.has(requestUrl.hostname) &&
-      localHostnames.has(origin.hostname);
-    if (origin.protocol !== "https:" && !localDevelopment) return null;
-    if (origin.origin === requestUrl.origin) return null;
-    return origin;
-  } catch {
-    return null;
-  }
-}
-
-function stripBackendCookieDomain(cookie: string, backendHostname: string) {
-  return cookie.replace(
-    new RegExp(
-      `;\\s*Domain=\\.?${backendHostname.replace(/\./g, "\\.")}`,
-      "gi",
-    ),
-    "",
-  );
-}
-
-function rewriteResponseHeaders(
-  response: Response,
-  backendOrigin: URL,
-  publicOrigin: URL,
-) {
-  const headers = new Headers(response.headers);
-  for (const name of hopByHopHeaders) headers.delete(name);
-
-  const location = headers.get("location");
-  if (location) {
-    try {
-      const target = new URL(location, backendOrigin);
-      if (target.origin === backendOrigin.origin) {
-        target.protocol = publicOrigin.protocol;
-        target.host = publicOrigin.host;
-        headers.set("location", target.toString());
-      }
-    } catch {
-      // Preserve relative or malformed backend locations exactly as received.
-    }
-  }
-
-  const getSetCookie = (
-    response.headers as Headers & {
-      getSetCookie?: () => string[];
-    }
-  ).getSetCookie;
-  const cookies = getSetCookie
-    ? getSetCookie.call(response.headers)
-    : response.headers.get("set-cookie")
-      ? [response.headers.get("set-cookie")!]
-      : [];
-  if (cookies.length > 0) {
-    headers.delete("set-cookie");
-    for (const cookie of cookies) {
-      headers.append(
-        "set-cookie",
-        stripBackendCookieDomain(cookie, backendOrigin.hostname),
-      );
-    }
-  }
-
-  headers.set("x-boardgametaste-route", "dynamic-gateway");
-  return headers;
-}
-
-export function createFreeGateway(backendFetch: BackendFetch = fetch) {
+export function createFreeGateway() {
   return {
     async fetch(
       request: Request,
@@ -952,37 +3156,60 @@ export function createFreeGateway(backendFetch: BackendFetch = fetch) {
           {
             status: "ok",
             service: "boardgametaste-free-gateway",
-            dynamicOriginConfigured: Boolean(
-              parseDynamicOrigin(env.DYNAMIC_ORIGIN, publicUrl),
-            ),
-            vercelBypassConfigured: Boolean(
-              env.VERCEL_AUTOMATION_BYPASS_SECRET,
-            ),
+            architecture: "cloudflare-static-supabase",
+            compatibilityBackend: false,
           },
           { headers: { "cache-control": "no-store" } },
         );
       }
 
-      if (
-        publicUrl.pathname === "/api/health" &&
-        publicUrl.searchParams.get("deep") !== "1"
-      ) {
+      if (publicUrl.pathname === "/api/health") {
         const requestId =
           request.headers.get("x-request-id") ?? crypto.randomUUID();
-        return Response.json(
-          {
-            service: "boardgametaste-free-gateway",
-            timestamp: new Date().toISOString(),
+        if (request.method !== "GET") {
+          return thinJson(
+            { error: { code: "METHOD_NOT_ALLOWED" } },
+            405,
             requestId,
-            status: "ok",
-          },
+          );
+        }
+        const base = {
+          service: "boardgametaste-free-gateway",
+          timestamp: new Date().toISOString(),
+          requestId,
+        };
+        if (publicUrl.searchParams.get("deep") !== "1") {
+          return thinJson({ ...base, status: "ok" }, 200, requestId);
+        }
+        const provided =
+          request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+          "";
+        if (!(await secretMatches(provided, env.HEALTHCHECK_SECRET))) {
+          return thinJson({ ...base, status: "unauthorized" }, 401, requestId);
+        }
+        const startedAt = performance.now();
+        const database = await supabaseRequest(
+          env,
+          restPath("account_state_versions", {
+            select: "user_id",
+            limit: "1",
+          }),
+          { method: "HEAD" },
+        ).catch(() => null);
+        const healthy = Boolean(database?.ok);
+        return thinJson(
           {
-            headers: {
-              "cache-control": "no-store",
-              "x-request-id": requestId,
-              "x-boardgametaste-route": "thin-worker",
+            ...base,
+            status: healthy ? "ok" : "degraded",
+            dependencies: {
+              database: {
+                status: healthy ? "ok" : "error",
+                latencyMs: Math.round(performance.now() - startedAt),
+              },
             },
           },
+          healthy ? 200 : 503,
+          requestId,
         );
       }
 
@@ -998,87 +3225,98 @@ export function createFreeGateway(backendFetch: BackendFetch = fetch) {
         return handleThinCatalogProjection(request, env, "search", context);
       }
 
-      if (publicUrl.pathname === "/__edge/background") {
-        return handleBackgroundInvocation(request, env, backendFetch);
-      }
-
-      if (!isDynamicGatewayPath(publicUrl.pathname)) {
-        return env.ASSETS.fetch(request);
-      }
-
-      const backendOrigin = parseDynamicOrigin(env.DYNAMIC_ORIGIN, publicUrl);
-      if (!backendOrigin) return jsonError(503, "DYNAMIC_ORIGIN_UNAVAILABLE");
-      const isVercelBackend = backendOrigin.hostname.endsWith(".vercel.app");
-      if (isVercelBackend && !env.VERCEL_AUTOMATION_BYPASS_SECRET) {
-        return jsonError(503, "VERCEL_BYPASS_UNAVAILABLE");
-      }
-
-      const backendUrl = new URL(
-        `${publicUrl.pathname}${publicUrl.search}`,
-        backendOrigin,
+      const catalogGameMatch = /^\/api\/catalog\/games\/(\d+)$/.exec(
+        publicUrl.pathname,
       );
-      const forwardedHeaders = new Headers(request.headers);
-      for (const name of hopByHopHeaders) forwardedHeaders.delete(name);
-      forwardedHeaders.delete("x-vercel-protection-bypass");
-      forwardedHeaders.delete("x-vercel-set-bypass-cookie");
-      if (isVercelBackend && env.VERCEL_AUTOMATION_BYPASS_SECRET) {
-        forwardedHeaders.set(
-          "x-vercel-protection-bypass",
-          env.VERCEL_AUTOMATION_BYPASS_SECRET,
+      if (catalogGameMatch) {
+        return handleThinCatalogGame(
+          request,
+          env,
+          context,
+          catalogGameMatch[1],
         );
       }
-      if (
-        !rewriteVerifiedMutationOrigin(
+
+      if (publicUrl.pathname === "/api/catalog/hot") {
+        return handleThinCatalogHot(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/catalog/hydration") {
+        return handleThinCatalogHydration(request, env, context);
+      }
+
+      if (publicUrl.pathname === "/api/catalog/preferences") {
+        return handleThinCatalogPreferences(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/recommendations/snapshot") {
+        return handleThinRecommendationSnapshot(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/recommendations/feedback") {
+        return handleThinRecommendationFeedback(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/me/account") {
+        return handleThinAccountDeletion(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/events") {
+        return handleThinProductEvent(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/me/blocks") {
+        return handleThinBlocks(request, env);
+      }
+
+      const publicProfileMatch = /^\/api\/profiles\/([^/]+)$/.exec(
+        publicUrl.pathname,
+      );
+      if (publicProfileMatch) {
+        return handleThinPublicProfile(request, env, publicProfileMatch[1]);
+      }
+
+      const profileShareCardMatch =
+        /^\/api\/profiles\/([^/]+)\/share-card$/.exec(publicUrl.pathname);
+      if (profileShareCardMatch) {
+        return handleThinProfileShareCard(
           request,
-          publicUrl,
-          backendOrigin,
-          forwardedHeaders,
-        )
-      ) {
-        return jsonError(403, "CROSS_ORIGIN_MUTATION");
-      }
-      forwardedHeaders.set("x-forwarded-host", publicUrl.host);
-      forwardedHeaders.set(
-        "x-forwarded-proto",
-        publicUrl.protocol.slice(0, -1),
-      );
-      forwardedHeaders.set("x-boardgametaste-edge-gateway", "1");
-
-      let backendRequest: Request;
-      try {
-        backendRequest = new Request(backendUrl, request);
-        backendRequest = new Request(backendRequest, {
-          headers: forwardedHeaders,
-          redirect: "manual",
-        });
-      } catch {
-        return jsonError(400, "INVALID_DYNAMIC_REQUEST");
+          env,
+          profileShareCardMatch[1],
+        );
       }
 
-      try {
-        const response = await backendFetch(backendRequest);
-        return new Response(response.body, {
-          status: response.status,
-          statusText: response.statusText,
-          headers: rewriteResponseHeaders(response, backendOrigin, publicUrl),
-        });
-      } catch {
-        return jsonError(502, "DYNAMIC_BACKEND_UNAVAILABLE");
-      }
-    },
-    async scheduled(
-      _controller: ScheduledController,
-      env: FreeGatewayEnv,
-      context: ExecutionContext,
-    ) {
-      context.waitUntil(
-        runBackgroundRefresh(env, backendFetch).then(async (response) => {
-          if (!response.ok) {
-            throw new Error(`BACKGROUND_REFRESH_FAILED_${response.status}`);
-          }
-          await response.arrayBuffer();
-        }),
+      const profileBlockMatch = /^\/api\/profiles\/([^/]+)\/block$/.exec(
+        publicUrl.pathname,
       );
+      if (profileBlockMatch) {
+        return handleThinProfileBlock(request, env, profileBlockMatch[1]);
+      }
+
+      if (publicUrl.pathname === "/api/reports") {
+        return handleThinReport(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/moderation/reports") {
+        return handleThinModerationReports(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/me/avatar") {
+        return handleThinAvatar(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/auth/oauth-consent") {
+        return handleOAuthConsent(request, env);
+      }
+
+      if (publicUrl.pathname === "/api/auth/oauth-activate") {
+        return handleOAuthActivation(request, env);
+      }
+
+      if (isDynamicGatewayPath(publicUrl.pathname)) {
+        return jsonError(404, "ROUTE_NOT_FOUND");
+      }
+      return env.ASSETS.fetch(request);
     },
   };
 }

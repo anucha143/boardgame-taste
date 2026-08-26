@@ -1,5 +1,7 @@
 "use client";
 
+import { edgeApiFetch } from "@/lib/edge-api.client";
+
 export type ProductEventName =
   | "onboarding_completed"
   | "search_completed"
@@ -14,7 +16,7 @@ export function trackProductEvent(
   eventName: ProductEventName,
   properties: Record<string, string | number | boolean | null> = {},
 ) {
-  void fetch("/api/events", {
+  void edgeApiFetch("/api/events", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ eventName, properties }),

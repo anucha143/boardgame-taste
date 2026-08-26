@@ -12,7 +12,6 @@ const EnvSchema = z
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
-    VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
     DEPLOYMENT_ENV: z
       .enum(["local", "test", "staging", "production"])
       .default("local"),
@@ -38,8 +37,7 @@ const EnvSchema = z
   .superRefine((value, context) => {
     const hostedDeployment =
       value.DEPLOYMENT_ENV === "staging" ||
-      value.DEPLOYMENT_ENV === "production" ||
-      value.VERCEL_ENV === "production";
+      value.DEPLOYMENT_ENV === "production";
     const hasUrl = Boolean(value.NEXT_PUBLIC_SUPABASE_URL);
     const hasKey = Boolean(value.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
     if (hasUrl !== hasKey) {

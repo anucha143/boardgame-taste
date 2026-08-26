@@ -1,5 +1,11 @@
 # BoardgameTaste Cloudflare Free static/dynamic redesign
 
+> Historical phase evidence through 2026-08-25. The compatibility-backend
+> topology described below has been superseded by the zero-Vercel release
+> candidate. Current deployment, secrets, maintenance and rollback instructions
+> are in [CLOUDFLARE_ZERO_VERCEL_CUTOVER.md](CLOUDFLARE_ZERO_VERCEL_CUTOVER.md).
+> Do not recreate `DYNAMIC_ORIGIN` or a Vercel bypass secret from this record.
+
 ## Objective
 
 Prove whether BoardgameTaste can remain on free hosting by removing the Next/OpenNext server bootstrap from static page requests and decomposing dynamic work into independently measurable boundaries. This project starts from migration evidence commit `b0c231d` on branch `codex/cloudflare-free-static-split-redesign`.

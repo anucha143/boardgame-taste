@@ -27,6 +27,16 @@ const staticRoutes = [
     source: "en/auth/sign-up.html",
     clientEntry: "auth",
   },
+  {
+    route: "/en/auth/callback",
+    source: "en/auth/callback-shell.html",
+    clientEntry: "authCallback",
+  },
+  {
+    route: "/en/auth/mfa",
+    source: "en/auth/mfa-shell.html",
+    clientEntry: "authMfa",
+  },
   { route: "/en/home", source: "en/home.html", clientEntry: "member" },
   {
     route: "/en/library",
@@ -59,6 +69,17 @@ const staticRoutes = [
     source: "en/onboarding.html",
     clientEntry: "member",
   },
+  {
+    route: "/en/moderation",
+    source: "en/moderation.html",
+    clientEntry: "member",
+  },
+  {
+    route: "/en/report",
+    source: "en/report.html",
+    clientEntry: "member",
+  },
+  { route: "/", source: "en/app-shell.html", clientEntry: "member" },
   { route: "/en/privacy", source: "en/privacy.html" },
   { route: "/en/terms", source: "en/terms.html" },
 ];

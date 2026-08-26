@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFreeGateway,
   isDynamicGatewayPath,
-  parseDynamicOrigin,
 } from "../cloudflare-free-gateway";
 
 function env(overrides: Partial<FreeGatewayEnv> = {}): FreeGatewayEnv {
@@ -28,11 +27,11 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(isDynamicGatewayPath("/en/library")).toBe(false);
     expect(isDynamicGatewayPath("/en/plays")).toBe(false);
     expect(isDynamicGatewayPath("/en/plays/new")).toBe(false);
-    expect(isDynamicGatewayPath("/en/plays/abc/edit")).toBe(true);
+    expect(isDynamicGatewayPath("/en/plays/abc/edit")).toBe(false);
     expect(isDynamicGatewayPath("/en/settings")).toBe(false);
-    expect(isDynamicGatewayPath("/en/u/player")).toBe(true);
-    expect(isDynamicGatewayPath("/en/auth/callback")).toBe(true);
-    expect(isDynamicGatewayPath("/en/auth/mfa")).toBe(true);
+    expect(isDynamicGatewayPath("/en/u/player")).toBe(false);
+    expect(isDynamicGatewayPath("/en/auth/callback")).toBe(false);
+    expect(isDynamicGatewayPath("/en/auth/mfa")).toBe(false);
     expect(isDynamicGatewayPath("/en/auth/sign-in")).toBe(false);
     expect(isDynamicGatewayPath("/en/auth/sign-up")).toBe(false);
     expect(isDynamicGatewayPath("/en/discover")).toBe(false);
@@ -51,203 +50,117 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(bindings.ASSETS.fetch).toHaveBeenCalledOnce();
   });
 
-  it("fails closed when a dynamic backend is missing or self-referential", async () => {
-    const gateway = createFreeGateway();
-    const missing = await gateway.fetch(
-      new Request("https://static.example/api/health?deep=1"),
+  it("fails closed for routes that were not migrated to the thin Worker", async () => {
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/me/export"),
       env(),
     );
-    expect(missing.status).toBe(503);
-    await expect(missing.json()).resolves.toEqual({
-      error: "DYNAMIC_ORIGIN_UNAVAILABLE",
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({
+      error: "ROUTE_NOT_FOUND",
     });
-
-    expect(
-      parseDynamicOrigin(
-        "https://static.example",
-        new URL("https://static.example/api/health"),
-      ),
-    ).toBeNull();
-
-    expect(
-      parseDynamicOrigin(
-        "http://backend.example",
-        new URL("http://localhost:8787/api/health"),
-      ),
-    ).toBeNull();
-    expect(
-      parseDynamicOrigin(
-        "http://localhost:3000",
-        new URL("http://localhost:8787/api/health"),
-      )?.origin,
-    ).toBe("http://localhost:3000");
-  });
-
-  it("proxies cookies and rewrites same-backend redirects to the public origin", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.url).toBe(
-        "https://backend.example/en/auth/callback?code=1",
-      );
-      expect(request.headers.get("cookie")).toBe("session=abc");
-      expect(request.headers.get("x-forwarded-host")).toBe("static.example");
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: "https://backend.example/en/home",
-          "set-cookie":
-            "session=next; Path=/; Domain=backend.example; HttpOnly; Secure; SameSite=Lax",
-        },
-      });
-    });
-    const response = await createFreeGateway(backendFetch).fetch(
-      new Request("https://static.example/en/auth/callback?code=1", {
-        headers: { cookie: "session=abc" },
-      }),
-      env({ DYNAMIC_ORIGIN: "https://backend.example" }),
-    );
-
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe(
-      "https://static.example/en/home",
-    );
-    expect(response.headers.get("set-cookie")).not.toContain("Domain=");
-    expect(response.headers.get("x-boardgametaste-route")).toBe(
-      "dynamic-gateway",
-    );
-  });
-
-  it("preserves the backend CSRF guard without trusting a foreign origin", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.headers.get("origin")).toBe("https://backend.example");
-      expect(request.headers.get("x-forwarded-host")).toBe("static.example");
-      expect(request.headers.get("sec-fetch-site")).toBeNull();
-      return new Response(null, { status: 204 });
-    });
-    const gateway = createFreeGateway(backendFetch);
-    const bindings = env({ DYNAMIC_ORIGIN: "https://backend.example" });
-
-    const accepted = await gateway.fetch(
-      new Request("https://static.example/api/events", {
-        method: "POST",
-        headers: {
-          origin: "https://static.example",
-          "sec-fetch-site": "same-origin",
-        },
-      }),
-      bindings,
-    );
-    expect(accepted.status).toBe(204);
-    expect(backendFetch).toHaveBeenCalledOnce();
-
-    const acceptedWithoutOrigin = await gateway.fetch(
-      new Request("https://static.example/api/events", { method: "POST" }),
-      bindings,
-    );
-    expect(acceptedWithoutOrigin.status).toBe(204);
-    expect(backendFetch).toHaveBeenCalledTimes(2);
-
-    const rejectedByFetchMetadata = await gateway.fetch(
-      new Request("https://static.example/api/events", {
-        method: "POST",
-        headers: { "sec-fetch-site": "cross-site" },
-      }),
-      bindings,
-    );
-    expect(rejectedByFetchMetadata.status).toBe(403);
-    expect(backendFetch).toHaveBeenCalledTimes(2);
-
-    const rejected = await gateway.fetch(
-      new Request("https://static.example/api/events", {
-        method: "POST",
-        headers: { origin: "https://attacker.example" },
-      }),
-      bindings,
-    );
-    expect(rejected.status).toBe(403);
-    await expect(rejected.json()).resolves.toEqual({
-      error: "CROSS_ORIGIN_MUTATION",
-    });
-    expect(backendFetch).toHaveBeenCalledTimes(2);
-  });
-
-  it("injects the configured Vercel bypass and rejects a missing one", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.headers.get("x-vercel-protection-bypass")).toBe(
-        "edge-owned-bypass",
-      );
-      expect(request.headers.get("x-vercel-set-bypass-cookie")).toBeNull();
-      return new Response("ok");
-    });
-    const gateway = createFreeGateway(backendFetch);
-    const request = new Request("https://static.example/api/health?deep=1", {
-      headers: {
-        "x-vercel-protection-bypass": "attacker-value",
-        "x-vercel-set-bypass-cookie": "true",
-      },
-    });
-
-    const accepted = await gateway.fetch(
-      request,
-      env({
-        DYNAMIC_ORIGIN: "https://backend.vercel.app",
-        VERCEL_AUTOMATION_BYPASS_SECRET: "edge-owned-bypass",
-      }),
-    );
-    expect(accepted.status).toBe(200);
-    expect(backendFetch).toHaveBeenCalledOnce();
-
-    const rejected = await gateway.fetch(
-      request,
-      env({ DYNAMIC_ORIGIN: "https://backend.vercel.app" }),
-    );
-    expect(rejected.status).toBe(503);
-    await expect(rejected.json()).resolves.toEqual({
-      error: "VERCEL_BYPASS_UNAVAILABLE",
-    });
-    expect(backendFetch).toHaveBeenCalledOnce();
-  });
-
-  it("never forwards Vercel bypass headers to a non-Vercel backend", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.headers.get("x-vercel-protection-bypass")).toBeNull();
-      expect(request.headers.get("x-vercel-set-bypass-cookie")).toBeNull();
-      return new Response("ok");
-    });
-    const gateway = createFreeGateway(backendFetch);
-
-    const response = await gateway.fetch(
-      new Request("https://static.example/api/health?deep=1", {
-        headers: {
-          "x-vercel-protection-bypass": "attacker-value",
-          "x-vercel-set-bypass-cookie": "true",
-        },
-      }),
-      env({
-        DYNAMIC_ORIGIN: "https://backend.example",
-        VERCEL_AUTOMATION_BYPASS_SECRET: "edge-owned-bypass",
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    expect(backendFetch).toHaveBeenCalledOnce();
   });
 
   it("reports gateway health without revealing the backend origin", async () => {
     const response = await createFreeGateway().fetch(
       new Request("https://static.example/__edge/health"),
-      env({ DYNAMIC_ORIGIN: "https://backend.example" }),
+      env(),
     );
     await expect(response.json()).resolves.toEqual({
       status: "ok",
       service: "boardgametaste-free-gateway",
-      dynamicOriginConfigured: true,
-      vercelBypassConfigured: false,
+      architecture: "cloudflare-static-supabase",
+      compatibilityBackend: false,
     });
+  });
+
+  it.each([
+    ["/api/auth/oauth-consent", "POST"],
+    ["/api/auth/oauth-activate", "POST"],
+    ["/api/catalog/hydration", "POST"],
+    ["/api/catalog/preferences", "POST"],
+    ["/api/recommendations/snapshot", "POST"],
+    ["/api/recommendations/feedback", "POST"],
+    ["/api/me/account", "DELETE"],
+    ["/api/events", "POST"],
+    ["/api/profiles/player/block", "POST"],
+    ["/api/profiles/player/block", "DELETE"],
+    ["/api/reports", "POST"],
+    ["/api/moderation/reports", "PATCH"],
+    ["/api/profiles/player/share-card", "POST"],
+    ["/api/me/avatar", "POST"],
+    ["/api/me/avatar", "DELETE"],
+  ])("rejects an originless mutation for %s", async (path, method) => {
+    const supabaseFetch = vi.fn();
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request(`https://static.example${path}`, { method }),
+      env(),
+    );
+
+    expect(response.status).toBe(403);
+    expect(supabaseFetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects cross-site mutation metadata even with a matching Origin", async () => {
+    const supabaseFetch = vi.fn();
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/events", {
+        method: "POST",
+        headers: {
+          origin: "https://static.example",
+          "sec-fetch-site": "cross-site",
+        },
+      }),
+      env(),
+    );
+
+    expect(response.status).toBe(403);
+    expect(supabaseFetch).not.toHaveBeenCalled();
+  });
+
+  it("denies a privileged mutation when Supabase reports stale AAL", async () => {
+    const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/auth/v1/user")) {
+        return Response.json({
+          id: "00000000-0000-4000-8000-000000000099",
+        });
+      }
+      if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+        return Response.json(false);
+      }
+      return new Response(null, { status: 500 });
+    });
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/me/account", {
+        method: "DELETE",
+        headers: {
+          authorization: "Bearer stale-aal-token",
+          origin: "https://static.example",
+        },
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "AUTH_MFA_REQUIRED" },
+    });
+    expect(supabaseFetch).toHaveBeenCalledTimes(2);
   });
 
   it("serves shallow application health inside the thin Worker", async () => {
     const backendFetch = vi.fn();
-    const response = await createFreeGateway(backendFetch).fetch(
+    const response = await createFreeGateway().fetch(
       new Request("https://static.example/api/health", {
         headers: { "x-request-id": "00000000-0000-4000-8000-000000000008" },
       }),
@@ -264,67 +177,211 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
-  it("keeps background refresh secret-protected and off the request CPU path", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.url).toBe("https://backend.example/api/cron/bgg-refresh");
-      expect(request.headers.get("authorization")).toBe("Bearer cron-secret");
-      return Response.json({ ok: true });
-    });
+  it("issues and activates OAuth consent without a compatibility backend", async () => {
+    const userId = "00000000-0000-4000-8000-000000000099";
+    const supabaseFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/auth/v1/user")) {
+          expect(new Headers(init?.headers).get("authorization")).toBe(
+            "Bearer user-access-token",
+          );
+          return Response.json({ id: userId });
+        }
+        if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/rest/v1/profiles")) {
+          return Response.json([
+            {
+              account_status: "pending_consent",
+              onboarding_completed_at: null,
+            },
+          ]);
+        }
+        if (url.pathname.endsWith("/rpc/activate_oauth_signup")) {
+          return Response.json(true);
+        }
+        return new Response(null, { status: 404 });
+      },
+    );
+    vi.stubGlobal("fetch", supabaseFetch);
+    const backendFetch = vi.fn();
     const bindings = env({
-      PUBLIC_SITE_URL: "https://static.example",
-      DYNAMIC_ORIGIN: "https://backend.example",
-      CRON_SECRET: "cron-secret",
-      BACKGROUND_TRIGGER_SECRET: "background-secret",
+      SUPABASE_URL: "https://preview.supabase.co",
+      SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+      RATE_LIMIT_SECRET: "rate-limit-secret",
     });
-    const denied = await createFreeGateway(backendFetch).fetch(
-      new Request("https://static.example/__edge/background", {
+    const consentResponse = await createFreeGateway().fetch(
+      new Request("https://static.example/api/auth/oauth-consent", {
         method: "POST",
-        headers: { authorization: "Bearer wrong" },
+        headers: {
+          origin: "https://static.example",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          provider: "google",
+          agreementsAccepted: true,
+        }),
       }),
       bindings,
     );
-    expect(denied.status).toBe(401);
+    expect(consentResponse.status).toBe(200);
+    const consent = (await consentResponse.json()) as { ticket: string };
+    expect(consent.ticket).toMatch(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
 
-    const accepted = await createFreeGateway(backendFetch).fetch(
-      new Request("https://static.example/__edge/background", {
+    const activationResponse = await createFreeGateway().fetch(
+      new Request("https://static.example/api/auth/oauth-activate", {
         method: "POST",
-        headers: { authorization: "Bearer background-secret" },
+        headers: {
+          authorization: "Bearer user-access-token",
+          origin: "https://static.example",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          provider: "google",
+          intent: "sign-up",
+          consent: consent.ticket,
+        }),
       }),
       bindings,
     );
-    expect(accepted.status).toBe(200);
-    expect(accepted.headers.get("x-boardgametaste-route")).toBe(
-      "background-orchestrator",
-    );
-    expect(backendFetch).toHaveBeenCalledOnce();
+    expect(activationResponse.status).toBe(200);
+    await expect(activationResponse.json()).resolves.toMatchObject({
+      profile: {
+        accountStatus: "active",
+        onboardingCompletedAt: null,
+      },
+    });
+    expect(backendFetch).not.toHaveBeenCalled();
   });
 
-  it("runs the same protected refresh from the scheduled handler", async () => {
-    const backendFetch = vi.fn(async (request: Request) => {
-      expect(request.url).toBe("https://backend.example/api/cron/bgg-refresh");
-      expect(request.headers.get("authorization")).toBe("Bearer cron-secret");
-      return Response.json({ ok: true });
-    });
-    let scheduledWork: Promise<unknown> | undefined;
-    const gateway = createFreeGateway(backendFetch);
-
-    await gateway.scheduled(
-      {} as ScheduledController,
-      env({
-        PUBLIC_SITE_URL: "https://static.example",
-        DYNAMIC_ORIGIN: "https://backend.example",
-        VERCEL_AUTOMATION_BYPASS_SECRET: "bypass-secret",
-        CRON_SECRET: "cron-secret",
-      }),
-      {
-        waitUntil(value) {
-          scheduledWork = value;
-        },
-      } as ExecutionContext,
+  it("persists recommendation snapshots without a compatibility backend", async () => {
+    const userId = "00000000-0000-4000-8000-000000000099";
+    const runId = "00000000-0000-4000-8000-000000000077";
+    const supabaseFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (url.pathname.endsWith("/auth/v1/user")) {
+          return Response.json({ id: userId });
+        }
+        if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/rest/v1/games")) {
+          return Response.json([
+            {
+              id: "00000000-0000-4000-8000-000000000010",
+              bgg_id: 230802,
+            },
+          ]);
+        }
+        if (url.pathname.endsWith("/rest/v1/recommendation_runs")) {
+          return init?.method === "POST"
+            ? Response.json([{ id: runId }], { status: 201 })
+            : Response.json([]);
+        }
+        if (
+          url.pathname.endsWith("/rest/v1/recommendation_items") ||
+          url.pathname.endsWith("/rest/v1/product_events")
+        ) {
+          return new Response(null, { status: 201 });
+        }
+        return new Response(null, { status: 404 });
+      },
     );
-    await scheduledWork;
+    vi.stubGlobal("fetch", supabaseFetch);
+    const backendFetch = vi.fn();
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/recommendations/snapshot", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer user-access-token",
+          origin: "https://static.example",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          items: [
+            {
+              gameId: 230802,
+              score: 91,
+              scoreComponents: { players: 20, complexity: 15 },
+              reasonCodes: ["players", "complexity"],
+            },
+          ],
+        }),
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+        RATE_LIMIT_SECRET: "rate-limit-secret",
+      }),
+    );
 
-    expect(backendFetch).toHaveBeenCalledOnce();
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      data: { runId },
+    });
+    expect(backendFetch).not.toHaveBeenCalled();
+  });
+
+  it("loads the moderator queue with the user JWT and no compatibility backend", async () => {
+    const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/auth/v1/user")) {
+        return Response.json({
+          id: "00000000-0000-4000-8000-000000000099",
+        });
+      }
+      if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+        return Response.json(true);
+      }
+      if (url.pathname.endsWith("/rpc/is_moderator")) {
+        return Response.json(true);
+      }
+      if (url.pathname.endsWith("/rest/v1/profile_reports")) {
+        return Response.json([
+          {
+            id: "00000000-0000-4000-8000-000000000088",
+            public_reference: "MM-20260826-TEST1",
+            reason: "spam",
+            details: null,
+            content_snapshot: { username: "reported-user" },
+            status: "open",
+            created_at: "2026-08-26T00:00:00.000Z",
+          },
+        ]);
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal("fetch", supabaseFetch);
+    const backendFetch = vi.fn();
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/moderation/reports", {
+        headers: { authorization: "Bearer moderator-token" },
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      data: [
+        {
+          reference: "MM-20260826-TEST1",
+          snapshot: { username: "reported-user" },
+        },
+      ],
+    });
+    expect(backendFetch).not.toHaveBeenCalled();
   });
 
   it("serves bounded catalog discovery through Supabase RPC without the compatibility backend", async () => {
@@ -356,7 +413,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     });
     vi.stubGlobal("fetch", supabaseFetch);
     const backendFetch = vi.fn();
-    const response = await createFreeGateway(backendFetch).fetch(
+    const response = await createFreeGateway().fetch(
       new Request(
         "https://static.example/api/catalog/discover?q=Azul&limit=1",
         { headers: { "cf-connecting-ip": "203.0.113.10" } },
@@ -382,7 +439,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     const cursor = String(body.pageInfo.nextCursor);
     const tamperAt = Math.floor(cursor.length / 2);
     const tamperedCursor = `${cursor.slice(0, tamperAt)}${cursor[tamperAt] === "a" ? "b" : "a"}${cursor.slice(tamperAt + 1)}`;
-    const tampered = await createFreeGateway(backendFetch).fetch(
+    const tampered = await createFreeGateway().fetch(
       new Request(
         `https://static.example/api/catalog/discover?q=Azul&limit=1&cursor=${tamperedCursor}`,
         { headers: { "cf-connecting-ip": "203.0.113.10" } },
@@ -435,7 +492,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
       CATALOG_DISCOVERY_CURSOR_SECRET: "cursor-secret",
     });
 
-    const browse = await createFreeGateway(backendFetch).fetch(
+    const browse = await createFreeGateway().fetch(
       new Request("https://static.example/api/catalog/browse"),
       bindings,
     );
@@ -449,7 +506,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
       fetchedAt: "2026-08-25T00:00:00.000Z",
     });
 
-    const search = await createFreeGateway(backendFetch).fetch(
+    const search = await createFreeGateway().fetch(
       new Request("https://static.example/api/catalog/search?q=Azul"),
       bindings,
     );
@@ -460,7 +517,160 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     });
     expect(backendFetch).not.toHaveBeenCalled();
   });
+
+  it("protects deep health and checks Supabase only with the health secret", async () => {
+    const supabaseFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        expect(url.pathname).toBe("/rest/v1/account_state_versions");
+        expect(init?.method).toBe("HEAD");
+        return new Response(null, { status: 200 });
+      },
+    );
+    vi.stubGlobal("fetch", supabaseFetch);
+    const bindings = env({
+      SUPABASE_URL: "https://preview.supabase.co",
+      SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+      HEALTHCHECK_SECRET: "health-secret",
+    });
+
+    const unauthorized = await createFreeGateway().fetch(
+      new Request("https://static.example/api/health?deep=1"),
+      bindings,
+    );
+    expect(unauthorized.status).toBe(401);
+    expect(supabaseFetch).not.toHaveBeenCalled();
+
+    const healthy = await createFreeGateway().fetch(
+      new Request("https://static.example/api/health?deep=1", {
+        headers: { authorization: "Bearer health-secret" },
+      }),
+      bindings,
+    );
+    expect(healthy.status).toBe(200);
+    await expect(healthy.json()).resolves.toMatchObject({
+      status: "ok",
+      dependencies: { database: { status: "ok" } },
+    });
+    expect(supabaseFetch).toHaveBeenCalledOnce();
+  });
+
+  it("loads the current public profile projection with the publishable key", async () => {
+    const supabaseFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        expect(url.pathname).toBe("/rest/v1/rpc/get_public_profile_v5");
+        const headers = new Headers(init?.headers);
+        expect(headers.get("apikey")).toBe("sb_publishable_test");
+        expect(headers.get("authorization")).toBeNull();
+        return Response.json(publicProfileProjection());
+      },
+    );
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/profiles/shincham"),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      data: {
+        username: "shincham",
+        displayName: "Shin",
+        favoriteMechanics: ["Drafting"],
+        games: [{ bggId: 230802, title: "Azul" }],
+      },
+    });
+    expect(supabaseFetch).toHaveBeenCalledOnce();
+  });
+
+  it("queues a missing public share card without a compatibility backend", async () => {
+    const userId = "00000000-0000-4000-8000-000000000099";
+    const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
+        return Response.json(true);
+      }
+      if (url.pathname.endsWith("/rest/v1/profiles")) {
+        return Response.json([{ user_id: userId }]);
+      }
+      if (url.pathname.endsWith("/rpc/get_profile_social_projection")) {
+        return Response.json({
+          userId,
+          profile: publicProfileProjection(),
+        });
+      }
+      if (url.pathname.endsWith("/rest/v1/profile_social_artifacts")) {
+        return Response.json([]);
+      }
+      if (url.pathname.endsWith("/rpc/ensure_profile_social_artifact_job")) {
+        return Response.json({ generation: 2, status: "pending" });
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/profiles/shincham/share-card", {
+        headers: { "cf-connecting-ip": "203.0.113.20" },
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+        RATE_LIMIT_SECRET: "rate-limit-secret",
+        PUBLIC_SITE_URL: "https://static.example",
+      }),
+    );
+
+    expect(response.status).toBe(202);
+    expect(response.headers.get("retry-after")).toBe("10");
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "PROFILE_CARD_PENDING" },
+    });
+  });
 });
+
+function publicProfileProjection() {
+  return {
+    username: "shincham",
+    displayName: "Shin",
+    bio: "Board game fan",
+    avatarPath: null,
+    visibility: "public",
+    openToInvites: true,
+    playStyle: "mixed",
+    contactLinks: [],
+    publicStats: {
+      totalSessions: 12,
+      uniqueGames: 4,
+      totalDurationMinutes: 720,
+      durationRecordedSessions: 10,
+    },
+    preferences: {
+      minPlayers: 2,
+      maxPlayers: 4,
+      minDurationMinutes: 30,
+      maxDurationMinutes: 120,
+      favoriteMechanics: ["Drafting"],
+      favoriteCategories: ["Strategy"],
+    },
+    games: [
+      {
+        bggId: 230802,
+        name: "Azul",
+        yearPublished: 2017,
+        thumbnailUrl: null,
+        pinned: true,
+        statuses: ["owned"],
+      },
+    ],
+    recentPlays: [],
+  };
+}
 
 function discoveryRow(bggId: number, name: string, rank: number) {
   return {

@@ -4,6 +4,7 @@ import { Camera, CheckCircle2, ImagePlus, Trash2 } from "lucide-react";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar } from "@/components/avatar";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
@@ -100,7 +101,7 @@ export function AvatarUploader({
     if (!store.hydrated || store.dataMode !== "supabase") return;
     let active = true;
     const requestVersion = mutationVersion.current;
-    void fetch("/api/me/avatar", { cache: "no-store" })
+    void edgeApiFetch("/api/me/avatar", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("avatar load failed");
         return (await response.json()) as { avatarUrl: string | null };
@@ -149,7 +150,10 @@ export function AvatarUploader({
       const prepared = await prepareAvatar(file);
       const body = new FormData();
       body.set("avatar", prepared);
-      const response = await fetch("/api/me/avatar", { method: "POST", body });
+      const response = await edgeApiFetch("/api/me/avatar", {
+        method: "POST",
+        body,
+      });
       const payload = (await response.json()) as {
         avatarUrl?: string | null;
         error?: { code?: string; message?: string };
@@ -191,7 +195,9 @@ export function AvatarUploader({
     mutationVersion.current += 1;
     setError("");
     try {
-      const response = await fetch("/api/me/avatar", { method: "DELETE" });
+      const response = await edgeApiFetch("/api/me/avatar", {
+        method: "DELETE",
+      });
       if (!response.ok) throw new Error("remove failed");
       mutationVersion.current += 1;
       clearPreview();

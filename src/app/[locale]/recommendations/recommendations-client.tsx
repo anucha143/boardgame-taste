@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { RecommendationCard } from "@/components/recommendation-card";
 import { getMessages, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import { usePersonalizedRecommendations } from "@/modules/recommendations/use-personalized-recommendations";
@@ -45,7 +46,7 @@ export function RecommendationsClient({ locale }: { locale: Locale }) {
         attempt += 1
       ) {
         try {
-          const response = await fetch("/api/recommendations/snapshot", {
+          const response = await edgeApiFetch("/api/recommendations/snapshot", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body,
@@ -99,7 +100,7 @@ export function RecommendationsClient({ locale }: { locale: Locale }) {
             onClick={() => {
               restoreRecommendation(hiddenGame.bggId);
               if (dataMode === "supabase" && authenticated) {
-                void fetch("/api/recommendations/feedback", {
+                void edgeApiFetch("/api/recommendations/feedback", {
                   method: "POST",
                   headers: { "content-type": "application/json" },
                   body: JSON.stringify({

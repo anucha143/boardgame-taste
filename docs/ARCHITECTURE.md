@@ -2,26 +2,26 @@
 
 ## ข้อสรุป
 
-สำหรับ MVP นี้ให้ใช้ **Next.js + TypeScript + Supabase** ในรูปแบบ **modular monolith**: มี web application และ backend เดียว แต่แบ่งโค้ดเป็นโมดูลตามโดเมนชัดเจน ไม่เริ่มด้วย microservices, queue cluster หรือ Redis
+สำหรับ MVP นี้ใช้ **Next.js + TypeScript + Supabase** เป็น source architecture แบบ modular monolith แต่ production delivery แยกเป็น Cloudflare Static Assets, thin Worker APIs และ GitHub Actions maintenance runner โดยยังแบ่งโค้ดตามโดเมนเดิม ไม่เพิ่ม microservices, queue cluster หรือ Redis
 
 เหตุผลคือระบบช่วงแรกมีผู้ใช้ไม่เกินราว 1,000 คน งานส่วนใหญ่เป็น CRUD, search, สถิติ และ policy ด้าน privacy ซึ่งต้องใช้ transaction และความสัมพันธ์ของข้อมูลมากกว่า distributed scaling
 
 ## Stack ที่แนะนำ
 
-| ชั้น                | เลือกใช้                                                                | หน้าที่                                                    | เหตุผล                                                                               |
-| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Web / BFF           | Next.js App Router + TypeScript                                         | หน้าเว็บ, server rendering, route handlers, server actions | โค้ด frontend/backend อยู่ที่เดียวและ SEO/share metadata ทำได้ดี                     |
-| UI                  | Tailwind CSS + Base UI                                                  | layout และ accessible interaction primitives               | ทำ mobile-first ได้เร็ว โดยไม่ต้องเขียน keyboard/focus behavior เอง                  |
-| Validation          | Zod                                                                     | ตรวจ input ที่ browser และ server                          | ป้องกันข้อมูลผิดรูปก่อนถึงฐานข้อมูล                                                  |
-| Authentication      | Supabase Auth + `@supabase/ssr`                                         | session, OAuth/email login, identity                       | ไม่ต้องสร้างระบบ password/session เอง                                                |
-| Database            | Supabase PostgreSQL                                                     | relational data, SQL, RLS, backup, views/functions         | เหมาะกับความสัมพันธ์ user-game-play และสถิติ                                         |
-| Schema / migrations | Supabase CLI SQL migrations + generated TypeScript types                | version schema, RLS policies, database functions           | RLS และ migrations เป็น source of truth เดียว; ยังไม่เพิ่ม ORM ซ้ำซ้อน               |
-| File storage        | Supabase Storage                                                        | avatar ที่ผู้ใช้เลือกอัปโหลด                               | ใช้ storage policy แยกจาก database policy                                            |
-| BGG adapter         | Node.js server module + `fast-xml-parser`                               | call XML API, parse, map, retry, cache                     | token ไม่รั่วและ UI ไม่ผูกกับ XML                                                    |
-| Scheduled work      | protected Next.js cron route + ตาราง job ใน PostgreSQL                  | refresh game metadata และคำนวณ recommendation              | เริ่มเล็ก ใช้ระบบที่มีอยู่ก่อน                                                       |
-| Error / metrics     | structured logs + Sentry (เมื่อเปิด beta)                               | error tracing และ BGG health                               | เห็น timeout, 202/429/5xx และ privacy failures                                       |
-| Tests               | Vitest + Playwright                                                     | unit/integration/E2E                                       | ครอบคลุม scoring, RLS/auth และ user journeys                                         |
-| Deployment          | Vercel production + Cloudflare Workers staging ผ่าน OpenNext + Supabase | deploy web แบบ parallel โดย data services ยังอยู่ Supabase | พิสูจน์ Free-plan parity โดยไม่รบกวน production และคง Vercel เป็น rollback reference |
+| ชั้น                | เลือกใช้                                                       | หน้าที่                                               | เหตุผล                                                                 |
+| ------------------- | -------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Web / BFF           | Next.js source + static client shells + Cloudflare thin Worker | หน้าเว็บ static/client และ bounded privileged APIs    | static traffic ไม่เสีย Worker CPU และ API ยัง fail-closed              |
+| UI                  | Tailwind CSS + Base UI                                         | layout และ accessible interaction primitives          | ทำ mobile-first ได้เร็ว โดยไม่ต้องเขียน keyboard/focus behavior เอง    |
+| Validation          | Zod                                                            | ตรวจ input ที่ browser และ server                     | ป้องกันข้อมูลผิดรูปก่อนถึงฐานข้อมูล                                    |
+| Authentication      | Supabase Auth + `@supabase/ssr`                                | session, OAuth/email login, identity                  | ไม่ต้องสร้างระบบ password/session เอง                                  |
+| Database            | Supabase PostgreSQL                                            | relational data, SQL, RLS, backup, views/functions    | เหมาะกับความสัมพันธ์ user-game-play และสถิติ                           |
+| Schema / migrations | Supabase CLI SQL migrations + generated TypeScript types       | version schema, RLS policies, database functions      | RLS และ migrations เป็น source of truth เดียว; ยังไม่เพิ่ม ORM ซ้ำซ้อน |
+| File storage        | Supabase Storage                                               | avatar ที่ผู้ใช้เลือกอัปโหลด                          | ใช้ storage policy แยกจาก database policy                              |
+| BGG adapter         | Node.js server module + `fast-xml-parser`                      | call XML API, parse, map, retry, cache                | token ไม่รั่วและ UI ไม่ผูกกับ XML                                      |
+| Scheduled work      | GitHub Actions maintenance runner + ตาราง job ใน PostgreSQL    | refresh game metadata, social image และ deletion jobs | งานหนักไม่ชน Workers Free CPU limit                                    |
+| Error / metrics     | structured logs + Sentry (เมื่อเปิด beta)                      | error tracing และ BGG health                          | เห็น timeout, 202/429/5xx และ privacy failures                         |
+| Tests               | Vitest + Playwright                                            | unit/integration/E2E                                  | ครอบคลุม scoring, RLS/auth และ user journeys                           |
+| Deployment          | Cloudflare Workers Static Assets + thin Worker + Supabase      | production web/API โดยใช้ `workers.dev` ได้           | ไม่ต้องมี Vercel runtime หรือ custom domain                            |
 
 ### เหตุผลที่ยังไม่ใส่ Prisma หรือ Drizzle
 
@@ -33,29 +33,26 @@ Prisma หรือ Drizzle เป็นทางเลือกที่ดี�
 
 ```mermaid
 flowchart LR
-    U[Browser] --> N[Next.js application\nVercel production or Cloudflare staging]
-    N --> A[Supabase Auth]
-    N --> D[Domain modules\nprofiles · games · library · plays · recommendations]
-    D --> P[(Supabase PostgreSQL)]
-    D --> S[Supabase Storage\navatars]
-    D --> B[BGG adapter\nNode runtime]
+    U[Browser] --> A[Cloudflare Static Assets]
+    U --> W[Cloudflare thin Worker APIs]
+    U --> SA[Supabase Auth and RLS]
+    W --> P[(Supabase PostgreSQL)]
+    W --> S[Supabase Storage\navatars and social cards]
+    G[GitHub Actions\nNext.js maintenance runner] --> P
+    G --> B[BGG adapter\nNode runtime]
     B --> X[BoardGameGeek XML API2]
-    C[Protected cron trigger] --> J[Refresh / recommendation worker]
-    J --> P
-    J --> B
-    N --> O[Error and usage monitoring]
+    W --> O[Error and usage monitoring]
+    G --> O
 ```
 
 ### Request flow
 
-1. Browser ส่ง session cookie ไป Next.js
-2. Next.js ตรวจ identity ผ่าน Supabase Auth
-3. Domain module ตรวจ authorization และ validate input ด้วย Zod
-4. Module อ่าน/เขียน PostgreSQL ภายใต้ RLS หรือใช้ server-only projection ที่จำกัด fields
-5. ถ้าต้องใช้ game metadata ที่ยังไม่ fresh จะเรียก BGG adapter เท่านั้น
-6. Adapter แปลง XML เป็น internal model, เขียน cache และคืนข้อมูลที่ UI ใช้ได้
-
-บน Cloudflare, Edge-compatible `middleware.ts` ทำเฉพาะ locale redirect และ Supabase cookie refresh ส่วนหน้าสมาชิกทุกหน้าบังคับ dynamic rendering และตรวจ identity + fresh MFA assurance ซ้ำที่ server page boundary ก่อน render ดังนั้น middleware ไม่ใช่ authorization boundary ส่วน API ที่มีข้อมูลสมาชิกยังใช้ server auth utility และ Supabase RLS ตามเดิม
+1. Browser รับ static shell จาก Cloudflare โดยไม่ invoke Worker
+2. Browser ใช้ Supabase Auth SDK สำหรับ sign-in, sign-up, callback, refresh และ MFA
+3. RLS คุม browser-direct account reads/writes; Worker ตรวจ JWT + fresh AAL สำหรับ privileged API
+4. Thin Worker validate input, authorization และ rate limit ก่อนเรียก Supabase ด้วย user token หรือ service role ตาม boundary
+5. งาน BGG และ background queue รันใน GitHub Actions maintenance runtime ไม่รันบน request path
+6. BGG adapter แปลง XML เป็น internal model, เขียน cache และไม่ส่ง token/XML ดิบไป browser
 
 Browser **ห้าม** เรียก BGG โดยตรง และห้ามเห็น BGG Application Token หรือ Supabase service-role key
 
@@ -97,7 +94,7 @@ Browser **ห้าม** เรียก BGG โดยตรง และห้�
 
 ## Scheduled work
 
-ไม่ต้องมี Redis หรือ message broker ใน MVP ใช้ตาราง `bgg_sync_jobs` เป็น durable queue เล็ก ๆ และ protected cron route ทำงานเป็น batch จำกัดจำนวนงาน
+ไม่ต้องมี Redis หรือ message broker ใน MVP ใช้ตาราง `bgg_sync_jobs` เป็น durable queue เล็ก ๆ และ GitHub Actions เรียก protected maintenance route ที่ loopback ภายใน runner เป็น batch จำกัดจำนวนงาน
 
 - `pending` → `running` → `succeeded` / `retryable` / `failed`
 - claim งานด้วย transaction และ row lock (`FOR UPDATE SKIP LOCKED`)

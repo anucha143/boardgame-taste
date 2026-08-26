@@ -13,6 +13,7 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { parseAccountState, type AccountState } from "@/modules/account/state";
 import { loadAccountStateDirect } from "@/modules/account/repository.client";
 import { trackProductEvent } from "@/lib/product-events.client";
@@ -332,7 +333,7 @@ export function DemoProvider({
             (key) => !persistedPreferenceKeysRef.current.has(key),
           );
           if (missingPreferenceKeys.length > 0) {
-            const prepared = await fetch("/api/catalog/preferences", {
+            const prepared = await edgeApiFetch("/api/catalog/preferences", {
               method: "POST",
               headers: { "content-type": "application/json" },
               body: JSON.stringify({
