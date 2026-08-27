@@ -71,7 +71,10 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   images: {
-    unoptimized: process.env.STATIC_SHELL_BUILD === "1",
+    // Image delivery is origin-direct in every environment. This keeps the
+    // application independent from provider-specific image optimization and
+    // matches the Cloudflare static-shell image shim.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "cf.geekdo-images.com" },
       { protocol: "https", hostname: "boardgamegeek.com" },

@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = "https://boardgame-taste.vercel.app";
+const DEFAULT_BASE_URL = "https://boardgametaste-free.anucha143.workers.dev";
 const requestTimeoutMs = 120_000;
 
 function createTimeoutSignal() {
@@ -32,8 +32,6 @@ const baseUrl = (process.env.PRODUCTION_URL ?? DEFAULT_BASE_URL).replace(
   "",
 );
 const healthcheckSecret = process.env.HEALTHCHECK_SECRET;
-const cronSecret = process.env.CRON_SECRET;
-const runMaintenance = process.env.RUN_PRODUCTION_MAINTENANCE === "1";
 
 const result = {
   baseUrl,
@@ -52,35 +50,8 @@ if (healthcheckSecret) {
   };
 }
 
-if (runMaintenance) {
-  if (cronSecret) {
-    result.maintenance = await requestJson(`${baseUrl}/api/cron/bgg-refresh`, {
-      headers: { authorization: `Bearer ${cronSecret}` },
-    });
-  } else {
-    result.maintenance = {
-      status: 0,
-      ok: false,
-      body: { status: "skipped", reason: "CRON_SECRET is unavailable" },
-    };
-  }
-} else {
-  result.maintenance = {
-    status: 0,
-    ok: true,
-    body: {
-      status: "skipped",
-      reason: "Set RUN_PRODUCTION_MAINTENANCE=1 to invoke the protected cron",
-    },
-  };
-}
-
 console.log(JSON.stringify(result, null, 2));
 
-if (
-  !result.shallowHealth.ok ||
-  !result.deepHealth.ok ||
-  (runMaintenance && !result.maintenance.ok)
-) {
+if (!result.shallowHealth.ok || !result.deepHealth.ok) {
   process.exitCode = 1;
 }

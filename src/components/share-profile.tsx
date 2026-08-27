@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 import { getMessages, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { trackProductEvent } from "@/lib/product-events.client";
 import { useDemoStore } from "@/modules/demo/store";
 
@@ -83,7 +84,7 @@ export function ShareProfile({
         store.authenticated &&
         store.profile.username === username.toLowerCase();
       if (response.status === 202 && isOwner) {
-        const queued = await fetch(cardUrl, { method: "POST" });
+        const queued = await edgeApiFetch(cardUrl, { method: "POST" });
         if (!queued.ok) throw new Error("generation failed");
         for (
           let attempt = 0;
@@ -94,8 +95,17 @@ export function ShareProfile({
           response = await fetch(cardUrl, { cache: "no-store" });
         }
       }
-      if (!response.ok) throw new Error("download failed");
-      const blob = await response.blob();
+      const blob = response.ok
+        ? await response.blob()
+        : response.status === 202 && qrDataUrl
+          ? await createFallbackProfileCard({
+              title,
+              username,
+              url,
+              qrDataUrl,
+            })
+          : null;
+      if (!blob) throw new Error("download failed");
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -202,4 +212,64 @@ export function ShareProfile({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+async function createFallbackProfileCard({
+  title,
+  username,
+  url,
+  qrDataUrl,
+}: {
+  title: string;
+  username: string;
+  url: string;
+  qrDataUrl: string;
+}) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas is unavailable");
+  const gradient = context.createLinearGradient(0, 0, 1080, 1350);
+  gradient.addColorStop(0, "#f9f6ef");
+  gradient.addColorStop(0.6, "#fffefa");
+  gradient.addColorStop(1, "#dcefe9");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 1080, 1350);
+  context.fillStyle = "#17231e";
+  context.font = "900 46px Arial, sans-serif";
+  context.fillText("BoardgameTaste", 72, 115);
+  context.fillStyle = "#116f5c";
+  context.font = "800 25px Arial, sans-serif";
+  context.fillText("PLAYER PROFILE", 72, 180);
+  context.fillStyle = "#17231e";
+  context.font = "900 72px Arial, sans-serif";
+  context.fillText(title.slice(0, 24), 72, 330);
+  context.fillStyle = "#65736d";
+  context.font = "700 38px Arial, sans-serif";
+  context.fillText(`@${username}`, 72, 395);
+
+  const qrImage = new window.Image();
+  qrImage.src = qrDataUrl;
+  await new Promise<void>((resolve, reject) => {
+    qrImage.onload = () => resolve();
+    qrImage.onerror = () => reject(new Error("QR image failed"));
+  });
+  context.fillStyle = "#ffffff";
+  context.fillRect(285, 515, 510, 510);
+  context.drawImage(qrImage, 315, 545, 450, 450);
+  context.fillStyle = "#65736d";
+  context.font = "600 24px Arial, sans-serif";
+  context.textAlign = "center";
+  context.fillText(url.slice(0, 72), 540, 1110);
+  context.fillStyle = "#17231e";
+  context.font = "800 28px Arial, sans-serif";
+  context.fillText("Scan to view my board game taste", 540, 1180);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("PNG failed"))),
+      "image/png",
+    );
+  });
 }

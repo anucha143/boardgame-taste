@@ -155,7 +155,6 @@ function startLocalNext(status) {
     ...process.env,
     APP_DATA_MODE: "supabase",
     BGG_ADAPTER_MODE: "fixture",
-    VERCEL_ENV: "development",
     NEXT_PUBLIC_SITE_URL: BASE_URL,
     NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.ANON_KEY,

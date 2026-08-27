@@ -386,7 +386,7 @@ test.describe("core member journeys", () => {
     await expect(
       page.getByText(savedTitle!, { exact: true }).first(),
     ).toBeVisible();
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
       page.getByText(savedTitle!, { exact: true }).first(),
     ).toBeVisible();

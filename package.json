@@ -27,6 +27,7 @@
     "test:catalog-import": "node --test scripts/import-bgg-catalog-snapshot.test.mjs",
     "test:catalog-discovery-local": "node scripts/verify-catalog-discovery-local.mjs",
     "test:catalog-concurrency": "node --test tests/integration/catalog-lifecycle-concurrency.test.mjs",
+    "maintenance:run": "node scripts/run-production-maintenance.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:cross-browser": "playwright test --project=firefox --project=webkit",
@@ -89,7 +90,7 @@
     "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.10",
-    "wrangler": "4.124.0"
+    "wrangler": "^4.126.0"
   },
   "engines": {
     "node": ">=24.0.0"

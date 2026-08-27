@@ -4,6 +4,7 @@ import { UserRoundX } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getMessages, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 
 interface BlockedProfile {
   username: string;
@@ -18,7 +19,7 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetch("/api/me/blocks", {
+    void edgeApiFetch("/api/me/blocks", {
       headers: { accept: "application/json" },
       signal: controller.signal,
     })
@@ -28,7 +29,11 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
       })
       .then((payload) => setProfiles(payload.data))
       .catch((requestError: unknown) => {
-        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        if (
+          requestError instanceof DOMException &&
+          requestError.name === "AbortError"
+        )
+          return;
         setError(m.common.states.error);
       })
       .finally(() => {
@@ -39,7 +44,7 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
 
   async function unblock(username: string) {
     setError("");
-    const response = await fetch(
+    const response = await edgeApiFetch(
       `/api/profiles/${encodeURIComponent(username)}/block`,
       { method: "DELETE" },
     );
@@ -53,13 +58,13 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
   }
 
   return (
-    <section className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-7">
+    <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
       <h2 className="text-2xl font-black tracking-[-0.035em]">
         {m.settings.blockedProfiles}
       </h2>
       {loading ? (
         <div
-          className="mt-5 h-16 animate-pulse rounded-2xl bg-surface-strong motion-reduce:animate-none"
+          className="bg-surface-strong mt-5 h-16 animate-pulse rounded-2xl motion-reduce:animate-none"
           role="status"
         />
       ) : profiles.length > 0 ? (
@@ -67,18 +72,20 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
           {profiles.map((profile) => (
             <li
               key={profile.username}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-3"
+              className="bg-canvas flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
             >
               <span className="min-w-0">
-                <strong className="block truncate">{profile.displayName}</strong>
-                <span className="block truncate text-sm text-muted">
+                <strong className="block truncate">
+                  {profile.displayName}
+                </strong>
+                <span className="text-muted block truncate text-sm">
                   @{profile.username}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => void unblock(profile.username)}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand"
+                className="text-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-bold focus-visible:outline-3"
               >
                 <UserRoundX aria-hidden="true" className="size-4" />
                 {m.profile.unblockProfile}
@@ -87,12 +94,12 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm leading-6 text-muted">
+        <p className="text-muted mt-3 text-sm leading-6">
           {m.settings.noBlockedProfiles}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
+        <p role="alert" className="text-danger mt-3 text-sm font-semibold">
           {error}
         </p>
       )}

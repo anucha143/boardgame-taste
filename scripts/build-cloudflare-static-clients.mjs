@@ -16,6 +16,8 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     absWorkingDir: projectRoot,
     entryPoints: {
       auth: "src/static-shell/auth-entry.tsx",
+      authCallback: "src/static-shell/auth-callback-entry.tsx",
+      authMfa: "src/static-shell/auth-mfa-entry.tsx",
       discover: "src/static-shell/discover-entry.tsx",
       member: "src/static-shell/member-entry.tsx",
     },
@@ -54,12 +56,28 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
       output.entryPoint?.endsWith(entryPoint),
     )?.[0];
   const authOutput = outputFor("src/static-shell/auth-entry.tsx");
+  const authCallbackOutput = outputFor(
+    "src/static-shell/auth-callback-entry.tsx",
+  );
+  const authMfaOutput = outputFor("src/static-shell/auth-mfa-entry.tsx");
   const discoverOutput = outputFor("src/static-shell/discover-entry.tsx");
   const memberOutput = outputFor("src/static-shell/member-entry.tsx");
-  if (!authOutput || !discoverOutput || !memberOutput) {
+  if (
+    !authOutput ||
+    !authCallbackOutput ||
+    !authMfaOutput ||
+    !discoverOutput ||
+    !memberOutput
+  ) {
     throw new Error("A required static client output was not generated.");
   }
-  for (const output of [authOutput, discoverOutput, memberOutput]) {
+  for (const output of [
+    authOutput,
+    authCallbackOutput,
+    authMfaOutput,
+    discoverOutput,
+    memberOutput,
+  ]) {
     const source = await readFile(path.join(projectRoot, output), "utf8");
     if (!source.includes(publicEnv.supabaseOrigin)) {
       throw new Error(
@@ -72,6 +90,8 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     version: 1,
     entries: {
       auth: path.basename(authOutput),
+      authCallback: path.basename(authCallbackOutput),
+      authMfa: path.basename(authMfaOutput),
       discover: path.basename(discoverOutput),
       member: path.basename(memberOutput),
     },

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { GameCover } from "@/components/game-cover";
 import { StatusButton } from "@/components/status-button";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { Recommendation } from "@/modules/demo/types";
@@ -56,7 +57,7 @@ export function RecommendationCard({
   function hide() {
     hideRecommendation(recommendation.gameId);
     if (dataMode === "supabase" && authenticated) {
-      void fetch("/api/recommendations/feedback", {
+      void edgeApiFetch("/api/recommendations/feedback", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -70,7 +71,7 @@ export function RecommendationCard({
 
   function saveForLater(active: boolean) {
     if (!active || dataMode !== "supabase" || !authenticated) return;
-    void fetch("/api/recommendations/feedback", {
+    void edgeApiFetch("/api/recommendations/feedback", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

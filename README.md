@@ -27,6 +27,7 @@
 - [Operations and release runbook](docs/OPERATIONS_RUNBOOK.md)
 - [Cloudflare Workers Free migration plan](docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md)
 - [Cloudflare Free static/dynamic redesign](docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md)
+- [Zero-Vercel cutover runbook](docs/CLOUDFLARE_ZERO_VERCEL_CUTOVER.md)
 - [Architecture decisions](docs/architecture/)
 
 ## Technology direction
@@ -37,7 +38,9 @@
 - Server-side BGG integration พร้อม cache, retry และ rate limiting
 - Zod สำหรับ input validation; `fast-xml-parser` สำหรับ XML จาก BGG
 - Vitest สำหรับ unit/integration tests และ Playwright สำหรับ critical user journeys
-- Vercel เป็น production/rollback reference ระหว่าง migration และ Cloudflare Workers ผ่าน OpenNext เป็น staging target; hosted validation พบว่า Free plan เกิน CPU 10 ms ซ้ำ จึงยังไม่มี custom domain, Cron หรือ traffic cutover
+- เป้าหมาย production เป็น Cloudflare Workers Static Assets + thin Worker APIs ที่ `boardgametaste-free.anucha143.workers.dev`; ไม่ต้องซื้อ custom domain และไม่มี Vercel runtime dependency
+- Supabase ดูแล PostgreSQL, Auth, Storage และ RLS; browser ติดต่อ Auth/RLS โดยตรง ส่วน Worker คงเฉพาะ API boundary ที่ต้องใช้ service role, validation หรือ rate limiting
+- งาน maintenance ที่หนักกว่าขีดจำกัด CPU ของ Workers Free รันจาก GitHub Actions แบบปิดไว้ก่อนจนกว่า production secrets และ owner gates จะครบ
 
 สถาปัตยกรรมนี้เป็น implementation ปัจจุบัน การเปลี่ยนขอบเขตสำคัญต้องบันทึกผ่าน Architecture Decision Record (ADR)
 

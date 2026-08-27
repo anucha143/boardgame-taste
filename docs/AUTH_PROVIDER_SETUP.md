@@ -20,34 +20,18 @@ enable each provider in Supabase Auth and configure its provider credentials,
 provider callback URL, and Auth redirect allowlist before users can use it. In
 the provider dashboard, use the Supabase callback URL shown for this project
 (it normally ends in `/auth/v1/callback`). In Supabase Auth URL Configuration,
-allow this application callback URL:
-
-`https://boardgame-taste.vercel.app/en/auth/callback`
-
-Cloudflare Workers account subdomain `anucha143` ถูกสร้างหลัง owner อนุมัติเมื่อ
-2026-08-21 และ staging callback ที่ต้องคงไว้คู่กับ Vercel คือ:
-
-`https://boardgametaste.anucha143.workers.dev/en/auth/callback`
-
-Hosted Supabase allowlist ถูก append และอ่านกลับมายืนยันแล้วเมื่อ 2026-08-21;
-production `site_url` ยังคงเป็น Vercel และ callback เดิมทั้งหมดไม่ถูกลบ
-
-Phase 5b ใช้ Supabase Preview แยกต่างหากกับ isolated Worker และ allowlist เฉพาะ
-staging callback นี้:
+allow this application callback URL for both staging and the zero-Vercel
+production target:
 
 `https://boardgametaste-free.anucha143.workers.dev/en/auth/callback`
 
-Preview `site_url` ชี้ไปที่ isolated Worker เท่านั้น และต้องไม่คัดลอกค่านี้ไปทับ
-production Supabase URL configuration. Hosted gate เมื่อ 2026-08-25 ไม่ได้แก้
-production callback, DNS หรือ custom domain
+Preview already uses this URL. For production, change Supabase Auth `site_url`
+to the same Workers URL only during the approved cutover. Keep the previous
+callback for a short rollback window, then remove it. A purchased domain is
+optional because `workers.dev` provides HTTPS and a stable hostname.
 
-เก็บ Vercel callback เดิมไว้ตลอดช่วง staging/rollback และตั้ง
-`NEXT_PUBLIC_SITE_URL` ของแต่ละ deployment ให้เป็น origin ของ deployment นั้น ห้าม
-ใส่ placeholder ลง Supabase allowlist หรือ Wrangler secret จริง
-
-Add the compatibility alias callback too if users can start login there. Never
-put provider secrets in this repository or browser environment variables. If a
-provider is disabled or misconfigured, the app returns a generic recovery
+Never put provider secrets in this repository or browser environment variables.
+If a provider is disabled or misconfigured, the app returns a generic recovery
 message instead of exposing Supabase's raw error.
 
 The application performs a short, read-only provider availability check before
@@ -70,6 +54,15 @@ the browser. The confirmation screen asks Supabase Auth directly to resend with
 the configured locale callback; Supabase's rate limits still apply. A working
 SMTP configuration is required for delivery, and resend cannot repair a
 disabled or misconfigured mailer.
+
+Supabase's default mailer is suitable only for staging with organization-team
+addresses. Public email sign-up requires a custom SMTP provider. Choose a
+provider that supports SMTP (for example Resend, Postmark, Brevo, SendGrid or
+AWS SES), verify a sending domain, then copy its host, port, username, password,
+sender name and From address into Supabase Dashboard → Authentication → Email →
+SMTP Settings. If no domain is available yet, continue staging with synthetic
+team accounts or OAuth and keep public email sign-up disabled; do not weaken
+email confirmation merely to bypass the mailer gate.
 
 The Email link endpoint remains in the repository for backward-compatible
 callbacks and recovery, but it is not exposed as a runtime login option. The

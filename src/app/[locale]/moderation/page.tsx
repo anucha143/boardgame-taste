@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 
 import { MemberShell } from "@/components/member-shell";
+import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { PageHeader } from "@/components/page-header";
 import { getMessages, isLocale } from "@/i18n";
 import { env } from "@/lib/env";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { ModerationClient } from "./moderation-client";
-
-export const dynamic = "force-dynamic";
 
 export default async function ModerationPage({
   params,
@@ -17,12 +16,22 @@ export default async function ModerationPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const m = getMessages(locale);
+  if (process.env.STATIC_SHELL_BUILD === "1") {
+    return (
+      <MemberStaticPlaceholder
+        locale={locale}
+        route="moderation"
+        title={m.moderation.queueTitle}
+        description={m.moderation.auditLog}
+      />
+    );
+  }
   const access = await requireProtectedPage(locale, `/${locale}/moderation`);
   if (access.status === "authorized") {
     const role = await access.supabase.rpc("is_moderator");
     if (role.error || role.data !== true) notFound();
   }
-  const m = getMessages(locale);
   return (
     <MemberShell locale={locale}>
       <main

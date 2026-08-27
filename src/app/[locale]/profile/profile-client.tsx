@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { ProfileView } from "@/components/profile-view";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import { projectPublicProfile } from "@/modules/profiles/privacy";
@@ -29,7 +30,7 @@ export function ProfileClient({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!hydrated || !authenticated || dataMode !== "supabase") return;
     let active = true;
-    void fetch("/api/me/avatar", { cache: "no-store" })
+    void edgeApiFetch("/api/me/avatar", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("avatar load failed");
         return (await response.json()) as { avatarUrl: string | null };

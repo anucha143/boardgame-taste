@@ -16,7 +16,7 @@
 - [ ] ตรวจ Terms, Privacy Notice, retention และ subprocessors กับผู้เชี่ยวชาญที่เหมาะสม
 - [ ] ผ่าน release checklist ในหัวข้อ 2 จาก commit เดียวกับที่จะ deploy
 
-Hosted staging/production build มี fail-closed validation ผ่าน `DEPLOYMENT_ENV`: ต้องใช้ Supabase mode, exact non-local site URL, live BGG adapter, BGG token, rate-limit secret, catalog discovery cursor secret, cron secret, health-check secret และ support email
+Cloudflare Worker มี fail-closed validation สำหรับ Supabase URL/keys, rate-limit secret, catalog cursor secret และ health-check secret ส่วน GitHub Actions maintenance runtime ต้องมี live BGG adapter, BGG token, Cron secret และ support email เพิ่มต่างหาก ดูรายการและลำดับ cutover ที่ [CLOUDFLARE_ZERO_VERCEL_CUTOVER.md](CLOUDFLARE_ZERO_VERCEL_CUTOVER.md)
 
 ## 2. Release checklist
 
@@ -44,15 +44,13 @@ npx playwright test tests/e2e/performance.spec.ts --project=mobile
 
 CI รัน fixture browser matrix และมี job แยกที่เปิด local Supabase, lint schema, รัน pgTAP, ตรวจ generated types และรัน real Supabase browser journey
 
-### Cloudflare staging gate
+### Cloudflare zero-Vercel gate
 
-Cloudflare staging เป็น environment ขนานกับ Vercel production และใช้ Worker `boardgametaste` ที่ `https://boardgametaste.anucha143.workers.dev` เท่านั้นจนกว่าจะมี cutover approval ห้ามเพิ่ม custom domain, DNS route หรือ automatic deploy จาก pull request ในขั้นนี้
+Production target คือ Worker `boardgametaste-free` ที่ `https://boardgametaste-free.anucha143.workers.dev` โดย Static Assets เสิร์ฟ HTML/CSS/JS ก่อน Worker และ `run_worker_first` จำกัดไว้ที่ `/api/*`, `/__edge/*` และ `/_next/*` เท่านั้น ไม่มี compatibility origin หรือ Vercel bypass secret
 
-ผล hosted validation วันที่ 2026-08-21 จัด Workers Free เป็น **no-go**: landing/auth/protected SSR ใช้ CPU 36–59 ms, social image สูงสุด 1,251 ms และมี repeat `exceededCpu`/HTTP 503 ที่เพดาน Free 10 ms ห้าม promote หรือเปิด Cron บน Worker นี้ การดำเนินต่อจำเป็นต้องได้รับ owner approval เพื่อทดสอบ Workers Paid หรือ review สถาปัตยกรรม static/split ใหม่ โดยดูหลักฐานครบใน `docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md`
+ผล monolithic OpenNext เดิมที่เกิน CPU Free ยังเป็นหลักฐานทางประวัติศาสตร์ใน `docs/CLOUDFLARE_FREE_MIGRATION_PLAN.md` แต่ไม่ใช่ topology ปัจจุบัน งานหน้าเว็บย้ายเป็น static/client shell, privileged API เป็น thin Worker และงาน BGG/deletion/social-image ที่หนักย้ายไป GitHub Actions ซึ่งปิดไว้โดย default ห้ามเพิ่ม Cloudflare Cron Trigger สำหรับงานหนักบน Free plan
 
-โครงการ static/dynamic split ที่ `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md` เป็น topology ใหม่แยกจาก Worker monolith ข้างต้น ปัจจุบัน isolated staging อยู่ที่ `https://boardgametaste-free.anucha143.workers.dev` และใช้ Vercel Preview branch alias ที่อนุมัติพร้อม automation-bypass secret เฉพาะงานนี้ ผล tail วันที่ 2026-08-21 พบ gateway CPU p95 0 ms ต่อกลุ่มเส้นทางและสูงสุด 3 ms จาก 80 ตัวอย่าง ส่วน static page/CSS 40 คำขอไม่ invoke Worker ห้ามเพิ่ม custom domain, DNS route, Cron หรือเปลี่ยน origin ไป production โดยไม่มี owner gate ใหม่และ acceptance matrix ครบ
-
-Phase 5 เพิ่ม `/en/discover` เป็น static document + content-hashed client bundle โดยคง `/api/catalog/*` และ account API ไว้หลัง gateway ผล hosted วันที่ 2026-08-21 ยืนยันว่า document และ client bundle รวม 40 คำขอไม่ปรากฏใน Worker tail และไม่มี `x-boardgametaste-route`; catalog API 20 คำขอผ่าน gateway ด้วย HTTP 200/outcome `ok` และ CPU p95/สูงสุด 0 ms ส่วน browser journey ค้นหา กรอง hydrate และ redirect ไป sign-in พร้อม `next=` สำเร็จ Bundle ไม่มี account fixture, secret หรือ `/_next/*` ตาม packaging gate หลักฐานครบอยู่ใน `docs/CLOUDFLARE_FREE_STATIC_SPLIT_REDESIGN.md`
+ไม่ต้องซื้อ domain เพื่อทดสอบหรือเปิดที่ `workers.dev` และไม่ต้องเปลี่ยน DNS หากยอมรับ URL นี้ Custom domain, SMTP domain และ DNS เป็น owner choice แยกกัน; public email sign-up ยังต้อง custom SMTP/verified sending domain แม้ web hosting จะใช้ `workers.dev` ได้
 
 ```powershell
 npm ci
@@ -64,9 +62,9 @@ git diff --exit-code --ignore-space-at-eol -- worker-configuration.free-gateway.
 npm run cf:free:dry-run
 ```
 
-`cf:dry-run` ใช้ Webpack production build เพื่อลด bundle duplication, เปิด Wrangler minification และบังคับ project guardrail ที่ gzip ไม่เกิน 2.75 MiB ซึ่งต่ำกว่า Worker Free limit 3 MiB การผ่านขนาด bundle ยังไม่แทนการตรวจ CPU 10 ms, subrequests, image quota, auth/privacy และ remote runtime บน staging จริง
+`cf:free:dry-run` build static shell, minify thin Worker และบังคับ guardrail ขนาด Worker/asset การผ่านขนาด bundle ยังไม่แทนการตรวจ CPU 10 ms, subrequests, image quota, auth/privacy และ remote runtime บน staging จริง ส่วน `cf:dry-run` เป็น regression reference สำหรับ monolithic OpenNext เท่านั้นและไม่ใช่ production deploy target
 
-Avatar sanitization และ WebP normalization ใช้ `IMAGES` binding บน Worker เพราะ native `sharp` ไม่ทำงานใน workerd ส่วน Vercel ใช้ lazy `sharp` fallback เดิม การยอมรับ staging ต้องทดสอบ JPEG/PNG/WebP, animated/oversized/malformed input, signed avatar, social card และตรวจ Images unique-transformation quota; ห้ามถอด validation หรือเก็บ raw upload เพื่อแก้ปัญหา runtime
+Avatar sanitization และ WebP normalization ใช้ `IMAGES` binding บน Worker เพราะ native `sharp` ไม่ทำงานใน workerd การยอมรับ staging ต้องทดสอบ JPEG/PNG/WebP, animated/oversized/malformed input, signed avatar, social card และตรวจ Images unique-transformation quota; ห้ามถอด validation หรือเก็บ raw upload เพื่อแก้ปัญหา runtime
 
 OpenNext ระบุว่า Windows ไม่ใช่ acceptance environment: ให้ใช้ Linux CI เป็นหลัก หาก build ในโฟลเดอร์ OneDrive หรือการสร้าง symlink ล้มเหลว ให้ยืนยันจาก clean Linux checkout; ห้ามแก้ application security/runtime behavior เพียงเพื่อหลบข้อจำกัด filesystem ของเครื่องพัฒนา
 
@@ -85,21 +83,19 @@ OpenNext ระบุว่า Windows ไม่ใช่ acceptance environment
 
 ## 3. Required environment and secret ownership
 
-| Variable                               | Exposure            | Rotation trigger                                          |
-| -------------------------------------- | ------------------- | --------------------------------------------------------- |
-| `DEPLOYMENT_ENV`                       | Public config       | deployment stage เปลี่ยน                                  |
-| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                              |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                           |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                      |
-| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                                     |
-| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation                 |
-| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation                          |
-| `CATALOG_DISCOVERY_CURSOR_SECRET`      | Server only         | สงสัยรั่ว, cursor invalidation หรือ scheduled rotation    |
-| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว                           |
-| `CRON_SECRET`                          | Server only         | สงสัยรั่วหรือ scheduled rotation                          |
-| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว                              |
-| `DYNAMIC_ORIGIN`                       | Gateway secret      | compatibility backend เปลี่ยนหรือถูกเลิกใช้               |
-| `VERCEL_AUTOMATION_BYPASS_SECRET`      | Gateway secret      | preview backend เลิกใช้, scheduled rotation หรือสงสัยรั่ว |
+| Variable                               | Exposure            | Rotation trigger                                       |
+| -------------------------------------- | ------------------- | ------------------------------------------------------ |
+| `DEPLOYMENT_ENV`                       | Public config       | deployment stage เปลี่ยน                               |
+| `NEXT_PUBLIC_SITE_URL`                 | Public              | domain/canonical URL เปลี่ยน                           |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public              | project เปลี่ยน                                        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public              | project/key rotation                                   |
+| `NEXT_PUBLIC_SUPPORT_EMAIL`            | Public              | ช่องทางอุทธรณ์เปลี่ยน                                  |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server only         | สงสัยรั่ว, ผู้ดูแลออก, scheduled rotation              |
+| `RATE_LIMIT_SECRET`                    | Server only         | สงสัยรั่วหรือ scheduled rotation                       |
+| `CATALOG_DISCOVERY_CURSOR_SECRET`      | Server only         | สงสัยรั่ว, cursor invalidation หรือ scheduled rotation |
+| `BGG_APPLICATION_TOKEN`                | Server only         | BGG revoke/rotate หรือสงสัยรั่ว                        |
+| `CRON_SECRET`                          | GitHub maintenance  | สงสัยรั่วหรือ scheduled rotation                       |
+| `HEALTHCHECK_SECRET`                   | Server/monitor only | monitor เปลี่ยนหรือสงสัยรั่ว                           |
 
 หลักปฏิบัติ:
 
@@ -120,8 +116,8 @@ log หรือ chat การเปลี่ยนค่านี้จะท�
 
 - `GET /api/health`: shallow liveness ไม่มี dependency query และไม่มีข้อมูลลับ
 - `GET /api/health?deep=1` พร้อม `Authorization: Bearer <HEALTHCHECK_SECRET>`: ตรวจ database connectivity; ไม่ส่ง error detail หรือ secret กลับ client
-- `GET /api/cron/bgg-refresh` พร้อม `Authorization: Bearer <CRON_SECRET>`: ทำ BGG refresh, image repair และ account deletion worker
-- บน Vercel Hobby งานนี้รันวันละครั้งเวลา `03:00 UTC` (`10:00 Asia/Bangkok`) ตามข้อจำกัดของแพ็กเกจ ระหว่าง Cloudflare staging **ห้าม** เปิด Cron Trigger เพื่อหลีกเลี่ยงการรันซ้ำกับ Vercel; เปิดได้หลัง owner อนุมัติ data target และปิด scheduler เดิมแล้วเท่านั้น
+- `.github/workflows/production-maintenance.yml`: สร้าง Next.js maintenance runtime ภายใน GitHub runner แล้วเรียก protected route ที่ loopback เท่านั้นเพื่อทำ BGG refresh, image repair และ account deletion worker
+- schedule คือ `03:17 UTC` (`10:17 Asia/Bangkok`) และ job จะไม่ทำงานจนกว่า repository variable `PRODUCTION_MAINTENANCE_ENABLED=true`; ต้องผ่าน manual dispatch ก่อน และห้ามมี scheduler ตัวที่สอง
 
 ### Minimum monitors
 
@@ -180,11 +176,11 @@ Alert ต้องถึง primary และ backup operator พร้อม en
 
 ### Web rollback
 
-1. ระหว่าง Cloudflare staging ให้หยุด/rollback Worker staging; Vercel production และ public traffic ไม่เปลี่ยน
-2. หลัง future cutover ให้ปิด Cloudflare scheduler ก่อนสลับ traffic กลับ Vercel เพื่อไม่ให้ cron ซ้ำ
-3. rollback Worker/Vercel ไปยัง version/deployment ID ที่บันทึกว่าดี แล้วตรวจ shallow + deep health และ critical journeys
-4. เก็บ callback ของทั้งสอง origin ไว้ตลอด rollback window
-5. ถ้า schema ใหม่ไม่ backward compatible ให้ปิด traffic หรือ deploy compatibility fix แทนการ rollback web อย่างเดียว
+1. ตั้ง `PRODUCTION_MAINTENANCE_ENABLED=false` ก่อนเพื่อหยุดงานเขียนตามเวลา
+2. ใช้ `wrangler versions list` และ `wrangler rollback <VERSION_ID>` กลับ Worker version ที่บันทึกว่าดี
+3. ถ้า Auth Site URL/callback เปลี่ยน ให้คืนค่าที่บันทึกไว้สำหรับ rollback window
+4. ตรวจ shallow + deep health และ critical journeys จาก Worker version ที่ rollback แล้ว
+5. ถ้า schema ใหม่ไม่ backward compatible ให้ปิด traffic หรือ deploy compatibility fix แทนการ rollback web อย่างเดียว; web rollback ไม่ย้อน migration
 
 ### Database recovery
 
