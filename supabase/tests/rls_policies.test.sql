@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(106);
+select extensions.plan(108);
 
 -- Stable identities make failures easy to reproduce and inspect.
 insert into auth.users (
@@ -100,6 +100,18 @@ select extensions.throws_ok(
 update public.profile_privacy_settings
 set contact_visibility = 'private'
 where user_id = '22222222-2222-4222-8222-222222222222';
+
+set local role anon;
+select extensions.ok(
+  public.get_public_profile_v3('owner_player'::extensions.citext) is null,
+  'anonymous callers cannot read a private profile through the compatibility projection'
+);
+select extensions.ok(
+  public.get_public_profile_v5('owner_player'::extensions.citext) is null,
+  'anonymous callers cannot read a private profile through the current projection'
+);
+reset role;
+
 select extensions.is(
   jsonb_array_length(
     public.get_public_profile_v3('other_player'::extensions.citext) -> 'contactLinks'
