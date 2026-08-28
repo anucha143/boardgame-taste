@@ -20,7 +20,7 @@
     "head_sampling_rate": 1,
   },
   "vars": {
-    "DEPLOYMENT_ENV": "staging",
+    "DEPLOYMENT_ENV": "production",
     "PUBLIC_SITE_URL": "https://boardgametaste-free.anucha143.workers.dev",
   },
   "secrets": {
