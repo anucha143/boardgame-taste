@@ -3,6 +3,15 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+import {
+  createBuildProvenance,
+  injectBuildMarker,
+  resolveSourceCommit,
+  resolveSourceTreeState,
+} from "./build-provenance.mjs";
+import { assertNoConfiguredServerSecretValues } from "./cloudflare-static-build-env.mjs";
+import { assertStaticRouteContract } from "./cloudflare-product-parity-contract.mjs";
+import { hashStaticArtifact } from "./static-artifact-hash.mjs";
 import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
 
 const staticRoutes = [
@@ -192,6 +201,12 @@ function securityHeaders(hashes, supabaseOrigin) {
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/build-info.json
+  Cache-Control: no-store
+
+/static-shell-manifest.json
+  Cache-Control: no-store
+
 /_static-shell/*
   Cache-Control: public, max-age=31536000, immutable
 `;
@@ -206,6 +221,9 @@ function redirects() {
 
 export async function packageCloudflareStaticShell({ projectRoot }) {
   const publicEnv = validateCloudflareStaticPublicEnv();
+  const sourceCommit = await resolveSourceCommit({ projectRoot });
+  const sourceTreeState = await resolveSourceTreeState({ projectRoot });
+  assertStaticRouteContract(staticRoutes.map(({ route }) => route));
   const nextRoot = path.join(projectRoot, ".next");
   const serverApp = path.join(nextRoot, "server", "app");
   const staticClientRoot = path.join(projectRoot, ".cloudflare-static-clients");
@@ -221,7 +239,11 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   for (const entry of staticRoutes) {
     const sourcePath = path.join(serverApp, ...entry.source.split("/"));
     const rawHtml = await readFile(sourcePath, "utf8");
-    let html = relocateStaticAssets(stripNextRuntime(rawHtml));
+    let html = injectBuildMarker(
+      relocateStaticAssets(stripNextRuntime(rawHtml)),
+      sourceCommit,
+      sourceTreeState,
+    );
     if (html.includes("self.__next_f") || /<script\b[^>]*\bsrc=/i.test(html)) {
       throw new Error(`Next runtime remained in packaged route ${entry.route}`);
     }
@@ -243,10 +265,14 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     await writeFile(outputPath, html, "utf8");
   }
 
-  const notFound = relocateStaticAssets(
-    stripNextRuntime(
-      await readFile(path.join(serverApp, "_not-found.html"), "utf8"),
+  const notFound = injectBuildMarker(
+    relocateStaticAssets(
+      stripNextRuntime(
+        await readFile(path.join(serverApp, "_not-found.html"), "utf8"),
+      ),
     ),
+    sourceCommit,
+    sourceTreeState,
   );
   for (const hash of scriptHashes(notFound)) allHashes.add(hash);
   await writeFile(path.join(outputRoot, "404.html"), notFound, "utf8");
@@ -294,20 +320,47 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   }
   await writeFile(path.join(outputRoot, "_headers"), headers, "utf8");
   await writeFile(path.join(outputRoot, "_redirects"), redirects(), "utf8");
+
+  for (const file of await filesUnder(outputRoot)) {
+    assertNoConfiguredServerSecretValues(
+      await readFile(file),
+      process.env,
+      `Static output ${path.relative(outputRoot, file)}`,
+    );
+  }
+
+  const provisionalProvenance = createBuildProvenance({
+    sourceCommit,
+    sourceTreeState,
+    artifactSha256: "0".repeat(64),
+  });
+  const baseManifest = {
+    version: 2,
+    routes: staticRoutes.map(({ route }) => route),
+    runtime: "static-assets",
+    nextClientRuntime: false,
+    clientShells,
+    inlineScriptHashes: hashes,
+    provenance: provisionalProvenance,
+  };
+  const artifactSha256 = await hashStaticArtifact({
+    outputRoot,
+    manifest: baseManifest,
+  });
+  const provenance = createBuildProvenance({
+    sourceCommit,
+    sourceTreeState,
+    artifactSha256,
+  });
+  const manifest = { ...baseManifest, provenance };
   await writeFile(
     path.join(outputRoot, "static-shell-manifest.json"),
-    `${JSON.stringify(
-      {
-        version: 1,
-        routes: staticRoutes.map(({ route }) => route),
-        runtime: "static-assets",
-        nextClientRuntime: false,
-        clientShells,
-        inlineScriptHashes: hashes,
-      },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
+  await writeFile(
+    path.join(outputRoot, "build-info.json"),
+    `${JSON.stringify(provenance, null, 2)}\n`,
     "utf8",
   );
 
@@ -316,6 +369,7 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
     routes: staticRoutes.map(({ route }) => route),
     clientShells,
     inlineScriptHashes: hashes,
+    provenance,
   };
 }
 
@@ -330,6 +384,6 @@ if (isMain) {
   );
   const result = await packageCloudflareStaticShell({ projectRoot });
   console.log(
-    `Static shell packaged at ${result.outputRoot} (${result.routes.length} routes)`,
+    `Static shell packaged at ${result.outputRoot} (${result.routes.length} routes, commit ${result.provenance.sourceCommitShort}, artifact ${result.provenance.artifactSha256.slice(0, 12)})`,
   );
 }

@@ -2,6 +2,15 @@ import { gzipSync } from "node:zlib";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
+import {
+  CLOUDFLARE_ARCHITECTURE_BASELINE_COMMIT,
+  PRODUCT_BASELINE_COMMIT,
+  PRODUCT_PARITY_STATUS,
+  assertStaticOutputProviderIndependent,
+  assertStaticRouteContract,
+} from "./cloudflare-product-parity-contract.mjs";
+import { hashStaticArtifact } from "./static-artifact-hash.mjs";
+
 const projectRoot = process.cwd();
 const staticRoot = path.join(projectRoot, ".cloudflare-static-shell");
 const gatewayPath = path.join(
@@ -10,6 +19,7 @@ const gatewayPath = path.join(
   "cloudflare-free-gateway.js",
 );
 const manifestPath = path.join(staticRoot, "static-shell-manifest.json");
+const buildInfoPath = path.join(staticRoot, "build-info.json");
 const gatewayGzipLimit = 32 * 1024;
 const staticAssetLimit = 5 * 1024 * 1024;
 
@@ -32,16 +42,11 @@ if (gatewayGzipBytes > gatewayGzipLimit) {
     `Free gateway gzip ${gatewayGzipBytes} exceeds ${gatewayGzipLimit} byte guardrail`,
   );
 }
-if (
-  gatewaySource.includes("DYNAMIC_ORIGIN") ||
-  gatewaySource.includes("VERCEL_AUTOMATION_BYPASS_SECRET") ||
-  gatewaySource.includes("x-vercel-protection-bypass")
-) {
-  throw new Error("Free gateway still contains a Vercel compatibility backend");
-}
+assertStaticOutputProviderIndependent(gatewaySource, "Free gateway");
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 if (
+  manifest.version !== 2 ||
   manifest.runtime !== "static-assets" ||
   manifest.nextClientRuntime !== false
 ) {
@@ -49,9 +54,55 @@ if (
     "Static shell manifest does not disable the Next client runtime",
   );
 }
-if (!Array.isArray(manifest.routes) || manifest.routes.length < 5) {
-  throw new Error("Static shell route allowlist unexpectedly shrank");
+assertStaticRouteContract(manifest.routes);
+
+const buildInfo = JSON.parse(await readFile(buildInfoPath, "utf8"));
+const provenance = manifest.provenance;
+if (
+  !provenance ||
+  JSON.stringify(provenance) !== JSON.stringify(buildInfo) ||
+  provenance.schemaVersion !== 1 ||
+  !/^[0-9a-f]{40}$/.test(provenance.sourceCommit ?? "") ||
+  provenance.sourceCommitShort !== provenance.sourceCommit.slice(0, 8) ||
+  !["clean", "dirty"].includes(provenance.sourceTreeState) ||
+  provenance.architecture !== "cloudflare-static-assets-thin-worker" ||
+  provenance.architectureBaselineCommit !==
+    CLOUDFLARE_ARCHITECTURE_BASELINE_COMMIT ||
+  provenance.productBaselineCommit !== PRODUCT_BASELINE_COMMIT ||
+  provenance.productParityStatus !== PRODUCT_PARITY_STATUS ||
+  !/^[0-9a-f]{64}$/.test(provenance.artifactSha256 ?? "")
+) {
+  throw new Error("Static shell provenance is missing or inconsistent");
 }
+if (process.env.CI === "true" && provenance.sourceTreeState !== "clean") {
+  throw new Error("CI static artifact was built from a dirty source tree");
+}
+
+async function assertBuildMarker(filePath, description) {
+  const html = await readFile(filePath, "utf8");
+  if (
+    !html.includes(
+      `name="boardgametaste-build" content="${provenance.sourceCommit}"`,
+    ) ||
+    !html.includes(
+      `name="boardgametaste-source-tree" content="${provenance.sourceTreeState}"`,
+    ) ||
+    !html.includes(
+      `name="boardgametaste-product-baseline" content="${PRODUCT_BASELINE_COMMIT}"`,
+    )
+  ) {
+    throw new Error(`${description} is missing its build marker`);
+  }
+  assertStaticOutputProviderIndependent(html, description);
+}
+
+for (const route of manifest.routes) {
+  await assertBuildMarker(
+    path.join(staticRoot, route.slice(1), "index.html"),
+    `Static route ${route}`,
+  );
+}
+await assertBuildMarker(path.join(staticRoot, "404.html"), "Static 404 page");
 const discoverClient = manifest.clientShells?.["/en/discover"];
 if (
   typeof discoverClient !== "string" ||
@@ -180,6 +231,36 @@ if (staticBytes > staticAssetLimit) {
   );
 }
 
+if (
+  (await hashStaticArtifact({ outputRoot: staticRoot, manifest })) !==
+  provenance.artifactSha256
+) {
+  throw new Error("Static artifact hash does not match its build provenance");
+}
+
+const inspectableExtensions = new Set([
+  "",
+  ".css",
+  ".html",
+  ".js",
+  ".json",
+  ".map",
+  ".mjs",
+  ".cjs",
+  ".svg",
+  ".txt",
+  ".webmanifest",
+  ".xml",
+]);
+for (const file of staticFiles) {
+  if (!inspectableExtensions.has(path.extname(file))) continue;
+  const source = await readFile(file, "utf8");
+  assertStaticOutputProviderIndependent(
+    source,
+    `Static output ${path.relative(staticRoot, file)}`,
+  );
+}
+
 console.log(
   JSON.stringify({
     gateway: {
@@ -193,6 +274,13 @@ console.log(
       limitBytes: staticAssetLimit,
       routes: manifest.routes.length,
       clientShells: Object.keys(manifest.clientShells ?? {}).length,
+    },
+    provenance: {
+      sourceCommit: provenance.sourceCommit,
+      sourceTreeState: provenance.sourceTreeState,
+      productBaselineCommit: provenance.productBaselineCommit,
+      productParityStatus: provenance.productParityStatus,
+      artifactSha256: provenance.artifactSha256,
     },
   }),
 );
