@@ -16,7 +16,7 @@ export default async function AuthCallbackStaticShell({
 
   return (
     <div id="auth-callback-static-root" data-locale={locale}>
-      <AuthLayout locale={locale}>
+      <AuthLayout locale={locale} staticFallback>
         <p className="text-muted" role="status">
           {getMessages(locale).common.states.loading}
         </p>

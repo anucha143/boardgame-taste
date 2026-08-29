@@ -13,7 +13,7 @@ export default function GameDetailError({ reset }: { reset: () => void }) {
   const m = getMessages(locale);
 
   return (
-    <MemberShell locale={locale}>
+    <MemberShell locale={locale} requireAuth={false}>
       <main
         id="main-content"
         className="mx-auto flex max-w-3xl px-4 py-12 sm:px-6 sm:py-20"

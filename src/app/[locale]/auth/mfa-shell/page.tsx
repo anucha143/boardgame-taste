@@ -16,7 +16,7 @@ export default async function MfaStaticShell({
 
   return (
     <div id="auth-mfa-static-root" data-locale={locale}>
-      <AuthLayout locale={locale}>
+      <AuthLayout locale={locale} staticFallback>
         <p className="text-muted" role="status">
           {getMessages(locale).common.states.loading}
         </p>

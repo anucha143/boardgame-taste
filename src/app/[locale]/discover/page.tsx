@@ -50,7 +50,7 @@ export default async function DiscoverPage({
     );
   }
   return (
-    <MemberShell locale={locale}>
+    <MemberShell locale={locale} requireAuth={false}>
       <main
         id="main-content"
         className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8"

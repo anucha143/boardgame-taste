@@ -30,7 +30,7 @@ export default async function SignUpPage({
   if (process.env.STATIC_SHELL_BUILD === "1") {
     return (
       <div id="auth-static-root" data-locale={locale} data-intent="sign-up">
-        <AuthLayout locale={locale}>
+        <AuthLayout locale={locale} staticFallback>
           <p className="text-muted" role="status">
             {getMessages(locale).common.states.loading}
           </p>

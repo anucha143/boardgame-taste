@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Brand } from "@/components/brand";
+import { AppHeader } from "@/components/app-header";
 import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
+import { ProtectedSessionBoundary } from "@/components/protected-session-boundary";
 import { getMessages, isLocale, localizedPath } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
@@ -40,22 +41,24 @@ export default async function OnboardingPage({
   await requireProtectedPage(locale, `/${locale}/onboarding`);
   return (
     <>
-      <header className="border-line bg-canvas border-b">
-        <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Brand locale={locale} />
-          <div className="flex items-center gap-2">
-            <Link
-              href={localizedPath(locale, "/home")}
-              className="text-muted hover:bg-surface hover:text-ink hidden min-h-11 items-center rounded-xl px-3 text-sm font-bold sm:inline-flex"
-            >
-              {m.onboarding.exit}
-            </Link>
-          </div>
-        </div>
-      </header>
-      <main id="main-content">
-        <OnboardingClient locale={locale} />
-      </main>
+      <AppHeader
+        locale={locale}
+        mode="member"
+        showLogPlay={false}
+        action={
+          <Link
+            href={localizedPath(locale, "/home")}
+            className="text-muted hover:bg-surface hover:text-ink hidden min-h-11 items-center rounded-xl px-3 text-sm font-bold sm:inline-flex"
+          >
+            {m.onboarding.exit}
+          </Link>
+        }
+      />
+      <ProtectedSessionBoundary locale={locale}>
+        <main id="main-content">
+          <OnboardingClient locale={locale} />
+        </main>
+      </ProtectedSessionBoundary>
     </>
   );
 }

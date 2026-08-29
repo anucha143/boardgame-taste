@@ -12,7 +12,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { Brand } from "@/components/brand";
+import { AppHeader } from "@/components/app-header";
+import { ProtectedSessionBoundary } from "@/components/protected-session-boundary";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
@@ -33,14 +34,15 @@ function isActive(pathname: string, href: string, exact?: boolean) {
 export function MemberShell({
   locale,
   children,
+  requireAuth = true,
 }: {
   locale: Locale;
   children: ReactNode;
+  requireAuth?: boolean;
 }) {
   const pathname = usePathname();
   const m = getMessages(locale);
-  const { profile, dataMode, authenticated, hydrated, syncStatus, retrySync } =
-    useDemoStore();
+  const { dataMode, authenticated, syncStatus, retrySync } = useDemoStore();
   const signedIn = dataMode === "fixture" || authenticated;
 
   const primaryNav: NavItem[] = [
@@ -87,66 +89,7 @@ export function MemberShell({
 
   return (
     <div className="bg-canvas min-h-dvh pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <header className="border-line bg-canvas/95 sticky top-0 z-30 border-b backdrop-blur-sm">
-        <div className="mx-auto flex min-h-17 max-w-7xl flex-wrap items-center gap-4 px-4 py-2 sm:px-6 lg:px-8">
-          <Brand locale={locale} />
-          <nav
-            aria-label={m.navigation.mainMenu}
-            className="ml-5 hidden shrink-0 items-center gap-1 lg:flex"
-          >
-            {primaryNav.map(({ href, label, icon: Icon, exact }) => {
-              const active = isActive(pathname, href, exact);
-              return (
-                <Link
-                  key={href}
-                  href={href as never}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-bold whitespace-nowrap transition-colors focus-visible:outline-3",
-                    active
-                      ? "bg-brand-soft text-brand-ink"
-                      : "text-muted hover:bg-surface hover:text-ink",
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Link
-              href={localizedPath(locale, "/plays/new")}
-              className="bg-brand hover:bg-brand-hover focus-visible:outline-brand hidden min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 sm:inline-flex"
-            >
-              <Plus aria-hidden="true" className="size-4" />
-              {m.navigation.logPlay}
-            </Link>
-            {dataMode === "supabase" && !hydrated ? (
-              <span
-                aria-hidden="true"
-                className="bg-surface-strong size-11 animate-pulse rounded-full motion-reduce:animate-none"
-              />
-            ) : signedIn ? (
-              <Link
-                href={localizedPath(locale, "/profile")}
-                className="border-line bg-accent-soft text-accent hover:border-accent focus-visible:outline-brand grid size-11 place-items-center rounded-full border text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
-                aria-label={m.navigation.profile}
-              >
-                {profile.displayName.slice(0, 2).toLocaleUpperCase()}
-              </Link>
-            ) : (
-              <Link
-                href={localizedPath(locale, "/auth/sign-in")}
-                className="text-ink hover:bg-surface focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-bold focus-visible:outline-3"
-              >
-                <CircleUserRound aria-hidden="true" className="size-5" />
-                <span className="hidden sm:inline">{m.navigation.signIn}</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
+      <AppHeader locale={locale} mode="member" />
 
       {dataMode === "supabase" && authenticated && syncStatus === "error" && (
         <div
@@ -166,7 +109,9 @@ export function MemberShell({
         </div>
       )}
 
-      {children}
+      <ProtectedSessionBoundary locale={locale} enabled={requireAuth}>
+        {children}
+      </ProtectedSessionBoundary>
 
       <nav
         aria-label={m.navigation.mobileMenu}

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { EmailAuthForm } from "@/app/[locale]/auth/sign-in/sign-in-form";
 import { AuthLayout } from "@/components/auth-layout";
 import { OfflineStatus } from "@/components/offline-status";
+import { Providers } from "@/components/providers";
 import { getMessages, isLocale } from "@/i18n";
 import { safeAuthNext, type AuthIntent } from "@/modules/auth/redirects";
 
@@ -28,7 +29,7 @@ const initialError =
         : undefined;
 
 createRoot(rootElement).render(
-  <>
+  <Providers dataMode="supabase">
     <AuthLayout locale={locale}>
       <EmailAuthForm
         locale={locale}
@@ -39,5 +40,5 @@ createRoot(rootElement).render(
       />
     </AuthLayout>
     <OfflineStatus message={messages.common.states.offline} />
-  </>,
+  </Providers>,
 );

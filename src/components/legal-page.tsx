@@ -24,7 +24,10 @@ export function LegalPage({
   const m = getMessages(locale);
   return (
     <>
-      <SiteHeader locale={locale} />
+      <SiteHeader
+        locale={locale}
+        staticFallback={process.env.STATIC_SHELL_BUILD === "1"}
+      />
       <main
         id="main-content"
         className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"

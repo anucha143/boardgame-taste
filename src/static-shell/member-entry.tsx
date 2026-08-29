@@ -15,13 +15,15 @@ import {
   SettingsClient,
   type SettingsSection,
 } from "@/app/[locale]/settings/settings-client";
-import { Brand } from "@/components/brand";
+import { AppHeader } from "@/components/app-header";
 import { GameDetailClient } from "@/components/game-detail-client";
 import { MemberShell } from "@/components/member-shell";
 import { OfflineStatus } from "@/components/offline-status";
 import { PageHeader } from "@/components/page-header";
 import { Providers } from "@/components/providers";
+import { ProtectedSessionBoundary } from "@/components/protected-session-boundary";
 import { PublicProfileClient } from "@/components/public-profile-client";
+import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale, localizedPath, type Locale } from "@/i18n";
 
 const rootElement = document.getElementById("member-static-root");
@@ -49,8 +51,12 @@ const automaticRoute =
 const route = configuredRoute === "auto" ? automaticRoute : configuredRoute;
 const messages = getMessages(locale);
 
-function shell(children: React.ReactNode) {
-  return <MemberShell locale={locale}>{children}</MemberShell>;
+function shell(children: React.ReactNode, requireAuth = true) {
+  return (
+    <MemberShell locale={locale} requireAuth={requireAuth}>
+      {children}
+    </MemberShell>
+  );
 }
 
 function standardPage(
@@ -114,6 +120,7 @@ function MemberRoute({ locale }: { locale: Locale }) {
           <p className="text-muted font-bold">{messages.common.states.empty}</p>
         </main>
       ),
+      false,
     );
   }
   if (route === "play-edit") {
@@ -137,11 +144,7 @@ function MemberRoute({ locale }: { locale: Locale }) {
       window.location.pathname.split("/").filter(Boolean).at(-1) ?? "";
     return (
       <>
-        <header className="border-line bg-canvas border-b">
-          <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Brand locale={locale} />
-          </div>
-        </header>
+        <SiteHeader locale={locale} />
         <main id="main-content">
           <PublicProfileClient locale={locale} username={username} />
         </main>
@@ -158,11 +161,7 @@ function MemberRoute({ locale }: { locale: Locale }) {
       : "anya-plays";
     return (
       <>
-        <header className="border-line bg-canvas border-b">
-          <div className="mx-auto flex min-h-17 max-w-4xl items-center justify-between px-4 sm:px-6">
-            <Brand locale={locale} />
-          </div>
-        </header>
+        <SiteHeader locale={locale} />
         <main
           id="main-content"
           className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14"
@@ -238,20 +237,24 @@ function MemberRoute({ locale }: { locale: Locale }) {
   if (route === "onboarding") {
     return (
       <>
-        <header className="border-line bg-canvas border-b">
-          <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <Brand locale={locale} />
+        <AppHeader
+          locale={locale}
+          mode="member"
+          showLogPlay={false}
+          action={
             <a
               href={localizedPath(locale, "/home")}
               className="text-muted hover:bg-surface hover:text-ink hidden min-h-11 items-center rounded-xl px-3 text-sm font-bold sm:inline-flex"
             >
               {messages.onboarding.exit}
             </a>
-          </div>
-        </header>
-        <main id="main-content">
-          <OnboardingClient locale={locale} />
-        </main>
+          }
+        />
+        <ProtectedSessionBoundary locale={locale}>
+          <main id="main-content">
+            <OnboardingClient locale={locale} />
+          </main>
+        </ProtectedSessionBoundary>
       </>
     );
   }
@@ -262,7 +265,10 @@ createRoot(rootElement).render(
   <Providers
     dataMode="supabase"
     requireAuth={
-      route !== "public-profile" && route !== "report" && route !== "not-found"
+      route !== "public-profile" &&
+      route !== "report" &&
+      route !== "game-detail" &&
+      route !== "not-found"
     }
   >
     <MemberRoute locale={locale} />

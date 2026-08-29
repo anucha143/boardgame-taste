@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   injectStaticClient,
   relocateStaticAssets,
+  staticRoutes,
   stripNextRuntime,
 } from "./package-cloudflare-static-shell.mjs";
 
@@ -60,4 +61,27 @@ test("injectStaticClient accepts the shared auth shell bundle", () => {
     "/_static-shell/client/auth-ABC123.js",
   );
   assert.match(result, /client\/auth-ABC123\.js/);
+});
+
+test("injectStaticClient accepts the public session-aware header bundle", () => {
+  const result = injectStaticClient(
+    "<!doctype html><html><body><header>Landing</header></body></html>",
+    "/_static-shell/client/publicHeader-ABC123.js",
+  );
+  assert.match(result, /client\/publicHeader-ABC123\.js/);
+});
+
+test("public static pages use the session-aware header bundle", () => {
+  assert.deepEqual(
+    staticRoutes
+      .filter(({ clientEntry }) => clientEntry === "publicHeader")
+      .map(({ route }) => route),
+    [
+      "/en",
+      "/en/community-guidelines",
+      "/en/data-sources",
+      "/en/privacy",
+      "/en/terms",
+    ],
+  );
 });
