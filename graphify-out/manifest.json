@@ -12,8 +12,8 @@
     "hash": "83491cd04e75b82e8e2a3ae80356f74a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\next-env.d.ts": {
-    "mtime": 1788046555.162953,
-    "hash": "d0f8375ae1199dc7acd3977fc33b78b8"
+    "mtime": 1788047087.540893,
+    "hash": "2a74d3909800ca5467fa83b0ab4a4890"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\next.config.ts": {
     "mtime": 1787888130.951983,
@@ -48,8 +48,8 @@
     "hash": "17e7b56350f64648f75ef2e7edd3c698"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\build-cloudflare-static-clients.mjs": {
-    "mtime": 1788027614.8429472,
-    "hash": "588460cdcb1f06c91b58a1aff9d84510"
+    "mtime": 1788047387.4503627,
+    "hash": "fbc1504afa5eae91956b7e8cf50cb019"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\build-cloudflare-static-shell.mjs": {
     "mtime": 1788003959.7322016,
@@ -1108,11 +1108,11 @@
     "hash": "d8698fb287e5a7b1ccf2fbbc83561fac"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\static-shell\\discover-entry.tsx": {
-    "mtime": 1788045833.9890413,
-    "hash": "767987a149d8cf93ffba6c66bdcad16f"
+    "mtime": 1788047387.4528866,
+    "hash": "3f7248f17b81aec352e2a06a57ffd243"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\static-shell\\member-entry.tsx": {
-    "mtime": 1788045833.9986756,
+    "mtime": 1788047387.4513757,
     "hash": "d5727e21d3ef008d9c9c1bc7da36574b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\static-shell\\next-image.tsx": {
@@ -1130,10 +1130,6 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\static-shell\\next-navigation.ts": {
     "mtime": 1787645975.8694181,
     "hash": "b0050724c82bba5db53089d7dd7b0fbc"
-  },
-  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\static-shell\\public-header-entry.tsx": {
-    "mtime": 1788027614.841949,
-    "hash": "28b7871b98fdbe435bb76e526a7651e9"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\test\\setup.ts": {
     "mtime": 1783815635.6340456,
