@@ -22,7 +22,7 @@ export function GameCover({
   className?: string;
   priorityTitle?: boolean;
 }) {
-  const source = game.imageUrl ?? game.thumbnailUrl;
+  const source = game.thumbnailUrl ?? game.imageUrl;
   return (
     <div
       className={cn(
@@ -43,6 +43,7 @@ export function GameCover({
             src={source}
             alt=""
             fill
+            unoptimized
             sizes="(min-width: 1024px) 22rem, (min-width: 640px) 33vw, 50vw"
             className="scale-110 object-cover opacity-30 blur-xl"
           />
@@ -51,6 +52,7 @@ export function GameCover({
             src={source}
             alt=""
             fill
+            unoptimized
             sizes="(min-width: 1024px) 22rem, (min-width: 640px) 33vw, 50vw"
             className="object-contain p-1.5 drop-shadow-xl"
             priority={priorityTitle}
