@@ -1204,7 +1204,7 @@
     "hash": "36e11c199e4bc912b819863b1321b0b3"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\migrations\\202608280001_fail_closed_private_profile_projection.sql": {
-    "mtime": 1787908289.7885513,
+    "mtime": 1787909873.933601,
     "hash": "7896df6febf2d38d837daef589fadb6b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\tests\\account_relation_reads.test.sql": {
@@ -1232,7 +1232,7 @@
     "hash": "d1fb5c1af1e256a64f4ec2e60d9afd72"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\tests\\rls_policies.test.sql": {
-    "mtime": 1787908289.7905502,
+    "mtime": 1787909873.935601,
     "hash": "6fa171de56c8c71481fd88b3811bc4b9"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\cloudflare-free-gateway.test.ts": {
@@ -1282,6 +1282,10 @@
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AGENT_HANDOFF_2026-08-02.md": {
     "mtime": 1787631954.5584092,
     "hash": "417f026ad13e6146b7dc3ea0f46d17d6"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AI_AGENT_RUNTIME_STACK_HANDOFF_2026-08-29.md": {
+    "mtime": 1787995491.9632304,
+    "hash": "2a627a96f0406e60e5f5c07b82e9f971"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\ARCHITECTURE.md": {
     "mtime": 1787888130.8993857,
