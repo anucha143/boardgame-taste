@@ -57,6 +57,7 @@ export default defineConfig({
       BGG_ADAPTER_MODE: runSupabaseE2e
         ? (process.env.BGG_ADAPTER_MODE ?? "fixture")
         : "fixture",
+      NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED: "1",
       PLAYWRIGHT_TEST: "1",
     },
   },

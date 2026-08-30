@@ -385,15 +385,24 @@ export function EmailAuthForm({
             clearError();
           }}
           aria-invalid={errorTarget === "password"}
-          aria-describedby={`${intent}-password-hint${errorTarget === "password" ? ` ${intent}-error` : ""}`}
+          aria-describedby={
+            [
+              signingUp ? `${intent}-password-hint` : null,
+              errorTarget === "password" ? `${intent}-error` : null,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
         />
-        <span
-          id={`${intent}-password-hint`}
-          className="text-muted text-xs leading-5 font-semibold"
-        >
-          {m.auth.passwordHint.replace("{min}", String(PASSWORD_MIN_LENGTH))}
-        </span>
+        {signingUp && (
+          <span
+            id={`${intent}-password-hint`}
+            className="text-muted text-xs leading-5 font-semibold"
+          >
+            {m.auth.passwordHint.replace("{min}", String(PASSWORD_MIN_LENGTH))}
+          </span>
+        )}
       </label>
 
       {signingUp && (

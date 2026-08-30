@@ -22,6 +22,7 @@ const manifestPath = path.join(staticRoot, "static-shell-manifest.json");
 const buildInfoPath = path.join(staticRoot, "build-info.json");
 const gatewayGzipLimit = 32 * 1024;
 const staticAssetLimit = 5 * 1024 * 1024;
+const staticAssetReserve = 192 * 1024;
 
 async function filesUnder(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -103,6 +104,51 @@ for (const route of manifest.routes) {
   );
 }
 await assertBuildMarker(path.join(staticRoot, "404.html"), "Static 404 page");
+const landingHtml = await readFile(
+  path.join(staticRoot, "en", "index.html"),
+  "utf8",
+);
+if (manifest.features?.phase3Presentation === true) {
+  if (
+    !landingHtml.includes('id="landing-static-client-root"') ||
+    !landingHtml.includes('id="landing-actions-static-root"') ||
+    !landingHtml.includes('id="landing-preview-static-root"') ||
+    !landingHtml.includes("Find the right board game for your group") ||
+    !landingHtml.includes('href="/en/auth/sign-up"') ||
+    !landingHtml.includes("Create your profile") ||
+    landingHtml.includes('href="/en/profile">Profile</a>') ||
+    landingHtml.includes("Anya · @anya-plays")
+  ) {
+    throw new Error(
+      "Landing static document is missing the Phase 3 presentation",
+    );
+  }
+} else if (
+  landingHtml.includes('id="landing-static-client-root"') ||
+  landingHtml.includes('id="landing-preview-static-root"') ||
+  !landingHtml.includes("Show what you love to play") ||
+  !landingHtml.includes("Anya · @anya-plays")
+) {
+  throw new Error(
+    "Landing static document is missing the rollback presentation",
+  );
+}
+const signInHtml = await readFile(
+  path.join(staticRoot, "en", "auth", "sign-in", "index.html"),
+  "utf8",
+);
+if (
+  manifest.features?.phase3Presentation === true
+    ? !signInHtml.includes("Your board game life, all in one place.") ||
+      signInHtml.includes(
+        "Turn the games you love into a profile worth sharing.",
+      )
+    : !signInHtml.includes(
+        "Turn the games you love into a profile worth sharing.",
+      ) || signInHtml.includes("Your board game life, all in one place.")
+) {
+  throw new Error("Auth static document does not match the presentation flag");
+}
 const discoverClient = manifest.clientShells?.["/en/discover"];
 if (
   typeof discoverClient !== "string" ||
@@ -110,6 +156,9 @@ if (
   !discoverClient.endsWith(".js")
 ) {
   throw new Error("Discover static client bundle is missing from the manifest");
+}
+if (manifest.clientShells?.["/en"] !== discoverClient) {
+  throw new Error("Landing must share the public session runtime");
 }
 
 const authSignInClient = manifest.clientShells?.["/en/auth/sign-in"];
@@ -228,6 +277,11 @@ for (const file of staticFiles) staticBytes += (await stat(file)).size;
 if (staticBytes > staticAssetLimit) {
   throw new Error(
     `Static shell ${staticBytes} bytes exceeds ${staticAssetLimit} byte guardrail`,
+  );
+}
+if (staticAssetLimit - staticBytes < staticAssetReserve) {
+  throw new Error(
+    `Static asset reserve ${staticAssetLimit - staticBytes} is below the ${staticAssetReserve} byte operating threshold`,
   );
 }
 

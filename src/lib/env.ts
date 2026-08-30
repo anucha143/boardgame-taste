@@ -23,6 +23,7 @@ const EnvSchema = z
     ),
     NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString,
+    NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED: z.enum(["0", "1"]).default("0"),
     SUPABASE_SERVICE_ROLE_KEY: optionalString,
     RATE_LIMIT_SECRET: optionalString,
     CATALOG_DISCOVERY_CURSOR_SECRET: optionalString,

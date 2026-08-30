@@ -37,6 +37,28 @@ describe("EmailAuthForm Supabase browser auth", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows password requirements only while creating an account", () => {
+    const { rerender } = render(
+      <EmailAuthForm locale="en" dataMode="supabase" intent="sign-in" />,
+    );
+
+    expect(
+      screen.queryByText(/Use at least 8 characters/),
+    ).not.toBeInTheDocument();
+    expect(document.querySelector("#sign-in-password")).not.toHaveAttribute(
+      "aria-describedby",
+    );
+
+    rerender(
+      <EmailAuthForm locale="en" dataMode="supabase" intent="sign-up" />,
+    );
+    expect(screen.getByText(/Use at least 8 characters/)).toBeInTheDocument();
+    expect(document.querySelector("#sign-up-password")).toHaveAttribute(
+      "aria-describedby",
+      "sign-up-password-hint",
+    );
+  });
+
   it("signs in through the Supabase browser client without an auth proxy", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     render(<EmailAuthForm locale="en" dataMode="supabase" intent="sign-in" />);

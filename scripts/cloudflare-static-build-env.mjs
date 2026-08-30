@@ -3,6 +3,7 @@ const approvedPublicEnvironmentNames = new Set([
   "NEXT_PUBLIC_SUPPORT_EMAIL",
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED",
 ]);
 
 const sensitiveEnvironmentNamePattern =
