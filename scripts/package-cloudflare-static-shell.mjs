@@ -14,13 +14,18 @@ import { assertStaticRouteContract } from "./cloudflare-product-parity-contract.
 import { hashStaticArtifact } from "./static-artifact-hash.mjs";
 import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
 
-const staticRoutes = [
-  { route: "/en", source: "en.html" },
+export const staticRoutes = [
+  { route: "/en", source: "en.html", clientEntry: "publicHeader" },
   {
     route: "/en/community-guidelines",
     source: "en/community-guidelines.html",
+    clientEntry: "publicHeader",
   },
-  { route: "/en/data-sources", source: "en/data-sources.html" },
+  {
+    route: "/en/data-sources",
+    source: "en/data-sources.html",
+    clientEntry: "publicHeader",
+  },
   {
     route: "/en/discover",
     source: "en/discover.html",
@@ -89,8 +94,16 @@ const staticRoutes = [
     clientEntry: "member",
   },
   { route: "/", source: "en/app-shell.html", clientEntry: "member" },
-  { route: "/en/privacy", source: "en/privacy.html" },
-  { route: "/en/terms", source: "en/terms.html" },
+  {
+    route: "/en/privacy",
+    source: "en/privacy.html",
+    clientEntry: "publicHeader",
+  },
+  {
+    route: "/en/terms",
+    source: "en/terms.html",
+    clientEntry: "publicHeader",
+  },
 ];
 
 const metadataRoutes = [

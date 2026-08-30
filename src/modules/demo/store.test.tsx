@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   createBrowserClient: vi.fn(),
   loadAccountStateDirect: vi.fn(),
   rpc: vi.fn(),
+  signOut: vi.fn(),
+  authStateChanged: undefined as
+    ((event: string, session: unknown) => void) | undefined,
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -41,12 +44,21 @@ function accountState(overrides: Partial<AccountState> = {}): AccountState {
 }
 
 function StoreHarness() {
-  const { addPlay, hydrated, plays, profile, updatePlay } = useDemoStore();
+  const {
+    addPlay,
+    authenticated,
+    hydrated,
+    plays,
+    profile,
+    signOut,
+    updatePlay,
+  } = useDemoStore();
   const [error, setError] = useState("");
 
   return (
     <>
       <output data-testid="hydrated">{String(hydrated)}</output>
+      <output data-testid="authenticated">{String(authenticated)}</output>
       <output data-testid="profile-name">{profile.displayName}</output>
       <output data-testid="play-state">
         {plays
@@ -75,6 +87,12 @@ function StoreHarness() {
         }}
       >
         Edit test play
+      </button>
+      <button
+        type="button"
+        onClick={() => void signOut().catch(() => undefined)}
+      >
+        Sign out test
       </button>
     </>
   );
@@ -139,11 +157,18 @@ describe("DemoProvider direct RLS account saves", () => {
             error: null,
           }),
         },
+        signOut: mocks.signOut,
+        onAuthStateChange: vi.fn().mockImplementation((callback) => {
+          mocks.authStateChanged = callback;
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        }),
       },
       rpc: mocks.rpc,
     };
     mocks.createBrowserClient.mockReturnValue(client);
     mocks.rpc.mockResolvedValue({ data: 2, error: null });
+    mocks.signOut.mockResolvedValue({ error: null });
+    mocks.authStateChanged = undefined;
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -378,5 +403,97 @@ describe("DemoProvider direct RLS account saves", () => {
     expect(screen.getByTestId("play-state")).toHaveTextContent(
       `${basePlay.id}:77`,
     );
+  });
+
+  it("clears authenticated account state before server sign-out completes", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        profile: { ...INITIAL_PROFILE, displayName: "Signed-in player" },
+      }),
+      revision: 1,
+    });
+    let finishSignOut: ((value: { error: null }) => void) | undefined;
+    mocks.signOut.mockImplementationOnce(
+      () =>
+        new Promise<{ error: null }>((resolve) => {
+          finishSignOut = resolve;
+        }),
+    );
+
+    await renderHydratedStore();
+    expect(screen.getByTestId("authenticated")).toHaveTextContent("true");
+    expect(screen.getByTestId("profile-name")).toHaveTextContent(
+      "Signed-in player",
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sign out test" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("authenticated")).toHaveTextContent("false"),
+    );
+    expect(screen.getByTestId("profile-name")).toHaveTextContent("Player");
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+
+    finishSignOut?.({ error: null });
+  });
+
+  it("does not restore private state when an in-flight save finishes after logout", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        profile: { ...INITIAL_PROFILE, displayName: "Signed-in player" },
+      }),
+      revision: 1,
+    });
+    let finishSave:
+      ((value: { data: number; error: null }) => void) | undefined;
+    mocks.rpc.mockImplementationOnce(
+      () =>
+        new Promise<{ data: number; error: null }>((resolve) => {
+          finishSave = resolve;
+        }),
+    );
+
+    await renderHydratedStore();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Add test play" }),
+    );
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Sign out test" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("authenticated")).toHaveTextContent("false"),
+    );
+
+    act(() => finishSave?.({ data: 2, error: null }));
+    await waitFor(() =>
+      expect(screen.getByTestId("save-error")).toHaveTextContent(
+        "ACCOUNT_CONFLICT",
+      ),
+    );
+    expect(screen.getByTestId("profile-name")).toHaveTextContent("Player");
+    expect(mocks.loadAccountStateDirect).toHaveBeenCalledOnce();
+  });
+
+  it("clears authenticated data when Supabase reports an expired session", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        profile: { ...INITIAL_PROFILE, displayName: "Expired player" },
+      }),
+      revision: 1,
+    });
+
+    await renderHydratedStore();
+    expect(screen.getByTestId("authenticated")).toHaveTextContent("true");
+
+    act(() => mocks.authStateChanged?.("SIGNED_OUT", null));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("authenticated")).toHaveTextContent("false"),
+    );
+    expect(screen.getByTestId("profile-name")).toHaveTextContent("Player");
   });
 });

@@ -67,7 +67,10 @@ export default async function LandingPage({
 
   return (
     <>
-      <SiteHeader locale={locale} />
+      <SiteHeader
+        locale={locale}
+        staticFallback={process.env.STATIC_SHELL_BUILD === "1"}
+      />
       <main id="main-content">
         <section className="border-line relative overflow-hidden border-b">
           <div className="border-brand/8 pointer-events-none absolute top-20 left-[6%] size-40 rounded-full border-[28px]" />

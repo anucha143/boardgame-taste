@@ -168,7 +168,7 @@ export default async function GameDetailPage({
       : undefined;
 
   return (
-    <MemberShell locale={locale}>
+    <MemberShell locale={locale} requireAuth={false}>
       <GameViewTracker gameId={game.bggId} />
       <main
         id="main-content"
@@ -325,7 +325,7 @@ function PendingGameDetailPage({
 }) {
   const m = getMessages(locale);
   return (
-    <MemberShell locale={locale}>
+    <MemberShell locale={locale} requireAuth={false}>
       <GameViewTracker gameId={game.bggId} />
       <main
         id="main-content"

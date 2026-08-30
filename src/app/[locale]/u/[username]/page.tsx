@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Brand } from "@/components/brand";
 import { ProfileView } from "@/components/profile-view";
+import { SiteHeader } from "@/components/site-header";
 import { isLocale } from "@/i18n";
 import { loadPublicProfile } from "@/modules/profiles/public-profile.server";
 
@@ -41,11 +41,7 @@ export default async function PublicProfilePage({
   if (!projection) notFound();
   return (
     <>
-      <header className="border-line bg-canvas border-b">
-        <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Brand locale={locale} />
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
       <main id="main-content">
         <ProfileView
           locale={locale}

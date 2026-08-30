@@ -1,23 +1,21 @@
 import { Gamepad2, ShieldCheck, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Brand } from "@/components/brand";
+import { SiteHeader } from "@/components/site-header";
 import type { Locale } from "@/i18n";
 
 export function AuthLayout({
   locale,
   children,
+  staticFallback = false,
 }: {
   locale: Locale;
   children: ReactNode;
+  staticFallback?: boolean;
 }) {
   return (
     <div className="min-h-dvh">
-      <header className="border-line border-b">
-        <div className="mx-auto flex min-h-17 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Brand locale={locale} />
-        </div>
-      </header>
+      <SiteHeader locale={locale} staticFallback={staticFallback} />
       <main
         id="main-content"
         className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:px-8"

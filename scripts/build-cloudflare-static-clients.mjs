@@ -94,6 +94,8 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
       authMfa: path.basename(authMfaOutput),
       discover: path.basename(discoverOutput),
       member: path.basename(memberOutput),
+      // Public pages and Discover share the same session-aware header runtime.
+      publicHeader: path.basename(discoverOutput),
     },
   };
   await writeFile(

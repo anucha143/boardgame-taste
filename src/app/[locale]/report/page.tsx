@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { Brand } from "@/components/brand";
 import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
+import { SiteHeader } from "@/components/site-header";
 import { isLocale } from "@/i18n";
 
 import { ReportPageClient } from "./report-page-client";
@@ -24,11 +24,7 @@ export default async function ReportPage({
   }
   return (
     <>
-      <header className="border-line bg-canvas border-b">
-        <div className="mx-auto flex min-h-17 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Brand locale={locale} />
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
       <main
         id="main-content"
         className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14"

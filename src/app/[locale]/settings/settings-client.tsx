@@ -26,6 +26,7 @@ import { edgeApiFetch } from "@/lib/edge-api.client";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { COMMON_TIME_ZONES } from "@/lib/time-zones";
+import { signOutToLocalizedLanding } from "@/modules/auth/sign-out.client";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 
@@ -215,7 +216,7 @@ export function SettingsClient({
         method: "DELETE",
       });
       if (!response.ok) throw new Error("delete failed");
-      await createClient().auth.signOut();
+      await store.signOut().catch(() => undefined);
       router.replace(localizedPath(locale));
       router.refresh();
     } catch {
@@ -225,13 +226,7 @@ export function SettingsClient({
   }
 
   async function signOut() {
-    const result = await createClient().auth.signOut();
-    if (result.error) {
-      setAccountError(m.common.states.error);
-      return;
-    }
-    router.replace(localizedPath(locale));
-    router.refresh();
+    await signOutToLocalizedLanding({ locale, signOut: store.signOut });
   }
 
   if (!draftReady) {

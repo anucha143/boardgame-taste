@@ -55,6 +55,7 @@ interface DemoStore extends AccountState {
   restoreRecommendation: (gameId: number) => void;
   retrySync: () => void;
   resetDemo: () => void;
+  signOut: () => Promise<void>;
 }
 
 const STORAGE_KEY = "meeplemate-demo-v1";
@@ -220,6 +221,20 @@ export function DemoProvider({
   const persistedCatalogIdsRef = useRef(new Set<number>());
   const persistedPreferenceKeysRef = useRef(new Set<string>());
   const supabaseRef = useRef<SupabaseClient<Database> | null>(null);
+  const signingOutRef = useRef(false);
+
+  const clearAuthenticatedState = useCallback(() => {
+    conflictEpochRef.current += 1;
+    revisionRef.current = 0;
+    lastSyncedRef.current = "";
+    directSaveSerializedRef.current = null;
+    persistedCatalogIdsRef.current.clear();
+    persistedPreferenceKeysRef.current.clear();
+    stateRef.current = emptyRemoteState;
+    setState(emptyRemoteState);
+    setAuthenticated(false);
+    setSyncStatus("idle");
+  }, []);
 
   useEffect(() => {
     stateRef.current = state;
@@ -238,8 +253,15 @@ export function DemoProvider({
     }
 
     let active = true;
+    let sessionInvalidated = false;
     const supabase = createBrowserClient();
     supabaseRef.current = supabase;
+    const authSubscription = supabase.auth.onAuthStateChange((event) => {
+      if (!active || event !== "SIGNED_OUT") return;
+      sessionInvalidated = true;
+      clearAuthenticatedState();
+      if (requireAuth && !signingOutRef.current) redirectToSignIn();
+    }).data.subscription;
     void (async () => {
       let failureStage: "auth" | "assurance" | "account" = "auth";
       try {
@@ -250,6 +272,7 @@ export function DemoProvider({
           if (requireAuth) redirectToSignIn();
           return;
         }
+        if (sessionInvalidated) return;
         failureStage = "assurance";
         const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
         if (requiresMfa(assurance)) {
@@ -263,7 +286,7 @@ export function DemoProvider({
           supabase,
           userResult.data.user.id,
         );
-        if (!active) return;
+        if (!active || sessionInvalidated) return;
         revisionRef.current = loaded.revision;
         const state = parseAccountState(loaded.state);
         persistedCatalogIdsRef.current = new Set(accountGameIds(state));
@@ -287,8 +310,9 @@ export function DemoProvider({
     })();
     return () => {
       active = false;
+      authSubscription.unsubscribe();
     };
-  }, [dataMode, requireAuth]);
+  }, [clearAuthenticatedState, dataMode, requireAuth]);
 
   useEffect(() => {
     if (dataMode === "fixture" && hydrated) {
@@ -307,12 +331,16 @@ export function DemoProvider({
       }
       const serialized = JSON.stringify(nextState);
       const queuedAtConflictEpoch = conflictEpochRef.current;
+      let shouldReportError = true;
+      const assertCurrentEpoch = () => {
+        if (queuedAtConflictEpoch === conflictEpochRef.current) return;
+        shouldReportError = false;
+        throw new AccountSyncError("ACCOUNT_CONFLICT");
+      };
       const operation = syncQueueRef.current
         .catch(() => undefined)
         .then(async () => {
-          if (queuedAtConflictEpoch !== conflictEpochRef.current) {
-            throw new AccountSyncError("ACCOUNT_CONFLICT");
-          }
+          assertCurrentEpoch();
           if (
             !options.completeOnboarding &&
             serialized === lastSyncedRef.current
@@ -327,6 +355,7 @@ export function DemoProvider({
           );
           for (const bggId of missingCatalogIds) {
             await prepareCatalogGameForDirectSave(bggId);
+            assertCurrentEpoch();
             persistedCatalogIdsRef.current.add(bggId);
           }
           const missingPreferenceKeys = accountPreferenceKeys(nextState).filter(
@@ -341,6 +370,7 @@ export function DemoProvider({
                 favoriteCategories: nextState.profile.favoriteCategories,
               }),
             });
+            assertCurrentEpoch();
             if (!prepared.ok) {
               throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
             }
@@ -355,11 +385,13 @@ export function DemoProvider({
             p_locale: currentLocale(),
             p_complete_onboarding: options.completeOnboarding ?? false,
           });
+          assertCurrentEpoch();
           if (saved.error?.code === "42501") {
             setAuthenticated(false);
             const assurance = await getFreshAuthenticatorAssurance(
               supabase.auth,
             );
+            assertCurrentEpoch();
             if (requiresMfa(assurance)) redirectToMfa();
             throw new AccountSyncError("AUTH_REQUIRED");
           }
@@ -367,12 +399,14 @@ export function DemoProvider({
           if (saved.data === null) {
             try {
               const user = await supabase.auth.getUser();
+              assertCurrentEpoch();
               if (user.error || !user.data.user)
                 throw new Error("AUTH_REQUIRED");
               const latest = await loadAccountStateDirect(
                 supabase,
                 user.data.user.id,
               );
+              assertCurrentEpoch();
               revisionRef.current = latest.revision;
               persistedCatalogIdsRef.current = new Set(
                 accountGameIds(latest.state),
@@ -383,7 +417,10 @@ export function DemoProvider({
               lastSyncedRef.current = JSON.stringify(latest.state);
               stateRef.current = latest.state;
               setState(latest.state);
-            } catch {
+            } catch (error) {
+              if (error instanceof AccountSyncError && !shouldReportError) {
+                throw error;
+              }
               conflictEpochRef.current += 1;
               throw new AccountSyncError("ACCOUNT_CONFLICT_RELOAD_FAILED");
             }
@@ -395,7 +432,7 @@ export function DemoProvider({
           setSyncStatus("saved");
         })
         .catch((error: unknown) => {
-          setSyncStatus("error");
+          if (shouldReportError) setSyncStatus("error");
           throw error;
         });
       syncQueueRef.current = operation.catch(() => undefined);
@@ -786,6 +823,19 @@ export function DemoProvider({
     setState(defaultState);
   }, [dataMode]);
 
+  const signOut = useCallback(async () => {
+    if (dataMode === "fixture") {
+      resetDemo();
+      return;
+    }
+
+    signingOutRef.current = true;
+    clearAuthenticatedState();
+    const supabase = supabaseRef.current ?? createBrowserClient();
+    const result = await supabase.auth.signOut({ scope: "local" });
+    if (result.error) throw result.error;
+  }, [clearAuthenticatedState, dataMode, resetDemo]);
+
   const value = useMemo<DemoStore>(
     () => ({
       ...state,
@@ -805,6 +855,7 @@ export function DemoProvider({
       restoreRecommendation,
       retrySync,
       resetDemo,
+      signOut,
     }),
     [
       addPlay,
@@ -815,6 +866,7 @@ export function DemoProvider({
       hideRecommendation,
       hydrated,
       resetDemo,
+      signOut,
       restoreRecommendation,
       retrySync,
       state,
@@ -827,9 +879,12 @@ export function DemoProvider({
     ],
   );
 
+  const hideProtectedChildren =
+    dataMode === "supabase" && requireAuth && hydrated && !authenticated;
+
   return (
     <DemoStoreContext.Provider value={value}>
-      {children}
+      {hideProtectedChildren ? null : children}
     </DemoStoreContext.Provider>
   );
 }

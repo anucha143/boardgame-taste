@@ -8,6 +8,7 @@ import { edgeApiFetch } from "@/lib/edge-api.client";
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
+import { announceAvatarChanged } from "@/modules/profiles/avatar-events";
 
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
@@ -82,6 +83,7 @@ export function AvatarUploader({
   function updateUrl(url: string | null) {
     setAvatarUrl(url);
     onAvatarUrlChange?.(url);
+    announceAvatarChanged(url);
   }
 
   function clearPreview() {
