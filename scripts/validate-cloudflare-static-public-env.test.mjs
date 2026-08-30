@@ -26,6 +26,11 @@ for (const [name, value] of [
   ["NEXT_PUBLIC_SITE_URL", "http://localhost:3000"],
   ["NEXT_PUBLIC_SITE_URL", "not-a-url"],
   ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", ""],
+  ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_secret_server-only-fixture"],
+  [
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    `header.${Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url")}.signature`,
+  ],
 ]) {
   test(`rejects unsafe or missing ${name}`, () => {
     assert.throws(

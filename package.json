@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:cloudflare-static": "node --test scripts/build-provenance.test.mjs scripts/cloudflare-static-build-env.test.mjs scripts/package-cloudflare-static-shell.test.mjs scripts/static-artifact-hash.test.mjs scripts/validate-cloudflare-static-public-env.test.mjs",
     "test:catalog-spike": "node --test scripts/inspect-bgg-catalog-dump.test.mjs",
     "test:catalog-import": "node --test scripts/import-bgg-catalog-snapshot.test.mjs",
     "test:catalog-discovery-local": "node scripts/verify-catalog-discovery-local.mjs",

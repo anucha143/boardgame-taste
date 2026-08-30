@@ -5,6 +5,7 @@ import path from "node:path";
 import nextEnv from "@next/env";
 
 import { buildCloudflareStaticClients } from "./build-cloudflare-static-clients.mjs";
+import { createCloudflareStaticBuildEnv } from "./cloudflare-static-build-env.mjs";
 import { packageCloudflareStaticShell } from "./package-cloudflare-static-shell.mjs";
 import { validateCloudflareStaticPublicEnv } from "./validate-cloudflare-static-public-env.mjs";
 
@@ -30,13 +31,7 @@ validateCloudflareStaticPublicEnv();
 await new Promise((resolve, reject) => {
   const child = spawn(process.execPath, [nextBin, "build", "--webpack"], {
     cwd: projectRoot,
-    env: {
-      ...process.env,
-      APP_DATA_MODE: "fixture",
-      BGG_ADAPTER_MODE: "fixture",
-      NEXT_PUBLIC_SITE_URL: siteUrl,
-      STATIC_SHELL_BUILD: "1",
-    },
+    env: createCloudflareStaticBuildEnv(process.env, siteUrl),
     stdio: "inherit",
   });
   child.once("error", reject);
@@ -49,5 +44,5 @@ await new Promise((resolve, reject) => {
 await buildCloudflareStaticClients({ projectRoot });
 const result = await packageCloudflareStaticShell({ projectRoot });
 console.log(
-  `Static shell: ${result.routes.length} routes, ${result.inlineScriptHashes.length} CSP script hashes`,
+  `Static shell: ${result.routes.length} routes, ${result.inlineScriptHashes.length} CSP script hashes, commit ${result.provenance.sourceCommitShort}, artifact ${result.provenance.artifactSha256.slice(0, 12)}`,
 );
