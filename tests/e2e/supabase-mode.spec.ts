@@ -231,7 +231,10 @@ test.describe("real Supabase member journey", () => {
       const anonymousState = await readAccount(page);
       expect(anonymousState.status).toBe(401);
 
-      await page.getByRole("link", { name: "Create profile" }).click();
+      await page
+        .locator("#main-content")
+        .getByRole("link", { name: "Create profile" })
+        .click();
       await page.waitForURL(`${APP_ORIGIN}/en/auth/sign-up?next=%2Fen%2Fhome`);
       const signUpEmail = page.getByLabel("Email address");
       await signUpEmail.fill(ownerEmail);
