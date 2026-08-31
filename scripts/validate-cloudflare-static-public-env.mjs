@@ -62,8 +62,16 @@ export function validateCloudflareStaticPublicEnv(environment = process.env) {
       "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must not contain a server-only Supabase key.",
     );
   }
+  const phase3Presentation =
+    environment.NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED?.trim() ?? "0";
+  if (phase3Presentation !== "0" && phase3Presentation !== "1") {
+    throw new Error(
+      "NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED must be either 0 or 1.",
+    );
+  }
 
   return {
+    phase3PresentationEnabled: phase3Presentation === "1",
     publishableKey,
     siteUrl: siteUrl.toString(),
     siteOrigin: siteUrl.origin,

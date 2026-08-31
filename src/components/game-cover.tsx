@@ -17,12 +17,16 @@ export function GameCover({
   game,
   className,
   priorityTitle = false,
+  preferThumbnail = false,
 }: {
   game: CoverGame;
   className?: string;
   priorityTitle?: boolean;
+  preferThumbnail?: boolean;
 }) {
-  const source = game.imageUrl ?? game.thumbnailUrl;
+  const source = preferThumbnail
+    ? (game.thumbnailUrl ?? game.imageUrl)
+    : (game.imageUrl ?? game.thumbnailUrl);
   return (
     <div
       className={cn(

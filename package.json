@@ -31,6 +31,7 @@
     "maintenance:run": "node scripts/run-production-maintenance.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:cloudflare-packaged": "playwright test --config playwright.cloudflare.config.ts",
     "test:e2e:cross-browser": "playwright test --project=firefox --project=webkit",
     "test:e2e:ui": "playwright test --ui",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",

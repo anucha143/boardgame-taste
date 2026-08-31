@@ -6,6 +6,7 @@ const runSupabaseE2e = process.env.RUN_SUPABASE_E2E === "1";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  testIgnore: "cloudflare-packaged.spec.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
@@ -57,6 +58,7 @@ export default defineConfig({
       BGG_ADAPTER_MODE: runSupabaseE2e
         ? (process.env.BGG_ADAPTER_MODE ?? "fixture")
         : "fixture",
+      NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED: "1",
       PLAYWRIGHT_TEST: "1",
     },
   },

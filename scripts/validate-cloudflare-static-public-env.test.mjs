@@ -11,12 +11,23 @@ const VALID_ENV = {
 
 test("validates complete hosted static public configuration", () => {
   assert.deepEqual(validateCloudflareStaticPublicEnv(VALID_ENV), {
+    phase3PresentationEnabled: false,
     publishableKey: "public-preview-key",
     siteUrl: "https://boardgametaste-free.example/",
     siteOrigin: "https://boardgametaste-free.example",
     supabaseUrl: "https://preview-project.supabase.co/",
     supabaseOrigin: "https://preview-project.supabase.co",
   });
+});
+
+test("accepts an explicitly enabled Phase 3 presentation", () => {
+  assert.equal(
+    validateCloudflareStaticPublicEnv({
+      ...VALID_ENV,
+      NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED: "1",
+    }).phase3PresentationEnabled,
+    true,
+  );
 });
 
 for (const [name, value] of [
@@ -39,3 +50,14 @@ for (const [name, value] of [
     );
   });
 }
+
+test("rejects an invalid Phase 3 presentation flag", () => {
+  assert.throws(
+    () =>
+      validateCloudflareStaticPublicEnv({
+        ...VALID_ENV,
+        NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED: "yes",
+      }),
+    /NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED/,
+  );
+});

@@ -21,8 +21,15 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Show what you love to play",
+        name: "Find the right board game for your group",
       }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "BoardgameTaste feature preview" }),
+    ).toBeVisible();
+    await expect(page.getByText("Anya · @anya-plays")).toHaveCount(0);
+    await expect(
+      page.locator('img[src^="https://cf.geekdo-images.com/"]').first(),
     ).toBeVisible();
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -63,6 +70,7 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("button", { name: "X", exact: true }),
     ).toBeVisible();
+    await expect(page.getByText(/Use at least 8 characters/)).toHaveCount(0);
     await expect(
       page.getByRole("checkbox", { name: /at least 18/i }),
     ).toHaveCount(0);
@@ -81,6 +89,7 @@ test.describe("English-only landing", () => {
     await expect(
       page.getByRole("button", { name: "X", exact: true }),
     ).toBeVisible();
+    await expect(page.getByText(/Use at least 8 characters/)).toBeVisible();
     const consentAfterConfirmation = await page
       .locator("form")
       .evaluate((form) => {
@@ -108,5 +117,53 @@ test.describe("English-only landing", () => {
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
+  });
+
+  test("feature carousel wraps with keyboard and fits the viewport", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en");
+
+    const carousel = page.getByRole("region", {
+      name: "BoardgameTaste feature preview",
+    });
+    const next = carousel.getByRole("button", { name: "Next preview" });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      carousel.getByRole("heading", { name: "Show your board game taste" }),
+    ).toBeVisible();
+
+    await next.click();
+    await expect(
+      carousel.getByRole("heading", { name: "Share the games you own" }),
+    ).toBeVisible();
+    await next.click();
+    await expect(
+      carousel.getByRole("heading", { name: "Find a game for tonight" }),
+    ).toBeVisible();
+
+    await carousel
+      .getByRole("button", {
+        name: "Show preview: Show your board game taste",
+      })
+      .click();
+    await expect(
+      carousel.getByRole("heading", { name: "Show your board game taste" }),
+    ).toBeVisible();
+    await expect(
+      carousel.locator('img[src*="__small/"]').first(),
+    ).toBeVisible();
+
+    const activeDot = carousel.getByRole("button", {
+      name: "Show preview: Show your board game taste",
+    });
+    await expect(activeDot).toHaveCSS("transition-property", "none");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
   });
 });

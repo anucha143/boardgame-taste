@@ -12,6 +12,8 @@ export interface DemoGame {
   slug: string;
   title: string;
   year: number;
+  imageUrl?: string;
+  thumbnailUrl?: string;
   type: "boardgame" | "boardgameexpansion";
   players: [number, number];
   playtime: [number, number];

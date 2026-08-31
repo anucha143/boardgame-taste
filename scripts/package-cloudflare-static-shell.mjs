@@ -349,6 +349,9 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
   });
   const baseManifest = {
     version: 2,
+    features: {
+      phase3Presentation: publicEnv.phase3PresentationEnabled,
+    },
     routes: staticRoutes.map(({ route }) => route),
     runtime: "static-assets",
     nextClientRuntime: false,

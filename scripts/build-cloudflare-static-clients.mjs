@@ -40,6 +40,9 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
         publicEnv.publishableKey,
       ),
       "process.env.NEXT_PUBLIC_SITE_URL": JSON.stringify(publicEnv.siteUrl),
+      "process.env.NEXT_PUBLIC_PHASE3_PRESENTATION_ENABLED": JSON.stringify(
+        publicEnv.phase3PresentationEnabled ? "1" : "0",
+      ),
     },
     alias: {
       "next/image": path.join(projectRoot, "src/static-shell/next-image.tsx"),

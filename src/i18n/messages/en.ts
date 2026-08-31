@@ -142,40 +142,59 @@ export const en = {
     mobileMenu: "Mobile navigation",
   },
   landing: {
-    metaTitle: "A home for your board game life",
+    metaTitle: "Find board games your group will love",
     metaDescription:
-      "Build your player profile, remember every play, and discover games that fit you.",
-    eyebrow: "Made for board game players",
-    title: "Show what you love to play",
+      "Find board games by player count, play time, and complexity. Save your collection, log plays, and share your board game profile.",
+    eyebrow: "Board game finder and play tracker",
+    title: "Find the right board game for your group",
     subtitle:
-      "Keep your favorite games, play history, and preferences together in a profile you control.",
+      "Search by group size, time, and complexity. Then save your games, log each play, and build a profile that reflects what you actually enjoy.",
     primaryCta: "Create your profile",
-    secondaryCta: "Explore games",
-    benefitsTitle: "Less admin, more play",
-    identityTitle: "Your player identity",
+    secondaryCta: "Find a game",
+    catalogProof: "BoardGameGeek-powered catalog",
+    freeProof: "Free to use",
+    noAdsProof: "No ads or affiliate links",
+    benefitsTitle: "Built for real game nights",
+    benefitsHeading: "Choose faster. Keep the games that matter.",
+    identityTitle: "Search for your table",
     identityDescription:
-      "Share your play style and favorite games with one simple link.",
-    libraryTitle: "Games you care about",
+      "Filter by player count, play time, complexity, category, and mechanic.",
+    libraryTitle: "Keep your games organized",
     libraryDescription:
-      "Keep favorites, games you own, and games you want to play in one place.",
+      "Save favorites, games you own, and games you want to play in one place.",
     historyTitle: "Remember every table",
     historyDescription:
       "Log a play in seconds and see patterns in how you play.",
     discoveryTitle: "Understandable recommendations",
     discoveryDescription:
       "Discover relevant games with clear reasons—never a mystery score.",
-    privacyTitle: "Private until you decide",
+    privacyTitle: "Share on your terms",
     privacyDescription:
-      "Preview exactly what others will see before you publish or share.",
+      "Profiles start private. You decide if and when other people can see yours.",
+    finalTitle: "Start with the next game night",
+    finalDescription:
+      "Explore the catalog without an account. Create a profile only when you want to save games or log a play.",
     howItWorksTitle: "Start in three small steps",
     stepProfile: "Tell us how you like to play.",
     stepGames: "Add at least three games you know.",
     stepDiscover: "Get a useful profile and better game ideas.",
     guestPrompt: "Already have a profile?",
-    footerNote:
-      "Independent, non-commercial, and built with respect for your privacy.",
+    footerNote: "Independent, non-commercial, and free to use.",
   },
   auth: {
+    asideEyebrow: "Your game night, remembered",
+    asideTitle: "Your board game life, all in one place.",
+    asideDescription:
+      "Find the right game, keep your collection organized, and build a profile that feels like yours.",
+    asideFinderTitle: "Choose a game with confidence",
+    asideFinderDescription:
+      "Filter by group size, available time, and complexity before game night begins.",
+    asideLibraryTitle: "Keep every game and play together",
+    asideLibraryDescription:
+      "Save favorites, track what you own, and remember the sessions you shared.",
+    asidePrivacyTitle: "Share only when you are ready",
+    asidePrivacyDescription:
+      "Your profile starts private, with clear controls for everything other people can see.",
     signInTitle: "Sign in to BoardgameTaste",
     signInDescription: "Sign in with the email and password for your account.",
     signUpTitle: "Create your player profile",
