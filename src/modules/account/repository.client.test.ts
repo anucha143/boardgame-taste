@@ -113,10 +113,12 @@ function accountResults(): Record<string, Result> {
       data: [
         {
           preference: "like",
+          rank_position: 1,
           taxonomies: { name: "Deck Building", taxonomy_type: "mechanic" },
         },
         {
           preference: "like",
+          rank_position: 1,
           taxonomies: { name: "Strategy", taxonomy_type: "category" },
         },
       ],
@@ -162,6 +164,13 @@ describe("browser-direct account repository", () => {
       isWinner: true,
     });
     expect(loaded.state.hiddenRecommendations).toEqual([266192]);
+    expect(client.from.mock.results[5]?.value.select).toHaveBeenCalledWith(
+      "preference,rank_position,taxonomies!inner(name,taxonomy_type)",
+    );
+    expect(client.from.mock.results[5]?.value.order).toHaveBeenCalledWith(
+      "rank_position",
+      { ascending: true, nullsFirst: false },
+    );
     for (const call of client.from.mock.results) {
       expect(call.value.eq).toHaveBeenCalledWith(
         "user_id",

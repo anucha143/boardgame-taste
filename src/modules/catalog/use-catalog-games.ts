@@ -26,6 +26,32 @@ const gameCache = new Map<number, DisplayGame>(
 );
 const serverLoaded = new Set<number>();
 const requests = new Map<number, Promise<DisplayGame | null>>();
+const retryable = new Set<number>();
+const retryAttempts = new Map<number, number>();
+const retryDelays = new Map<number, number>();
+const MAX_RETRY_ATTEMPTS = 4;
+
+function clearRetry(bggId: number) {
+  retryable.delete(bggId);
+  retryAttempts.delete(bggId);
+  retryDelays.delete(bggId);
+}
+
+function scheduleRetry(bggId: number, retryAfter?: string | null) {
+  const attempt = (retryAttempts.get(bggId) ?? 0) + 1;
+  if (attempt >= MAX_RETRY_ATTEMPTS) {
+    clearRetry(bggId);
+    return;
+  }
+  const retryAfterSeconds = Number(retryAfter);
+  const delay =
+    Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? Math.min(retryAfterSeconds * 1_000, 60_000)
+      : Math.min(500 * 2 ** (attempt - 1), 4_000);
+  retryAttempts.set(bggId, attempt);
+  retryDelays.set(bggId, delay);
+  retryable.add(bggId);
+}
 
 function toDisplayGame(game: CatalogGameDetail): DisplayGame {
   return {
@@ -57,6 +83,15 @@ function requestGame(bggId: number) {
     headers: { accept: "application/json" },
   })
     .then(async (response) => {
+      if (
+        response.status === 202 ||
+        response.status === 429 ||
+        response.status >= 500
+      ) {
+        scheduleRetry(bggId, response.headers.get("retry-after"));
+        return null;
+      }
+      clearRetry(bggId);
       if (!response.ok) return null;
       const payload = (await response.json()) as { data: CatalogGameDetail };
       const game = toDisplayGame(payload.data);
@@ -64,13 +99,16 @@ function requestGame(bggId: number) {
       serverLoaded.add(bggId);
       return game;
     })
-    .catch(() => null)
+    .catch(() => {
+      scheduleRetry(bggId);
+      return null;
+    })
     .finally(() => requests.delete(bggId));
   requests.set(bggId, request);
   return request;
 }
 
-export function useCatalogGames(gameIds: number[]) {
+export function useCatalogGames(gameIds: number[], retryNonce = 0) {
   const key = [...new Set(gameIds)].sort((a, b) => a - b).join(",");
   const ids = useMemo(() => (key ? key.split(",").map(Number) : []), [key]);
   const [version, setVersion] = useState(0);
@@ -82,13 +120,23 @@ export function useCatalogGames(gameIds: number[]) {
     const missing = ids.filter((id) => !serverLoaded.has(id));
     if (missing.length === 0) return;
     let active = true;
-    void Promise.all(missing.slice(0, 50).map(requestGame)).then(() => {
-      if (active) setVersion((current) => current + 1);
+    let retryTimer: number | undefined;
+    void Promise.all(missing.slice(0, 50).map(requestGame)).then((games) => {
+      if (!active) return;
+      if (games.some(Boolean)) setVersion((current) => current + 1);
+      const retryIds = missing.filter((id) => retryable.has(id));
+      if (retryIds.length > 0) {
+        retryTimer = window.setTimeout(
+          () => setVersion((current) => current + 1),
+          Math.max(...retryIds.map((id) => retryDelays.get(id) ?? 500)),
+        );
+      }
     });
     return () => {
       active = false;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     };
-  }, [ids]);
+  }, [ids, retryNonce, version]);
 
   return useMemo(() => {
     void version;

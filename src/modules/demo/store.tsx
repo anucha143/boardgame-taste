@@ -31,6 +31,7 @@ export type SyncStatus = "idle" | "syncing" | "saved" | "error";
 
 interface DemoStore extends AccountState {
   dataMode: DataMode;
+  accountId: string | null;
   authenticated: boolean;
   hydrated: boolean;
   syncStatus: SyncStatus;
@@ -50,6 +51,7 @@ interface DemoStore extends AccountState {
   completeOnboarding: (
     profile: DemoProfile,
     favoriteGameIds: number[],
+    ownedGameIds: number[],
   ) => Promise<boolean>;
   hideRecommendation: (gameId: number) => void;
   restoreRecommendation: (gameId: number) => void;
@@ -211,6 +213,9 @@ export function DemoProvider({
   const stateRef = useRef(state);
   const [hydrated, setHydrated] = useState(false);
   const [authenticated, setAuthenticated] = useState(dataMode === "fixture");
+  const [accountId, setAccountId] = useState<string | null>(
+    dataMode === "fixture" ? "fixture" : null,
+  );
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
   const [syncNonce, setSyncNonce] = useState(0);
   const lastSyncedRef = useRef("");
@@ -233,6 +238,7 @@ export function DemoProvider({
     stateRef.current = emptyRemoteState;
     setState(emptyRemoteState);
     setAuthenticated(false);
+    setAccountId(null);
     setSyncStatus("idle");
   }, []);
 
@@ -247,6 +253,7 @@ export function DemoProvider({
       const timer = window.setTimeout(() => {
         if (parsed) setState(parsed);
         setAuthenticated(true);
+        setAccountId("fixture");
         setHydrated(true);
       }, 0);
       return () => window.clearTimeout(timer);
@@ -268,6 +275,7 @@ export function DemoProvider({
         const userResult = await supabase.auth.getUser();
         if (userResult.error || !userResult.data.user) {
           setAuthenticated(false);
+          setAccountId(null);
           setState(emptyRemoteState);
           if (requireAuth) redirectToSignIn();
           return;
@@ -277,6 +285,7 @@ export function DemoProvider({
         const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
         if (requiresMfa(assurance)) {
           setAuthenticated(false);
+          setAccountId(null);
           setState(emptyRemoteState);
           if (requireAuth) redirectToMfa();
           return;
@@ -297,10 +306,12 @@ export function DemoProvider({
         stateRef.current = state;
         setState(state);
         setAuthenticated(true);
+        setAccountId(userResult.data.user.id);
         setSyncStatus("saved");
       } catch {
         if (!active) return;
         setAuthenticated(false);
+        setAccountId(null);
         setState(emptyRemoteState);
         setSyncStatus("error");
         if (requireAuth && failureStage === "assurance") redirectToMfa();
@@ -741,23 +752,35 @@ export function DemoProvider({
   );
 
   const completeOnboarding = useCallback(
-    async (profile: DemoProfile, favoriteGameIds: number[]) => {
+    async (
+      profile: DemoProfile,
+      favoriteGameIds: number[],
+      ownedGameIds: number[],
+    ) => {
       if (!canMutate()) return false;
       const favoriteIds = [...new Set(favoriteGameIds)];
       const favoriteSet = new Set(favoriteIds);
+      const ownedIds = [...new Set(ownedGameIds)];
+      const ownedSet = new Set(ownedIds);
       const current = stateRef.current;
       const now = new Date().toISOString();
-      const library = current.library.map((entry) =>
-        favoriteSet.has(entry.gameId) && !entry.statuses.includes("favorite")
-          ? { ...entry, statuses: [...entry.statuses, "favorite" as const] }
-          : entry,
-      );
+      const library = current.library.map((entry) => {
+        const statuses: GameStatus[] = entry.statuses.filter(
+          (status) => status !== "favorite" && status !== "owned",
+        );
+        if (favoriteSet.has(entry.gameId)) statuses.push("favorite");
+        if (ownedSet.has(entry.gameId)) statuses.push("owned");
+        return { ...entry, statuses, updatedAt: now };
+      });
       const existingIds = new Set(library.map((entry) => entry.gameId));
-      for (const gameId of favoriteIds) {
+      for (const gameId of new Set([...favoriteIds, ...ownedIds])) {
         if (!existingIds.has(gameId)) {
+          const statuses: GameStatus[] = [];
+          if (favoriteSet.has(gameId)) statuses.push("favorite");
+          if (ownedSet.has(gameId)) statuses.push("owned");
           library.unshift({
             gameId,
-            statuses: ["favorite"],
+            statuses,
             addedAt: now,
             updatedAt: now,
           });
@@ -840,6 +863,7 @@ export function DemoProvider({
     () => ({
       ...state,
       dataMode,
+      accountId,
       authenticated,
       hydrated,
       syncStatus,
@@ -859,6 +883,7 @@ export function DemoProvider({
     }),
     [
       addPlay,
+      accountId,
       authenticated,
       completeOnboarding,
       dataMode,

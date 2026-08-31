@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   injectStaticClient,
   relocateStaticAssets,
+  staticPublicAssets,
   staticRoutes,
   stripNextRuntime,
 } from "./package-cloudflare-static-shell.mjs";
@@ -82,6 +83,19 @@ test("public static pages use the session-aware header bundle", () => {
       "/en/data-sources",
       "/en/privacy",
       "/en/terms",
+    ],
+  );
+});
+
+test("the static artifact includes every onboarding avatar preset", () => {
+  assert.deepEqual(
+    staticPublicAssets.filter((asset) => asset.startsWith("images/avatars/")),
+    [
+      "images/avatars/capybara-strategist.webp",
+      "images/avatars/otter-explorer.webp",
+      "images/avatars/owl-thinker.webp",
+      "images/avatars/red-panda-host.webp",
+      "images/avatars/tuxedo-cat-host.webp",
     ],
   );
 });

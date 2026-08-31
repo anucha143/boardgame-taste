@@ -70,10 +70,7 @@ export function LandingPreviewCarousel() {
         {slide === 2 && <OwnedCollectionPreview />}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <p className="text-muted text-xs font-semibold">
-          Use the arrows to explore all three features.
-        </p>
+      <div className="mt-4 flex items-center justify-end gap-4">
         <div className="flex gap-2" role="group" aria-label="Choose preview">
           {slides.map(({ id, title }, index) => (
             <button

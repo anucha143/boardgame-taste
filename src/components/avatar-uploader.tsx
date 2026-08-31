@@ -9,6 +9,10 @@ import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useDemoStore } from "@/modules/demo/store";
 import { announceAvatarChanged } from "@/modules/profiles/avatar-events";
+import {
+  AVATAR_PRESETS,
+  type AvatarPreset,
+} from "@/modules/profiles/avatar-presets";
 
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
@@ -75,6 +79,7 @@ export function AvatarUploader({
   const previewRef = useRef<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -123,7 +128,7 @@ export function AvatarUploader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m.avatar.loadError, store.dataMode, store.hydrated]);
 
-  async function upload(file: File) {
+  async function upload(file: File, presetId: string | null = null) {
     setError("");
     setSaved(false);
     if (!ACCEPTED_TYPES.has(file.type)) {
@@ -175,6 +180,7 @@ export function AvatarUploader({
       }
       mutationVersion.current += 1;
       updateUrl(payload.avatarUrl ?? null);
+      setSelectedPresetId(presetId);
       clearPreview();
       setSaved(true);
     } catch (uploadError) {
@@ -204,8 +210,43 @@ export function AvatarUploader({
       mutationVersion.current += 1;
       clearPreview();
       updateUrl(null);
+      setSelectedPresetId(null);
     } catch {
       setError(m.avatar.removeError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function choosePreset(preset: AvatarPreset) {
+    setError("");
+    setSaved(false);
+    if (store.dataMode === "fixture") {
+      updateUrl(preset.src);
+      setSelectedPresetId(preset.id);
+      setSaved(true);
+      return;
+    }
+    if (!store.authenticated) {
+      setError(m.avatar.signInRequired);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const source = await fetch(preset.src, { cache: "force-cache" });
+      if (!source.ok) throw new Error(m.avatar.preparationError);
+      const file = new File([await source.blob()], "avatar.webp", {
+        type: "image/webp",
+      });
+      setBusy(false);
+      await upload(file, preset.id);
+    } catch (presetError) {
+      setError(
+        presetError instanceof Error
+          ? presetError.message
+          : m.avatar.uploadError,
+      );
     } finally {
       setBusy(false);
     }
@@ -312,6 +353,38 @@ export function AvatarUploader({
           )}
         </div>
       </div>
+      <fieldset className="border-line border-t px-4 py-5 sm:px-5">
+        <legend className="px-1 font-black">Choose a character</legend>
+        <p className="text-muted mt-1 text-sm leading-6">
+          Pick one now, upload your own photo, or change it later in Settings.
+        </p>
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {AVATAR_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              disabled={busy || !store.hydrated}
+              onClick={() => void choosePreset(preset)}
+              className={cn(
+                "border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand rounded-2xl border p-2 text-center disabled:cursor-wait disabled:opacity-60",
+                selectedPresetId === preset.id && "border-brand bg-brand-soft",
+              )}
+              aria-pressed={selectedPresetId === preset.id}
+            >
+              {/* Presets are first-party immutable static assets. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={preset.src}
+                alt=""
+                className="mx-auto aspect-square w-full rounded-xl object-cover"
+              />
+              <span className="mt-2 block text-[0.68rem] leading-4 font-bold">
+                {preset.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
       {busy && (
         <span
           className="bg-brand block h-1 w-full origin-left animate-pulse motion-reduce:animate-none"

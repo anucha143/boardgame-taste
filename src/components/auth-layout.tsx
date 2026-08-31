@@ -52,7 +52,7 @@ export function AuthLayout({
         id="main-content"
         className="mx-auto grid min-h-[calc(100dvh-4.25rem)] w-full max-w-7xl items-stretch gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(25rem,.86fr)] lg:gap-10 lg:px-8 lg:py-7"
       >
-        <section className="bg-ink text-canvas shadow-card relative hidden min-h-[42rem] overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col">
+        <section className="bg-ink text-canvas shadow-card relative hidden h-[42rem] min-h-[42rem] self-start overflow-hidden rounded-[2.5rem] p-10 lg:flex lg:flex-col">
           <span
             aria-hidden="true"
             className="bg-brand/40 absolute -top-24 -right-20 size-80 rounded-full blur-3xl"

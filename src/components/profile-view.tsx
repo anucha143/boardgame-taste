@@ -43,6 +43,13 @@ export function ProfileView({
         unspecified: m.onboarding.playStyleUnspecified,
       }[profile.playStyle]
     : undefined;
+  const topMechanics = profile.favoriteMechanics.slice(0, 3);
+  const otherInterests = [
+    ...new Set([
+      ...profile.favoriteMechanics.slice(3),
+      ...profile.favoriteCategories,
+    ]),
+  ].slice(0, 10);
 
   return (
     <div>
@@ -323,16 +330,32 @@ export function ProfileView({
                 <h2 className="font-black">{m.profile.preferredStyle}</h2>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                {[...profile.favoriteCategories, ...profile.favoriteMechanics]
-                  .slice(0, 10)
-                  .map((item) => (
-                    <span
-                      key={item}
-                      className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
-                    >
-                      {item}
-                    </span>
-                  ))}
+                {topMechanics.length > 0 && (
+                  <ol
+                    aria-label="Top mechanics"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {topMechanics.map((mechanic, index) => (
+                      <li
+                        key={mechanic}
+                        className="bg-brand-soft text-brand-ink inline-flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-xs font-black"
+                      >
+                        <span className="bg-brand grid size-5 place-items-center rounded-full text-white">
+                          {index + 1}
+                        </span>
+                        {mechanic}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {otherInterests.map((item) => (
+                  <span
+                    key={item}
+                    className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
+                  >
+                    {item}
+                  </span>
+                ))}
               </div>
             </section>
 

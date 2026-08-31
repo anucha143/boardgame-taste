@@ -287,8 +287,9 @@ export async function loadAccountState(
       .order("created_at", { ascending: false }),
     client
       .from("user_taxonomy_preferences")
-      .select("preference,taxonomies!inner(name,taxonomy_type)")
-      .eq("user_id", userId),
+      .select("preference,rank_position,taxonomies!inner(name,taxonomy_type)")
+      .eq("user_id", userId)
+      .order("rank_position", { ascending: true, nullsFirst: false }),
     client
       .from("user_hidden_recommendations")
       .select("games!inner(bgg_id)")
