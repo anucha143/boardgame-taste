@@ -318,6 +318,9 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("img", { name: "Integration Owner" }).locator("img"),
       ).toBeVisible();
+      await expect(
+        page.getByRole("status").filter({ hasText: "Profile image saved" }),
+      ).toBeVisible({ timeout: 20_000 });
       await page.getByRole("button", { name: "Continue" }).click();
       await expect
         .poll(
