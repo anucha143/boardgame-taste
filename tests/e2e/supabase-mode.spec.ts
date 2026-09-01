@@ -310,8 +310,6 @@ test.describe("real Supabase member journey", () => {
       await page
         .getByLabel("Short introduction")
         .fill("Friendly strategy gamer");
-      await page.getByLabel("Province or broad area").fill("Bangkok");
-      await page.getByLabel("Time zone").fill("Asia/Bangkok");
       await page.getByLabel("Profile image").setInputFiles({
         name: "avatar.png",
         mimeType: "image/png",
@@ -320,6 +318,9 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("img", { name: "Integration Owner" }).locator("img"),
       ).toBeVisible();
+      await expect(
+        page.getByRole("status").filter({ hasText: "Profile image saved" }),
+      ).toBeVisible({ timeout: 20_000 });
       await page.getByRole("button", { name: "Continue" }).click();
       await expect
         .poll(
@@ -337,26 +338,50 @@ test.describe("real Supabase member journey", () => {
           { timeout: 20_000 },
         )
         .toBeNull();
+
+      const favoriteGameButtons = page.locator('button[aria-pressed="false"]');
+      await expect
+        .poll(() => favoriteGameButtons.count(), { timeout: 20_000 })
+        .toBeGreaterThanOrEqual(3);
+      for (let index = 0; index < 3; index += 1) {
+        await favoriteGameButtons.nth(0).click();
+      }
+      await expect(page.getByText("3 favorite games selected")).toBeVisible();
+      await expect
+        .poll(
+          async () => {
+            await page.getByRole("button", { name: "Continue" }).click();
+            return page
+              .getByRole("heading", { name: "Rank the mechanics you like" })
+              .isVisible();
+          },
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+      await expect(
+        page
+          .getByRole("list", { name: "Ranked mechanics" })
+          .getByRole("button", { name: /^Move .+ down$/ })
+          .first(),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Which games do you own?" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Skip" }).click();
+      await expect(
+        page.getByRole("heading", {
+          name: "What makes a good game night for you?",
+        }),
+      ).toBeVisible();
       await page.getByLabel("Medium").check();
       await page
         .getByRole("radio", { name: "Cooperative", exact: true })
         .check();
-      await page
-        .getByRole("searchbox", { name: "Search Favorite mechanics" })
-        .fill("Tile Placement");
-      await page.getByText("Tile Placement", { exact: true }).click();
-      await page
-        .getByRole("searchbox", { name: "Search Favorite themes" })
-        .fill("Puzzle");
-      await page.getByText("Puzzle", { exact: true }).click();
-      await expect(
-        page.getByRole("checkbox", { name: "Tile Placement" }),
-      ).toBeChecked();
-      await expect(
-        page.getByRole("checkbox", { name: "Puzzle" }),
-      ).toBeChecked();
       await page.getByRole("button", { name: "Continue" }).click();
-      await page.getByRole("button", { name: "Skip" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Your public preview" }),
+      ).toBeVisible();
       await page.getByLabel("Whole profile").selectOption("public");
       await page.getByRole("button", { name: "Go to my dashboard" }).click();
       await page.waitForURL(`${APP_ORIGIN}/en/home`);
@@ -379,24 +404,26 @@ test.describe("real Supabase member journey", () => {
       ).toMatchObject({
         preferredComplexity: [1.5, 3],
         playStyle: "cooperative",
-        favoriteMechanics: ["Tile Placement"],
-        favoriteCategories: ["Puzzle"],
       });
+      expect(
+        (completedState.payload as AccountPayload).data.profile
+          .favoriteMechanics.length,
+      ).toBeGreaterThan(0);
       const taxonomyPreferences = await admin
         .from("user_taxonomy_preferences")
         .select("taxonomies!inner(name,taxonomy_type)")
         .eq("user_id", owner.id);
       if (taxonomyPreferences.error) throw taxonomyPreferences.error;
+      const savedProfile = (completedState.payload as AccountPayload).data
+        .profile;
+      const savedTaxonomies = taxonomyPreferences.data.flatMap(
+        (item) => item.taxonomies,
+      );
       expect(
-        taxonomyPreferences.data
-          .flatMap((item) => item.taxonomies)
-          .sort((left, right) =>
-            left.taxonomy_type.localeCompare(right.taxonomy_type),
-          ),
-      ).toEqual([
-        { name: "Puzzle", taxonomy_type: "category" },
-        { name: "Tile Placement", taxonomy_type: "mechanic" },
-      ]);
+        savedTaxonomies
+          .filter((item) => item.taxonomy_type === "mechanic")
+          .map((item) => item.name),
+      ).toEqual(expect.arrayContaining(savedProfile.favoriteMechanics));
 
       await page.goto(`${APP_ORIGIN}/en/settings`);
       await page.getByRole("button", { name: "Add contact link" }).click();
@@ -639,6 +666,7 @@ test.describe("real Supabase member journey", () => {
           "private_note,personal_rating,pinned,pin_position,games!inner(bgg_id)",
         )
         .eq("user_id", owner.id)
+        .eq("games.bgg_id", GAME_ID)
         .single();
       if (privateLibrary.error) throw privateLibrary.error;
       expect(privateLibrary.data).toMatchObject({

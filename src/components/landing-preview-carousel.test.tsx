@@ -16,6 +16,10 @@ describe("LandingPreviewCarousel", () => {
     render(<LandingPreviewCarousel />);
 
     expect(
+      screen.queryByText("Use the arrows to explore all three features."),
+    ).not.toBeInTheDocument();
+
+    expect(
       screen.getByRole("heading", { name: "Find a game for tonight" }),
     ).toBeInTheDocument();
 

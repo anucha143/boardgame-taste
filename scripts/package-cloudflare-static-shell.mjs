@@ -113,6 +113,15 @@ const metadataRoutes = [
   { output: "sitemap.xml", source: "sitemap.xml.body" },
 ];
 
+export const staticPublicAssets = [
+  "powered-by-bgg.svg",
+  "images/avatars/capybara-strategist.webp",
+  "images/avatars/otter-explorer.webp",
+  "images/avatars/owl-thinker.webp",
+  "images/avatars/red-panda-host.webp",
+  "images/avatars/tuxedo-cat-host.webp",
+];
+
 const inlineScriptPattern =
   /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/gi;
 const externalScriptPattern =
@@ -222,6 +231,9 @@ function securityHeaders(hashes, supabaseOrigin) {
 
 /_static-shell/*
   Cache-Control: public, max-age=31536000, immutable
+
+/images/avatars/*
+  Cache-Control: public, max-age=31536000, immutable
 `;
 }
 
@@ -296,10 +308,14 @@ export async function packageCloudflareStaticShell({ projectRoot }) {
       path.join(outputRoot, entry.output),
     );
   }
-  await cp(
-    path.join(projectRoot, "public", "powered-by-bgg.svg"),
-    path.join(outputRoot, "powered-by-bgg.svg"),
-  );
+  for (const asset of staticPublicAssets) {
+    const destination = path.join(outputRoot, ...asset.split("/"));
+    await mkdir(path.dirname(destination), { recursive: true });
+    await cp(
+      path.join(projectRoot, "public", ...asset.split("/")),
+      destination,
+    );
+  }
   const staticClientDestination = path.join(
     outputRoot,
     "_static-shell",

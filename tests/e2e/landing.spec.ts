@@ -50,6 +50,38 @@ test.describe("English-only landing", () => {
     await expect(page).toHaveURL(/\/en\/discover$/);
   });
 
+  test("guided onboarding offers five characters and reaches mechanic ranking", async ({
+    page,
+  }) => {
+    await page.goto("/en/onboarding");
+    const avatarNames = [
+      "Red panda host",
+      "Capybara strategist",
+      "Otter explorer",
+      "Owl thinker",
+      "Tuxedo cat host",
+    ];
+    for (const name of avatarNames) {
+      await expect(page.getByRole("button", { name })).toBeVisible();
+    }
+
+    await page.getByRole("button", { name: "Capybara strategist" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Choose 3–5 games you enjoy" }),
+    ).toBeVisible();
+
+    await page.locator('button[aria-pressed="false"]').first().click();
+    await expect(page.getByText("3 favorite games selected")).toBeVisible();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Rank the mechanics you like" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Ranked mechanics" }),
+    ).toBeVisible();
+  });
+
   test("sign-in and account creation are separate, age-neutral flows", async ({
     page,
   }) => {

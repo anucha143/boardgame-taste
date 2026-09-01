@@ -18,11 +18,19 @@ export function OnboardingGamePicker({
   profile,
   selectedGames,
   onToggle,
+  onClearSelection,
+  minimum = 0,
+  maximum,
+  selectionLabel = "game",
 }: {
   locale: Locale;
   profile: DemoProfile;
   selectedGames: number[];
   onToggle: (gameId: number) => void;
+  onClearSelection?: () => void;
+  minimum?: number;
+  maximum?: number;
+  selectionLabel?: string;
 }) {
   const m = getMessages(locale);
   const [catalog, setCatalog] = useState<CatalogGamePreview[]>([]);
@@ -130,19 +138,18 @@ export function OnboardingGamePicker({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-muted text-sm font-bold" aria-live="polite">
-            {m.onboarding.selectedGames.replace(
-              "{count}",
-              String(selectedGames.length),
-            )}
+            {selectedGames.length} {selectionLabel}
+            {selectedGames.length === 1 ? "" : "s"} selected
           </p>
           <p className="text-brand mt-1 flex items-center gap-1.5 text-xs font-black tracking-[0.08em] uppercase">
             <Sparkles aria-hidden="true" className="size-3.5" />
             Ranked for your game-night preferences
           </p>
         </div>
-        {selectedGames.length > 0 && (
+        {(selectedGames.length > 0 || minimum > 0) && (
           <p className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold">
-            Choose at least 3 · {selectedGames.length} ready
+            {minimum > 0 ? `Choose ${minimum}` : "Optional"}
+            {maximum ? `–${maximum}` : ""} · {selectedGames.length} ready
           </p>
         )}
       </div>
@@ -282,6 +289,19 @@ export function OnboardingGamePicker({
             className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand min-h-11 rounded-xl border px-5 font-bold focus-visible:outline-3"
           >
             {m.common.actions.loadMore}
+          </button>
+        </div>
+      )}
+
+      {selectedGames.length > 0 && onClearSelection && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={onClearSelection}
+            className="border-line text-muted hover:border-danger/45 hover:bg-danger-soft hover:text-danger focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+          >
+            <X aria-hidden="true" className="size-4" />
+            Clear selected games
           </button>
         </div>
       )}
