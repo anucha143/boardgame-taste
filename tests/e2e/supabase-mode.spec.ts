@@ -666,6 +666,7 @@ test.describe("real Supabase member journey", () => {
           "private_note,personal_rating,pinned,pin_position,games!inner(bgg_id)",
         )
         .eq("user_id", owner.id)
+        .eq("games.bgg_id", GAME_ID)
         .single();
       if (privateLibrary.error) throw privateLibrary.error;
       expect(privateLibrary.data).toMatchObject({
