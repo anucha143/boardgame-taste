@@ -56,7 +56,12 @@ export class DemoCatalogSource implements CatalogSourcePort {
   }
 
   async getGames(requests: CatalogGameRequest[]): Promise<CatalogGameDetail[]> {
-    return Promise.all(requests.map((request) => this.getGame(request)));
+    const availableRequests = requests.filter((request) =>
+      DEMO_GAMES.some((game) => game.bggId === request.bggId),
+    );
+    return Promise.all(
+      availableRequests.map((request) => this.getGame(request)),
+    );
   }
 
   async hot(
