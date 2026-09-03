@@ -290,6 +290,14 @@ export function EmailAuthForm({
           </p>
         )}
         <div className="mt-5 grid gap-2">
+          {signingUp && (
+            <Link
+              href={authHref(locale, "/auth/sign-in", next) as never}
+              className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-12 items-center justify-center rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
+            >
+              {m.auth.existingAccountRecovery}
+            </Link>
+          )}
           <button
             type="button"
             disabled={resendingConfirmation}

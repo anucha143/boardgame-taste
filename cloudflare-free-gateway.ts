@@ -1869,10 +1869,10 @@ async function handleThinAccountDeletion(
   env: FreeGatewayEnv,
 ) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
-  if (request.method !== "DELETE") {
+  if (!new Set(["GET", "POST", "DELETE"]).has(request.method)) {
     return thinJson({ error: { code: "METHOD_NOT_ALLOWED" } }, 405, requestId);
   }
-  if (!acceptedSameOriginMutation(request)) {
+  if (request.method !== "GET" && !acceptedSameOriginMutation(request)) {
     return thinJson({ error: { code: "ORIGIN_REJECTED" } }, 403, requestId);
   }
   const auth = await authenticatedUser(request, env).catch(() => null);
@@ -1881,6 +1881,55 @@ async function handleThinAccountDeletion(
   if (!auth.sufficientAal) {
     return thinJson({ error: { code: "AUTH_MFA_REQUIRED" } }, 401, requestId);
   }
+
+  if (request.method === "GET") {
+    const status = await supabaseUserRequest(
+      env,
+      auth.token,
+      "/rest/v1/rpc/get_own_account_status",
+      { method: "POST", body: "{}" },
+    ).catch(() => null);
+    if (!status?.ok) {
+      return thinJson(
+        { error: { code: "ACCOUNT_STATUS_UNAVAILABLE" } },
+        503,
+        requestId,
+      );
+    }
+    return thinJson(await status.json(), 200, requestId);
+  }
+
+  if (request.method === "POST") {
+    const restored = await supabaseUserRequest(
+      env,
+      auth.token,
+      "/rest/v1/rpc/cancel_account_deletion",
+      { method: "POST", body: "{}" },
+    ).catch(() => null);
+    if (!restored?.ok) {
+      const failure = (await restored?.json().catch(() => null)) as {
+        code?: string;
+      } | null;
+      const noLongerCancelable = failure?.code === "55000";
+      return thinJson(
+        {
+          error: {
+            code: noLongerCancelable
+              ? "DELETE_CANCELLATION_CLOSED"
+              : "DELETE_CANCELLATION_FAILED",
+          },
+        },
+        noLongerCancelable ? 409 : 503,
+        requestId,
+      );
+    }
+    return thinJson(
+      { ok: true, recovery: await restored.json(), requestId },
+      200,
+      requestId,
+    );
+  }
+
   const deletion = await supabaseUserRequest(
     env,
     auth.token,
@@ -2023,8 +2072,6 @@ function mapPublicProfileProjection(input: unknown) {
     (profile.visibility !== "public" &&
       profile.visibility !== "unlisted" &&
       profile.visibility !== "private") ||
-    typeof profile.openToInvites !== "boolean" ||
-    !Array.isArray(profile.contactLinks) ||
     !Array.isArray(profile.games) ||
     !Array.isArray(profile.recentPlays)
   ) {
@@ -2036,21 +2083,6 @@ function mapPublicProfileProjection(input: unknown) {
     !Array.isArray(profile.preferences)
       ? (profile.preferences as Record<string, unknown>)
       : null;
-  const contactLinks = profile.contactLinks.flatMap((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
-    const link = item as Record<string, unknown>;
-    if (typeof link.label !== "string" || typeof link.url !== "string") {
-      return [];
-    }
-    try {
-      const url = new URL(link.url);
-      return url.protocol === "http:" || url.protocol === "https:"
-        ? [{ label: link.label, url: url.toString() }]
-        : [];
-    } catch {
-      return [];
-    }
-  });
   const games = profile.games.flatMap((item) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return [];
     const game = item as Record<string, unknown>;
@@ -2136,8 +2168,6 @@ function mapPublicProfileProjection(input: unknown) {
       displayName: profile.displayName,
       bio: profile.bio,
       visibility: profile.visibility,
-      ...(typeof profile.area === "string" ? { area: profile.area } : {}),
-      openToInvites: profile.openToInvites,
       ...(playStyle ? { playStyle } : {}),
       ...(preferences
         ? {
@@ -2153,7 +2183,6 @@ function mapPublicProfileProjection(input: unknown) {
         : {}),
       favoriteMechanics,
       favoriteCategories,
-      contactLinks,
       ...(publicStats
         ? {
             publicStats: {

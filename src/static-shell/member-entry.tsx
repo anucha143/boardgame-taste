@@ -16,6 +16,7 @@ import {
   type SettingsSection,
 } from "@/app/[locale]/settings/settings-client";
 import { AppHeader } from "@/components/app-header";
+import { AccountDeletionPendingClient } from "@/components/account-deletion-pending-client";
 import { GameDetailClient } from "@/components/game-detail-client";
 import { MemberShell } from "@/components/member-shell";
 import { OfflineStatus } from "@/components/offline-status";
@@ -50,6 +51,9 @@ const automaticRoute =
         : "not-found";
 const route = configuredRoute === "auto" ? automaticRoute : configuredRoute;
 const messages = getMessages(locale);
+const deletionRecovery =
+  route === "settings" &&
+  new URLSearchParams(window.location.search).get("deletion") === "pending";
 
 function shell(children: React.ReactNode, requireAuth = true) {
   return (
@@ -225,6 +229,14 @@ function MemberRoute({ locale }: { locale: Locale }) {
     );
   }
   if (route === "settings") {
+    if (deletionRecovery) {
+      return (
+        <>
+          <SiteHeader locale={locale} />
+          <AccountDeletionPendingClient locale={locale} />
+        </>
+      );
+    }
     return standardPage(
       messages.settings.title,
       <SettingsClient
@@ -268,7 +280,8 @@ createRoot(rootElement).render(
       route !== "public-profile" &&
       route !== "report" &&
       route !== "game-detail" &&
-      route !== "not-found"
+      route !== "not-found" &&
+      !deletionRecovery
     }
   >
     <MemberRoute locale={locale} />

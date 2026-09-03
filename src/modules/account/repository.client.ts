@@ -119,6 +119,14 @@ function assertResult(result: QueryResult, operation: string) {
   }
 }
 
+function runtimeTimeZone(fallback: string) {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function one<T>(value: T | T[]): T | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -212,7 +220,7 @@ async function loadAccountStateDirectOnce(
       username: String(profile.username),
       bio: profile.bio,
       area: profile.broad_area ?? "",
-      timeZone: profile.time_zone,
+      timeZone: runtimeTimeZone(profile.time_zone),
       experience: profile.experience_level,
       playStyle: profile.play_style,
       openToInvites: profile.open_to_invites,

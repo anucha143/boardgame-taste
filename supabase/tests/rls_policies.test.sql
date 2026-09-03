@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(108);
+select extensions.plan(120);
 
 -- Stable identities make failures easy to reproduce and inspect.
 insert into auth.users (
@@ -112,12 +112,10 @@ select extensions.ok(
 );
 reset role;
 
-select extensions.is(
-  jsonb_array_length(
-    public.get_public_profile_v3('other_player'::extensions.citext) -> 'contactLinks'
-  ),
-  0,
-  'private contact links are absent from the public projection'
+select extensions.ok(
+  not (public.get_public_profile_v3('other_player'::extensions.citext)
+    ?| array['area', 'openToInvites', 'contactLinks']),
+  'retired location and contact fields are absent from the public projection'
 );
 update public.profile_privacy_settings
 set contact_visibility = 'public'
@@ -296,11 +294,10 @@ select extensions.ok(
     ?| array['accountStatus', 'email', 'onboardingStep']),
   'public projection omits identity and workflow fields'
 );
-select extensions.is(
-  public.get_public_profile_v3('other_player'::extensions.citext)
-    #>> '{contactLinks,0,url}',
-  'https://example.test/player',
-  'explicitly public contact links appear through the strict allowlist'
+select extensions.ok(
+  not (public.get_public_profile_v3('other_player'::extensions.citext)
+    ?| array['area', 'openToInvites', 'contactLinks']),
+  'legacy location and contact values stay outside the strict public allowlist'
 );
 select extensions.is(
   public.get_public_profile_v3('other_player'::extensions.citext)
@@ -687,10 +684,30 @@ select extensions.ok(
   ),
   'failed snapshot rolls back earlier table replacements'
 );
+update public.profiles
+set time_zone = 'Pacific/Honolulu'
+where user_id = auth.uid();
 select extensions.is(
-  public.get_public_profile_v3('other_player'::extensions.citext) ->> 'area',
-  'Bangkok',
-  'active members can see members-only broad area'
+  public.save_account_state_v6(
+    3,
+    jsonb_set(
+      jsonb_set(
+        pg_temp.owner_snapshot(),
+        '{profile,timeZone}',
+        to_jsonb('Pacific/Kiritimati'::text)
+      ),
+      '{plays,0,playedOn}',
+      to_jsonb(timezone('Pacific/Kiritimati', now())::date::text)
+    ),
+    'en',
+    false
+  ),
+  4::bigint,
+  'first save validates today against the submitted browser zone, not the stale stored zone'
+);
+select extensions.ok(
+  not (public.get_public_profile_v3('other_player'::extensions.citext) ? 'area'),
+  'retired broad area stays hidden from active members too'
 );
 select extensions.lives_ok(
   $$insert into public.profile_blocks (blocker_user_id, blocked_user_id)
@@ -915,10 +932,91 @@ select extensions.is(
   'retries create exactly one deletion audit event'
 );
 
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select extensions.is(
+  public.get_own_account_status() ->> 'accountStatus',
+  'deleting',
+  'a deleting owner can read the minimal recovery status'
+);
+select extensions.is(
+  public.get_own_account_status() #>> '{deletion,status}',
+  'requested',
+  'the recovery status exposes only the active deletion workflow state'
+);
+select extensions.is(
+  public.get_own_account_status() #>> '{deletion,canRestore}',
+  'true',
+  'the database clock marks an unexpired unclaimed deletion as recoverable'
+);
+select extensions.is(
+  public.cancel_account_deletion() ->> 'restored',
+  'true',
+  'the owner can cancel deletion during the unclaimed recovery window'
+);
+
+reset role;
+select extensions.ok(
+  (select account_status = 'active' and profile_visibility = 'private'
+   from public.profiles
+   where user_id = '11111111-1111-4111-8111-111111111111')
+  and (select status = 'cancelled' and completed_at is not null
+       from public.account_deletion_requests
+       where id = current_setting('test.deletion_request_id')::uuid),
+  'recovery reactivates the account but keeps its profile private'
+);
+select extensions.is(
+  (select count(*) from public.audit_events
+   where subject_user_id = '11111111-1111-4111-8111-111111111111'
+     and event_type = 'account.deletion.cancelled'),
+  1::bigint,
+  'account recovery records one cancellation audit event'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select extensions.is(
+  public.cancel_account_deletion() ->> 'restored',
+  'false',
+  'repeating recovery on an active account is idempotent'
+);
+select set_config(
+  'test.cancelled_deletion_request_id',
+  current_setting('test.deletion_request_id'),
+  true
+);
+select set_config(
+  'test.deletion_request_id',
+  public.request_account_deletion() ->> 'requestId',
+  true
+);
+select extensions.isnt(
+  current_setting('test.deletion_request_id'),
+  current_setting('test.cancelled_deletion_request_id'),
+  'a later deletion request receives a new workflow id'
+);
+
+reset role;
+
 update public.account_deletion_requests
 set purge_after = timezone('utc', now()) - interval '1 minute'
 where id = current_setting('test.deletion_request_id')::uuid;
 
+set local role authenticated;
+select extensions.is(
+  public.get_own_account_status() #>> '{deletion,canRestore}',
+  'false',
+  'the database clock closes an expired recovery before maintenance claims it'
+);
+select extensions.throws_ok(
+  $$select public.cancel_account_deletion()$$,
+  '55000', null,
+  'an expired unclaimed deletion cannot be cancelled'
+);
+
+reset role;
 set local role service_role;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claim.role', 'service_role', true);
@@ -943,6 +1041,16 @@ select extensions.is(
   (select id::text from public.claim_due_account_deletions('recovery-worker', 20)),
   current_setting('test.deletion_request_id'),
   'an abandoned deletion claim becomes recoverable'
+);
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select extensions.throws_ok(
+  $$select public.cancel_account_deletion()$$,
+  '55000', null,
+  'a purge claimed by maintenance can no longer be cancelled'
 );
 
 reset role;

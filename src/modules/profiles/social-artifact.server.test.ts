@@ -11,10 +11,8 @@ const PROFILE: PublicProfileProjection = {
   avatarUrl: "https://private.example/first-signed-url",
   bio: "Co-op games and clever card play.",
   visibility: "public",
-  openToInvites: true,
   favoriteMechanics: ["Deck Building"],
   favoriteCategories: ["Strategy"],
-  contactLinks: [],
   games: [
     {
       bggId: 1,

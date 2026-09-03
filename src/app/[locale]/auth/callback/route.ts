@@ -11,6 +11,7 @@ import {
   isOAuthProvider,
   verifyOAuthConsentTicket,
 } from "@/modules/auth/oauth-consent.server";
+import { authStatusCallbackPath } from "@/modules/auth/redirects";
 
 function safeDestination(
   locale: string,
@@ -89,7 +90,14 @@ export async function GET(
     routeClient.client.auth,
   );
   if (requiresMfa(assurance)) {
-    const protectedDestination = safeNext ?? `/${safeLocale}/home`;
+    const protectedDestination = authStatusCallbackPath({
+      origin: request.nextUrl.origin,
+      locale: safeLocale,
+      intent,
+      next: safeNext,
+      ...(isOAuthProvider(provider) ? { provider } : {}),
+      ...(query.get("consent") ? { consent: query.get("consent")! } : {}),
+    });
     const mfaUrl = new URL(`/${safeLocale}/auth/mfa`, request.nextUrl.origin);
     mfaUrl.searchParams.set("next", protectedDestination);
     return routeClient.applyTo(NextResponse.redirect(mfaUrl));
@@ -110,20 +118,44 @@ export async function GET(
     errorPage.searchParams.set("provider", provider);
     return routeClient.applyTo(NextResponse.redirect(errorPage));
   }
-  const profileResult = admin
-    ? await admin
-        .from("profiles")
-        .select("account_status, onboarding_completed_at")
-        .eq("user_id", currentUser.data.user.id)
-        .maybeSingle()
-    : await routeClient.client
-        .from("profiles")
-        .select("account_status, onboarding_completed_at")
-        .maybeSingle();
-  let profile = profileResult.data;
-  if (profileResult.error || (provider && !profile)) {
+  let profile: {
+    account_status: string;
+    onboarding_completed_at: string | null;
+  } | null = null;
+  let profileError: unknown = null;
+  if (admin) {
+    const profileResult = await admin
+      .from("profiles")
+      .select("account_status, onboarding_completed_at")
+      .eq("user_id", currentUser.data.user.id)
+      .maybeSingle();
+    profile = profileResult.data;
+    profileError = profileResult.error;
+  } else {
+    const profileResult = await routeClient.client.rpc(
+      "get_own_account_status",
+    );
+    const status = profileResult.data as {
+      accountStatus?: unknown;
+      onboardingCompletedAt?: unknown;
+    } | null;
+    profileError = profileResult.error;
+    if (typeof status?.accountStatus === "string") {
+      profile = {
+        account_status: status.accountStatus,
+        onboarding_completed_at:
+          typeof status.onboardingCompletedAt === "string"
+            ? status.onboardingCompletedAt
+            : null,
+      };
+    }
+  }
+  if (profileError || !profile) {
     await routeClient.client.auth.signOut();
-    errorPage.searchParams.set("error", "oauth_failed");
+    errorPage.searchParams.set(
+      "error",
+      provider ? "oauth_failed" : "invalid_or_expired",
+    );
     if (provider) errorPage.searchParams.set("provider", provider);
     return routeClient.applyTo(NextResponse.redirect(errorPage));
   }

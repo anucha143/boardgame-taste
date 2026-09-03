@@ -81,6 +81,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     ["/api/catalog/preferences", "POST"],
     ["/api/recommendations/snapshot", "POST"],
     ["/api/recommendations/feedback", "POST"],
+    ["/api/me/account", "POST"],
     ["/api/me/account", "DELETE"],
     ["/api/events", "POST"],
     ["/api/profiles/player/block", "POST"],
@@ -157,6 +158,128 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     });
     expect(supabaseFetch).toHaveBeenCalledTimes(2);
   });
+
+  it("loads deletion status and restores an account without the compatibility backend", async () => {
+    const userId = "00000000-0000-4000-8000-000000000099";
+    const purgeAfter = "2026-10-01T00:00:00Z";
+    const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/auth/v1/user")) {
+        return Response.json({ id: userId });
+      }
+      if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+        return Response.json(true);
+      }
+      if (url.pathname.endsWith("/rpc/get_own_account_status")) {
+        return Response.json({
+          accountStatus: "deleting",
+          onboardingCompletedAt: "2026-08-01T00:00:00Z",
+          deletion: {
+            requestId: "11111111-1111-4111-8111-111111111111",
+            status: "requested",
+            purgeAfter,
+          },
+        });
+      }
+      if (url.pathname.endsWith("/rpc/cancel_account_deletion")) {
+        return Response.json({
+          restored: true,
+          accountStatus: "active",
+          onboardingCompletedAt: "2026-08-01T00:00:00Z",
+        });
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal("fetch", supabaseFetch);
+    const bindings = env({
+      SUPABASE_URL: "https://preview.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    });
+
+    const statusResponse = await createFreeGateway().fetch(
+      new Request("https://static.example/api/me/account", {
+        headers: { authorization: "Bearer recovery-token" },
+      }),
+      bindings,
+    );
+    expect(statusResponse.status).toBe(200);
+    await expect(statusResponse.json()).resolves.toMatchObject({
+      accountStatus: "deleting",
+      deletion: { purgeAfter },
+    });
+
+    const restoreResponse = await createFreeGateway().fetch(
+      new Request("https://static.example/api/me/account", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer recovery-token",
+          origin: "https://static.example",
+        },
+      }),
+      bindings,
+    );
+    expect(restoreResponse.status).toBe(200);
+    await expect(restoreResponse.json()).resolves.toMatchObject({
+      ok: true,
+      recovery: { restored: true, accountStatus: "active" },
+    });
+  });
+
+  it.each([
+    {
+      name: "maps the explicit closed-window SQL state to conflict",
+      upstreamBody: { code: "55000", message: "cancellation closed" },
+      upstreamStatus: 500,
+      expectedStatus: 409,
+      expectedCode: "DELETE_CANCELLATION_CLOSED",
+    },
+    {
+      name: "keeps unrelated PostgREST failures fail-closed",
+      upstreamBody: { code: "PGRST202", message: "function unavailable" },
+      upstreamStatus: 400,
+      expectedStatus: 503,
+      expectedCode: "DELETE_CANCELLATION_FAILED",
+    },
+  ])(
+    "$name",
+    async ({ upstreamBody, upstreamStatus, expectedStatus, expectedCode }) => {
+      const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        if (url.pathname.endsWith("/auth/v1/user")) {
+          return Response.json({
+            id: "00000000-0000-4000-8000-000000000099",
+          });
+        }
+        if (url.pathname.endsWith("/rpc/has_sufficient_aal")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/rpc/cancel_account_deletion")) {
+          return Response.json(upstreamBody, { status: upstreamStatus });
+        }
+        return new Response(null, { status: 404 });
+      });
+      vi.stubGlobal("fetch", supabaseFetch);
+
+      const response = await createFreeGateway().fetch(
+        new Request("https://static.example/api/me/account", {
+          method: "POST",
+          headers: {
+            authorization: "Bearer recovery-token",
+            origin: "https://static.example",
+          },
+        }),
+        env({
+          SUPABASE_URL: "https://preview.supabase.co",
+          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+        }),
+      );
+
+      expect(response.status).toBe(expectedStatus);
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: expectedCode },
+      });
+    },
+  );
 
   it("serves shallow application health inside the thin Worker", async () => {
     const backendFetch = vi.fn();
@@ -577,7 +700,10 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
+    const payload = (await response.json()) as {
+      data: Record<string, unknown>;
+    };
+    expect(payload).toMatchObject({
       data: {
         username: "shincham",
         displayName: "Shin",
@@ -585,6 +711,9 @@ describe("Cloudflare Free static/dynamic gateway", () => {
         games: [{ bggId: 230802, title: "Azul" }],
       },
     });
+    expect(payload.data).not.toHaveProperty("area");
+    expect(payload.data).not.toHaveProperty("openToInvites");
+    expect(payload.data).not.toHaveProperty("contactLinks");
     expect(supabaseFetch).toHaveBeenCalledOnce();
   });
 

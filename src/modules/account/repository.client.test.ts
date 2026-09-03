@@ -35,7 +35,7 @@ function accountResults(): Record<string, Result> {
         username: "direct_owner",
         bio: "Private account state",
         broad_area: "Bangkok",
-        time_zone: "Asia/Bangkok",
+        time_zone: "Pacific/Honolulu",
         experience_level: "intermediate",
         play_style: "cooperative",
         open_to_invites: true,
@@ -144,6 +144,7 @@ describe("browser-direct account repository", () => {
     expect(loaded.revision).toBe(7);
     expect(loaded.state.profile).toMatchObject({
       displayName: "Direct Owner",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       showArea: true,
       showLibrary: true,
       favoriteMechanics: ["Deck Building"],

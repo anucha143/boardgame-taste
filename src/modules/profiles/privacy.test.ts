@@ -68,4 +68,23 @@ describe("projectPublicProfile", () => {
     expect(projected?.recentPlays).toEqual([]);
     expect(projected).not.toHaveProperty("publicStats");
   });
+
+  it("omits retired location, invitation, and contact fields", () => {
+    const projected = projectPublicProfile(
+      {
+        ...INITIAL_PROFILE,
+        area: "Bangkok",
+        openToInvites: true,
+        showArea: true,
+        showContactLinks: true,
+        contactLinks: [{ label: "Group", url: "https://example.test/group" }],
+      },
+      INITIAL_LIBRARY,
+      INITIAL_PLAYS,
+    );
+
+    expect(projected).not.toHaveProperty("area");
+    expect(projected).not.toHaveProperty("openToInvites");
+    expect(projected).not.toHaveProperty("contactLinks");
+  });
 });

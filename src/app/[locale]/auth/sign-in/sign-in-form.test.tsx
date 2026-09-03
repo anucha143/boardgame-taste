@@ -105,6 +105,11 @@ describe("EmailAuthForm Supabase browser auth", () => {
     await expect(
       screen.findByRole("heading", { name: "Confirm your email" }),
     ).resolves.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Used this email before? Sign in to restore the existing account.",
+      }),
+    ).toHaveAttribute("href", "/en/auth/sign-in");
     expect(auth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "new-player@example.com",

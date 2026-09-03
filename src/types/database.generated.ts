@@ -1504,6 +1504,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      cancel_account_deletion: { Args: never; Returns: Json }
       claim_account_state_revision: {
         Args: { p_expected_revision: number; p_user_id: string }
         Returns: number
@@ -1728,6 +1729,7 @@ export type Database = {
           snapshot_status: string
         }[]
       }
+      get_own_account_status: { Args: never; Returns: Json }
       get_profile_social_projection: {
         Args: { p_user_id: string }
         Returns: Json
