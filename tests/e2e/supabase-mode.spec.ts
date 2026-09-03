@@ -367,6 +367,8 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("heading", { name: "Which games do you own?" }),
       ).toBeVisible();
+      await expect(page.getByText("0 owned games selected")).toBeVisible();
+      await expect(page.getByText(/Optional.*ready/)).toHaveCount(0);
       await page.getByRole("button", { name: "Skip" }).click();
       await expect(
         page.getByRole("heading", {
@@ -563,6 +565,24 @@ test.describe("real Supabase member journey", () => {
           await page.request.get(shareCardUrl, { headers: shareCardHeaders })
         ).status(),
       ).toBe(200);
+
+      await page.goto(`${APP_ORIGIN}/en/profile`);
+      await page
+        .getByRole("button", { name: "Share profile", exact: true })
+        .click();
+      const pngDownload = page.waitForEvent("download");
+      await page
+        .getByRole("button", { name: "Download social card (PNG)" })
+        .click();
+      const download = await pngDownload;
+      const pngPath = testInfo.outputPath("profile-card.png");
+      await download.saveAs(pngPath);
+      const png = readFileSync(pngPath);
+      expect([...png.subarray(0, 8)]).toEqual([
+        137, 80, 78, 71, 13, 10, 26, 10,
+      ]);
+      expect(png.readUInt32BE(16)).toBe(1080);
+      expect(png.readUInt32BE(20)).toBe(1350);
 
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
@@ -876,6 +896,11 @@ test.describe("real Supabase member journey", () => {
           .getByRole("img", { name: "Integration Reporter" })
           .locator("img"),
       ).toBeVisible();
+      await expect(
+        otherPage
+          .getByRole("status")
+          .filter({ hasText: "Profile image saved" }),
+      ).toBeVisible({ timeout: 20_000 });
       await otherPage
         .getByRole("button", { name: "Account", exact: true })
         .click();
@@ -883,6 +908,26 @@ test.describe("real Supabase member journey", () => {
         .getByRole("button", { name: "Delete my account", exact: true })
         .click();
       const deleteDialog = otherPage.getByRole("alertdialog");
+      await expect(
+        deleteDialog.getByText(/This cannot be undone/),
+      ).toBeVisible();
+      const avatarProfile = await admin
+        .from("profiles")
+        .select("avatar_path")
+        .eq("user_id", other.id)
+        .single();
+      if (avatarProfile.error || !avatarProfile.data.avatar_path)
+        throw new Error("Missing test avatar");
+      const orphanAvatar = await admin.storage
+        .from("avatars")
+        .copy(avatarProfile.data.avatar_path, `${other.id}/unreferenced.webp`);
+      if (orphanAvatar.error) throw orphanAvatar.error;
+      const oldCard = await admin.storage
+        .from("profile-social-cards")
+        .upload(`${other.id}/old-card.png`, AVATAR_PNG, {
+          contentType: "image/png",
+        });
+      if (oldCard.error) throw oldCard.error;
       const deleteConfirm = deleteDialog.getByLabel(
         "Type DELETE to confirm account deletion.",
       );
@@ -893,110 +938,6 @@ test.describe("real Supabase member journey", () => {
       await deleteConfirm.fill("DELETE");
       await deleteAction.click();
       await otherPage.waitForURL(`${APP_ORIGIN}/en`);
-
-      const deletionProfile = await admin
-        .from("profiles")
-        .select("account_status,profile_visibility")
-        .eq("user_id", other.id)
-        .single();
-      if (deletionProfile.error) throw deletionProfile.error;
-      expect(deletionProfile.data).toEqual({
-        account_status: "deleting",
-        profile_visibility: "private",
-      });
-      let deletionRequest = await admin
-        .from("account_deletion_requests")
-        .select("id,purge_after,status")
-        .eq("user_id", other.id)
-        .single();
-      if (deletionRequest.error) throw deletionRequest.error;
-      expect(deletionRequest.data.status).toBe("requested");
-      expect(
-        new Date(deletionRequest.data.purge_after).getTime(),
-      ).toBeGreaterThan(Date.now() + 29 * 86_400_000);
-
-      const firstDeletionRequestId = deletionRequest.data.id;
-      await otherPage.goto(`${APP_ORIGIN}/en/auth/sign-in`);
-      await otherPage.getByLabel("Email address").fill(otherEmail);
-      await otherPage.getByLabel("Password").fill("StrongPass1");
-      await otherPage
-        .getByRole("button", { name: "Sign in", exact: true })
-        .click();
-      await otherPage.waitForURL(
-        `${APP_ORIGIN}/en/settings?section=account&deletion=pending`,
-      );
-      await expect(
-        otherPage.getByRole("heading", {
-          name: "Your account is scheduled for deletion",
-        }),
-      ).toBeVisible();
-      await otherPage
-        .getByRole("button", { name: "Restore my account" })
-        .click();
-      await otherPage.waitForURL(`${APP_ORIGIN}/en/home`);
-
-      const restoredProfile = await admin
-        .from("profiles")
-        .select("account_status,profile_visibility")
-        .eq("user_id", other.id)
-        .single();
-      if (restoredProfile.error) throw restoredProfile.error;
-      expect(restoredProfile.data).toEqual({
-        account_status: "active",
-        profile_visibility: "private",
-      });
-      const cancelledDeletion = await admin
-        .from("account_deletion_requests")
-        .select("status,completed_at")
-        .eq("id", firstDeletionRequestId)
-        .single();
-      if (cancelledDeletion.error) throw cancelledDeletion.error;
-      expect(cancelledDeletion.data.status).toBe("cancelled");
-      expect(cancelledDeletion.data.completed_at).not.toBeNull();
-
-      await otherPage.goto(`${APP_ORIGIN}/en/settings?section=account`);
-      await otherPage
-        .getByRole("button", { name: "Delete my account", exact: true })
-        .click();
-      const secondDeleteDialog = otherPage.getByRole("alertdialog");
-      await secondDeleteDialog
-        .getByLabel("Type DELETE to confirm account deletion.")
-        .fill("DELETE");
-      await secondDeleteDialog
-        .getByRole("button", { name: "Delete my account" })
-        .click();
-      await otherPage.waitForURL(`${APP_ORIGIN}/en`);
-
-      const secondDeletionRequest = await admin
-        .from("account_deletion_requests")
-        .select("id,purge_after,status")
-        .eq("user_id", other.id)
-        .eq("status", "requested")
-        .single();
-      if (secondDeletionRequest.error) throw secondDeletionRequest.error;
-      expect(secondDeletionRequest.data.id).not.toBe(firstDeletionRequestId);
-      deletionRequest = secondDeletionRequest;
-
-      await publicPage.goto(`${APP_ORIGIN}/en/u/${otherUsername}`);
-      // App Router streams notFound() responses in development, so the final
-      // document may use HTTP 200 while still rendering the not-found boundary.
-      await expect(
-        publicPage.getByRole("heading", { name: "Page not found" }),
-      ).toBeVisible();
-
-      const makeDeletionDue = await admin
-        .from("account_deletion_requests")
-        .update({ purge_after: new Date(Date.now() - 60_000).toISOString() })
-        .eq("id", deletionRequest.data.id);
-      if (makeDeletionDue.error) throw makeDeletionDue.error;
-      const cronResponse = await fetch(`${APP_ORIGIN}/api/cron/bgg-refresh`, {
-        headers: { authorization: `Bearer ${CRON_SECRET}` },
-      });
-      const cronPayload = (await cronResponse.json()) as {
-        accountDeletions?: { purged: number; failed: number };
-      };
-      expect(cronResponse.status, JSON.stringify(cronPayload)).toBe(200);
-      expect(cronPayload.accountDeletions).toEqual({ purged: 1, failed: 0 });
 
       const purgedProfile = await admin
         .from("profiles")
@@ -1009,6 +950,35 @@ test.describe("real Supabase member journey", () => {
       const purgedAvatar = await admin.storage.from("avatars").list(other.id);
       if (purgedAvatar.error) throw purgedAvatar.error;
       expect(purgedAvatar.data).toHaveLength(0);
+      const purgedCards = await admin.storage
+        .from("profile-social-cards")
+        .list(other.id);
+      if (purgedCards.error) throw purgedCards.error;
+      expect(purgedCards.data).toHaveLength(0);
+      const cleanupJob = await admin
+        .from("account_storage_cleanup_jobs")
+        .select("auth_deleted_at")
+        .eq("user_id", other.id)
+        .single();
+      if (cleanupJob.error) throw cleanupJob.error;
+      expect(cleanupJob.data.auth_deleted_at).not.toBeNull();
+      await admin
+        .from("account_storage_cleanup_jobs")
+        .delete()
+        .eq("user_id", other.id);
+      const recreated = await admin.auth.admin.createUser({
+        email: otherEmail,
+        password: "StrongPass1",
+        email_confirm: true,
+        user_metadata: {
+          display_name: "Recreated test",
+          terms_version: "2026-07-30",
+          privacy_version: "2026-07-30",
+        },
+      });
+      if (recreated.error) throw recreated.error;
+      createdUserIds.push(recreated.data.user.id);
+      expect(recreated.data.user.id).not.toBe(other.id);
       const retainedReport = await admin
         .from("profile_reports")
         .select("status,reporter_user_id")
@@ -1019,25 +989,26 @@ test.describe("real Supabase member journey", () => {
         status: "resolved",
         reporter_user_id: null,
       });
-      const retainedDeletionAudit = await admin
-        .from("audit_events")
-        .select("actor_user_id,subject_user_id")
-        .eq("event_type", "account.deletion.requested")
-        .contains("metadata", { requestId: deletionRequest.data.id })
-        .single();
-      if (retainedDeletionAudit.error) throw retainedDeletionAudit.error;
-      expect(retainedDeletionAudit.data).toEqual({
-        actor_user_id: null,
-        subject_user_id: null,
-      });
       createdUserIds.splice(createdUserIds.indexOf(other.id), 1);
       expect(browserErrors).toEqual([]);
     } finally {
       await cleanupE2EModerationArtifacts(admin);
       await Promise.all(extraContexts.map((context) => context.close()));
       for (const userId of createdUserIds.reverse()) {
-        await admin.storage.from("avatars").remove([`${userId}/avatar.webp`]);
+        for (const bucket of ["avatars", "profile-social-cards"]) {
+          const files = await admin.storage
+            .from(bucket)
+            .list(userId, { limit: 1000 });
+          const paths = (files.data ?? [])
+            .filter((file) => file.id)
+            .map((file) => `${userId}/${file.name}`);
+          if (paths.length) await admin.storage.from(bucket).remove(paths);
+        }
         await admin.auth.admin.deleteUser(userId);
+        await admin
+          .from("account_storage_cleanup_jobs")
+          .delete()
+          .eq("user_id", userId);
       }
     }
   });

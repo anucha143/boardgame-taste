@@ -11,6 +11,13 @@ export function createAdminClient() {
   if (!url || !serviceRole) return null;
 
   return createClient<Database>(url, serviceRole, {
+    global: {
+      fetch: (input, init) =>
+        fetch(input, {
+          ...init,
+          signal: init?.signal ?? AbortSignal.timeout(20_000),
+        }),
+    },
     auth: {
       autoRefreshToken: false,
       persistSession: false,

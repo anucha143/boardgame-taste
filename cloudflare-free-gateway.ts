@@ -1,3 +1,9 @@
+import {
+  isPermanentConfirmation,
+  permanentRetryId,
+  purgeAccount,
+} from "./src/modules/account/purge";
+
 const dynamicPathPatterns = [
   /^\/_next(?:\/|$)/,
   /^\/api(?:\/|$)/,
@@ -360,7 +366,11 @@ async function supabaseRequest(
   setSupabaseApiKeyHeaders(headers, env.SUPABASE_SERVICE_ROLE_KEY);
   headers.set("accept", "application/json");
   if (init.body) headers.set("content-type", "application/json");
-  return fetch(new URL(path, base), { ...init, headers });
+  return fetch(new URL(path, base), {
+    ...init,
+    headers,
+    signal: init.signal ?? AbortSignal.timeout(20_000),
+  });
 }
 
 async function consumeThinRateLimit(
@@ -1026,12 +1036,51 @@ async function handleThinCatalogProjection(
     );
   }
 
+  if (route === "browse") {
+    try {
+      if (!(await consumeThinRateLimit(request, env, "catalog-browse", 60))) {
+        return thinJson({ error: { code: "RATE_LIMITED" } }, 429, requestId);
+      }
+      // Suggestions use the hydrated, rated base-game shelf. The full title
+      // index may have no ranks or ratings and then sorts alphabetically.
+      const response = await supabaseRequest(
+        env,
+        restPath("games", {
+          select: cachedGameSelect,
+          game_type: "eq.boardgame",
+          bgg_rating: "gt.0",
+          order:
+            "bayes_rating.desc.nullslast,bgg_rating.desc.nullslast,bgg_id.asc",
+          limit: "120",
+        }),
+      );
+      if (!response.ok) throw new Error("CATALOG_UNAVAILABLE");
+      const rows = (await response.json()) as CachedGameRow[];
+      return thinJson(
+        {
+          data: { games: rows.map(cachedGame), expanding: false },
+          cache: "indexed",
+          requestId,
+        },
+        200,
+        requestId,
+        {
+          "cache-control":
+            "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        },
+      );
+    } catch {
+      return thinJson(
+        { error: { code: "CATALOG_UNAVAILABLE" } },
+        503,
+        requestId,
+      );
+    }
+  }
+
   const discoveryUrl = new URL("/api/catalog/discover", publicUrl.origin);
   discoveryUrl.searchParams.set("limit", "48");
-  discoveryUrl.searchParams.set(
-    "sort",
-    route === "search" ? "relevance" : "rating",
-  );
+  discoveryUrl.searchParams.set("sort", "relevance");
   if (query) discoveryUrl.searchParams.set("q", query);
   const response = await handleThinCatalogDiscovery(
     new Request(discoveryUrl, { headers: request.headers }),
@@ -1044,9 +1093,6 @@ async function handleThinCatalogProjection(
     {
       data: {
         games: discovery.items,
-        ...(route === "browse"
-          ? { expanding: discovery.detailFreshness.coverage !== "full" }
-          : {}),
       },
       cache: "indexed",
       fetchedAt: discovery.catalogSnapshotAt,
@@ -1137,6 +1183,7 @@ async function enqueueCatalogHydration(env: FreeGatewayEnv, bggIds: number[]) {
     method: "POST",
     body: JSON.stringify({
       p_bgg_ids: bggIds,
+      p_priority: 90,
       p_source: "detail_open",
     }),
   });
@@ -1930,20 +1977,40 @@ async function handleThinAccountDeletion(
     );
   }
 
+  const body: unknown = await request.json().catch(() => null);
+  const retryId = permanentRetryId(body);
+  if (!retryId && !isPermanentConfirmation(body, auth.userId)) {
+    return thinJson(
+      { error: { code: "PERMANENT_CONFIRMATION_REQUIRED" } },
+      400,
+      requestId,
+    );
+  }
   const deletion = await supabaseUserRequest(
     env,
     auth.token,
-    "/rest/v1/rpc/request_account_deletion",
-    { method: "POST", body: "{}" },
+    retryId
+      ? "/rest/v1/rpc/retry_permanent_account_deletion"
+      : "/rest/v1/rpc/request_permanent_account_deletion",
+    {
+      method: "POST",
+      body: JSON.stringify(
+        retryId ? { p_request_id: retryId } : { p_confirmation: "DELETE" },
+      ),
+    },
   ).catch(() => null);
   if (!deletion?.ok) {
     return thinJson({ error: { code: "DELETE_FAILED" } }, 503, requestId);
   }
-  return thinJson(
-    { ok: true, deletion: await deletion.json(), requestId },
-    202,
-    requestId,
-  );
+  try {
+    await purgeAccount(
+      (path, init) => supabaseRequest(env, path, init),
+      auth.userId,
+    );
+    return thinJson({ ok: true, status: "deleted" }, 200, requestId);
+  } catch {
+    return thinJson({ ok: false, status: "pending" }, 202, requestId);
+  }
 }
 
 const productEventNames = new Set([
@@ -2925,7 +2992,11 @@ async function supabaseStorageRequest(
   }
   const headers = new Headers(init.headers);
   setSupabaseApiKeyHeaders(headers, env.SUPABASE_SERVICE_ROLE_KEY);
-  return fetch(new URL(path, base), { ...init, headers });
+  return fetch(new URL(path, base), {
+    ...init,
+    headers,
+    signal: init.signal ?? AbortSignal.timeout(20_000),
+  });
 }
 
 async function profileAvatarPath(env: FreeGatewayEnv, userId: string) {
@@ -2934,6 +3005,7 @@ async function profileAvatarPath(env: FreeGatewayEnv, userId: string) {
     restPath("profiles", {
       select: "avatar_path",
       user_id: `eq.${userId}`,
+      account_status: "eq.active",
       limit: "1",
     }),
   );
@@ -3015,10 +3087,14 @@ async function handleThinAvatar(request: Request, env: FreeGatewayEnv) {
   if (request.method === "DELETE") {
     const cleared = await supabaseRequest(
       env,
-      restPath("profiles", { user_id: `eq.${auth.userId}` }),
+      restPath("profiles", {
+        user_id: `eq.${auth.userId}`,
+        account_status: "eq.active",
+        select: "user_id",
+      }),
       {
         method: "PATCH",
-        headers: { prefer: "return=minimal" },
+        headers: { prefer: "return=representation" },
         body: JSON.stringify({ avatar_path: null }),
       },
     ).catch(() => null);
@@ -3097,6 +3173,10 @@ async function handleThinAvatar(request: Request, env: FreeGatewayEnv) {
       })
       .output({ format: "image/webp", quality: 82, anim: false });
     const image = new Uint8Array(await transformed.response().arrayBuffer());
+    // Form parsing/transformation may outlive the original profile check.
+    // No writer can start after deletion, and uploads are bounded well below
+    // the durable cleanup job's 15-minute grace period.
+    await profileAvatarPath(env, auth.userId);
     const upload = await supabaseStorageRequest(
       env,
       `/storage/v1/object/avatars/${storageObjectPath(path)}`,
@@ -3113,14 +3193,21 @@ async function handleThinAvatar(request: Request, env: FreeGatewayEnv) {
     if (!upload.ok) throw new Error("AVATAR_UPLOAD_FAILED");
     const updated = await supabaseRequest(
       env,
-      restPath("profiles", { user_id: `eq.${auth.userId}` }),
+      restPath("profiles", {
+        user_id: `eq.${auth.userId}`,
+        account_status: "eq.active",
+        select: "user_id",
+      }),
       {
         method: "PATCH",
-        headers: { prefer: "return=minimal" },
+        headers: { prefer: "return=representation" },
         body: JSON.stringify({ avatar_path: path }),
       },
-    );
-    if (!updated.ok) {
+    ).catch(() => null);
+    if (
+      !updated?.ok ||
+      ((await updated.json().catch(() => [])) as unknown[]).length !== 1
+    ) {
       await supabaseStorageRequest(
         env,
         `/storage/v1/object/avatars/${storageObjectPath(path)}`,

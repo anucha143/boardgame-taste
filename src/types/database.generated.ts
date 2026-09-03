@@ -75,6 +75,7 @@ export type Database = {
       account_deletion_requests: {
         Row: {
           completed_at: string | null
+          deletion_mode: string
           id: string
           locked_at: string | null
           locked_by: string | null
@@ -85,6 +86,7 @@ export type Database = {
         }
         Insert: {
           completed_at?: string | null
+          deletion_mode?: string
           id?: string
           locked_at?: string | null
           locked_by?: string | null
@@ -95,6 +97,7 @@ export type Database = {
         }
         Update: {
           completed_at?: string | null
+          deletion_mode?: string
           id?: string
           locked_at?: string | null
           locked_by?: string | null
@@ -138,6 +141,27 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      account_storage_cleanup_jobs: {
+        Row: {
+          auth_deleted_at: string | null
+          cleanup_after: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          auth_deleted_at?: string | null
+          cleanup_after?: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          auth_deleted_at?: string | null
+          cleanup_after?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       api_rate_limits: {
         Row: {
@@ -1755,6 +1779,7 @@ export type Database = {
         }
         Returns: Json
       }
+      prepare_library_game: { Args: { p_bgg_id: number }; Returns: boolean }
       publish_profile_social_artifact: {
         Args: {
           p_generation: number
@@ -1771,6 +1796,10 @@ export type Database = {
         Returns: number
       }
       request_account_deletion: { Args: never; Returns: Json }
+      request_permanent_account_deletion: {
+        Args: { p_confirmation: string }
+        Returns: Json
+      }
       resolve_profile_report: {
         Args: { p_report_id: string; p_resolution?: string; p_status: string }
         Returns: Json
@@ -1778,6 +1807,10 @@ export type Database = {
       restore_bgg_catalog_snapshot: {
         Args: { p_snapshot_id: string }
         Returns: undefined
+      }
+      retry_permanent_account_deletion: {
+        Args: { p_request_id: string }
+        Returns: Json
       }
       save_account_state: {
         Args: {

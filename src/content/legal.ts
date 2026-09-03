@@ -81,7 +81,7 @@ export function getLegalDocuments() {
         {
           title: "Retention and your rights",
           paragraphs: [
-            "You can download, correct, or request deletion of your account. After confirmed deletion, the public profile is hidden immediately and primary-system data is removed within 30 days unless limited safety evidence may lawfully be retained. Backups expire on their retention cycle.",
+            "You can download, correct, or permanently delete your account. Confirmation starts immediate removal of your sign-in account, profile, games, plays, and uploaded images, with no recovery period. Failed removal is retried while the profile stays hidden. Limited safety records may be retained with account references removed. Backups expire on their retention cycle.",
           ],
         },
         {

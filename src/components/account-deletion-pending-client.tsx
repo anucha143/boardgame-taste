@@ -4,6 +4,7 @@ import { LoaderCircle, LogOut, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { getAccountDeletionMessages } from "@/i18n/messages/account-deletion";
 import { edgeApiFetch } from "@/lib/edge-api.client";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -19,6 +20,7 @@ type AccountStatus = {
     status: string;
     purgeAfter: string;
     canRestore: boolean;
+    mode?: "scheduled" | "permanent";
   } | null;
 };
 
@@ -51,11 +53,13 @@ function memberDestination(
 
 export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
+  const deletionMessages = getAccountDeletionMessages(locale);
   const [status, setStatus] = useState<AccountStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState("");
   const canRestore = status?.deletion?.canRestore === true;
+  const permanent = status?.deletion?.mode === "permanent";
 
   useEffect(() => {
     let active = true;
@@ -96,15 +100,18 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
         setStatus(payload);
         // The database clock is authoritative for the deadline. Missing or
         // malformed workflow data must fail closed.
-        if (payload.deletion.canRestore !== true) {
-          setError(messages.settings.restoreAccountError);
+        if (
+          payload.deletion.canRestore !== true &&
+          payload.deletion.mode !== "permanent"
+        ) {
+          setError(deletionMessages.restoreAccountError);
         }
       }
     }
 
     void load()
       .catch(() => {
-        if (active) setError(messages.settings.deletionStatusError);
+        if (active) setError(deletionMessages.deletionStatusError);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -114,8 +121,8 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
     };
   }, [
     locale,
-    messages.settings.deletionStatusError,
-    messages.settings.restoreAccountError,
+    deletionMessages.deletionStatusError,
+    deletionMessages.restoreAccountError,
   ]);
 
   async function restoreAccount() {
@@ -152,7 +159,7 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
         ),
       );
     } catch {
-      setError(messages.settings.restoreAccountError);
+      setError(deletionMessages.restoreAccountError);
       setRestoring(false);
     }
   }
@@ -162,6 +169,30 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
       .auth.signOut()
       .catch(() => undefined);
     window.location.replace(localizedPath(locale));
+  }
+
+  async function retryDeletion() {
+    setRestoring(true);
+    setError("");
+    try {
+      const response = await edgeApiFetch("/api/me/account", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode: "retry-permanent",
+          requestId: status?.deletion?.requestId,
+        }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        status?: string;
+      } | null;
+      if (response.status !== 200 || payload?.status !== "deleted")
+        throw new Error("pending");
+      await signOut();
+    } catch {
+      setError(deletionMessages.permanentDeletionError);
+      setRestoring(false);
+    }
   }
 
   const deadline = status?.deletion?.purgeAfter
@@ -180,10 +211,14 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
           <ShieldCheck aria-hidden="true" className="size-6" />
         </span>
         <h1 className="mt-5 text-3xl font-black tracking-[-0.045em] sm:text-4xl">
-          {messages.settings.deletionPendingTitle}
+          {permanent
+            ? deletionMessages.permanentPendingTitle
+            : deletionMessages.deletionPendingTitle}
         </h1>
         <p className="text-muted mt-3 leading-7">
-          {messages.settings.deletionPendingDescription}
+          {permanent
+            ? deletionMessages.permanentPendingDescription
+            : deletionMessages.deletionPendingDescription}
         </p>
 
         {loading && (
@@ -199,18 +234,18 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
           </p>
         )}
 
-        {deadline && (
+        {deadline && !permanent && (
           <div className="bg-warning-soft text-warning-ink mt-6 rounded-2xl p-4 leading-7">
-            {messages.settings.deletionPendingDeadline.replace(
+            {deletionMessages.deletionPendingDeadline.replace(
               "{date}",
               deadline,
             )}
           </div>
         )}
 
-        {status && (
+        {status && !permanent && (
           <p className="text-muted mt-4 text-sm leading-6">
-            {messages.settings.deletionPendingPrivacy}
+            {deletionMessages.deletionPendingPrivacy}
           </p>
         )}
 
@@ -226,8 +261,10 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
         <div className="mt-7 grid gap-3 sm:grid-cols-2">
           <button
             type="button"
-            disabled={!canRestore || restoring}
-            onClick={() => void restoreAccount()}
+            disabled={(!canRestore && !permanent) || restoring}
+            onClick={() =>
+              void (permanent ? retryDeletion() : restoreAccount())
+            }
             className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {restoring ? (
@@ -238,9 +275,13 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
             ) : (
               <RotateCcw aria-hidden="true" className="size-4" />
             )}
-            {restoring
-              ? messages.settings.restoringAccount
-              : messages.settings.restoreAccount}
+            {permanent
+              ? restoring
+                ? messages.common.states.saving
+                : deletionMessages.retryPermanentDeletion
+              : restoring
+                ? deletionMessages.restoringAccount
+                : deletionMessages.restoreAccount}
           </button>
           <button
             type="button"

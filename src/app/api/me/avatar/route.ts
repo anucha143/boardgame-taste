@@ -186,6 +186,18 @@ export async function POST(request: NextRequest) {
   }
 
   const path = avatarPath(auth.user.id);
+  const active = await auth.supabase
+    .from("profiles")
+    .select("user_id")
+    .eq("user_id", auth.user.id)
+    .eq("account_status", "active")
+    .maybeSingle();
+  if (active.error || !active.data)
+    return errorResponse(
+      "AUTH_REQUIRED",
+      "An active account is required.",
+      401,
+    );
   const upload = await admin.storage
     .from(AVATAR_BUCKET)
     .upload(path, sanitized, {
@@ -208,12 +220,19 @@ export async function POST(request: NextRequest) {
   const profile = await auth.supabase
     .from("profiles")
     .update({ avatar_path: path })
-    .eq("user_id", auth.user.id);
-  if (profile.error) {
+    .eq("user_id", auth.user.id)
+    .eq("account_status", "active")
+    .select("user_id")
+    .maybeSingle()
+    .then(
+      (result) => result,
+      () => null,
+    );
+  if (!profile || profile.error || !profile.data) {
     await admin.storage.from(AVATAR_BUCKET).remove([path]);
     logger.error("avatar.profile_update_failed", {
       userId: auth.user.id,
-      code: profile.error.code,
+      code: profile?.error?.code ?? "PROFILE_NOT_ACTIVE",
     });
     return errorResponse(
       "AVATAR_UPLOAD_FAILED",

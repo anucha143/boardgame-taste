@@ -71,7 +71,10 @@ describe("OnboardingGamePicker", () => {
     expect(
       await screen.findByText("1 favorite game selected"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Choose 3–5 · 1 ready")).toBeInTheDocument();
+    expect(screen.queryByText(/ready|Optional/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remove Azul" }),
+    ).toBeInTheDocument();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Clear selected games" }),
@@ -95,5 +98,42 @@ describe("OnboardingGamePicker", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Azul/ }));
     expect(screen.getByText("0 owned games selected")).toBeInTheDocument();
     expect(onToggle).toHaveBeenCalledWith(azul.bggId);
+  });
+
+  it("keeps short-query matches without covers and preserves title relevance", async () => {
+    const games = Array.from({ length: 12 }, (_, index) => ({
+      ...azul,
+      bggId: 990100 + index,
+      primaryName: `Space ${index}`,
+      imageUrl: index < 6 ? "https://example.test/game.png" : null,
+    }));
+    vi.mocked(fetch).mockImplementation(async (url) =>
+      url === "/api/catalog/browse"
+        ? new Promise<Response>(() => undefined)
+        : Response.json({ data: { games } }),
+    );
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+    await userEvent.type(screen.getByRole("searchbox"), "sp");
+    expect(
+      await screen.findByRole("button", { name: /Space 11/ }),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll("button[aria-pressed]")).toHaveLength(12);
+    expect(
+      [...document.querySelectorAll("button[aria-pressed]")].map((button) =>
+        button.getAttribute("aria-label"),
+      ),
+    ).toEqual(games.map((game) => game.primaryName));
+    await userEvent.type(screen.getByRole("searchbox"), " ");
+    expect(screen.queryByText("Loading games…")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Space 11" }),
+    ).toBeInTheDocument();
   });
 });

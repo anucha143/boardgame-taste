@@ -95,6 +95,42 @@ describe("AccountDeletionPendingClient", () => {
     clock.mockRestore();
   });
 
+  it("retries only the already-confirmed permanent request and offers no recovery", async () => {
+    const requestId = "22222222-2222-4222-8222-222222222222";
+    mocks.edgeApiFetch
+      .mockResolvedValueOnce(
+        Response.json({
+          accountStatus: "deleting",
+          deletion: {
+            requestId,
+            status: "requested",
+            mode: "permanent",
+            canRestore: false,
+            purgeAfter: "2026-09-01T00:00:00Z",
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ status: "pending" }, { status: 202 }),
+      );
+    render(<AccountDeletionPendingClient locale="en" />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Retry permanent deletion" }),
+    );
+    await waitFor(() => expect(mocks.edgeApiFetch).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(mocks.edgeApiFetch.mock.calls[1]![1].body)).toEqual({
+      mode: "retry-permanent",
+      requestId,
+    });
+    expect(
+      screen.queryByRole("button", { name: "Restore my account" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/30-day recovery/)).not.toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Deletion is still pending",
+    );
+  });
+
   it("fails closed when the server says the recovery window ended", async () => {
     mocks.edgeApiFetch.mockResolvedValue(
       Response.json({

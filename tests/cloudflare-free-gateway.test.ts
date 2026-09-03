@@ -582,11 +582,19 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
-  it("projects cached browse and search contracts from the thin discovery RPC", async () => {
+  it("browses hydrated rated base games and searches the full title index", async () => {
     const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
       if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
         return Response.json(true);
+      }
+      if (url.pathname.endsWith("/games")) {
+        expect(url.searchParams.get("bgg_rating")).toBe("gt.0");
+        expect(url.searchParams.get("game_type")).toBe("eq.boardgame");
+        expect(url.searchParams.get("limit")).toBe("120");
+        return Response.json([
+          { bgg_id: 230802, primary_name: "Azul", game_type: "boardgame" },
+        ]);
       }
       if (url.pathname.endsWith("/bgg_catalog_snapshots")) {
         return Response.json([
@@ -623,10 +631,9 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     await expect(browse.json()).resolves.toMatchObject({
       data: {
         games: [{ bggId: 230802, primaryName: "Azul" }],
-        expanding: true,
+        expanding: false,
       },
       cache: "indexed",
-      fetchedAt: "2026-08-25T00:00:00.000Z",
     });
 
     const search = await createFreeGateway().fetch(

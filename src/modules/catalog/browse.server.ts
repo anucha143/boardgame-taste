@@ -49,8 +49,9 @@ export interface IndexedCatalogResult {
 export async function listIndexedGames(
   admin: SupabaseClient<Database>,
   limit = 500,
+  suggestionsOnly = false,
 ): Promise<IndexedCatalogResult> {
-  const result = await admin
+  let query = admin
     .from("games")
     .select(
       "bgg_id,game_type,primary_name,year_published,thumbnail_url,image_url,min_players,max_players,min_playtime_minutes,max_playtime_minutes,bgg_rating,complexity_weight,source_fetched_at,game_taxonomies(taxonomies(bgg_id,name,taxonomy_type))",
@@ -58,6 +59,9 @@ export async function listIndexedGames(
     .order("bayes_rating", { ascending: false, nullsFirst: false })
     .order("bgg_rating", { ascending: false, nullsFirst: false })
     .limit(limit);
+  if (suggestionsOnly)
+    query = query.eq("game_type", "boardgame").gt("bgg_rating", 0);
+  const result = await query;
 
   if (result.error) {
     throw new Error(`load indexed games: ${result.error.message}`);
