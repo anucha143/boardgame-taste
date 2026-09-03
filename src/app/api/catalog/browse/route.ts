@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
     if (env.APP_DATA_MODE === "supabase") {
       const admin = createAdminClient();
       if (!admin) throw new Error("Supabase catalog index is not configured.");
-      const indexed = await listIndexedGames(admin);
+      const indexed = await listIndexedGames(admin, 120, true);
       if (indexed.games.length < 120) {
         expanding = true;
         const existingIds = new Set(indexed.games.map((game) => game.bggId));

@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin.server";
+import { purgeAccount, sweepAccountStorage } from "@/modules/account/purge";
+import { accountAdminRequest } from "@/modules/account/purge.server";
 import { listIndexedGames } from "@/modules/catalog/browse.server";
 import { hydrateDiscoveryCatalog } from "@/modules/catalog/discovery-index.server";
 import { processCatalogHydrationQueue } from "@/modules/catalog/hydration-queue.server";
@@ -54,39 +56,13 @@ export async function GET(request: NextRequest) {
     );
   }
   for (const deletion of deletionClaim.data ?? []) {
-    const [profile, socialArtifact] = await Promise.all([
-      admin
-        .from("profiles")
-        .select("avatar_path")
-        .eq("user_id", deletion.user_id)
-        .maybeSingle(),
-      admin
-        .from("profile_social_artifacts")
-        .select("object_path")
-        .eq("user_id", deletion.user_id)
-        .maybeSingle(),
-    ]);
-    let failureCode = profile.error?.code ?? socialArtifact.error?.code;
-    if (!failureCode && profile.data?.avatar_path) {
-      const avatar = await admin.storage
-        .from("avatars")
-        .remove([profile.data.avatar_path]);
-      failureCode = avatar.error
-        ? String(avatar.error.statusCode ?? "AVATAR_DELETE_FAILED")
-        : undefined;
+    let failureCode: string | undefined;
+    try {
+      await purgeAccount(accountAdminRequest, deletion.user_id);
+    } catch (error) {
+      failureCode =
+        error instanceof Error ? error.message : "ACCOUNT_PURGE_FAILED";
     }
-    if (!failureCode && socialArtifact.data?.object_path) {
-      const artifact = await admin.storage
-        .from("profile-social-cards")
-        .remove([socialArtifact.data.object_path]);
-      failureCode = artifact.error
-        ? String(artifact.error.statusCode ?? "SOCIAL_ARTIFACT_DELETE_FAILED")
-        : undefined;
-    }
-    const purge = failureCode
-      ? null
-      : await admin.auth.admin.deleteUser(deletion.user_id);
-    failureCode = failureCode ?? purge?.error?.code;
     if (!failureCode) {
       accountsPurged += 1;
       continue;
@@ -104,6 +80,39 @@ export async function GET(request: NextRequest) {
       releaseCode: release.error?.code,
     });
     accountPurgeFailures += 1;
+  }
+
+  const cleanups = await admin
+    .from("account_storage_cleanup_jobs")
+    .select("user_id,auth_deleted_at,cleanup_after")
+    .lte("cleanup_after", new Date().toISOString())
+    .order("cleanup_after")
+    .limit(20);
+  if (cleanups.error) {
+    return NextResponse.json(
+      { error: { code: "ACCOUNT_CLEANUP_UNAVAILABLE" } },
+      { status: 503 },
+    );
+  }
+  for (const cleanup of cleanups.data ?? []) {
+    try {
+      if (!cleanup.auth_deleted_at) {
+        await purgeAccount(accountAdminRequest, cleanup.user_id);
+      } else {
+        await sweepAccountStorage(accountAdminRequest, cleanup.user_id);
+        const settled = await admin
+          .from("account_storage_cleanup_jobs")
+          .delete()
+          .eq("user_id", cleanup.user_id)
+          .eq("cleanup_after", cleanup.cleanup_after);
+        if (settled.error) throw settled.error;
+      }
+    } catch {
+      accountPurgeFailures += 1;
+      logger.error("cron.account_storage_cleanup_failed", {
+        userId: cleanup.user_id,
+      });
+    }
   }
 
   let jobs;

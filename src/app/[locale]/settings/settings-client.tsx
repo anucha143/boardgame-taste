@@ -77,6 +77,9 @@ export function SettingsClient({
   const [accountError, setAccountError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletionAccountId, setDeletionAccountId] = useState<string | null>(
+    null,
+  );
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const hydratedDraft = useRef(false);
@@ -211,8 +214,24 @@ export function SettingsClient({
     try {
       const response = await edgeApiFetch("/api/me/account", {
         method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode: "permanent",
+          confirmation: deleteConfirmation,
+          accountId: deletionAccountId,
+        }),
       });
-      if (!response.ok) throw new Error("delete failed");
+      if (response.status === 202) {
+        window.location.replace(
+          `${localizedPath(locale, "/settings")}?section=account&deletion=pending`,
+        );
+        return;
+      }
+      const payload = (await response.json().catch(() => null)) as {
+        status?: string;
+      } | null;
+      if (response.status !== 200 || payload?.status !== "deleted")
+        throw new Error("delete failed");
       await store.signOut().catch(() => undefined);
       router.replace(localizedPath(locale));
       router.refresh();
@@ -765,7 +784,8 @@ export function SettingsClient({
                 open={deleteDialogOpen}
                 onOpenChange={(open) => {
                   setDeleteDialogOpen(open);
-                  if (!open) setDeleteConfirmation("");
+                  setDeleteConfirmation("");
+                  setDeletionAccountId(open ? store.accountId : null);
                 }}
               >
                 <AlertDialog.Trigger className="bg-danger focus-visible:outline-danger mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-bold text-white hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2">

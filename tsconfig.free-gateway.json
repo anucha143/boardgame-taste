@@ -8,6 +8,7 @@
   "include": [
     "cloudflare-free-gateway.ts",
     "tests/cloudflare-free-gateway.test.ts",
+    "tests/cloudflare-permanent-account.test.ts",
     "worker-configuration.free-gateway.d.ts"
   ],
   "exclude": ["node_modules", ".wrangler-free-gateway"]

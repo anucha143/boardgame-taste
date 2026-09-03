@@ -186,6 +186,12 @@ async function renderArtifact(
   if (image.byteLength === 0 || image.byteLength > MAX_CARD_BYTES) {
     throw new Error("artifact_size_invalid");
   }
+  const latest = await loadProjection(admin, job.user_id);
+  if (
+    !latest ||
+    profileSocialProjectionHash(latest, siteUrl) !== projectionHash
+  )
+    return "stale" as const;
   const upload = await admin.storage.from(BUCKET).upload(objectPath, image, {
     cacheControl: "31536000",
     contentType: "image/png",
@@ -195,18 +201,20 @@ async function renderArtifact(
     throw new Error(`artifact_upload_${upload.error.statusCode ?? "failed"}`);
   }
 
-  const published = await admin.rpc("publish_profile_social_artifact", {
-    p_generation: job.generation,
-    p_object_path: objectPath,
-    p_projection_hash: projectionHash,
-    p_user_id: job.user_id,
-    p_username: profile.username,
-    p_worker_id: workerId,
-  });
-  if (published.error) {
-    throw new Error(`artifact_publish_${published.error.code}`);
-  }
-  if (!published.data) {
+  const published = await admin
+    .rpc("publish_profile_social_artifact", {
+      p_generation: job.generation,
+      p_object_path: objectPath,
+      p_projection_hash: projectionHash,
+      p_user_id: job.user_id,
+      p_username: profile.username,
+      p_worker_id: workerId,
+    })
+    .then(
+      (result) => result,
+      () => null,
+    );
+  if (!published || published.error || !published.data) {
     const current = await admin
       .from("profile_social_artifacts")
       .select("object_path")
@@ -215,6 +223,8 @@ async function renderArtifact(
     if (!current.error && current.data?.object_path !== objectPath) {
       await admin.storage.from(BUCKET).remove([objectPath]);
     }
+    if (!published || published.error)
+      throw new Error("artifact_publish_failed");
     return "stale" as const;
   }
 

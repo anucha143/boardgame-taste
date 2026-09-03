@@ -71,12 +71,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
   const [finishing, setFinishing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [pickerProfile, setPickerProfile] = useState(store.profile);
-  const [catalogRetryNonce, setCatalogRetryNonce] = useState(0);
   const errorRef = useRef<HTMLDivElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(0);
   const hydratedDraft = useRef(false);
-  const selectedCatalog = useCatalogGames(selectedGames, catalogRetryNonce);
+  const selectedCatalog = useCatalogGames(selectedGames);
 
   useEffect(() => {
     if (store.hydrated && !hydratedDraft.current) {
@@ -217,21 +216,6 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     }
 
     if (step === 1) {
-      if (selectedCatalog.size < selectedGames.length) {
-        setCatalogRetryNonce((current) => current + 1);
-        setError(
-          "We could not load every game's mechanics yet. Retrying now — wait a moment and continue again.",
-        );
-        window.setTimeout(() => errorRef.current?.focus(), 0);
-        return;
-      }
-      if (derivedMechanics.length === 0) {
-        setError(
-          "Those games do not have mechanic data yet. Choose at least one different game and try again.",
-        );
-        window.setTimeout(() => errorRef.current?.focus(), 0);
-        return;
-      }
       setRankedMechanics((current) =>
         mergeMechanicRanking(current, derivedMechanics),
       );
@@ -240,11 +224,6 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     }
 
     if (step === 2) {
-      if (rankedMechanics.length === 0) {
-        setError("Choose and rank at least one mechanic to continue.");
-        window.setTimeout(() => errorRef.current?.focus(), 0);
-        return;
-      }
       const nextDraft = {
         ...draft,
         favoriteMechanics: rankedMechanics,
@@ -704,11 +683,14 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   />
                   <div>
                     <p className="font-black">
-                      Up to three become profile badges
+                      {rankedMechanics.length > 0
+                        ? "Up to three become profile badges"
+                        : "You can continue without mechanic badges"}
                     </p>
                     <p className="mt-1 text-sm leading-6">
-                      Use the arrows to move the mechanics that best describe
-                      your taste to the top.
+                      {rankedMechanics.length > 0
+                        ? "Use the arrows to move the mechanics that best describe your taste to the top."
+                        : "These games do not have mechanic details yet. Your favorite games will still be saved; you can edit your preferences later."}
                     </p>
                   </div>
                 </div>
@@ -775,11 +757,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                     className="text-brand mt-0.5 size-5 shrink-0"
                   />
                   <div>
-                    <p className="font-black">Owned collection</p>
+                    <p className="font-black">Your saved collection</p>
                     <p className="text-muted mt-1 text-sm leading-6">
                       {ownedGames.length === 0
                         ? "No games selected — that is completely fine."
-                        : `${ownedGames.length} ${ownedGames.length === 1 ? "game" : "games"} selected.`}
+                        : "Review the selected games below. Favorites are not added to your owned collection automatically."}
                     </p>
                   </div>
                 </div>

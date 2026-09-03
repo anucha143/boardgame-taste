@@ -3,6 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { isSameOriginMutation } from "@/lib/request-security";
 import { getAuthenticatedUser } from "@/lib/supabase/auth.server";
+import {
+  isPermanentConfirmation,
+  permanentRetryId,
+  purgeAccount,
+} from "@/modules/account/purge";
+import { accountAdminRequest } from "@/modules/account/purge.server";
 
 export const runtime = "nodejs";
 
@@ -106,7 +112,21 @@ export async function DELETE(request: NextRequest) {
       { status: 401, headers: noStoreHeaders },
     );
   }
-  const deletion = await auth.supabase.rpc("request_account_deletion");
+  const body: unknown = await request.json().catch(() => null);
+  const retryId = permanentRetryId(body);
+  if (!retryId && !isPermanentConfirmation(body, auth.user.id)) {
+    return NextResponse.json(
+      { error: { code: "PERMANENT_CONFIRMATION_REQUIRED" } },
+      { status: 400, headers: noStoreHeaders },
+    );
+  }
+  const deletion = retryId
+    ? await auth.supabase.rpc("retry_permanent_account_deletion", {
+        p_request_id: retryId,
+      })
+    : await auth.supabase.rpc("request_permanent_account_deletion", {
+        p_confirmation: "DELETE",
+      });
   if (deletion.error || !deletion.data) {
     logger.error("account.delete.request_failed", {
       userId: auth.user.id,
@@ -122,6 +142,14 @@ export async function DELETE(request: NextRequest) {
       { status: 503, headers: noStoreHeaders },
     );
   }
+  try {
+    await purgeAccount(accountAdminRequest, auth.user.id);
+  } catch {
+    return NextResponse.json(
+      { ok: false, status: "pending", deletion: deletion.data },
+      { status: 202, headers: noStoreHeaders },
+    );
+  }
   const signOut = await auth.supabase.auth.signOut();
   if (signOut.error) {
     logger.warn("account.delete.sign_out_failed", {
@@ -130,7 +158,7 @@ export async function DELETE(request: NextRequest) {
     });
   }
   return NextResponse.json(
-    { ok: true, deletion: deletion.data },
-    { status: 202, headers: noStoreHeaders },
+    { ok: true, status: "deleted" },
+    { status: 200, headers: noStoreHeaders },
   );
 }

@@ -208,9 +208,15 @@ describe("DemoProvider direct RLS account saves", () => {
       </DemoProvider>,
     );
 
-    await waitFor(() => expect(mocks.rpc).toHaveBeenCalled());
-    const savedBody = mocks.rpc.mock.calls[0]?.[1].p_state as AccountState;
-    expect(mocks.rpc.mock.calls[0]?.[0]).toBe("save_account_state_v6");
+    await waitFor(() =>
+      expect(mocks.rpc).toHaveBeenCalledWith(
+        "save_account_state_v6",
+        expect.anything(),
+      ),
+    );
+    const savedBody = mocks.rpc.mock.calls.find(
+      ([name]) => name === "save_account_state_v6",
+    )?.[1].p_state as AccountState;
     expect(savedBody.profile.displayName).toBe("Loaded gamer");
     expect(savedBody.library).toEqual(
       expect.arrayContaining([
@@ -226,7 +232,7 @@ describe("DemoProvider direct RLS account saves", () => {
     );
   });
 
-  it("waits for catalog hydration before a browser-direct account save", async () => {
+  it("prepares indexed game identities without waiting for full metadata", async () => {
     mocks.loadAccountStateDirect.mockResolvedValue({
       state: accountState(),
       revision: 1,
@@ -250,17 +256,20 @@ describe("DemoProvider direct RLS account saves", () => {
       screen.getByRole("button", { name: "Add test play" }),
     );
 
-    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    await waitFor(() =>
+      expect(mocks.rpc).toHaveBeenCalledWith(
+        "save_account_state_v6",
+        expect.anything(),
+      ),
+    );
     const catalogCalls = fetchMock.mock.calls.filter(
       ([url]) => url === `/api/catalog/games/${newPlay.gameId}`,
     );
-    expect(catalogCalls).toHaveLength(2);
-    expect(catalogCalls[0]?.[1]).toEqual(
-      expect.objectContaining({ headers: { accept: "application/json" } }),
-    );
-    expect(fetchMock.mock.invocationCallOrder[1]).toBeLessThan(
-      mocks.rpc.mock.invocationCallOrder[0]!,
-    );
+    expect(catalogCalls).toHaveLength(0);
+    expect(mocks.rpc.mock.calls[0]).toEqual([
+      "prepare_library_game",
+      { p_bgg_id: newPlay.gameId },
+    ]);
   });
 
   it("prepares newly selected taxonomy metadata before the direct RPC", async () => {
@@ -348,7 +357,9 @@ describe("DemoProvider direct RLS account saves", () => {
     );
 
     await new Promise((resolve) => window.setTimeout(resolve, 550));
-    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(
+      mocks.rpc.mock.calls.filter(([name]) => name === "save_account_state_v6"),
+    ).toHaveLength(1);
   });
 
   it("rolls an edited play back when Supabase rejects the save", async () => {

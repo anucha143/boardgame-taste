@@ -174,7 +174,15 @@ function accountPreferenceKeys(state: AccountState) {
   ];
 }
 
-async function prepareCatalogGameForDirectSave(bggId: number) {
+async function prepareCatalogGameForDirectSave(
+  supabase: SupabaseClient<Database>,
+  bggId: number,
+) {
+  const prepared = await supabase.rpc("prepare_library_game", {
+    p_bgg_id: bggId,
+  });
+  if (prepared.error) throw new AccountSyncError("ACCOUNT_SAVE_FAILED");
+  if (prepared.data) return;
   const maxAttempts = 4;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     let response: Response;
@@ -365,7 +373,7 @@ export function DemoProvider({
             (id) => !persistedCatalogIdsRef.current.has(id),
           );
           for (const bggId of missingCatalogIds) {
-            await prepareCatalogGameForDirectSave(bggId);
+            await prepareCatalogGameForDirectSave(supabase, bggId);
             assertCurrentEpoch();
             persistedCatalogIdsRef.current.add(bggId);
           }

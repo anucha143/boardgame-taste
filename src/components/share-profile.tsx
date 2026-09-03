@@ -15,7 +15,6 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 import { getMessages, type Locale } from "@/i18n";
-import { edgeApiFetch } from "@/lib/edge-api.client";
 import { trackProductEvent } from "@/lib/product-events.client";
 import { useDemoStore } from "@/modules/demo/store";
 
@@ -50,9 +49,13 @@ export function ShareProfile({
       margin: 2,
       color: { dark: "#17231e", light: "#fffefa" },
       errorCorrectionLevel: "M",
-    }).then((value) => {
-      if (!cancelled) setQrDataUrl(value);
-    });
+    })
+      .then((value) => {
+        if (!cancelled) setQrDataUrl(value);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl(null);
+      });
     return () => {
       cancelled = true;
     };
@@ -78,34 +81,15 @@ export function ShareProfile({
     setDownloading(true);
     setDownloadError("");
     try {
-      const cardUrl = `/api/profiles/${encodeURIComponent(username)}/share-card`;
-      let response = await fetch(cardUrl, { cache: "no-store" });
-      const isOwner =
-        store.authenticated &&
-        store.profile.username === username.toLowerCase();
-      if (response.status === 202 && isOwner) {
-        const queued = await edgeApiFetch(cardUrl, { method: "POST" });
-        if (!queued.ok) throw new Error("generation failed");
-        for (
-          let attempt = 0;
-          attempt < 5 && response.status === 202;
-          attempt += 1
-        ) {
-          await new Promise((resolve) => window.setTimeout(resolve, 750));
-          response = await fetch(cardUrl, { cache: "no-store" });
-        }
-      }
-      const blob = response.ok
-        ? await response.blob()
-        : response.status === 202 && qrDataUrl
-          ? await createFallbackProfileCard({
-              title,
-              username,
-              url,
-              qrDataUrl,
-            })
-          : null;
-      if (!blob) throw new Error("download failed");
+      // Export the name and link visible in this dialog locally. A queued
+      // server artifact (HTTP 202) is JSON, not a downloadable PNG, and a
+      // private owner's card must not depend on a public-profile endpoint.
+      const blob = await createFallbackProfileCard({
+        title,
+        username,
+        url,
+        qrDataUrl: await QRCode.toDataURL(url, { width: 450, margin: 2 }),
+      });
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -113,7 +97,7 @@ export function ShareProfile({
       document.body.append(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
       trackShare("png");
     } catch {
       setDownloadError(m.profile.downloadCardError);
@@ -244,16 +228,16 @@ async function createFallbackProfileCard({
   context.fillText("PLAYER PROFILE", 72, 180);
   context.fillStyle = "#17231e";
   context.font = "900 72px Arial, sans-serif";
-  context.fillText(title.slice(0, 24), 72, 330);
+  context.fillText(title, 72, 330, 936);
   context.fillStyle = "#65736d";
   context.font = "700 38px Arial, sans-serif";
-  context.fillText(`@${username}`, 72, 395);
+  context.fillText(`@${username}`, 72, 395, 936);
 
   const qrImage = new window.Image();
-  qrImage.src = qrDataUrl;
   await new Promise<void>((resolve, reject) => {
     qrImage.onload = () => resolve();
     qrImage.onerror = () => reject(new Error("QR image failed"));
+    qrImage.src = qrDataUrl;
   });
   context.fillStyle = "#ffffff";
   context.fillRect(285, 515, 510, 510);
@@ -261,7 +245,7 @@ async function createFallbackProfileCard({
   context.fillStyle = "#65736d";
   context.font = "600 24px Arial, sans-serif";
   context.textAlign = "center";
-  context.fillText(url.slice(0, 72), 540, 1110);
+  context.fillText(url, 540, 1110, 936);
   context.fillStyle = "#17231e";
   context.font = "800 28px Arial, sans-serif";
   context.fillText("Scan to view my board game taste", 540, 1180);

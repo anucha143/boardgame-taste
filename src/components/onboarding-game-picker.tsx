@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, LoaderCircle, Search, Sparkles, X } from "lucide-react";
+import { Check, LoaderCircle, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
@@ -9,6 +9,7 @@ import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { CatalogGamePreview } from "@/modules/catalog/dto";
 import { rankGamesForPreferences } from "@/modules/catalog/preference-match";
+import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import type { DemoProfile } from "@/modules/demo/types";
 
 type LoadState = "loading" | "success" | "error";
@@ -19,7 +20,6 @@ export function OnboardingGamePicker({
   selectedGames,
   onToggle,
   onClearSelection,
-  minimum = 0,
   maximum,
   selectionLabel = "game",
 }: {
@@ -42,6 +42,7 @@ export function OnboardingGamePicker({
   const [catalogRefresh, setCatalogRefresh] = useState(0);
   const [catalogExpanding, setCatalogExpanding] = useState(false);
   const deferredQuery = useDeferredValue(query.trim());
+  const selectedCatalog = useCatalogGames(selectedGames);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +57,7 @@ export function OnboardingGamePicker({
         };
       })
       .then((payload) => {
+        if (controller.signal.aborted) return;
         setCatalog(payload.data.games);
         setCatalogExpanding(
           Boolean(payload.data.expanding) && catalogRefresh < 2,
@@ -96,6 +98,7 @@ export function OnboardingGamePicker({
           };
         })
         .then((payload) => {
+          if (controller.signal.aborted) return;
           setSearchResults(payload.data.games);
           setSearchState("success");
         })
@@ -112,25 +115,15 @@ export function OnboardingGamePicker({
     };
   }, [deferredQuery]);
 
-  const rankedCatalog = useMemo(() => {
-    const coverReady = catalog.filter(
-      (game) => game.imageUrl || game.thumbnailUrl,
-    );
-    return rankGamesForPreferences(
-      coverReady.length > 0 ? coverReady : catalog,
-      profile,
-    );
-  }, [catalog, profile]);
-  const rankedSearch = useMemo(() => {
-    const coverReady = searchResults.filter(
-      (game) => game.imageUrl || game.thumbnailUrl,
-    );
-    return rankGamesForPreferences(
-      coverReady.length > 0 ? coverReady : searchResults,
-      profile,
-    );
-  }, [profile, searchResults]);
-  const matches = deferredQuery.length >= 2 ? rankedSearch : rankedCatalog;
+  const rankedCatalog = useMemo(
+    () => rankGamesForPreferences(catalog, profile).map(({ game }) => game),
+    [catalog, profile],
+  );
+  // Search order comes from title relevance. Missing cover art must never
+  // remove a matching title or change which games can be selected.
+  const searching = deferredQuery.length >= 2;
+  const loading = (searching ? searchState : catalogState) === "loading";
+  const matches = searching ? searchResults : rankedCatalog;
   const visibleMatches = matches.slice(0, visibleCount);
 
   return (
@@ -141,18 +134,32 @@ export function OnboardingGamePicker({
             {selectedGames.length} {selectionLabel}
             {selectedGames.length === 1 ? "" : "s"} selected
           </p>
-          <p className="text-brand mt-1 flex items-center gap-1.5 text-xs font-black tracking-[0.08em] uppercase">
-            <Sparkles aria-hidden="true" className="size-3.5" />
-            Ranked for your game-night preferences
-          </p>
         </div>
-        {(selectedGames.length > 0 || minimum > 0) && (
-          <p className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold">
-            {minimum > 0 ? `Choose ${minimum}` : "Optional"}
-            {maximum ? `–${maximum}` : ""} · {selectedGames.length} ready
-          </p>
-        )}
       </div>
+      {selectedGames.length > 0 && (
+        <ul aria-label="Selected games" className="mt-3 flex flex-wrap gap-2">
+          {selectedGames.map((id) => {
+            const name =
+              [...catalog, ...searchResults].find((game) => game.bggId === id)
+                ?.primaryName ??
+              selectedCatalog.get(id)?.title ??
+              `Game #${id}`;
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => onToggle(id)}
+                  aria-label={`Remove ${name}`}
+                  className="bg-brand-soft text-brand-ink focus-visible:outline-brand inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold"
+                >
+                  {name}
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <label className="mt-4 block">
         <span className="sr-only">Search BoardGameGeek by game title</span>
@@ -168,6 +175,11 @@ export function OnboardingGamePicker({
               const nextQuery = event.target.value;
               setQuery(nextQuery);
               setVisibleCount(18);
+              if (nextQuery.trim() !== query.trim()) {
+                setSearchState(
+                  nextQuery.trim().length >= 2 ? "loading" : "success",
+                );
+              }
               if (nextQuery.trim().length < 2) {
                 setSearchResults([]);
                 setSearchState("success");
@@ -179,7 +191,12 @@ export function OnboardingGamePicker({
           {query && (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setSearchResults([]);
+                setSearchState("success");
+                setVisibleCount(18);
+              }}
               className="text-muted hover:bg-surface-strong focus-visible:outline-brand absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-lg focus-visible:outline-3"
               aria-label={m.common.actions.clear}
             >
@@ -189,7 +206,7 @@ export function OnboardingGamePicker({
         </span>
       </label>
 
-      {(catalogState === "loading" || searchState === "loading") && (
+      {loading && (
         <div
           role="status"
           className="text-muted mt-6 flex items-center justify-center gap-2 rounded-2xl py-10 font-bold"
@@ -198,7 +215,7 @@ export function OnboardingGamePicker({
             aria-hidden="true"
             className="size-5 animate-spin motion-reduce:animate-none"
           />
-          Loading real game covers from BoardGameGeek…
+          Loading games…
         </div>
       )}
 
@@ -216,68 +233,66 @@ export function OnboardingGamePicker({
         </div>
       )}
 
-      {catalogState !== "loading" &&
-        searchState !== "loading" &&
-        visibleMatches.length > 0 && (
-          <MotionStagger className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {visibleMatches.map(({ game, reasons }) => {
-              const selected = selectedGames.includes(game.bggId);
-              return (
-                <MotionPressable key={game.bggId}>
-                  <button
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => onToggle(game.bggId)}
-                    className={cn(
-                      "focus-visible:outline-brand relative flex h-full w-full flex-col rounded-2xl border p-2 text-left shadow-xs transition-[border-color,background-color,box-shadow] focus-visible:outline-3 focus-visible:outline-offset-2",
-                      selected
-                        ? "border-brand bg-brand-soft shadow-card"
-                        : "border-line bg-canvas hover:border-brand/55",
-                    )}
-                  >
-                    <GameCover
-                      game={{
-                        title: game.primaryName,
-                        year: game.yearPublished,
-                        imageUrl: game.imageUrl,
-                        thumbnailUrl: game.thumbnailUrl,
-                        ...(game.minPlayers != null && game.maxPlayers != null
-                          ? {
-                              players: [
-                                game.minPlayers,
-                                game.maxPlayers,
-                              ] as const,
-                            }
-                          : {}),
-                      }}
-                    />
-                    <span className="mt-2 block w-full truncate px-1 font-black">
-                      {game.primaryName}
+      {!loading && visibleMatches.length > 0 && (
+        <MotionStagger className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {visibleMatches.map((game) => {
+            const selected = selectedGames.includes(game.bggId);
+            return (
+              <MotionPressable key={game.bggId}>
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={game.primaryName}
+                  disabled={
+                    !selected &&
+                    maximum !== undefined &&
+                    selectedGames.length >= maximum
+                  }
+                  onClick={() => onToggle(game.bggId)}
+                  className={cn(
+                    "focus-visible:outline-brand relative flex h-full w-full flex-col rounded-2xl border p-2 text-left shadow-xs transition-[border-color,background-color,box-shadow] focus-visible:outline-3 focus-visible:outline-offset-2",
+                    selected
+                      ? "border-brand bg-brand-soft shadow-card"
+                      : "border-line bg-canvas hover:border-brand/55",
+                  )}
+                >
+                  <GameCover
+                    game={{
+                      title: game.primaryName,
+                      year: game.yearPublished,
+                      imageUrl: game.imageUrl,
+                      thumbnailUrl: game.thumbnailUrl,
+                      ...(game.minPlayers != null && game.maxPlayers != null
+                        ? {
+                            players: [
+                              game.minPlayers,
+                              game.maxPlayers,
+                            ] as const,
+                          }
+                        : {}),
+                    }}
+                  />
+                  <span className="mt-2 block w-full truncate px-1 font-black">
+                    {game.primaryName}
+                  </span>
+                  {selected && (
+                    <span className="bg-brand absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white shadow-md">
+                      <Check aria-hidden="true" className="size-4" />
                     </span>
-                    <span className="text-muted mt-1 line-clamp-2 min-h-8 px-1 text-[0.68rem] leading-4 font-semibold">
-                      {reasons.length > 0
-                        ? reasons.join(" · ")
-                        : "Popular on BoardGameGeek"}
-                    </span>
-                    {selected && (
-                      <span className="bg-brand absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white shadow-md">
-                        <Check aria-hidden="true" className="size-4" />
-                      </span>
-                    )}
-                  </button>
-                </MotionPressable>
-              );
-            })}
-          </MotionStagger>
-        )}
+                  )}
+                </button>
+              </MotionPressable>
+            );
+          })}
+        </MotionStagger>
+      )}
 
-      {catalogState !== "loading" &&
-        searchState !== "loading" &&
+      {!loading &&
         deferredQuery.length >= 2 &&
         visibleMatches.length === 0 &&
         searchState !== "error" && (
           <p className="text-muted mt-6 rounded-2xl py-10 text-center font-semibold">
-            No cover-ready matches found. Try a shorter or alternate title.
+            No matching games found. Try a shorter or alternate title.
           </p>
         )}
 
