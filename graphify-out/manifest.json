@@ -51,6 +51,10 @@
     "mtime": 1788256262.423919,
     "hash": "17e7b56350f64648f75ef2e7edd3c698"
   },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\releases\\account-recovery-20260903\\projection-compensation.sql": {
+    "mtime": 1788408015.596801,
+    "hash": "742b5cd5093711e7ddbb607ccdf3ac41"
+  },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\build-cloudflare-static-clients.mjs": {
     "mtime": 1788146418.6927135,
     "hash": "8d9e7724d0c8258290a770c8fe9735dc"
@@ -524,8 +528,8 @@
     "hash": "63eb17cf6259208aaf6e99be54e717ee"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-deletion-pending-client.tsx": {
-    "mtime": 1788404268.4669578,
-    "hash": "11b3450ce0ba95fd60de49d8d624dd1d"
+    "mtime": 1788408062.764351,
+    "hash": "7c55556865e0e6e788981d1b8e114b05"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-menu.test.tsx": {
     "mtime": 1788046241.426597,
@@ -1228,7 +1232,7 @@
     "hash": "3709e3aa95abf0544678f0f2d9b46702"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\types\\database.generated.ts": {
-    "mtime": 1788404719.450999,
+    "mtime": 1788406639.2640712,
     "hash": "bc3f97e815afe5ef60aee620b6bd8e2a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\types\\styles.d.ts": {
@@ -1456,8 +1460,8 @@
     "hash": "3fa291c209ca83487bec7469e07c2d56"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\AI_HANDOFF_ACCOUNT_RECOVERY_PROFILE_SIMPLIFICATION_2026-09-03.md": {
-    "mtime": 1788404933.4774866,
-    "hash": "22acb1ae974885b1896ab27b4f1fec10"
+    "mtime": 1788406709.7400794,
+    "hash": "c6374a9282bb03443fabca516e42e48d"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\docs\\ARCHITECTURE.md": {
     "mtime": 1787888130.8993857,

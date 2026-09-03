@@ -30,21 +30,9 @@ type RecoveryResponse = {
   error?: { code?: string };
 };
 
-function signInUrl(locale: Locale) {
+function recoveryAuthUrl(locale: Locale, page: "sign-in" | "mfa") {
   const target = new URL(
-    localizedPath(locale, "/auth/sign-in"),
-    window.location.origin,
-  );
-  target.searchParams.set(
-    "next",
-    `${localizedPath(locale, "/settings")}?section=account&deletion=pending`,
-  );
-  return target;
-}
-
-function mfaUrl(locale: Locale) {
-  const target = new URL(
-    localizedPath(locale, "/auth/mfa"),
+    localizedPath(locale, `/auth/${page}`),
     window.location.origin,
   );
   target.searchParams.set(
@@ -66,8 +54,8 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
   const [status, setStatus] = useState<AccountStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [restoring, setRestoring] = useState(false);
-  const [canRestore, setCanRestore] = useState(false);
   const [error, setError] = useState("");
+  const canRestore = status?.deletion?.canRestore === true;
 
   useEffect(() => {
     let active = true;
@@ -76,13 +64,13 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
       const supabase = createClient();
       const user = await supabase.auth.getUser();
       if (user.error || !user.data.user) {
-        window.location.replace(signInUrl(locale));
+        window.location.replace(recoveryAuthUrl(locale, "sign-in"));
         return;
       }
 
       const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
       if (requiresMfa(assurance)) {
-        window.location.replace(mfaUrl(locale));
+        window.location.replace(recoveryAuthUrl(locale, "mfa"));
         return;
       }
 
@@ -108,9 +96,7 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
         setStatus(payload);
         // The database clock is authoritative for the deadline. Missing or
         // malformed workflow data must fail closed.
-        const cancellationClosed = payload.deletion.canRestore !== true;
-        setCanRestore(!cancellationClosed);
-        if (cancellationClosed) {
+        if (payload.deletion.canRestore !== true) {
           setError(messages.settings.restoreAccountError);
         }
       }
@@ -149,9 +135,10 @@ export function AccountDeletionPendingClient({ locale }: { locale: Locale }) {
           .auth.getUser()
           .catch(() => null);
         window.location.replace(
-          !user || user.error || !user.data.user
-            ? signInUrl(locale)
-            : mfaUrl(locale),
+          recoveryAuthUrl(
+            locale,
+            !user || user.error || !user.data.user ? "sign-in" : "mfa",
+          ),
         );
         return;
       }

@@ -4,6 +4,16 @@ Checkpoint date: 2026-09-03 (Asia/Bangkok). This file records implementation, ve
 
 ## Continuation: final commit and PR preparation
 
+### Authorized production release preparation
+
+After PR #23 at `2a92692e1f84db58029b3e7a280637e234481d4f` passed all five CI jobs ([run 33712189480](https://github.com/anucha143/boardgame-taste/actions/runs/33712189480)), the user explicitly authorized merge and production deployment in this task. This authorization supersedes the earlier no-deployment scope below for this release.
+
+- Verified production Worker `boardgametaste-free` was serving `dc46a7ad9b79f762d8d6ee4598d0a12b52cef009`, version `7a93df94-b38b-4da8-be6f-99b4b7324b51`.
+- Verified production Supabase project `zdmoirbonaweohfihgxh` is healthy and its 32 migration entries match the repository. The isolated release CLI workdir's production dry-run proposes only `202609020001_account_deletion_recovery_and_minimal_profile.sql`. The main workspace remains linked to the inactive Preview project; never infer production from its link.
+- The first clean production-config build exceeded the required static-asset reserve by 19 bytes (196,589 bytes remaining versus 196,608 required). It was not uploaded or deployed. Deduplicated the recovery sign-in/MFA URL builders and derived the Restore permission directly from server status to reduce the bundle without changing behavior or lowering the gate. Targeted recovery/redirect tests passed 7/7, typecheck and changed-file ESLint/Prettier passed; Graphify was refreshed.
+- Before deployment, rebuild this follow-up commit with verified production public configuration, pass the unchanged size gate and refreshed review/CI, prepare the Worker version, apply the single migration, then activate the prepared version and verify hosted behavior. Existing Worker secrets, Auth configuration, DNS, and maintenance schedules are outside this change.
+- A Worker rollback also needs a reviewed compensating public-profile projection change: the previous Worker requires legacy projection keys that the new migration removes. The old production routine definitions were saved under ignored local release evidence before any database mutation. Keep the new recovery RPCs and retained data; do not reverse or edit the applied migration in place.
+
 The user resumed this handoff on 2026-09-03. The final pre-commit check confirmed branch `codex/fix-deletion-recovery-profile-fields` and base `dc46a7ad9b79f762d8d6ee4598d0a12b52cef009`; remote `master` was still at the same base and no PR existed for this branch at the time of that check.
 
 - Inspected the tracked implementation diff and the untracked migration, recovery component, and recovery/API/settings tests. No further implementation changes were needed; the prior completed reviewer assessment still applies.
