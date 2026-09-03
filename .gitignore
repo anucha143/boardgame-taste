@@ -46,5 +46,6 @@ next-env.d.ts
 .cloudflare-static-clients/
 .cloudflare-static-shell/
 .wrangler-free-gateway/
+.catalog-hydration/
 .dev.vars
 .dev.vars.*

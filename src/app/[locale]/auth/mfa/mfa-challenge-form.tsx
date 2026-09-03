@@ -1,5 +1,7 @@
 "use client";
 
+import { getMfaMessages } from "@/i18n/messages/mfa";
+
 import { KeyRound, LoaderCircle, LogOut, ShieldCheck } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +27,7 @@ export function MfaChallengeForm({
   next?: string;
 }) {
   const m = getMessages(locale);
+  const mfaMessages = getMfaMessages(locale);
   const router = useRouter();
   const [factors, setFactors] = useState<VerifiedFactor[]>([]);
   const [factorId, setFactorId] = useState("");
@@ -75,10 +78,10 @@ export function MfaChallengeForm({
         if (!active) return;
         setFactors(verified);
         setFactorId(verified[0]?.id ?? "");
-        if (verified.length === 0) setError(m.mfa.noFactor);
+        if (verified.length === 0) setError(mfaMessages.noFactor);
       })
       .catch(() => {
-        if (active) setError(m.mfa.loadError);
+        if (active) setError(mfaMessages.loadError);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -86,12 +89,12 @@ export function MfaChallengeForm({
     return () => {
       active = false;
     };
-  }, [locale, m.mfa.loadError, m.mfa.noFactor, next, router]);
+  }, [locale, mfaMessages.loadError, mfaMessages.noFactor, next, router]);
 
   async function verify(event: FormEvent) {
     event.preventDefault();
     if (!factorId || code.length !== 6) {
-      setError(m.mfa.codeInvalid);
+      setError(mfaMessages.codeInvalid);
       return;
     }
     setVerifying(true);
@@ -109,7 +112,7 @@ export function MfaChallengeForm({
       router.replace((next ?? localizedPath(locale, "/home")) as never);
       router.refresh();
     } catch {
-      setError(m.mfa.codeInvalid);
+      setError(mfaMessages.codeInvalid);
       setVerifying(false);
     }
   }
@@ -126,9 +129,11 @@ export function MfaChallengeForm({
         <ShieldCheck aria-hidden="true" className="size-6" />
       </span>
       <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
-        {m.mfa.challengeTitle}
+        {mfaMessages.challengeTitle}
       </h1>
-      <p className="text-muted mt-2 leading-7">{m.mfa.challengeDescription}</p>
+      <p className="text-muted mt-2 leading-7">
+        {mfaMessages.challengeDescription}
+      </p>
 
       {loading ? (
         <p
@@ -145,7 +150,7 @@ export function MfaChallengeForm({
         <>
           {factors.length > 1 && (
             <label className="mt-6 grid gap-2 text-sm font-bold">
-              {m.mfa.authenticator}
+              {mfaMessages.authenticator}
               <select
                 value={factorId}
                 onChange={(event) => setFactorId(event.target.value)}
@@ -154,14 +159,14 @@ export function MfaChallengeForm({
                 {factors.map((factor, index) => (
                   <option key={factor.id} value={factor.id}>
                     {factor.friendly_name ||
-                      `${m.mfa.authenticator} ${index + 1}`}
+                      `${mfaMessages.authenticator} ${index + 1}`}
                   </option>
                 ))}
               </select>
             </label>
           )}
           <label className="mt-6 grid gap-2 text-sm font-bold">
-            {m.mfa.codeLabel}
+            {mfaMessages.codeLabel}
             <span className="relative">
               <KeyRound
                 aria-hidden="true"
@@ -205,7 +210,7 @@ export function MfaChallengeForm({
                 className="size-4 animate-spin motion-reduce:animate-none"
               />
             )}
-            {verifying ? m.mfa.verifying : m.mfa.verify}
+            {verifying ? mfaMessages.verifying : mfaMessages.verify}
           </button>
         </>
       )}

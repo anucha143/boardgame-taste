@@ -33,6 +33,7 @@ interface DemoStore extends AccountState {
   dataMode: DataMode;
   accountId: string | null;
   authenticated: boolean;
+  signingOut: boolean;
   hydrated: boolean;
   syncStatus: SyncStatus;
   toggleStatus: (gameId: number, status: GameStatus) => void;
@@ -221,6 +222,7 @@ export function DemoProvider({
   const stateRef = useRef(state);
   const [hydrated, setHydrated] = useState(false);
   const [authenticated, setAuthenticated] = useState(dataMode === "fixture");
+  const [signingOut, setSigningOut] = useState(false);
   const [accountId, setAccountId] = useState<string | null>(
     dataMode === "fixture" ? "fixture" : null,
   );
@@ -861,6 +863,7 @@ export function DemoProvider({
     }
 
     signingOutRef.current = true;
+    setSigningOut(true);
     clearAuthenticatedState();
     const supabase = supabaseRef.current ?? createBrowserClient();
     const result = await supabase.auth.signOut({ scope: "local" });
@@ -873,6 +876,7 @@ export function DemoProvider({
       dataMode,
       accountId,
       authenticated,
+      signingOut,
       hydrated,
       syncStatus,
       toggleStatus,
@@ -893,6 +897,7 @@ export function DemoProvider({
       addPlay,
       accountId,
       authenticated,
+      signingOut,
       completeOnboarding,
       dataMode,
       deletePlay,

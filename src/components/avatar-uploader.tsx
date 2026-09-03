@@ -1,9 +1,12 @@
 "use client";
 
+import { getAvatarMessages } from "@/i18n/messages/avatar";
+
 import { Camera, CheckCircle2, ImagePlus, Trash2 } from "lucide-react";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar } from "@/components/avatar";
+import { AvatarCropDialog } from "@/components/avatar-crop-dialog";
 import { edgeApiFetch } from "@/lib/edge-api.client";
 import { getMessages, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -62,21 +65,35 @@ async function prepareAvatar(file: File) {
   }
 }
 
-export function AvatarUploader({
-  locale,
-  displayName,
-  onAvatarUrlChange,
-}: {
+type AvatarUploaderProps = {
   locale: Locale;
   displayName: string;
   onAvatarUrlChange?: (url: string | null) => void;
-}) {
+};
+
+export function AvatarUploader(props: AvatarUploaderProps) {
+  const store = useDemoStore();
+  return (
+    <AccountAvatarUploader
+      key={`${store.dataMode}:${store.accountId}`}
+      {...props}
+    />
+  );
+}
+
+function AccountAvatarUploader({
+  locale,
+  displayName,
+  onAvatarUrlChange,
+}: AvatarUploaderProps) {
   const m = getMessages(locale);
+  const avatarMessages = getAvatarMessages(locale);
   const store = useDemoStore();
   const descriptionId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const mutationVersion = useRef(0);
   const previewRef = useRef<string | null>(null);
+  const active = useRef(true);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
@@ -84,6 +101,45 @@ export function AvatarUploader({
   const [dragging, setDragging] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [cropFile, setCropFile] = useState<{
+    file: File;
+    accountId: string | null;
+  } | null>(null);
+
+  function selectPhoto(file: File) {
+    setError("");
+    setSaved(false);
+    if (!ACCEPTED_TYPES.has(file.type))
+      return setError(avatarMessages.typeError);
+    if (file.size > MAX_SOURCE_BYTES) return setError(avatarMessages.sizeError);
+    if (!store.hydrated || !store.authenticated)
+      return setError(avatarMessages.signInRequired);
+    setCropFile({ file, accountId: store.accountId });
+  }
+
+  function cancelCrop() {
+    setCropFile(null);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function adjustPhoto() {
+    if (!avatarUrl || busy) return;
+    setBusy(true);
+    try {
+      const response = await fetch(avatarUrl, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error("Photo unavailable");
+      const blob = await response.blob();
+      if (!active.current) return;
+      selectPhoto(new File([blob], "avatar", { type: blob.type }));
+    } catch {
+      if (!active.current) return;
+      setError(avatarMessages.loadError);
+    } finally {
+      if (active.current) setBusy(false);
+    }
+  }
 
   function updateUrl(url: string | null) {
     setAvatarUrl(url);
@@ -97,12 +153,13 @@ export function AvatarUploader({
     setPreviewUrl(null);
   }
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     if (!store.hydrated || store.dataMode !== "supabase") return;
@@ -119,31 +176,32 @@ export function AvatarUploader({
         }
       })
       .catch(() => {
-        if (active) setError(m.avatar.loadError);
+        if (active) setError(avatarMessages.loadError);
       });
     return () => {
       active = false;
     };
     // Callers can pass an inline setter; it must not refetch the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m.avatar.loadError, store.dataMode, store.hydrated]);
+  }, [avatarMessages.loadError, store.dataMode, store.hydrated]);
 
   async function upload(file: File, presetId: string | null = null) {
+    if (!active.current) return;
     setError("");
     setSaved(false);
     if (!ACCEPTED_TYPES.has(file.type)) {
-      setError(m.avatar.typeError);
+      setError(avatarMessages.typeError);
       return;
     }
     if (file.size > MAX_SOURCE_BYTES) {
-      setError(m.avatar.sizeError);
+      setError(avatarMessages.sizeError);
       return;
     }
     if (
       store.hydrated &&
       (store.dataMode !== "supabase" || !store.authenticated)
     ) {
-      setError(m.avatar.signInRequired);
+      setError(avatarMessages.signInRequired);
       return;
     }
 
@@ -155,27 +213,33 @@ export function AvatarUploader({
     mutationVersion.current += 1;
     try {
       const prepared = await prepareAvatar(file);
+      if (!active.current) return;
       const body = new FormData();
       body.set("avatar", prepared);
-      const response = await edgeApiFetch("/api/me/avatar", {
-        method: "POST",
-        body,
-      });
+      const response = await edgeApiFetch(
+        "/api/me/avatar",
+        {
+          method: "POST",
+          body,
+        },
+        store.accountId,
+      );
       const payload = (await response.json()) as {
         avatarUrl?: string | null;
         error?: { code?: string; message?: string };
       };
+      if (!active.current) return;
       if (!response.ok) {
         const message =
           payload.error?.code === "AVATAR_TOO_LARGE"
-            ? m.avatar.preparationError
+            ? avatarMessages.preparationError
             : payload.error?.code === "AVATAR_INVALID"
-              ? (payload.error.message ?? m.avatar.typeError)
+              ? (payload.error.message ?? avatarMessages.typeError)
               : payload.error?.code === "AUTH_REQUIRED"
-                ? m.avatar.signInRequired
+                ? avatarMessages.signInRequired
                 : payload.error?.code === "AVATAR_RATE_LIMITED"
-                  ? m.avatar.rateLimited
-                  : m.avatar.uploadError;
+                  ? avatarMessages.rateLimited
+                  : avatarMessages.uploadError;
         throw new Error(message);
       }
       mutationVersion.current += 1;
@@ -184,16 +248,19 @@ export function AvatarUploader({
       clearPreview();
       setSaved(true);
     } catch (uploadError) {
+      if (!active.current) return;
       clearPreview();
       setError(
         uploadError instanceof Error &&
           uploadError.message !== "IMAGE_PREPARATION_FAILED"
           ? uploadError.message
-          : m.avatar.preparationError,
+          : avatarMessages.preparationError,
       );
     } finally {
-      setBusy(false);
-      if (inputRef.current) inputRef.current.value = "";
+      if (active.current) {
+        setBusy(false);
+        if (inputRef.current) inputRef.current.value = "";
+      }
     }
   }
 
@@ -203,18 +270,23 @@ export function AvatarUploader({
     mutationVersion.current += 1;
     setError("");
     try {
-      const response = await edgeApiFetch("/api/me/avatar", {
-        method: "DELETE",
-      });
+      const response = await edgeApiFetch(
+        "/api/me/avatar",
+        {
+          method: "DELETE",
+        },
+        store.accountId,
+      );
+      if (!active.current) return;
       if (!response.ok) throw new Error("remove failed");
       mutationVersion.current += 1;
       clearPreview();
       updateUrl(null);
       setSelectedPresetId(null);
     } catch {
-      setError(m.avatar.removeError);
+      if (active.current) setError(avatarMessages.removeError);
     } finally {
-      setBusy(false);
+      if (active.current) setBusy(false);
     }
   }
 
@@ -228,27 +300,29 @@ export function AvatarUploader({
       return;
     }
     if (!store.authenticated) {
-      setError(m.avatar.signInRequired);
+      setError(avatarMessages.signInRequired);
       return;
     }
 
     setBusy(true);
     try {
       const source = await fetch(preset.src, { cache: "force-cache" });
-      if (!source.ok) throw new Error(m.avatar.preparationError);
+      if (!source.ok) throw new Error(avatarMessages.preparationError);
       const file = new File([await source.blob()], "avatar.webp", {
         type: "image/webp",
       });
+      if (!active.current) return;
       setBusy(false);
       await upload(file, preset.id);
     } catch (presetError) {
+      if (!active.current) return;
       setError(
         presetError instanceof Error
           ? presetError.message
-          : m.avatar.uploadError,
+          : avatarMessages.uploadError,
       );
     } finally {
-      setBusy(false);
+      if (active.current) setBusy(false);
     }
   }
 
@@ -257,7 +331,7 @@ export function AvatarUploader({
     setDragging(false);
     if (busy || !store.hydrated) return;
     const file = event.dataTransfer.files[0];
-    if (file) void upload(file);
+    if (file) selectPhoto(file);
   }
 
   const visibleUrl = previewUrl ?? avatarUrl;
@@ -279,7 +353,7 @@ export function AvatarUploader({
         <div className="min-w-0">
           <p className="font-black">{m.onboarding.avatarLabel}</p>
           <p id={descriptionId} className="text-muted mt-1 text-sm leading-6">
-            {m.avatar.description}
+            {avatarMessages.description}
           </p>
 
           <label
@@ -305,10 +379,10 @@ export function AvatarUploader({
           >
             <ImagePlus aria-hidden="true" className="text-brand size-5" />
             <span className="mt-1 text-sm font-black">
-              {busy ? m.avatar.uploading : m.avatar.dropTitle}
+              {busy ? avatarMessages.uploading : avatarMessages.dropTitle}
             </span>
             <span className="text-muted mt-0.5 text-xs">
-              {m.avatar.dropDescription}
+              {avatarMessages.dropDescription}
             </span>
             <input
               ref={inputRef}
@@ -320,19 +394,28 @@ export function AvatarUploader({
               className="sr-only"
               onChange={(event) => {
                 const file = event.target.files?.[0];
-                if (file) void upload(file);
+                if (file) selectPhoto(file);
               }}
             />
           </label>
 
           <div className="mt-3 flex min-h-10 flex-wrap items-center gap-2">
+            {avatarUrl && !busy && (
+              <button
+                type="button"
+                onClick={() => void adjustPhoto()}
+                className="text-brand min-h-10 rounded-xl px-3 text-sm font-bold"
+              >
+                Adjust photo
+              </button>
+            )}
             {saved && (
               <p
                 role="status"
                 className="text-brand inline-flex items-center gap-1.5 text-sm font-bold"
               >
                 <CheckCircle2 aria-hidden="true" className="size-4" />
-                {m.avatar.uploadSuccess}
+                {avatarMessages.uploadSuccess}
               </p>
             )}
             {avatarUrl && !busy && (
@@ -342,7 +425,7 @@ export function AvatarUploader({
                 className="text-danger hover:bg-danger-soft focus-visible:outline-danger ml-auto inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold focus-visible:outline-3"
               >
                 <Trash2 aria-hidden="true" className="size-4" />
-                {m.avatar.remove}
+                {avatarMessages.remove}
               </button>
             )}
           </div>
@@ -389,6 +472,16 @@ export function AvatarUploader({
         <span
           className="bg-brand block h-1 w-full origin-left animate-pulse motion-reduce:animate-none"
           aria-hidden="true"
+        />
+      )}
+      {cropFile && cropFile.accountId === store.accountId && (
+        <AvatarCropDialog
+          file={cropFile.file}
+          onCancel={cancelCrop}
+          onSave={async (file) => {
+            cancelCrop();
+            await upload(file);
+          }}
         />
       )}
     </div>

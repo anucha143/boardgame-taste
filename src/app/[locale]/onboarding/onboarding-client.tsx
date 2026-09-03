@@ -1,5 +1,7 @@
 "use client";
 
+import { getSettingsMessages } from "@/i18n/messages/settings";
+
 import {
   ArrowDown,
   ArrowLeft,
@@ -43,6 +45,7 @@ const RESERVED_NAMES = new Set([
 
 export function OnboardingClient({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
+  const settingsMessages = getSettingsMessages(locale);
   const router = useRouter();
   const store = useDemoStore();
   const reduceMotion = useReducedMotion();
@@ -833,7 +836,7 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                 </div>
                 <div className="grid content-start gap-3">
                   <label className="grid gap-2 text-sm font-bold">
-                    {m.settings.profileVisibility}
+                    {settingsMessages.profileVisibility}
                     <select
                       value={draft.visibility}
                       onChange={(event) =>

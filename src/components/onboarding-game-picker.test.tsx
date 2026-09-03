@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -80,6 +80,51 @@ describe("OnboardingGamePicker", () => {
       screen.getByRole("button", { name: "Clear selected games" }),
     );
     expect(onClearSelection).toHaveBeenCalledOnce();
+  });
+
+  it("fills in covers on refresh without replacing matches or changing their order", async () => {
+    let hydrated = false;
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      if (String(url).includes("/search?"))
+        return Response.json({
+          data: {
+            games: hydrated
+              ? [
+                  { ...azul, bggId: 990003, primaryName: "New result" },
+                  {
+                    ...azul,
+                    primaryName: "Space Azul",
+                    imageUrl: "https://cf.geekdo-images.com/cover.png",
+                  },
+                ]
+              : [
+                  { ...azul, primaryName: "Space Azul" },
+                  { ...azul, bggId: 990002, primaryName: "Space second" },
+                ],
+          },
+        });
+      return Response.json({ data: { games: [] } });
+    });
+    render(
+      <OnboardingGamePicker
+        locale="en"
+        profile={INITIAL_PROFILE}
+        selectedGames={[]}
+        onToggle={vi.fn()}
+      />,
+    );
+    await userEvent.type(screen.getByRole("searchbox"), "sp");
+    const first = await screen.findByRole("button", { name: /Space Azul/ });
+    expect(first.querySelector("img")).toBeNull();
+    hydrated = true;
+    fireEvent(window, new Event("focus"));
+    await waitFor(() => expect(first.querySelector("img")).not.toBeNull());
+    expect(
+      [...document.querySelectorAll("button[aria-pressed]")].map((button) =>
+        button.getAttribute("aria-label"),
+      ),
+    ).toEqual(["Space Azul", "Space second"]);
+    expect(screen.queryByText("New result")).toBeNull();
   });
 
   it("keeps owned-game selection optional and toggles a catalog game", async () => {

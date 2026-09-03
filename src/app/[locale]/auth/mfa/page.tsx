@@ -1,8 +1,9 @@
+import { getMfaMessages } from "@/i18n/messages/mfa";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AuthLayout } from "@/components/auth-layout";
-import { getMessages, isLocale } from "@/i18n";
+import { isLocale } from "@/i18n";
 
 import { MfaChallengeForm } from "./mfa-challenge-form";
 
@@ -13,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale)
-    ? { title: getMessages(locale).mfa.challengeTitle, robots: { index: false } }
+    ? { title: getMfaMessages(locale).challengeTitle, robots: { index: false } }
     : {};
 }
 
@@ -37,4 +38,3 @@ export default async function MfaPage({
     </AuthLayout>
   );
 }
-

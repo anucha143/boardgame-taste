@@ -1,0 +1,35 @@
+name: Catalog cover hydration
+
+on:
+  schedule:
+    - cron: "43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-cover-hydration
+  cancel-in-progress: false
+
+jobs:
+  hydrate:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.PRODUCTION_MAINTENANCE_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.10.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build bounded catalog runner
+        run: npx esbuild scripts/run-catalog-hydration.ts --bundle --platform=node --format=esm --packages=external --outfile=.catalog-hydration/runner.mjs
+      - name: Hydrate queued catalog details
+        run: node .catalog-hydration/runner.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY }}
+          BGG_APPLICATION_TOKEN: ${{ secrets.BGG_APPLICATION_TOKEN }}

@@ -1,5 +1,7 @@
 "use client";
 
+import { getSettingsMessages } from "@/i18n/messages/settings";
+
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import {
   CheckCircle2,
@@ -67,6 +69,7 @@ export function SettingsClient({
   initialSection?: SettingsSection;
 }) {
   const m = getMessages(locale);
+  const settingsMessages = getSettingsMessages(locale);
   const router = useRouter();
   const store = useDemoStore();
   const [draft, setDraft] = useState<DemoProfile>(store.profile);
@@ -95,10 +98,10 @@ export function SettingsClient({
   }, [store.hydrated, store.profile]);
 
   const sections: Array<{ key: SettingsSection; label: string }> = [
-    { key: "profile", label: m.settings.profile },
-    { key: "preferences", label: m.settings.preferences },
-    { key: "privacy", label: m.settings.privacy },
-    { key: "account", label: m.settings.account },
+    { key: "profile", label: settingsMessages.profile },
+    { key: "preferences", label: settingsMessages.preferences },
+    { key: "privacy", label: settingsMessages.privacy },
+    { key: "account", label: settingsMessages.account },
   ];
 
   function update<Key extends keyof DemoProfile>(
@@ -232,9 +235,7 @@ export function SettingsClient({
       } | null;
       if (response.status !== 200 || payload?.status !== "deleted")
         throw new Error("delete failed");
-      await store.signOut().catch(() => undefined);
-      router.replace(localizedPath(locale));
-      router.refresh();
+      await signOutToLocalizedLanding({ locale, signOut: store.signOut });
     } catch {
       setAccountError(m.common.states.error);
       setDeleting(false);
@@ -259,7 +260,7 @@ export function SettingsClient({
   return (
     <div className="mt-8 grid gap-7 lg:grid-cols-[14rem_1fr] lg:items-start">
       <nav
-        aria-label={m.settings.title}
+        aria-label={settingsMessages.title}
         className="border-line bg-surface grid grid-cols-2 gap-2 rounded-2xl border p-2 shadow-xs lg:sticky lg:top-24 lg:grid-cols-1"
       >
         {sections.map((item) => (
@@ -290,14 +291,14 @@ export function SettingsClient({
             className="border-brand/20 bg-brand-soft text-brand-ink mb-4 flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold"
           >
             <CheckCircle2 aria-hidden="true" className="size-4" />
-            {m.settings.saved}
+            {settingsMessages.saved}
           </div>
         )}
 
         {section === "profile" && (
           <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <h2 className="text-2xl font-black tracking-[-0.035em]">
-              {m.settings.profile}
+              {settingsMessages.profile}
             </h2>
             <div className="mt-6">
               <AvatarUploader locale={locale} displayName={draft.displayName} />
@@ -361,7 +362,7 @@ export function SettingsClient({
         {section === "preferences" && (
           <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <h2 className="text-2xl font-black tracking-[-0.035em]">
-              {m.settings.preferences}
+              {settingsMessages.preferences}
             </h2>
             <p className="text-muted mt-2 leading-7">
               {m.onboarding.preferencesDescription}
@@ -582,7 +583,7 @@ export function SettingsClient({
               </span>
               <div>
                 <h2 className="text-2xl font-black tracking-[-0.035em]">
-                  {m.settings.privacy}
+                  {settingsMessages.privacy}
                 </h2>
                 <p className="text-muted mt-1 leading-7">
                   {m.landing.privacyDescription}
@@ -591,7 +592,7 @@ export function SettingsClient({
             </div>
             <fieldset className="mt-7">
               <legend className="font-black">
-                {m.settings.profileVisibility}
+                {settingsMessages.profileVisibility}
               </legend>
               <div className="mt-3 grid gap-3">
                 {(
@@ -652,7 +653,7 @@ export function SettingsClient({
                 />
                 <span>
                   <strong className="block">
-                    {m.settings.recentPlayVisibility}
+                    {settingsMessages.recentPlayVisibility}
                   </strong>
                   <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}
@@ -670,7 +671,7 @@ export function SettingsClient({
                 />
                 <span>
                   <strong className="block">
-                    {m.settings.interestsVisibility}
+                    {settingsMessages.interestsVisibility}
                   </strong>
                   <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}
@@ -688,7 +689,7 @@ export function SettingsClient({
                 />
                 <span>
                   <strong className="block">
-                    {m.settings.libraryVisibility}
+                    {settingsMessages.libraryVisibility}
                   </strong>
                   <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}
@@ -701,7 +702,7 @@ export function SettingsClient({
               className="text-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-bold focus-visible:outline-3"
             >
               <Eye aria-hidden="true" className="size-4" />
-              {m.settings.privacyPreview}
+              {settingsMessages.privacyPreview}
             </Link>
           </section>
         )}
@@ -729,10 +730,10 @@ export function SettingsClient({
             )}
             <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
               <h2 className="text-2xl font-black tracking-[-0.035em]">
-                {m.settings.exportTitle}
+                {settingsMessages.exportTitle}
               </h2>
               <p className="text-muted mt-2 leading-7">
-                {m.settings.exportDescription}
+                {settingsMessages.exportDescription}
               </p>
               <button
                 type="button"
@@ -740,7 +741,7 @@ export function SettingsClient({
                 className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
               >
                 <Download aria-hidden="true" className="size-4" />
-                {m.settings.exportAction}
+                {settingsMessages.exportAction}
               </button>
             </section>
 
@@ -767,10 +768,10 @@ export function SettingsClient({
 
             <section className="border-danger/30 bg-danger-soft rounded-3xl border p-5 sm:p-7">
               <h2 className="text-danger text-2xl font-black tracking-[-0.035em]">
-                {m.settings.deleteAccountTitle}
+                {settingsMessages.deleteAccountTitle}
               </h2>
               <p className="text-muted mt-2 leading-7">
-                {m.settings.deleteAccountDescription}
+                {settingsMessages.deleteAccountDescription}
               </p>
               {accountError && (
                 <p
@@ -790,20 +791,20 @@ export function SettingsClient({
               >
                 <AlertDialog.Trigger className="bg-danger focus-visible:outline-danger mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-bold text-white hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2">
                   <Trash2 aria-hidden="true" className="size-4" />
-                  {m.settings.deleteAccountAction}
+                  {settingsMessages.deleteAccountAction}
                 </AlertDialog.Trigger>
                 <AlertDialog.Portal>
                   <AlertDialog.Backdrop className="bg-ink/45 fixed inset-0 z-50 backdrop-blur-[2px]" />
                   <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
                     <AlertDialog.Popup className="bg-surface shadow-card w-full max-w-md rounded-3xl p-6 outline-none">
                       <AlertDialog.Title className="text-2xl font-black">
-                        {m.settings.deleteAccountTitle}
+                        {settingsMessages.deleteAccountTitle}
                       </AlertDialog.Title>
                       <AlertDialog.Description className="text-muted mt-2 leading-7">
-                        {m.settings.deleteAccountDescription}
+                        {settingsMessages.deleteAccountDescription}
                       </AlertDialog.Description>
                       <label className="mt-5 grid gap-2 text-sm font-bold">
-                        {m.settings.deleteAccountConfirm.replace(
+                        {settingsMessages.deleteAccountConfirm.replace(
                           "{confirmation}",
                           DELETE_CONFIRMATION,
                         )}
@@ -845,7 +846,7 @@ export function SettingsClient({
                         >
                           {deleting
                             ? m.common.states.saving
-                            : m.settings.deleteAccountAction}
+                            : settingsMessages.deleteAccountAction}
                         </button>
                       </div>
                     </AlertDialog.Popup>

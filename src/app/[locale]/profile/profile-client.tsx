@@ -49,6 +49,7 @@ export function ProfileClient({ locale }: { locale: Locale }) {
   if (!projection) return null;
   const visibleProjection = {
     ...projection,
+    visibility: profile.visibility,
     ...(avatarUrl ? { avatarUrl } : {}),
     games: projection.games.map((game) => {
       const catalogGame = catalogGames.get(game.bggId);

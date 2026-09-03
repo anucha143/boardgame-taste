@@ -301,15 +301,15 @@ test.describe("core member journeys", () => {
     await page.goto("/en/u/anya-plays");
     await page.getByRole("button", { name: "Share profile" }).click();
     await expect(
-      page.getByRole("heading", { name: "Check what you are sharing" }),
+      page.getByRole("heading", { name: "Invite your next game group" }),
     ).toBeVisible();
 
     const download = page.waitForEvent("download");
     await page
-      .getByRole("button", { name: "Download social card (PNG)" })
+      .getByRole("button", { name: "Download favorite games card (PNG)" })
       .click();
     const artifact = await download;
-    expect(artifact.suggestedFilename()).toBe("anya-plays-boardgametaste.png");
+    expect(artifact.suggestedFilename()).toBe("anya-plays-favorite-games.png");
 
     const response = await page.request.get(
       "/api/profiles/anya-plays/share-card",

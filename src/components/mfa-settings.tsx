@@ -1,5 +1,7 @@
 "use client";
 
+import { getMfaMessages } from "@/i18n/messages/mfa";
+
 import {
   CheckCircle2,
   KeyRound,
@@ -34,6 +36,7 @@ type Enrollment = {
 
 export function MfaSettings({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
+  const mfaMessages = getMfaMessages(locale);
   const [factors, setFactors] = useState<TotpFactor[]>([]);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [code, setCode] = useState("");
@@ -59,7 +62,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
         if (active) setFactors(result.data.totp as TotpFactor[]);
       })
       .catch(() => {
-        if (active) setError(m.mfa.loadError);
+        if (active) setError(mfaMessages.loadError);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -89,7 +92,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
       });
       setCode("");
     } catch {
-      setError(m.mfa.enrollError);
+      setError(mfaMessages.enrollError);
     } finally {
       setBusy(false);
     }
@@ -109,7 +112,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
       setCode("");
       await refreshFactors();
     } catch {
-      setError(m.mfa.removeError);
+      setError(mfaMessages.removeError);
     } finally {
       setBusy(false);
     }
@@ -117,7 +120,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
 
   async function verifyEnrollment() {
     if (!enrollment || code.length !== 6) {
-      setError(m.mfa.codeInvalid);
+      setError(mfaMessages.codeInvalid);
       return;
     }
     setBusy(true);
@@ -137,10 +140,10 @@ export function MfaSettings({ locale }: { locale: Locale }) {
       if (verification.error) throw verification.error;
       setEnrollment(null);
       setCode("");
-      setMessage(m.mfa.enabled);
+      setMessage(mfaMessages.enabled);
       await refreshFactors();
     } catch {
-      setError(m.mfa.codeInvalid);
+      setError(mfaMessages.codeInvalid);
     } finally {
       setBusy(false);
     }
@@ -162,10 +165,10 @@ export function MfaSettings({ locale }: { locale: Locale }) {
       }
       const result = await supabase.auth.mfa.unenroll({ factorId });
       if (result.error) throw result.error;
-      setMessage(m.mfa.removed);
+      setMessage(mfaMessages.removed);
       await refreshFactors();
     } catch {
-      setError(m.mfa.removeError);
+      setError(mfaMessages.removeError);
     } finally {
       setBusy(false);
     }
@@ -181,9 +184,9 @@ export function MfaSettings({ locale }: { locale: Locale }) {
         </span>
         <div>
           <h2 className="text-2xl font-black tracking-[-0.035em]">
-            {m.mfa.title}
+            {mfaMessages.title}
           </h2>
-          <p className="text-muted mt-1 leading-7">{m.mfa.description}</p>
+          <p className="text-muted mt-1 leading-7">{mfaMessages.description}</p>
         </div>
       </div>
 
@@ -203,7 +206,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
           <div className="mt-5 grid gap-3">
             {verified.length === 0 ? (
               <div className="bg-canvas text-muted rounded-2xl p-4 text-sm leading-6">
-                {m.mfa.notEnabled}
+                {mfaMessages.notEnabled}
               </div>
             ) : (
               verified.map((factor) => (
@@ -216,11 +219,11 @@ export function MfaSettings({ locale }: { locale: Locale }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-black">
-                      {factor.friendly_name || m.mfa.authenticator}
+                      {factor.friendly_name || mfaMessages.authenticator}
                     </p>
                     <p className="text-brand mt-0.5 inline-flex items-center gap-1 text-xs font-bold">
                       <CheckCircle2 aria-hidden="true" className="size-3.5" />
-                      {m.mfa.verified}
+                      {mfaMessages.verified}
                     </p>
                   </div>
                   <button
@@ -230,7 +233,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
                     className="text-danger hover:bg-danger-soft focus-visible:outline-danger inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold focus-visible:outline-3 disabled:opacity-60"
                   >
                     <Trash2 aria-hidden="true" className="size-4" />
-                    {m.mfa.remove}
+                    {mfaMessages.remove}
                   </button>
                 </div>
               ))
@@ -241,9 +244,9 @@ export function MfaSettings({ locale }: { locale: Locale }) {
             <div className="border-brand/25 bg-brand-soft mt-5 rounded-3xl border p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-black">{m.mfa.scanTitle}</h3>
+                  <h3 className="font-black">{mfaMessages.scanTitle}</h3>
                   <p className="text-muted mt-1 text-sm leading-6">
-                    {m.mfa.scanDescription}
+                    {mfaMessages.scanDescription}
                   </p>
                 </div>
                 <button
@@ -262,19 +265,19 @@ export function MfaSettings({ locale }: { locale: Locale }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={enrollment.qrCode}
-                    alt={m.mfa.qrAlt}
+                    alt={mfaMessages.qrAlt}
                     width={176}
                     height={176}
                     className="size-44"
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold">{m.mfa.manualKey}</p>
+                  <p className="text-sm font-bold">{mfaMessages.manualKey}</p>
                   <code className="bg-surface mt-2 block overflow-x-auto rounded-xl px-3 py-2 text-xs font-bold tracking-wider">
                     {enrollment.secret}
                   </code>
                   <label className="mt-4 grid gap-2 text-sm font-bold">
-                    {m.mfa.codeLabel}
+                    {mfaMessages.codeLabel}
                     <span className="relative">
                       <KeyRound
                         aria-hidden="true"
@@ -308,7 +311,7 @@ export function MfaSettings({ locale }: { locale: Locale }) {
                         className="size-4 animate-spin motion-reduce:animate-none"
                       />
                     )}
-                    {m.mfa.enable}
+                    {mfaMessages.enable}
                   </button>
                 </div>
               </div>
@@ -328,16 +331,16 @@ export function MfaSettings({ locale }: { locale: Locale }) {
               ) : (
                 <Plus aria-hidden="true" className="size-4" />
               )}
-              {verified.length > 0 ? m.mfa.addAnother : m.mfa.setUp}
+              {verified.length > 0 ? mfaMessages.addAnother : mfaMessages.setUp}
             </button>
           )}
         </>
       )}
 
       <div className="border-line bg-canvas mt-5 rounded-2xl border p-4">
-        <h3 className="font-black">{m.mfa.recoveryTitle}</h3>
+        <h3 className="font-black">{mfaMessages.recoveryTitle}</h3>
         <p className="text-muted mt-1 text-sm leading-6">
-          {m.mfa.recoveryDescription}
+          {mfaMessages.recoveryDescription}
         </p>
       </div>
       {message && (

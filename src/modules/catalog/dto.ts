@@ -1,3 +1,4 @@
+import { catalogText } from "./catalog-text";
 import { z } from "zod";
 
 export const CatalogGameTypeSchema = z.enum([
@@ -48,7 +49,7 @@ export const CatalogGameSummarySchema = z
   .object({
     bggId: z.number().int().positive(),
     type: CatalogGameTypeSchema,
-    primaryName: z.string().trim().min(1).max(500),
+    primaryName: z.string().trim().min(1).max(500).transform(catalogText),
     yearPublished: NullableYearSchema,
     thumbnailUrl: NullableUrlSchema,
     bggUrl: z.string().url(),

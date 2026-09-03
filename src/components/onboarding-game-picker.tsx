@@ -83,35 +83,63 @@ export function OnboardingGamePicker({
 
   useEffect(() => {
     if (deferredQuery.length < 2) return;
-
     const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setSearchState("loading");
-      void fetch(`/api/catalog/search?q=${encodeURIComponent(deferredQuery)}`, {
-        signal: controller.signal,
-        headers: { accept: "application/json" },
-      })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("catalog search failed");
-          return (await response.json()) as {
-            data: { games: CatalogGamePreview[] };
-          };
-        })
-        .then((payload) => {
-          if (controller.signal.aborted) return;
+    let refreshTimer: number | undefined;
+    async function search(refresh = false, attempt = 0) {
+      try {
+        const response = await fetch(
+          "/api/catalog/search?q=" + encodeURIComponent(deferredQuery),
+          {
+            signal: controller.signal,
+            cache: "no-store",
+            headers: { accept: "application/json" },
+          },
+        );
+        if (!response.ok) throw new Error("catalog search failed");
+        const payload = (await response.json()) as {
+          data: { games: CatalogGamePreview[] };
+        };
+        if (controller.signal.aborted) return;
+        if (refresh) {
+          const updated = new Map(
+            payload.data.games.map((game) => [game.bggId, game]),
+          );
+          setSearchResults((current) =>
+            current.map((game) => {
+              const next = updated.get(game.bggId);
+              return next && (next.imageUrl || next.thumbnailUrl) ? next : game;
+            }),
+          );
+        } else {
           setSearchResults(payload.data.games);
           setSearchState("success");
-        })
-        .catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError")
-            return;
-          setSearchState("error");
-        });
-    }, 280);
-
+        }
+        const delay = [3000, 8000, 20000][attempt];
+        if (
+          delay &&
+          payload.data.games.some(
+            (game) => !game.imageUrl && !game.thumbnailUrl,
+          )
+        )
+          refreshTimer = window.setTimeout(
+            () => void search(true, attempt + 1),
+            delay,
+          );
+      } catch {
+        if (!controller.signal.aborted && !refresh) setSearchState("error");
+      }
+    }
+    const timer = window.setTimeout(() => void search(), 280);
+    const refreshOnFocus = () => {
+      window.clearTimeout(refreshTimer);
+      void search(true, 3);
+    };
+    window.addEventListener("focus", refreshOnFocus);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(refreshTimer);
       controller.abort();
+      window.removeEventListener("focus", refreshOnFocus);
     };
   }, [deferredQuery]);
 

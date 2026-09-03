@@ -1,3 +1,5 @@
+import { catalogText } from "./src/modules/catalog/catalog-text";
+import { catalogCoverResponse } from "./src/modules/catalog/cover-image";
 import {
   isPermanentConfirmation,
   permanentRetryId,
@@ -733,7 +735,7 @@ function mapDiscoveryRow(row: DiscoveryRow) {
       row.game_type === "boardgameexpansion"
         ? "boardgameexpansion"
         : "boardgame",
-    primaryName: row.primary_name,
+    primaryName: catalogText(row.primary_name),
     yearPublished: nullableNumber(row.year_published),
     thumbnailUrl: row.thumbnail_url,
     imageUrl: row.image_url,
@@ -1148,7 +1150,7 @@ function cachedGame(row: CachedGameRow) {
   return {
     bggId: Number(row.bgg_id),
     type: row.game_type,
-    primaryName: row.primary_name,
+    primaryName: catalogText(row.primary_name),
     yearPublished: row.year_published,
     thumbnailUrl: row.thumbnail_url,
     bggUrl: `https://boardgamegeek.com/boardgame/${row.bgg_id}`,
@@ -1176,6 +1178,35 @@ function cachedGame(row: CachedGameRow) {
 
 const cachedGameSelect =
   "bgg_id,game_type,primary_name,year_published,thumbnail_url,description,image_url,min_players,max_players,min_playtime_minutes,max_playtime_minutes,min_age,bgg_rating,bayes_rating,complexity_weight,source_fetched_at,fresh_until,stale_until,game_names(name,name_type),game_taxonomies(taxonomies(bgg_id,name,taxonomy_type))";
+
+async function handleThinCatalogCover(
+  request: Request,
+  env: FreeGatewayEnv,
+  id: string,
+) {
+  if (request.method !== "GET" || !/^\d{1,9}$/.test(id) || Number(id) < 1)
+    return new Response(null, { status: 400 });
+  try {
+    if (!(await consumeThinRateLimit(request, env, "catalog-cover", 120)))
+      return new Response(null, { status: 429 });
+    const response = await supabaseRequest(
+      env,
+      restPath("games", {
+        select: "thumbnail_url,image_url",
+        bgg_id: `eq.${id}`,
+        limit: "1",
+      }),
+    );
+    if (!response.ok) return new Response(null, { status: 503 });
+    const rows = (await response.json()) as Array<{
+      thumbnail_url: string | null;
+      image_url: string | null;
+    }>;
+    return catalogCoverResponse(rows[0]?.image_url ?? rows[0]?.thumbnail_url);
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+}
 
 async function enqueueCatalogHydration(env: FreeGatewayEnv, bggIds: number[]) {
   if (bggIds.length === 0) return;
@@ -1301,7 +1332,7 @@ async function handleThinCatalogGame(
         status: "hydrating",
         data: {
           bggId: Number(indexed[0].bgg_id),
-          primaryName: String(indexed[0].primary_name),
+          primaryName: catalogText(String(indexed[0].primary_name)),
           gameRank: nullableNumber(indexed[0].game_rank),
           averageRating: nullableNumber(indexed[0].average_rating),
           sourceFetchedAt: String(indexed[0].source_fetched_at),
@@ -2165,7 +2196,7 @@ function mapPublicProfileProjection(input: unknown) {
     return [
       {
         bggId,
-        title: game.name,
+        title: catalogText(game.name),
         year:
           game.yearPublished === null
             ? null
@@ -2175,6 +2206,11 @@ function mapPublicProfileProjection(input: unknown) {
         thumbnailUrl:
           typeof game.thumbnailUrl === "string" ? game.thumbnailUrl : null,
         pinned: game.pinned,
+        statuses: Array.isArray(game.statuses)
+          ? game.statuses.filter(
+              (status) => status === "favorite" || status === "owned",
+            )
+          : [],
       },
     ];
   });
@@ -3340,6 +3376,12 @@ export function createFreeGateway() {
       if (publicUrl.pathname === "/api/catalog/search") {
         return handleThinCatalogProjection(request, env, "search", context);
       }
+
+      const coverMatch = /^\/api\/catalog\/covers\/(\d+)$/.exec(
+        publicUrl.pathname,
+      );
+      if (coverMatch)
+        return handleThinCatalogCover(request, env, coverMatch[1]);
 
       const catalogGameMatch = /^\/api\/catalog\/games\/(\d+)$/.exec(
         publicUrl.pathname,

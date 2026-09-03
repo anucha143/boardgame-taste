@@ -1,3 +1,4 @@
+import { catalogText } from "@/modules/catalog/catalog-text";
 import { cache } from "react";
 import { z } from "zod";
 
@@ -137,15 +138,18 @@ export function mapPublicProfileRpc(
       ...(profile.publicStats ? { publicStats: profile.publicStats } : {}),
       games: profile.games.map((game) => ({
         bggId: game.bggId,
-        title: game.name,
+        title: catalogText(game.name),
         year: game.yearPublished,
         thumbnailUrl: game.thumbnailUrl ?? null,
         pinned: game.pinned,
+        statuses: game.statuses.filter(
+          (status) => status === "favorite" || status === "owned",
+        ),
       })),
       recentPlays: profile.recentPlays.map((play) => ({
         id: play.id,
         gameId: play.bggId,
-        gameTitle: play.gameName,
+        gameTitle: catalogText(play.gameName),
         playedOn: play.playedOn,
       })),
     },

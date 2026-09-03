@@ -5,6 +5,7 @@ const mockedStore = vi.hoisted(() => ({
   authenticated: false,
   dataMode: "supabase",
   hydrated: true,
+  signingOut: false,
 }));
 
 vi.mock("@/modules/demo/store", () => ({
@@ -18,6 +19,7 @@ describe("ProtectedSessionBoundary", () => {
     mockedStore.authenticated = false;
     mockedStore.dataMode = "supabase";
     mockedStore.hydrated = true;
+    mockedStore.signingOut = false;
     window.history.replaceState({}, "", "/");
   });
 
@@ -49,5 +51,17 @@ describe("ProtectedSessionBoundary", () => {
     );
 
     expect(screen.getByText("Private account data")).toBeInTheDocument();
+  });
+
+  it("hides private content without racing an intentional sign-out navigation", () => {
+    mockedStore.signingOut = true;
+    const onSessionMissing = vi.fn();
+    render(
+      <ProtectedSessionBoundary locale="en" onSessionMissing={onSessionMissing}>
+        <p>Private account data</p>
+      </ProtectedSessionBoundary>,
+    );
+    expect(screen.queryByText("Private account data")).not.toBeInTheDocument();
+    expect(onSessionMissing).not.toHaveBeenCalled();
   });
 });

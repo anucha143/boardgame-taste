@@ -1,3 +1,4 @@
+import { catalogText } from "@/modules/catalog/catalog-text";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { env } from "@/lib/env";
@@ -405,7 +406,7 @@ function mapDiscoveryRow(row: DiscoveryRpcRow): CatalogDiscoveryItem {
   return CatalogDiscoveryItemSchema.parse({
     bggId: row.bgg_id,
     type: row.game_type === "boardgameexpansion" ? row.game_type : "boardgame",
-    primaryName: row.primary_name,
+    primaryName: catalogText(row.primary_name),
     yearPublished: integerOrNull(row.year_published),
     thumbnailUrl: urlOrNull(row.thumbnail_url),
     imageUrl: urlOrNull(row.image_url),

@@ -1,3 +1,4 @@
+import { catalogText } from "@/modules/catalog/catalog-text";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database.generated";
@@ -100,7 +101,7 @@ function mapIndexedGame(row: IndexedGameRow): CatalogGamePreview {
   return {
     bggId: row.bgg_id,
     type: row.game_type,
-    primaryName: row.primary_name,
+    primaryName: catalogText(row.primary_name),
     yearPublished: row.year_published,
     thumbnailUrl: row.thumbnail_url,
     imageUrl: row.image_url,

@@ -1,3 +1,4 @@
+import { getSettingsMessages } from "@/i18n/messages/settings";
 import {
   Clock3,
   Gamepad2,
@@ -30,6 +31,7 @@ export function ProfileView({
   preview?: boolean;
 }) {
   const m = getMessages(locale);
+  const settingsMessages = getSettingsMessages(locale);
   const canonicalUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}${localizedPath(locale, `/u/${profile.username}`)}`;
   const playStyleLabel = profile.playStyle
     ? {
@@ -117,20 +119,19 @@ export function ProfileView({
                 </div>
               </div>
               <div className="sm:pt-16">
-                {profile.visibility === "private" ? (
+                {profile.visibility === "private" && !preview ? (
                   <Link
                     href={localizedPath(locale, "/settings?section=privacy")}
                     className="border-line bg-surface hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-bold focus-visible:outline-3"
                   >
                     <Settings2 aria-hidden="true" className="size-4" />
-                    {m.settings.privacy}
+                    {settingsMessages.privacy}
                   </Link>
                 ) : (
                   <ShareProfile
                     locale={locale}
                     url={canonicalUrl}
-                    title={`${profile.displayName} · BoardgameTaste`}
-                    username={profile.username}
+                    profile={profile}
                   />
                 )}
               </div>
