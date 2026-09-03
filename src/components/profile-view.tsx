@@ -1,9 +1,6 @@
 import {
   Clock3,
-  ExternalLink,
   Gamepad2,
-  HeartHandshake,
-  MapPin,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -145,9 +142,6 @@ export function ProfileView({
               </p>
             )}
             <div className="text-muted mt-5 flex flex-wrap gap-2 text-sm font-bold">
-              {profile.area && (
-                <ProfilePill icon={MapPin}>{profile.area}</ProfilePill>
-              )}
               {profile.preferredPlayers && (
                 <ProfilePill icon={UsersRound}>
                   {profile.preferredPlayers[0]}–{profile.preferredPlayers[1]}{" "}
@@ -158,11 +152,6 @@ export function ProfileView({
                 <ProfilePill icon={Clock3}>
                   {profile.preferredDuration[0]}–{profile.preferredDuration[1]}{" "}
                   min
-                </ProfilePill>
-              )}
-              {profile.openToInvites && (
-                <ProfilePill icon={HeartHandshake} accent>
-                  {m.profile.openToInvites}
                 </ProfilePill>
               )}
               {playStyleLabel && <ProfilePill>{playStyleLabel}</ProfilePill>}
@@ -301,29 +290,6 @@ export function ProfileView({
               </section>
             )}
 
-            {profile.contactLinks.length > 0 && (
-              <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
-                <h2 className="font-black">{m.profile.contact}</h2>
-                <div className="mt-3 grid gap-2">
-                  {profile.contactLinks.map((contact) => (
-                    <a
-                      key={`${contact.label}:${contact.url}`}
-                      href={contact.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="bg-surface-strong text-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 font-bold focus-visible:outline-3"
-                    >
-                      <span className="truncate">{contact.label}</span>
-                      <ExternalLink
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                      />
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
-
             <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
               <div className="flex items-center gap-2">
                 <Gamepad2 aria-hidden="true" className="text-brand size-5" />
@@ -390,19 +356,13 @@ export function ProfileView({
 
 function ProfilePill({
   icon: Icon,
-  accent = false,
   children,
 }: {
-  icon?: typeof MapPin;
-  accent?: boolean;
+  icon?: typeof Clock3;
   children: ReactNode;
 }) {
   return (
-    <span
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 ${
-        accent ? "bg-brand-soft text-brand-ink" : "bg-surface-strong"
-      }`}
-    >
+    <span className="bg-surface-strong inline-flex min-h-10 items-center gap-2 rounded-full px-3.5">
       {Icon && <Icon aria-hidden="true" className="size-4" />}
       {children}
     </span>

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { authCallbackUrl, safeAuthNext } from "./redirects";
+import {
+  authCallbackUrl,
+  authStatusCallbackPath,
+  safeAuthNext,
+} from "./redirects";
 
 describe("auth redirects", () => {
   it("keeps only locale-scoped destinations", () => {
@@ -29,5 +33,19 @@ describe("auth redirects", () => {
     expect(callback.searchParams.get("provider")).toBe("google");
     expect(callback.searchParams.get("consent")).toBe("signed-ticket");
     expect(callback.searchParams.has("next")).toBe(false);
+  });
+
+  it("re-enters account-status routing after MFA before using next", () => {
+    const next = authStatusCallbackPath({
+      origin: "https://boardgametaste.example",
+      locale: "en",
+      intent: "sign-in",
+      next: "/en/settings",
+    });
+    const callback = new URL(next, "https://boardgametaste.example");
+
+    expect(callback.pathname).toBe("/en/auth/callback");
+    expect(callback.searchParams.get("password")).toBe("1");
+    expect(callback.searchParams.get("next")).toBe("/en/settings");
   });
 });

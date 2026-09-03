@@ -16,11 +16,6 @@ export interface PublicPlaySummary {
   playedOn: string;
 }
 
-export interface PublicContactLink {
-  label: string;
-  url: string;
-}
-
 export interface PublicProfileStats {
   totalSessions: number;
   uniqueGames: number;
@@ -38,15 +33,12 @@ export interface PublicProfileProjection {
    * that the current viewer owns the profile.
    */
   visibility: "public" | "unlisted" | "private";
-  area?: string;
-  openToInvites: boolean;
   playStyle?:
     "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
   preferredPlayers?: [number, number];
   preferredDuration?: [number, number];
   favoriteMechanics: string[];
   favoriteCategories: string[];
-  contactLinks: PublicContactLink[];
   publicStats?: PublicProfileStats;
   games: PublicGameSummary[];
   recentPlays: PublicPlaySummary[];
@@ -111,8 +103,6 @@ export function projectPublicProfile(
     displayName: profile.displayName,
     bio: profile.bio,
     visibility: profile.visibility,
-    ...(profile.showArea && profile.area ? { area: profile.area } : {}),
-    openToInvites: profile.openToInvites,
     ...(profile.showInterests && profile.playStyle !== "unspecified"
       ? { playStyle: profile.playStyle }
       : {}),
@@ -127,9 +117,6 @@ export function projectPublicProfile(
       : [],
     favoriteCategories: profile.showInterests
       ? [...profile.favoriteCategories]
-      : [],
-    contactLinks: profile.showContactLinks
-      ? profile.contactLinks.map(({ label, url }) => ({ label, url }))
       : [],
     ...(profile.showRecentPlays
       ? {

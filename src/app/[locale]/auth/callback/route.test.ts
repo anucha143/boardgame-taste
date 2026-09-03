@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   verifyOtp: vi.fn(),
   getUser: vi.fn(),
   getSession: vi.fn(),
-  maybeSingle: vi.fn(),
+  rpc: vi.fn(),
   assurance: vi.fn(),
   signOut: vi.fn(),
   createAdminClient: vi.fn(),
@@ -31,11 +31,7 @@ vi.mock("@/lib/supabase/server", () => ({
           getAuthenticatorAssuranceLevel: mocks.assurance,
         },
       },
-      from: () => ({
-        select: () => ({
-          maybeSingle: mocks.maybeSingle,
-        }),
-      }),
+      rpc: mocks.rpc,
     },
     applyTo: mocks.applyTo,
   }),
@@ -57,6 +53,18 @@ function context(locale = "en") {
   return { params: Promise.resolve({ locale }) };
 }
 
+function expectMfaStatusRedirect(response: Response, next: string) {
+  const location = new URL(response.headers.get("location")!);
+  expect(location.pathname).toBe("/en/auth/mfa");
+  const statusCallback = new URL(
+    location.searchParams.get("next")!,
+    "https://boardgametaste.example",
+  );
+  expect(statusCallback.pathname).toBe("/en/auth/callback");
+  expect(statusCallback.searchParams.get("password")).toBe("1");
+  expect(statusCallback.searchParams.get("next")).toBe(next);
+}
+
 describe("GET /[locale]/auth/callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -70,11 +78,12 @@ describe("GET /[locale]/auth/callback", () => {
       data: { session: { access_token: "fresh-access-jwt" } },
       error: null,
     });
-    mocks.maybeSingle.mockResolvedValue({
+    mocks.rpc.mockResolvedValue({
       data: {
-        account_status: "active",
-        onboarding_completed_at: "2026-07-30T00:00:00Z",
+        accountStatus: "active",
+        onboardingCompletedAt: "2026-07-30T00:00:00Z",
       },
+      error: null,
     });
     mocks.signOut.mockResolvedValue({ error: null });
     mocks.createAdminClient.mockReturnValue(null);
@@ -106,7 +115,10 @@ describe("GET /[locale]/auth/callback", () => {
   });
 
   it("verifies an email token hash and starts onboarding for a new account", async () => {
-    mocks.maybeSingle.mockResolvedValue({ data: null });
+    mocks.rpc.mockResolvedValue({
+      data: { accountStatus: "active", onboardingCompletedAt: null },
+      error: null,
+    });
     const response = await GET(
       request("token_hash=hash&type=email&intent=sign-up"),
       context(),
@@ -148,7 +160,7 @@ describe("GET /[locale]/auth/callback", () => {
     );
   });
 
-  it("requires the second factor before the protected destination", async () => {
+  it("requires the second factor then re-enters account-status routing", async () => {
     mocks.assurance.mockResolvedValue({
       data: { currentLevel: "aal1", nextLevel: "aal2" },
       error: null,
@@ -158,11 +170,9 @@ describe("GET /[locale]/auth/callback", () => {
       context(),
     );
 
-    expect(response.headers.get("location")).toBe(
-      "https://boardgametaste.example/en/auth/mfa?next=%2Fen%2Fsettings",
-    );
+    expectMfaStatusRedirect(response, "/en/settings");
     expect(mocks.assurance).toHaveBeenCalledWith("fresh-access-jwt");
-    expect(mocks.maybeSingle).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it("fails closed to MFA when assurance cannot be established", async () => {
@@ -175,10 +185,8 @@ describe("GET /[locale]/auth/callback", () => {
       context(),
     );
 
-    expect(response.headers.get("location")).toBe(
-      "https://boardgametaste.example/en/auth/mfa?next=%2Fen%2Fsettings",
-    );
-    expect(mocks.maybeSingle).not.toHaveBeenCalled();
+    expectMfaStatusRedirect(response, "/en/settings");
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it("activates a pending OAuth signup only with a valid consent ticket", async () => {
@@ -251,10 +259,10 @@ describe("GET /[locale]/auth/callback", () => {
   });
 
   it("signs out a suspended profile instead of routing it to member pages", async () => {
-    mocks.maybeSingle.mockResolvedValue({
+    mocks.rpc.mockResolvedValue({
       data: {
-        account_status: "suspended",
-        onboarding_completed_at: "2026-07-30T00:00:00Z",
+        accountStatus: "suspended",
+        onboardingCompletedAt: "2026-07-30T00:00:00Z",
       },
       error: null,
     });
@@ -264,6 +272,38 @@ describe("GET /[locale]/auth/callback", () => {
     expect(mocks.signOut).toHaveBeenCalledOnce();
     expect(response.headers.get("location")).toBe(
       "https://boardgametaste.example/en/auth/sign-in?error=invalid_or_expired",
+    );
+  });
+
+  it("fails closed when the owner-only account status is unavailable", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: { code: "PGRST202" },
+    });
+
+    const response = await GET(request("password=1"), context());
+
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/auth/sign-in?error=invalid_or_expired",
+    );
+  });
+
+  it("routes a deleting profile to the standalone recovery screen", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: {
+        accountStatus: "deleting",
+        onboardingCompletedAt: "2026-07-30T00:00:00Z",
+      },
+      error: null,
+    });
+
+    const response = await GET(request("password=1"), context());
+
+    expect(mocks.signOut).not.toHaveBeenCalled();
+    expect(mocks.rpc).toHaveBeenCalledWith("get_own_account_status");
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/settings?section=account&deletion=pending",
     );
   });
 });

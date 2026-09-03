@@ -244,7 +244,9 @@ export const en = {
     confirmEmailDescription:
       "Your account was created, but email verification is required before you can continue. Check your inbox, spam, or promotions.",
     emailConfirmationGuidance:
-      "Use the newest confirmation link. If no email arrives, request another one below.",
+      "Use the newest confirmation link. If no email arrives, request another one below. For an email used before, sign in instead.",
+    existingAccountRecovery:
+      "Used this email before? Sign in to restore the existing account.",
     resendConfirmation: "Resend confirmation email",
     resendingConfirmation: "Sending confirmation email...",
     confirmationResent:
@@ -355,12 +357,6 @@ export const en = {
     starterGamesDescription:
       "Three to five games are enough to make your first recommendations more useful.",
     selectedGames: "{count} games selected",
-    locationTitle: "Choose what you want to share",
-    areaLabel: "Province or broad area",
-    areaHint: "Do not enter a street address or exact location.",
-    timeZoneLabel: "Time zone",
-    timeZoneHint: "Used for play dates and monthly statistics.",
-    openToInvites: "I’m open to invitations to play",
     privacyPreviewTitle: "Your public preview",
     privacyPreviewDescription:
       "Check every visible field before publishing. Your profile stays private until you confirm.",
@@ -652,7 +648,7 @@ export const en = {
     share: "Share profile",
     firstShareTitle: "Check what you are sharing",
     firstShareDescription:
-      "Review your visible games, area, recent plays, and contact links before continuing.",
+      "Review your visible games, play preferences, and recent plays before continuing.",
     copyLink: "Copy profile link",
     linkCopied: "Profile link copied.",
     nativeShare: "Share with another app",
@@ -667,9 +663,6 @@ export const en = {
     preferredStyle: "Play style",
     preferredGroup: "Usually plays with {players}",
     preferredDuration: "Usually plays for {duration}",
-    broadArea: "Area",
-    openToInvites: "Open to invitations to play",
-    contact: "Contact options",
     pinnedGames: "Pinned games",
     pinLimit: "Pin up to {count} games.",
     noFavorites: "This player has not shared any favorite games yet.",
@@ -706,16 +699,7 @@ export const en = {
     interestsVisibility: "Play preferences and interests",
     libraryVisibility: "Pinned, favorite, and want-to-play games",
     recentPlayVisibility: "Recent plays",
-    areaVisibility: "Broad area",
-    contactVisibility: "Contact options",
     privacyPreview: "Preview public profile",
-    contactWarning:
-      "Public contact links can be opened by anyone who views your profile.",
-    contactDescription:
-      "Add up to five external links. Phone numbers and home addresses do not belong here.",
-    contactLabel: "Link label",
-    contactUrl: "Full link URL",
-    addContact: "Add contact link",
     exportTitle: "Export your data",
     exportDescription:
       "Request a copy of the profile, games, and plays you created.",
@@ -728,6 +712,19 @@ export const en = {
     deleteAccountAction: "Delete my account",
     deleteAccountConfirm: "Type {confirmation} to confirm account deletion.",
     reauthenticate: "Confirm your identity to continue.",
+    deletionPendingTitle: "Your account is scheduled for deletion",
+    deletionPendingDescription:
+      "This email still belongs to your existing account during the 30-day recovery window, so a second account cannot be created with it.",
+    deletionPendingDeadline:
+      "Your account is scheduled to be permanently deleted after {date}.",
+    deletionPendingPrivacy:
+      "Your public profile is hidden. Restoring the account keeps the profile private until you choose to publish it again.",
+    restoreAccount: "Restore my account",
+    restoringAccount: "Restoring account…",
+    restoreAccountError:
+      "We could not restore this account. The recovery window may have ended or deletion may already be processing.",
+    deletionStatusError:
+      "We could not load the deletion status. Refresh the page or sign out and try again.",
   },
   moderation: {
     reportTitle: "Report this profile",

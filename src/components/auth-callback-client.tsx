@@ -5,19 +5,24 @@ import { useEffect, useState } from "react";
 
 import { AuthLayout } from "@/components/auth-layout";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
 import { createClient } from "@/lib/supabase/client";
 import {
   getFreshAuthenticatorAssurance,
   requiresMfa,
 } from "@/modules/auth/mfa";
-import { safeAuthNext } from "@/modules/auth/redirects";
+import {
+  authStatusCallbackPath,
+  safeAuthNext,
+  type OAuthProvider,
+} from "@/modules/auth/redirects";
 
 type CallbackProfile = {
   accountStatus: string;
   onboardingCompletedAt: string | null;
 };
 
-const oauthProviders = new Set(["google", "facebook", "x"]);
+const oauthProviders = new Set<OAuthProvider>(["google", "facebook", "x"]);
 
 function callbackFailureUrl(
   locale: Locale,
@@ -49,7 +54,9 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
       const supabase = createClient();
       const provider = query.get("provider");
       const safeProvider =
-        provider && oauthProviders.has(provider) ? provider : null;
+        provider && oauthProviders.has(provider as OAuthProvider)
+          ? (provider as OAuthProvider)
+          : null;
       const next = safeAuthNext(locale, query.get("next"));
       const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
 
@@ -88,11 +95,19 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
 
       const assurance = await getFreshAuthenticatorAssurance(supabase.auth);
       if (requiresMfa(assurance)) {
+        const statusCallback = authStatusCallbackPath({
+          origin: window.location.origin,
+          locale,
+          intent,
+          next,
+          ...(safeProvider ? { provider: safeProvider } : {}),
+          ...(query.get("consent") ? { consent: query.get("consent")! } : {}),
+        });
         const mfa = new URL(
           localizedPath(locale, "/auth/mfa"),
           window.location.origin,
         );
-        mfa.searchParams.set("next", next ?? localizedPath(locale, "/home"));
+        mfa.searchParams.set("next", statusCallback);
         window.location.replace(mfa);
         return;
       }
@@ -138,11 +153,14 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
         }
         profile = payload.profile;
       } else {
-        const result = await supabase
-          .from("profiles")
-          .select("account_status,onboarding_completed_at")
-          .maybeSingle();
-        if (result.error || !result.data) {
+        const result = await edgeApiFetch("/api/me/account", {
+          cache: "no-store",
+        });
+        const payload = (await result.json().catch(() => null)) as {
+          accountStatus?: unknown;
+          onboardingCompletedAt?: unknown;
+        } | null;
+        if (!result.ok || typeof payload?.accountStatus !== "string") {
           await supabase.auth.signOut();
           window.location.replace(
             callbackFailureUrl(locale, query, "invalid_or_expired"),
@@ -150,8 +168,11 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
           return;
         }
         profile = {
-          accountStatus: result.data.account_status,
-          onboardingCompletedAt: result.data.onboarding_completed_at,
+          accountStatus: payload.accountStatus,
+          onboardingCompletedAt:
+            typeof payload.onboardingCompletedAt === "string"
+              ? payload.onboardingCompletedAt
+              : null,
         };
       }
 

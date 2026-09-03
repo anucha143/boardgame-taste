@@ -52,7 +52,7 @@ export function getLegalDocuments() {
         {
           title: "Information we use",
           paragraphs: [
-            "Account information includes email and sign-in identifiers. Profile information includes display name, preferences, broad area, and visibility choices. Activity information includes your game library, play history, and feedback you choose to provide.",
+            "Account information includes email and sign-in identifiers. Profile information includes display name, preferences, and visibility choices. Activity information includes your game library, play history, and feedback you choose to provide.",
           ],
           bullets: [
             "Logs exclude tokens, private notes, and full contact details.",

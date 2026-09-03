@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { MemberShell } from "@/components/member-shell";
 import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
 import { PageHeader } from "@/components/page-header";
+import { AccountDeletionPendingClient } from "@/components/account-deletion-pending-client";
+import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale } from "@/i18n";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
@@ -25,7 +27,7 @@ export default async function SettingsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ section?: string }>;
+  searchParams: Promise<{ section?: string; deletion?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -39,7 +41,16 @@ export default async function SettingsPage({
       />
     );
   }
-  const requestedSection = (await searchParams).section;
+  const query = await searchParams;
+  if (query.deletion === "pending") {
+    return (
+      <>
+        <SiteHeader locale={locale} />
+        <AccountDeletionPendingClient locale={locale} />
+      </>
+    );
+  }
+  const requestedSection = query.section;
   const initialSection: SettingsSection =
     requestedSection === "preferences" ||
     requestedSection === "privacy" ||

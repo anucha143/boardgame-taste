@@ -35,3 +35,16 @@ export function authCallbackUrl({
   if (destination) callback.searchParams.set("next", destination);
   return callback.toString();
 }
+
+/**
+ * Re-enter the callback after MFA so account status is checked with the fresh
+ * AAL before any member destination is selected.
+ */
+export function authStatusCallbackPath(
+  options: Parameters<typeof authCallbackUrl>[0],
+) {
+  const callback = new URL(
+    authCallbackUrl({ ...options, passwordSession: true }),
+  );
+  return `${callback.pathname}${callback.search}`;
+}

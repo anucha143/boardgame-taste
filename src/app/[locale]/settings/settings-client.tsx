@@ -6,12 +6,10 @@ import {
   Download,
   Eye,
   LogOut,
-  Plus,
   RotateCcw,
   Save,
   ShieldCheck,
   Trash2,
-  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +23,6 @@ import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picke
 import { edgeApiFetch } from "@/lib/edge-api.client";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { COMMON_TIME_ZONES } from "@/lib/time-zones";
 import { signOutToLocalizedLanding } from "@/modules/auth/sign-out.client";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
@@ -339,137 +336,6 @@ export function SettingsClient({
                 {draft.bio.length}/300
               </span>
             </label>
-            <label className="mt-5 grid gap-2 text-sm font-bold">
-              {m.onboarding.areaLabel}
-              <input
-                value={draft.area}
-                onChange={(event) => update("area", event.target.value)}
-                maxLength={80}
-                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
-              />
-              <span className="text-muted leading-5 font-normal">
-                {m.onboarding.areaHint}
-              </span>
-            </label>
-            <label className="mt-5 grid gap-2 text-sm font-bold">
-              {m.onboarding.timeZoneLabel}
-              <input
-                list="settings-time-zones"
-                value={draft.timeZone}
-                onChange={(event) => update("timeZone", event.target.value)}
-                required
-                className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
-              />
-              <datalist id="settings-time-zones">
-                {COMMON_TIME_ZONES.map((zone) => (
-                  <option key={zone} value={zone} />
-                ))}
-              </datalist>
-              <span className="text-muted leading-5 font-normal">
-                {m.onboarding.timeZoneHint}
-              </span>
-            </label>
-            <div className="border-line mt-7 border-t pt-7">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-black">{m.settings.contactVisibility}</h3>
-                  <p className="text-muted mt-1 max-w-2xl text-sm leading-6">
-                    {m.settings.contactDescription}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={draft.contactLinks.length >= 5}
-                  onClick={() =>
-                    update("contactLinks", [
-                      ...draft.contactLinks,
-                      { label: "", url: "" },
-                    ])
-                  }
-                  className="border-line hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Plus aria-hidden="true" className="size-4" />
-                  {m.settings.addContact}
-                </button>
-              </div>
-              {draft.contactLinks.length > 0 && (
-                <div className="mt-4 grid gap-3">
-                  {draft.contactLinks.map((contact, index) => (
-                    <div
-                      key={index}
-                      className="bg-canvas grid gap-3 rounded-2xl p-4 sm:grid-cols-[minmax(8rem,0.7fr)_minmax(12rem,1.3fr)_auto] sm:items-end"
-                    >
-                      <label className="grid gap-1.5 text-sm font-bold">
-                        {m.settings.contactLabel}
-                        <input
-                          value={contact.label}
-                          required
-                          maxLength={40}
-                          onChange={(event) =>
-                            update(
-                              "contactLinks",
-                              draft.contactLinks.map((item, itemIndex) =>
-                                itemIndex === index
-                                  ? { ...item, label: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                          className="border-strong bg-surface focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
-                        />
-                      </label>
-                      <label className="grid gap-1.5 text-sm font-bold">
-                        {m.settings.contactUrl}
-                        <input
-                          type="url"
-                          value={contact.url}
-                          required
-                          maxLength={500}
-                          placeholder="https://"
-                          onChange={(event) =>
-                            update(
-                              "contactLinks",
-                              draft.contactLinks.map((item, itemIndex) =>
-                                itemIndex === index
-                                  ? { ...item, url: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                          className="border-strong bg-surface focus:border-brand focus:ring-brand/18 min-h-12 rounded-xl border px-3 outline-none focus:ring-3"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        aria-label={`${m.common.actions.remove} ${contact.label || index + 1}`}
-                        onClick={() =>
-                          update(
-                            "contactLinks",
-                            draft.contactLinks.filter(
-                              (_, itemIndex) => itemIndex !== index,
-                            ),
-                          )
-                        }
-                        className="text-muted hover:bg-danger-soft hover:text-danger focus-visible:outline-danger inline-flex size-12 items-center justify-center rounded-xl focus-visible:outline-3"
-                      >
-                        <X aria-hidden="true" className="size-5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <label className="bg-canvas mt-4 flex cursor-pointer items-start gap-3 rounded-2xl p-4">
-                <input
-                  type="checkbox"
-                  checked={draft.openToInvites}
-                  onChange={(event) =>
-                    update("openToInvites", event.target.checked)
-                  }
-                  className="accent-brand mt-1 size-4"
-                />
-                <span className="font-bold">{m.onboarding.openToInvites}</span>
-              </label>
-            </div>
           </section>
         )}
 
@@ -759,20 +625,6 @@ export function SettingsClient({
               <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
                 <input
                   type="checkbox"
-                  checked={draft.showArea}
-                  onChange={(event) => update("showArea", event.target.checked)}
-                  className="accent-brand mt-1 size-4"
-                />
-                <span>
-                  <strong className="block">{m.settings.areaVisibility}</strong>
-                  <span className="text-muted mt-1 block text-sm leading-6">
-                    {m.onboarding.areaHint}
-                  </span>
-                </span>
-              </label>
-              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
-                <input
-                  type="checkbox"
                   checked={draft.showRecentPlays}
                   onChange={(event) =>
                     update("showRecentPlays", event.target.checked)
@@ -821,25 +673,6 @@ export function SettingsClient({
                   </strong>
                   <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}
-                  </span>
-                </span>
-              </label>
-              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
-                <input
-                  type="checkbox"
-                  checked={draft.showContactLinks}
-                  disabled={draft.contactLinks.length === 0}
-                  onChange={(event) =>
-                    update("showContactLinks", event.target.checked)
-                  }
-                  className="accent-brand mt-1 size-4 disabled:opacity-50"
-                />
-                <span>
-                  <strong className="block">
-                    {m.settings.contactVisibility}
-                  </strong>
-                  <span className="text-muted mt-1 block text-sm leading-6">
-                    {m.settings.contactWarning}
                   </span>
                 </span>
               </label>

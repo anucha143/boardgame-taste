@@ -67,8 +67,7 @@ interface AccountPayload {
       playStyle: string;
       showInterests: boolean;
       showLibrary: boolean;
-      showContactLinks: boolean;
-      contactLinks: Array<{ label: string; url: string }>;
+      showRecentPlays: boolean;
     };
   };
   revision: number;
@@ -382,6 +381,9 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("heading", { name: "Your public preview" }),
       ).toBeVisible();
+      await expect(
+        page.getByText("I’m open to invitations to play"),
+      ).toHaveCount(0);
       await page.getByLabel("Whole profile").selectOption("public");
       await page.getByRole("button", { name: "Go to my dashboard" }).click();
       await page.waitForURL(`${APP_ORIGIN}/en/home`);
@@ -426,16 +428,17 @@ test.describe("real Supabase member journey", () => {
       ).toEqual(expect.arrayContaining(savedProfile.favoriteMechanics));
 
       await page.goto(`${APP_ORIGIN}/en/settings`);
-      await page.getByRole("button", { name: "Add contact link" }).click();
-      await page.getByLabel("Link label").fill("Table group");
-      await page
-        .getByLabel("Full link URL")
-        .fill("https://example.test/table-group");
-      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByLabel("Province or broad area")).toHaveCount(0);
+      await expect(page.getByLabel("Time zone")).toHaveCount(0);
+      await expect(page.getByText("Contact options")).toHaveCount(0);
+      await expect(
+        page.getByText("I’m open to invitations to play"),
+      ).toHaveCount(0);
       await page
         .getByRole("button", { name: "Privacy and visibility" })
         .click();
-      await page.getByLabel("Contact options").check();
+      await expect(page.getByText("Broad area")).toHaveCount(0);
+      await expect(page.getByText("Contact options")).toHaveCount(0);
       await page.getByLabel("Play preferences and interests").check();
       await page.getByLabel("Pinned, favorite, and want-to-play games").check();
       await page.getByLabel("Recent plays").check();
@@ -447,24 +450,17 @@ test.describe("real Supabase member journey", () => {
             if (state.status !== 200) return null;
             const profile = (state.payload as AccountPayload).data.profile;
             return {
-              showContactLinks: profile.showContactLinks,
               showInterests: profile.showInterests,
               showLibrary: profile.showLibrary,
-              contactLinks: profile.contactLinks,
+              showRecentPlays: profile.showRecentPlays,
             };
           },
           { timeout: 20_000 },
         )
         .toEqual({
-          showContactLinks: true,
           showInterests: true,
           showLibrary: true,
-          contactLinks: [
-            {
-              label: "Table group",
-              url: "https://example.test/table-group",
-            },
-          ],
+          showRecentPlays: true,
         });
 
       await expect
@@ -771,7 +767,7 @@ test.describe("real Supabase member journey", () => {
       ).toBeVisible();
       await expect(
         publicPage.getByRole("link", { name: "Table group" }),
-      ).toHaveAttribute("href", "https://example.test/table-group");
+      ).toHaveCount(0);
       await expect(
         publicPage.getByText("owner-only strategy note"),
       ).toHaveCount(0);
@@ -908,7 +904,7 @@ test.describe("real Supabase member journey", () => {
         account_status: "deleting",
         profile_visibility: "private",
       });
-      const deletionRequest = await admin
+      let deletionRequest = await admin
         .from("account_deletion_requests")
         .select("id,purge_after,status")
         .eq("user_id", other.id)
@@ -918,6 +914,69 @@ test.describe("real Supabase member journey", () => {
       expect(
         new Date(deletionRequest.data.purge_after).getTime(),
       ).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+
+      const firstDeletionRequestId = deletionRequest.data.id;
+      await otherPage.goto(`${APP_ORIGIN}/en/auth/sign-in`);
+      await otherPage.getByLabel("Email address").fill(otherEmail);
+      await otherPage.getByLabel("Password").fill("StrongPass1");
+      await otherPage
+        .getByRole("button", { name: "Sign in", exact: true })
+        .click();
+      await otherPage.waitForURL(
+        `${APP_ORIGIN}/en/settings?section=account&deletion=pending`,
+      );
+      await expect(
+        otherPage.getByRole("heading", {
+          name: "Your account is scheduled for deletion",
+        }),
+      ).toBeVisible();
+      await otherPage
+        .getByRole("button", { name: "Restore my account" })
+        .click();
+      await otherPage.waitForURL(`${APP_ORIGIN}/en/home`);
+
+      const restoredProfile = await admin
+        .from("profiles")
+        .select("account_status,profile_visibility")
+        .eq("user_id", other.id)
+        .single();
+      if (restoredProfile.error) throw restoredProfile.error;
+      expect(restoredProfile.data).toEqual({
+        account_status: "active",
+        profile_visibility: "private",
+      });
+      const cancelledDeletion = await admin
+        .from("account_deletion_requests")
+        .select("status,completed_at")
+        .eq("id", firstDeletionRequestId)
+        .single();
+      if (cancelledDeletion.error) throw cancelledDeletion.error;
+      expect(cancelledDeletion.data.status).toBe("cancelled");
+      expect(cancelledDeletion.data.completed_at).not.toBeNull();
+
+      await otherPage.goto(`${APP_ORIGIN}/en/settings?section=account`);
+      await otherPage
+        .getByRole("button", { name: "Delete my account", exact: true })
+        .click();
+      const secondDeleteDialog = otherPage.getByRole("alertdialog");
+      await secondDeleteDialog
+        .getByLabel("Type DELETE to confirm account deletion.")
+        .fill("DELETE");
+      await secondDeleteDialog
+        .getByRole("button", { name: "Delete my account" })
+        .click();
+      await otherPage.waitForURL(`${APP_ORIGIN}/en`);
+
+      const secondDeletionRequest = await admin
+        .from("account_deletion_requests")
+        .select("id,purge_after,status")
+        .eq("user_id", other.id)
+        .eq("status", "requested")
+        .single();
+      if (secondDeletionRequest.error) throw secondDeletionRequest.error;
+      expect(secondDeletionRequest.data.id).not.toBe(firstDeletionRequestId);
+      deletionRequest = secondDeletionRequest;
+
       await publicPage.goto(`${APP_ORIGIN}/en/u/${otherUsername}`);
       // App Router streams notFound() responses in development, so the final
       // document may use HTTP 200 while still rendering the not-found boundary.

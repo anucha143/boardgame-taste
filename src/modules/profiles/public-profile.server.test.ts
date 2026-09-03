@@ -33,6 +33,9 @@ describe("mapPublicProfileRpc", () => {
 
     expect(mapped?.profile.visibility).toBe("private");
     expect(mapped?.profile.username).toBe("shincham");
+    expect(mapped?.profile).not.toHaveProperty("area");
+    expect(mapped?.profile).not.toHaveProperty("openToInvites");
+    expect(mapped?.profile).not.toHaveProperty("contactLinks");
   });
 
   it("rejects malformed RPC output", () => {

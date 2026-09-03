@@ -850,19 +850,6 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   </div>
                 </div>
                 <div className="grid content-start gap-3">
-                  <label className="border-line bg-surface flex cursor-pointer items-start gap-3 rounded-2xl border p-4">
-                    <input
-                      type="checkbox"
-                      checked={draft.openToInvites}
-                      onChange={(event) =>
-                        update("openToInvites", event.target.checked)
-                      }
-                      className="accent-brand mt-1 size-4"
-                    />
-                    <span className="font-bold">
-                      {m.onboarding.openToInvites}
-                    </span>
-                  </label>
                   <label className="grid gap-2 text-sm font-bold">
                     {m.settings.profileVisibility}
                     <select

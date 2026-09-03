@@ -42,7 +42,7 @@ const PublicProfileRpcSchema = z
     bio: z.string(),
     avatarPath: z.string().nullable().optional(),
     visibility: z.enum(["public", "unlisted", "private"]),
-    openToInvites: z.boolean(),
+    openToInvites: z.boolean().optional(),
     playStyle: z
       .enum(["unspecified", "casual", "competitive", "cooperative", "mixed"])
       .optional(),
@@ -56,7 +56,8 @@ const PublicProfileRpcSchema = z
           })
           .strict(),
       )
-      .max(5),
+      .max(5)
+      .optional(),
     publicStats: z
       .object({
         totalSessions: z.coerce.number().int().nonnegative(),
@@ -116,8 +117,6 @@ export function mapPublicProfileRpc(
       displayName: profile.displayName,
       bio: profile.bio,
       visibility,
-      ...(profile.area ? { area: profile.area } : {}),
-      openToInvites: profile.openToInvites,
       ...(profile.playStyle && profile.playStyle !== "unspecified"
         ? { playStyle: profile.playStyle }
         : {}),
@@ -135,7 +134,6 @@ export function mapPublicProfileRpc(
         : {}),
       favoriteMechanics: preferences?.favoriteMechanics ?? [],
       favoriteCategories: preferences?.favoriteCategories ?? [],
-      contactLinks: profile.contactLinks,
       ...(profile.publicStats ? { publicStats: profile.publicStats } : {}),
       games: profile.games.map((game) => ({
         bggId: game.bggId,
