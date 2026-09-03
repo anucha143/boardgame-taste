@@ -14,7 +14,7 @@ export async function catalogCoverResponse(
     )
       return new Response(null, { status: 404 });
     const response = await fetch(url, {
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(6000),
     });
     const type = response.headers.get("content-type")?.split(";")[0].trim();

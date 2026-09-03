@@ -581,6 +581,15 @@ test.describe("real Supabase member journey", () => {
       await expect(
         page.getByRole("button", { name: "I own this", exact: true }),
       ).toHaveAttribute("aria-pressed", "true");
+      await expect
+        .poll(async () => {
+          const state = await readAccount(page);
+          if (state.status !== 200) return [];
+          return (state.payload as AccountPayload).data.library.find(
+            (item) => item.gameId === 266192,
+          )?.statuses ?? [];
+        })
+        .toContain("owned");
       await page.goto(`${APP_ORIGIN}/en/profile`);
       await page
         .getByRole("button", { name: "Share profile", exact: true })

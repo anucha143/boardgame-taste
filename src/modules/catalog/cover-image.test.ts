@@ -27,7 +27,7 @@ it("returns only bounded raster images and refuses redirects", async () => {
   );
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("image/png");
-  expect(fetch.mock.calls[0][1].redirect).toBe("error");
+  expect(fetch.mock.calls[0][1].redirect).toBe("manual");
   fetch.mockResolvedValueOnce(
     new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } }),
   );
@@ -42,4 +42,19 @@ it("returns only bounded raster images and refuses redirects", async () => {
   expect(
     (await catalogCoverResponse("https://cf.geekdo-images.com/b")).status,
   ).toBe(413);
+});
+it("rejects redirects without fetching the destination", async () => {
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(null, {
+      status: 302,
+      headers: { location: "http://127.0.0.1/private" },
+    }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  expect(
+    (await catalogCoverResponse("https://cf.geekdo-images.com/redirect"))
+      .status,
+  ).toBe(502);
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(fetch.mock.calls[0][1].redirect).toBe("manual");
 });
