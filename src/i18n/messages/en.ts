@@ -104,26 +104,6 @@ export const en = {
       platform: "Calculated by this platform",
     },
   },
-  avatar: {
-    description:
-      "JPEG, PNG, or WebP · up to 12 MB. Large photos are optimized before upload, and embedded metadata is removed before saving.",
-    upload: "Choose image",
-    dropTitle: "Drop your profile image here",
-    dropDescription: "or choose a JPEG, PNG, or WebP file",
-    uploading: "Preparing your profile image…",
-    uploadSuccess: "Profile image saved",
-    remove: "Remove image",
-    loadError: "Your profile image could not be loaded.",
-    uploadError: "Your profile image could not be uploaded. Try another image.",
-    removeError: "Your profile image could not be removed. Try again.",
-    typeError: "Choose a JPEG, PNG, or WebP image.",
-    sizeError: "Choose an image smaller than 12 MB.",
-    preparationError:
-      "This image could not be optimized for upload. Try a smaller JPEG, PNG, or WebP file.",
-    rateLimited:
-      "Too many profile images were uploaded recently. Wait a while and try again.",
-    signInRequired: "Sign in before adding a profile image.",
-  },
   navigation: {
     home: "Home",
     discover: "Discover games",
@@ -274,45 +254,6 @@ export const en = {
     alreadyRegistered: "Already have a profile?",
     intendedAction: "Sign in to continue what you were doing.",
     signedOut: "You have been signed out.",
-  },
-  mfa: {
-    title: "Two-factor authentication",
-    description:
-      "Protect your account with a six-digit code from an authenticator app after email sign-in.",
-    notEnabled:
-      "Two-factor authentication is off. Set it up with Google Authenticator, Microsoft Authenticator, 1Password, Authy, or another TOTP app.",
-    authenticator: "Authenticator app",
-    verified: "Verified and active",
-    setUp: "Set up two-factor authentication",
-    addAnother: "Add another authenticator",
-    scanTitle: "Scan this QR code",
-    scanDescription:
-      "Open your authenticator app, add an account, then enter the six-digit code it shows.",
-    qrAlt: "QR code for adding BoardgameTaste to an authenticator app",
-    manualKey: "Can’t scan it? Enter this setup key manually:",
-    codeLabel: "Six-digit authentication code",
-    enable: "Verify and enable",
-    enabled: "Two-factor authentication is now active.",
-    remove: "Remove",
-    removed: "Authenticator removed.",
-    recoveryTitle: "Keep a recovery path",
-    recoveryDescription:
-      "BoardgameTaste does not issue backup codes yet. Add a second authenticator on another trusted device before removing your primary one. If you lose every authenticator, contact support from your account email.",
-    challengeTitle: "Complete two-factor sign-in",
-    challengeDescription:
-      "Enter the current six-digit code from your authenticator app to continue.",
-    verify: "Verify and continue",
-    verifying: "Verifying…",
-    noFactor:
-      "No verified authenticator is available. Sign out and contact support from your account email.",
-    loadError:
-      "Two-factor authentication settings are unavailable right now. Try again.",
-    enrollError:
-      "A new authenticator could not be started. Refresh the page and try again.",
-    removeError:
-      "The authenticator could not be removed. Verify your current code and try again.",
-    codeInvalid:
-      "That code could not be verified. Wait for a fresh code and try again.",
   },
   onboarding: {
     title: "Build your player profile",
@@ -678,40 +619,6 @@ export const en = {
     blockConfirm:
       "You will no longer see each other’s profile while this block is active.",
     metadataDescription: "See {name}’s favorite games and player profile.",
-  },
-  settings: {
-    title: "Settings",
-    account: "Account",
-    blockedProfiles: "Blocked profiles",
-    noBlockedProfiles: "You have not blocked any profiles.",
-    profile: "Profile",
-    preferences: "Preferences",
-    privacy: "Privacy and visibility",
-    data: "Your data",
-    notifications: "Notifications",
-    saveChanges: "Save changes",
-    saved: "Settings saved.",
-    unsavedTitle: "Discard unsaved changes?",
-    unsavedDescription: "Your changes on this page have not been saved.",
-    profileVisibility: "Whole profile",
-    favoriteVisibility: "Favorite games",
-    wantToPlayVisibility: "Want to play",
-    interestsVisibility: "Play preferences and interests",
-    libraryVisibility: "Pinned, favorite, and want-to-play games",
-    recentPlayVisibility: "Recent plays",
-    privacyPreview: "Preview public profile",
-    exportTitle: "Export your data",
-    exportDescription:
-      "Request a copy of the profile, games, and plays you created.",
-    exportAction: "Request data export",
-    exportRequested: "Your export request has been received.",
-    dangerZone: "Danger zone",
-    deleteAccountTitle: "Delete account",
-    deleteAccountDescription:
-      "Permanently delete your sign-in account, profile, games, plays, and uploaded images now. This cannot be undone. There is no 30-day recovery period.",
-    deleteAccountAction: "Delete my account",
-    deleteAccountConfirm: "Type {confirmation} to confirm account deletion.",
-    reauthenticate: "Confirm your identity to continue.",
   },
   moderation: {
     reportTitle: "Report this profile",

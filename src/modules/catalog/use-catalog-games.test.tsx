@@ -35,6 +35,21 @@ describe("useCatalogGames", () => {
     vi.useRealTimers();
   });
 
+  it("loads every game when a library exceeds one request batch", async () => {
+    const ids = Array.from({ length: 65 }, (_, index) => 988000 + index);
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      const id = Number(url.split("/").at(-1));
+      return detailResponse(id, "Game " + id);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useCatalogGames(ids));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(65);
+    expect(result.current.size).toBe(65);
+  });
+
   it("retries a catalog detail while hydration is pending", async () => {
     vi.useFakeTimers();
     const bggId = 987654;
@@ -91,6 +106,36 @@ describe("useCatalogGames", () => {
 
     expect(result.current.get(bggId)?.title).toBe("Recovered Game");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("displays indexed titles while bounding repeated 202 retries", async () => {
+    vi.useFakeTimers();
+    const bggId = 987658;
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () =>
+        Response.json(
+          { data: { bggId, primaryName: "Aeon&#039;s End" } },
+          { status: 202, headers: { "retry-after": "3" } },
+        ),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useCatalogGames([bggId]));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(result.current.get(bggId)?.title).toBe("Aeon's End");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2999);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const delay of [1, 3000, 3000, 30000]) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(delay);
+      });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it("bounds automatic retries for a persistent transient failure", async () => {

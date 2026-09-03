@@ -1,5 +1,7 @@
 "use client";
 
+import { getSettingsMessages } from "@/i18n/messages/settings";
+
 import { UserRoundX } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -13,6 +15,7 @@ interface BlockedProfile {
 
 export function BlockedProfiles({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
+  const settingsMessages = getSettingsMessages(locale);
   const [profiles, setProfiles] = useState<BlockedProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,7 +63,7 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
   return (
     <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
       <h2 className="text-2xl font-black tracking-[-0.035em]">
-        {m.settings.blockedProfiles}
+        {settingsMessages.blockedProfiles}
       </h2>
       {loading ? (
         <div
@@ -95,7 +98,7 @@ export function BlockedProfiles({ locale }: { locale: Locale }) {
         </ul>
       ) : (
         <p className="text-muted mt-3 text-sm leading-6">
-          {m.settings.noBlockedProfiles}
+          {settingsMessages.noBlockedProfiles}
         </p>
       )}
       {error && (

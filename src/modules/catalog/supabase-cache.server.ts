@@ -1,3 +1,4 @@
+import { catalogText } from "@/modules/catalog/catalog-text";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database.generated";
@@ -92,7 +93,7 @@ export class SupabaseCatalogCache implements CatalogCachePort {
     const value = CatalogGameDetailSchema.parse({
       bggId: row.bgg_id,
       type: row.game_type,
-      primaryName: row.primary_name,
+      primaryName: catalogText(row.primary_name),
       yearPublished: row.year_published,
       thumbnailUrl: row.thumbnail_url,
       bggUrl: `https://boardgamegeek.com/boardgame/${row.bgg_id}`,
@@ -161,12 +162,10 @@ export class SupabaseCatalogCache implements CatalogCachePort {
         name_type: "alternate",
       })),
     ];
-    const namesResult = await this.admin
-      .from("game_names")
-      .upsert(names, {
-        onConflict: "game_id,name,name_type",
-        ignoreDuplicates: true,
-      });
+    const namesResult = await this.admin.from("game_names").upsert(names, {
+      onConflict: "game_id,name,name_type",
+      ignoreDuplicates: true,
+    });
     requireSuccess(namesResult, "save game names");
 
     const taxonomies = [

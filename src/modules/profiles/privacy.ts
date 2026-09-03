@@ -7,6 +7,7 @@ export interface PublicGameSummary {
   year: number | null;
   thumbnailUrl?: string | null;
   pinned: boolean;
+  statuses?: string[];
 }
 
 export interface PublicPlaySummary {
@@ -71,6 +72,9 @@ export function projectPublicProfile(
             title: game.title,
             year: game.year,
             pinned: Boolean(entry.pinned),
+            statuses: entry.statuses.filter(
+              (status) => status === "favorite" || status === "owned",
+            ),
           }
         : null;
     })

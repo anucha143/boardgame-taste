@@ -16,12 +16,12 @@ export function ProtectedSessionBoundary({
   locale: Locale;
   onSessionMissing?: (href: string) => void;
 }) {
-  const { authenticated, dataMode, hydrated } = useDemoStore();
+  const { authenticated, dataMode, hydrated, signingOut } = useDemoStore();
   const sessionMissing =
     enabled && dataMode === "supabase" && hydrated && !authenticated;
 
   useEffect(() => {
-    if (!sessionMissing) return;
+    if (!sessionMissing || signingOut) return;
     const next = `${window.location.pathname}${window.location.search}`;
     const destination = new URL(
       localizedPath(locale, "/auth/sign-in"),
@@ -31,7 +31,7 @@ export function ProtectedSessionBoundary({
     if (onSessionMissing)
       onSessionMissing(destination.pathname + destination.search);
     else window.location.assign(destination);
-  }, [locale, onSessionMissing, sessionMissing]);
+  }, [locale, onSessionMissing, sessionMissing, signingOut]);
 
   return sessionMissing ? null : children;
 }

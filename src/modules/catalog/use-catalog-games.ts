@@ -1,5 +1,7 @@
 "use client";
 
+import { catalogText } from "@/modules/catalog/catalog-text";
+
 import { useEffect, useMemo, useState } from "react";
 
 import type { CatalogGameDetail } from "./dto";
@@ -56,7 +58,7 @@ function scheduleRetry(bggId: number, retryAfter?: string | null) {
 function toDisplayGame(game: CatalogGameDetail): DisplayGame {
   return {
     bggId: game.bggId,
-    title: game.primaryName,
+    title: catalogText(game.primaryName),
     year: game.yearPublished,
     ...(game.minPlayers != null && game.maxPlayers != null
       ? { players: [game.minPlayers, game.maxPlayers] as const }
@@ -89,6 +91,23 @@ function requestGame(bggId: number) {
         response.status >= 500
       ) {
         scheduleRetry(bggId, response.headers.get("retry-after"));
+        if (response.status === 202) {
+          const payload = (await response.json().catch(() => null)) as {
+            data?: { bggId?: number; primaryName?: string };
+          } | null;
+          if (
+            payload?.data?.bggId === bggId &&
+            typeof payload.data.primaryName === "string"
+          ) {
+            const game = {
+              bggId,
+              title: catalogText(payload.data.primaryName),
+              year: null,
+            };
+            gameCache.set(bggId, game);
+            return game;
+          }
+        }
         return null;
       }
       clearRetry(bggId);
@@ -112,6 +131,7 @@ export function useCatalogGames(gameIds: number[], retryNonce = 0) {
   const key = [...new Set(gameIds)].sort((a, b) => a - b).join(",");
   const ids = useMemo(() => (key ? key.split(",").map(Number) : []), [key]);
   const [version, setVersion] = useState(0);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     // Demo entries are immediate visual fallbacks, not authoritative cache
@@ -121,22 +141,28 @@ export function useCatalogGames(gameIds: number[], retryNonce = 0) {
     if (missing.length === 0) return;
     let active = true;
     let retryTimer: number | undefined;
-    void Promise.all(missing.slice(0, 50).map(requestGame)).then((games) => {
-      if (!active) return;
-      if (games.some(Boolean)) setVersion((current) => current + 1);
+    async function load() {
+      for (let offset = 0; offset < missing.length; offset += 50) {
+        const games = await Promise.all(
+          missing.slice(offset, offset + 50).map(requestGame),
+        );
+        if (!active) return;
+        if (games.some(Boolean)) setVersion((current) => current + 1);
+      }
       const retryIds = missing.filter((id) => retryable.has(id));
       if (retryIds.length > 0) {
         retryTimer = window.setTimeout(
-          () => setVersion((current) => current + 1),
+          () => setRetryTick((current) => current + 1),
           Math.max(...retryIds.map((id) => retryDelays.get(id) ?? 500)),
         );
       }
-    });
+    }
+    void load();
     return () => {
       active = false;
       if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     };
-  }, [ids, retryNonce, version]);
+  }, [ids, retryNonce, retryTick]);
 
   return useMemo(() => {
     void version;

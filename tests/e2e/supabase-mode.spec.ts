@@ -274,7 +274,7 @@ test.describe("real Supabase member journey", () => {
 
         await page.goto(`${APP_ORIGIN}/en/auth/sign-in?next=%2Fen%2Fhome`);
         await page.getByLabel("Email address").fill(ownerEmail);
-        await page.locator("#sign-in-password").fill("StrongPass1");
+        await page.locator("#sign-in-password:visible").fill("StrongPass1");
         await page
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
@@ -314,6 +314,11 @@ test.describe("real Supabase member journey", () => {
         mimeType: "image/png",
         buffer: AVATAR_PNG,
       });
+      await page.getByRole("slider", { name: "Zoom" }).focus();
+      await page.getByRole("slider", { name: "Zoom" }).press("ArrowRight");
+      await page
+        .getByRole("button", { name: "Save photo", exact: true })
+        .click();
       await expect(
         page.getByRole("img", { name: "Integration Owner" }).locator("img"),
       ).toBeVisible();
@@ -478,7 +483,10 @@ test.describe("real Supabase member journey", () => {
         .toBe(ownerUsername);
 
       const shareCardUrl = `${APP_ORIGIN}/api/profiles/${ownerUsername}/share-card`;
-      const shareCardHeaders = { "x-forwarded-for": "203.0.113.77" };
+      const shareClient = Date.now().toString(16).slice(-8);
+      const shareCardHeaders = {
+        "x-forwarded-for": `2001:db8::${shareClient.slice(0, 4)}:${shareClient.slice(4)}`,
+      };
       const queueShareCard = await page.request.post(shareCardUrl, {
         headers: { ...shareCardHeaders, origin: APP_ORIGIN },
       });
@@ -566,13 +574,29 @@ test.describe("real Supabase member journey", () => {
         ).status(),
       ).toBe(200);
 
+      await page.goto(`${APP_ORIGIN}/en/games/266192`);
+      await page
+        .getByRole("button", { name: "I own this", exact: true })
+        .click();
+      await expect(
+        page.getByRole("button", { name: "I own this", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect
+        .poll(async () => {
+          const state = await readAccount(page);
+          if (state.status !== 200) return [];
+          return (state.payload as AccountPayload).data.library.find(
+            (item) => item.gameId === 266192,
+          )?.statuses ?? [];
+        })
+        .toContain("owned");
       await page.goto(`${APP_ORIGIN}/en/profile`);
       await page
         .getByRole("button", { name: "Share profile", exact: true })
         .click();
       const pngDownload = page.waitForEvent("download");
       await page
-        .getByRole("button", { name: "Download social card (PNG)" })
+        .getByRole("button", { name: "Download favorite games card (PNG)" })
         .click();
       const download = await pngDownload;
       const pngPath = testInfo.outputPath("profile-card.png");
@@ -583,6 +607,21 @@ test.describe("real Supabase member journey", () => {
       ]);
       expect(png.readUInt32BE(16)).toBe(1080);
       expect(png.readUInt32BE(20)).toBe(1350);
+
+      await page
+        .getByRole("button", { name: "Games I can bring", exact: true })
+        .click();
+      const ownedDownload = page.waitForEvent("download");
+      await page
+        .getByRole("button", { name: "Download owned games card (PNG)" })
+        .click();
+      const ownedCard = await ownedDownload;
+      expect(ownedCard.suggestedFilename()).toBe(
+        ownerUsername + "-games-i-can-bring.png",
+      );
+      const ownedPath = testInfo.outputPath("owned-card.png");
+      await ownedCard.saveAs(ownedPath);
+      expect(readFileSync(ownedPath).equals(png)).toBe(false);
 
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
@@ -891,6 +930,9 @@ test.describe("real Supabase member journey", () => {
         mimeType: "image/png",
         buffer: AVATAR_PNG,
       });
+      await otherPage
+        .getByRole("button", { name: "Save photo", exact: true })
+        .click();
       await expect(
         otherPage
           .getByRole("img", { name: "Integration Reporter" })

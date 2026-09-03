@@ -1,3 +1,4 @@
+import { getSettingsMessages } from "@/i18n/messages/settings";
 import { Plus } from "lucide-react";
 import { createRoot } from "react-dom/client";
 
@@ -51,6 +52,7 @@ const automaticRoute =
         : "not-found";
 const route = configuredRoute === "auto" ? automaticRoute : configuredRoute;
 const messages = getMessages(locale);
+const settingsMessages = getSettingsMessages(locale);
 const deletionRecovery =
   route === "settings" &&
   new URLSearchParams(window.location.search).get("deletion") === "pending";
@@ -238,7 +240,7 @@ function MemberRoute({ locale }: { locale: Locale }) {
       );
     }
     return standardPage(
-      messages.settings.title,
+      settingsMessages.title,
       <SettingsClient
         locale={locale}
         initialSection={requestedSettingsSection()}
