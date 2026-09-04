@@ -146,6 +146,7 @@ select extensions.is(
 
 reset role;
 set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claim.role', 'anon', true);
 select extensions.ok(
