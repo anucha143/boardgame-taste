@@ -383,9 +383,12 @@ test.describe("real Supabase member journey", () => {
         }),
       ).toBeVisible();
       await page.getByLabel("Medium").check();
-      await page
-        .getByRole("checkbox", { name: "Cooperative", exact: true })
-        .check();
+      const cooperativeStyle = page.getByRole("checkbox", {
+        name: "Cooperative",
+        exact: true,
+      });
+      await cooperativeStyle.locator("..").click();
+      await expect(cooperativeStyle).toBeChecked();
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(
         page.getByRole("heading", { name: "Your public preview" }),

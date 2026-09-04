@@ -68,6 +68,19 @@ const PublicProfileRpcSchema = z
       .strict()
       .optional(),
     preferences: PreferenceSchema.optional(),
+    ownedCollectionVisible: z.boolean().optional(),
+    ownedGames: z
+      .array(
+        z
+          .object({
+            bggId: z.coerce.number().int().positive(),
+            name: z.string(),
+            yearPublished: z.coerce.number().int().nullable(),
+            thumbnailUrl: z.string().nullable().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
     games: z.array(
       z
         .object({
