@@ -68,8 +68,13 @@ export const PlaySchema = z
 
 const BoundedRangeSchema = (minimum: number, maximum: number) =>
   z
-    .tuple([z.number().min(minimum).max(maximum), z.number().min(minimum).max(maximum)])
-    .refine(([min, max]) => min <= max, { message: "Range minimum must not exceed maximum." });
+    .tuple([
+      z.number().min(minimum).max(maximum),
+      z.number().min(minimum).max(maximum),
+    ])
+    .refine(([min, max]) => min <= max, {
+      message: "Range minimum must not exceed maximum.",
+    });
 
 export const ContactLinkSchema = z
   .object({
@@ -89,6 +94,16 @@ export const ContactLinkSchema = z
   .strict();
 
 export const ContactLinksSchema = z.array(ContactLinkSchema).max(5);
+export const ProfilePlayStyleSchema = z.enum([
+  "casual",
+  "competitive",
+  "cooperative",
+  "strategic",
+  "social",
+  "solo",
+  "thematic",
+  "party",
+]);
 
 export const ProfileSchema = z
   .object({
@@ -126,10 +141,16 @@ export const ProfileSchema = z
       "cooperative",
       "mixed",
     ]),
+    playStyles: z
+      .array(ProfilePlayStyleSchema)
+      .max(3)
+      .refine((styles) => new Set(styles).size === styles.length)
+      .default([]),
     openToInvites: z.boolean(),
     visibility: z.enum(["public", "unlisted", "private"]),
     showArea: z.boolean(),
     showInterests: z.boolean(),
+    showPlayStyles: z.boolean().default(false),
     showLibrary: z.boolean(),
     showRecentPlays: z.boolean(),
     showContactLinks: z.boolean(),
@@ -171,7 +192,9 @@ export const AccountStateSchema = z
     if (
       positions.some((position) => position === undefined) ||
       new Set(positions).size !== positions.length ||
-      state.library.some((entry) => !entry.pinned && entry.pinPosition !== undefined)
+      state.library.some(
+        (entry) => !entry.pinned && entry.pinPosition !== undefined,
+      )
     ) {
       context.addIssue({
         code: "custom",
@@ -189,7 +212,10 @@ export const AccountStateSchema = z
       });
     }
 
-    if (new Set(state.hiddenRecommendations).size !== state.hiddenRecommendations.length) {
+    if (
+      new Set(state.hiddenRecommendations).size !==
+      state.hiddenRecommendations.length
+    ) {
       context.addIssue({
         code: "custom",
         path: ["hiddenRecommendations"],

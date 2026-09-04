@@ -65,7 +65,9 @@ interface AccountPayload {
       favoriteMechanics: string[];
       favoriteCategories: string[];
       playStyle: string;
+      playStyles: string[];
       showInterests: boolean;
+      showPlayStyles: boolean;
       showLibrary: boolean;
       showRecentPlays: boolean;
     };
@@ -382,12 +384,17 @@ test.describe("real Supabase member journey", () => {
       ).toBeVisible();
       await page.getByLabel("Medium").check();
       await page
-        .getByRole("radio", { name: "Cooperative", exact: true })
+        .getByRole("checkbox", { name: "Cooperative", exact: true })
         .check();
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(
         page.getByRole("heading", { name: "Your public preview" }),
       ).toBeVisible();
+      await page
+        .getByRole("checkbox", {
+          name: "Show my top play styles on my profile",
+        })
+        .check();
       await expect(
         page.getByText("I’m open to invitations to play"),
       ).toHaveCount(0);
@@ -413,6 +420,8 @@ test.describe("real Supabase member journey", () => {
       ).toMatchObject({
         preferredComplexity: [1.5, 3],
         playStyle: "cooperative",
+        playStyles: ["cooperative"],
+        showPlayStyles: true,
       });
       expect(
         (completedState.payload as AccountPayload).data.profile
@@ -585,9 +594,11 @@ test.describe("real Supabase member journey", () => {
         .poll(async () => {
           const state = await readAccount(page);
           if (state.status !== 200) return [];
-          return (state.payload as AccountPayload).data.library.find(
-            (item) => item.gameId === 266192,
-          )?.statuses ?? [];
+          return (
+            (state.payload as AccountPayload).data.library.find(
+              (item) => item.gameId === 266192,
+            )?.statuses ?? []
+          );
         })
         .toContain("owned");
       await page.goto(`${APP_ORIGIN}/en/profile`);

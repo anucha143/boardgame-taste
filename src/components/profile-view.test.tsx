@@ -13,6 +13,30 @@ vi.mock("@/components/profile-safety-actions", () => ({
 }));
 
 describe("ProfileView", () => {
+  it("renders an ordered top-three play-style section", () => {
+    const profile = projectPublicProfile(
+      {
+        ...INITIAL_PROFILE,
+        playStyles: ["social", "strategic", "cooperative"],
+        showPlayStyles: true,
+      },
+      [],
+      [],
+    );
+
+    render(<ProfileView locale="en" profile={profile!} preview />);
+
+    expect(
+      screen.getByRole("heading", { name: "Top play styles" }),
+    ).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("listitem")
+        .slice(0, 3)
+        .map((item) => item.textContent),
+    ).toEqual(["1Social", "2Strategic", "3Cooperative"]);
+  });
+
   it("renders the first three ranked mechanics as numbered badges", () => {
     const profile = projectPublicProfile(
       {

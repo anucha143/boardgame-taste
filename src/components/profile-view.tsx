@@ -19,6 +19,7 @@ import { ShareProfile } from "@/components/share-profile";
 import { formatDate, formatDuration, formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { getDemoGame } from "@/modules/demo/data";
+import type { ProfilePlayStyle } from "@/modules/demo/types";
 import type { PublicProfileProjection } from "@/modules/profiles/privacy";
 
 export function ProfileView({
@@ -33,15 +34,16 @@ export function ProfileView({
   const m = getMessages(locale);
   const settingsMessages = getSettingsMessages(locale);
   const canonicalUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}${localizedPath(locale, `/u/${profile.username}`)}`;
-  const playStyleLabel = profile.playStyle
-    ? {
-        casual: m.onboarding.playStyleCasual,
-        competitive: m.onboarding.playStyleCompetitive,
-        cooperative: m.onboarding.playStyleCooperative,
-        mixed: m.onboarding.playStyleMixed,
-        unspecified: m.onboarding.playStyleUnspecified,
-      }[profile.playStyle]
-    : undefined;
+  const playStyleLabels: Record<ProfilePlayStyle, string> = {
+    casual: m.onboarding.playStyleCasual,
+    competitive: m.onboarding.playStyleCompetitive,
+    cooperative: m.onboarding.playStyleCooperative,
+    strategic: m.onboarding.playStyleStrategic,
+    social: m.onboarding.playStyleSocial,
+    solo: m.onboarding.playStyleSolo,
+    thematic: m.onboarding.playStyleThematic,
+    party: m.onboarding.playStyleParty,
+  };
   const topMechanics = profile.favoriteMechanics.slice(0, 3);
   const otherInterests = [
     ...new Set([
@@ -155,7 +157,6 @@ export function ProfileView({
                   min
                 </ProfilePill>
               )}
-              {playStyleLabel && <ProfilePill>{playStyleLabel}</ProfilePill>}
             </div>
           </div>
         </header>
@@ -259,6 +260,28 @@ export function ProfileView({
           </div>
 
           <aside className="grid content-start gap-5">
+            {profile.playStyles && profile.playStyles.length > 0 && (
+              <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
+                <div className="flex items-center gap-2">
+                  <Sparkles aria-hidden="true" className="text-brand size-5" />
+                  <h2 className="font-black">{m.profile.topPlayStyles}</h2>
+                </div>
+                <ol className="mt-3 grid gap-2">
+                  {profile.playStyles.slice(0, 3).map((style, index) => (
+                    <li
+                      key={style}
+                      className="bg-brand-soft text-brand-ink flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-black"
+                    >
+                      <span className="bg-brand grid size-6 shrink-0 place-items-center rounded-full text-xs text-white">
+                        {index + 1}
+                      </span>
+                      {playStyleLabels[style]}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
             {profile.publicStats && (
               <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
                 <h2 className="font-black">{m.profile.stats}</h2>
@@ -291,40 +314,42 @@ export function ProfileView({
               </section>
             )}
 
-            <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
-              <div className="flex items-center gap-2">
-                <Gamepad2 aria-hidden="true" className="text-brand size-5" />
-                <h2 className="font-black">{m.profile.preferredStyle}</h2>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {topMechanics.length > 0 && (
-                  <ol
-                    aria-label="Top mechanics"
-                    className="flex flex-wrap gap-2"
-                  >
-                    {topMechanics.map((mechanic, index) => (
-                      <li
-                        key={mechanic}
-                        className="bg-brand-soft text-brand-ink inline-flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-xs font-black"
-                      >
-                        <span className="bg-brand grid size-5 place-items-center rounded-full text-white">
-                          {index + 1}
-                        </span>
-                        {mechanic}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {otherInterests.map((item) => (
-                  <span
-                    key={item}
-                    className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </section>
+            {(topMechanics.length > 0 || otherInterests.length > 0) && (
+              <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
+                <div className="flex items-center gap-2">
+                  <Gamepad2 aria-hidden="true" className="text-brand size-5" />
+                  <h2 className="font-black">{m.profile.gameInterests}</h2>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {topMechanics.length > 0 && (
+                    <ol
+                      aria-label="Top mechanics"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {topMechanics.map((mechanic, index) => (
+                        <li
+                          key={mechanic}
+                          className="bg-brand-soft text-brand-ink inline-flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-xs font-black"
+                        >
+                          <span className="bg-brand grid size-5 place-items-center rounded-full text-white">
+                            {index + 1}
+                          </span>
+                          {mechanic}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {otherInterests.map((item) => (
+                    <span
+                      key={item}
+                      className="bg-brand-soft text-brand-ink rounded-full px-3 py-1.5 text-xs font-bold"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
               <div className="flex items-start gap-3">

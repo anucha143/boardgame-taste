@@ -11,6 +11,7 @@ import {
 import { fulfillCatalogHydrationDemand } from "@/modules/catalog/hydration-queue.server";
 import { getActiveCatalogIndexGame } from "@/modules/catalog/index-item.server";
 import { getCatalogService } from "@/modules/catalog/runtime.server";
+import { isCatalogPlaceholderFetchedAt } from "@/modules/catalog/catalog-placeholder";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -74,7 +75,7 @@ export async function GET(
       env.APP_DATA_MODE === "supabase"
         ? await service.getCachedGame({ bggId })
         : await service.getGame({ bggId });
-    if (!result && admin) {
+    if ((!result || isCatalogPlaceholderFetchedAt(result.fetchedAt)) && admin) {
       const game = await getActiveCatalogIndexGame(admin, bggId);
       if (!game) throw new BggGameNotFoundError();
       scheduleDetailHydration(admin, bggId, requestId);

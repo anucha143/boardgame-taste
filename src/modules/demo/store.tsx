@@ -80,10 +80,12 @@ const emptyRemoteState: AccountState = {
       globalThis.Intl?.DateTimeFormat().resolvedOptions().timeZone ?? "UTC",
     experience: "unspecified",
     playStyle: "unspecified",
+    playStyles: [],
     openToInvites: false,
     visibility: "private",
     showArea: false,
     showInterests: false,
+    showPlayStyles: false,
     showLibrary: false,
     showRecentPlays: false,
     showContactLinks: false,
@@ -399,10 +401,10 @@ export function DemoProvider({
               persistedPreferenceKeysRef.current.add(key);
             }
           }
-          const saved = await supabase.rpc("save_account_state_v6", {
+          const saved = await supabase.rpc("save_account_state_v7", {
             p_expected_revision: revisionRef.current,
             p_state:
-              nextState as unknown as Database["public"]["Functions"]["save_account_state_v6"]["Args"]["p_state"],
+              nextState as unknown as Database["public"]["Functions"]["save_account_state_v7"]["Args"]["p_state"],
             p_locale: currentLocale(),
             p_complete_onboarding: options.completeOnboarding ?? false,
           });

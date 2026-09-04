@@ -1,11 +1,11 @@
 "use client";
 
-import { Eye, Settings } from "lucide-react";
-import Link from "next/link";
+import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ProfileView } from "@/components/profile-view";
-import { getMessages, localizedPath, type Locale } from "@/i18n";
+import { ProfileQuickEdit } from "@/components/profile-quick-edit";
+import { getMessages, type Locale } from "@/i18n";
 import { edgeApiFetch } from "@/lib/edge-api.client";
 import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
@@ -70,13 +70,7 @@ export function ProfileClient({ locale }: { locale: Locale }) {
             <Eye aria-hidden="true" className="text-brand size-4" />
             {m.profile.publicPreview}
           </p>
-          <Link
-            href={localizedPath(locale, "/settings")}
-            className="text-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold focus-visible:outline-3"
-          >
-            <Settings aria-hidden="true" className="size-4" />
-            {m.profile.edit}
-          </Link>
+          <ProfileQuickEdit locale={locale} />
         </div>
       </div>
       <ProfileView locale={locale} profile={visibleProjection} preview />

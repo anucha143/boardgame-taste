@@ -10,7 +10,7 @@ const privateOwnerProjection = {
   bio: "",
   visibility: "private",
   openToInvites: false,
-  playStyle: "mixed",
+  playStyles: ["social", "strategic"],
   area: "",
   contactLinks: [],
   preferences: {
@@ -33,6 +33,7 @@ describe("mapPublicProfileRpc", () => {
 
     expect(mapped?.profile.visibility).toBe("private");
     expect(mapped?.profile.username).toBe("shincham");
+    expect(mapped?.profile.playStyles).toEqual(["social", "strategic"]);
     expect(mapped?.profile).not.toHaveProperty("area");
     expect(mapped?.profile).not.toHaveProperty("openToInvites");
     expect(mapped?.profile).not.toHaveProperty("contactLinks");

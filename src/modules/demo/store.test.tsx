@@ -210,12 +210,12 @@ describe("DemoProvider direct RLS account saves", () => {
 
     await waitFor(() =>
       expect(mocks.rpc).toHaveBeenCalledWith(
-        "save_account_state_v6",
+        "save_account_state_v7",
         expect.anything(),
       ),
     );
     const savedBody = mocks.rpc.mock.calls.find(
-      ([name]) => name === "save_account_state_v6",
+      ([name]) => name === "save_account_state_v7",
     )?.[1].p_state as AccountState;
     expect(savedBody.profile.displayName).toBe("Loaded gamer");
     expect(savedBody.library).toEqual(
@@ -258,7 +258,7 @@ describe("DemoProvider direct RLS account saves", () => {
 
     await waitFor(() =>
       expect(mocks.rpc).toHaveBeenCalledWith(
-        "save_account_state_v6",
+        "save_account_state_v7",
         expect.anything(),
       ),
     );
@@ -358,7 +358,7 @@ describe("DemoProvider direct RLS account saves", () => {
 
     await new Promise((resolve) => window.setTimeout(resolve, 550));
     expect(
-      mocks.rpc.mock.calls.filter(([name]) => name === "save_account_state_v6"),
+      mocks.rpc.mock.calls.filter(([name]) => name === "save_account_state_v7"),
     ).toHaveLength(1);
   });
 

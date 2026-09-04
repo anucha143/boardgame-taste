@@ -162,7 +162,7 @@ export async function PUT(request: NextRequest) {
     request.headers.get("x-meeplemate-onboarding-complete") === "true";
   try {
     await prepareAccountStateCatalog(admin, parsed.data as AccountState);
-    const saved = await auth.supabase.rpc("save_account_state_v6", {
+    const saved = await auth.supabase.rpc("save_account_state_v7", {
       p_expected_revision: expectedRevision,
       p_state: parsed.data,
       p_complete_onboarding: completeOnboarding,

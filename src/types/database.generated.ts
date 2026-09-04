@@ -850,6 +850,7 @@ export type Database = {
           contact_visibility: string
           interests_visibility: string
           library_visibility: string
+          play_styles_visibility: string
           recent_plays_visibility: string
           updated_at: string
           user_id: string
@@ -859,6 +860,7 @@ export type Database = {
           contact_visibility?: string
           interests_visibility?: string
           library_visibility?: string
+          play_styles_visibility?: string
           recent_plays_visibility?: string
           updated_at?: string
           user_id: string
@@ -868,6 +870,7 @@ export type Database = {
           contact_visibility?: string
           interests_visibility?: string
           library_visibility?: string
+          play_styles_visibility?: string
           recent_plays_visibility?: string
           updated_at?: string
           user_id?: string
@@ -1052,6 +1055,7 @@ export type Database = {
           onboarding_step: number
           open_to_invites: boolean
           play_style: string
+          play_styles: string[]
           profile_visibility: string
           time_zone: string
           updated_at: string
@@ -1072,6 +1076,7 @@ export type Database = {
           onboarding_step?: number
           open_to_invites?: boolean
           play_style?: string
+          play_styles?: string[]
           profile_visibility?: string
           time_zone?: string
           updated_at?: string
@@ -1092,6 +1097,7 @@ export type Database = {
           onboarding_step?: number
           open_to_invites?: boolean
           play_style?: string
+          play_styles?: string[]
           profile_visibility?: string
           time_zone?: string
           updated_at?: string
@@ -1763,6 +1769,7 @@ export type Database = {
       get_public_profile_v3: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v4: { Args: { p_username: string }; Returns: Json }
       get_public_profile_v5: { Args: { p_username: string }; Returns: Json }
+      get_public_profile_v6: { Args: { p_username: string }; Returns: Json }
       has_sufficient_aal: { Args: never; Returns: boolean }
       is_active_user: { Args: never; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }
@@ -1858,6 +1865,15 @@ export type Database = {
         Returns: number
       }
       save_account_state_v6: {
+        Args: {
+          p_complete_onboarding?: boolean
+          p_expected_revision: number
+          p_locale?: string
+          p_state: Json
+        }
+        Returns: number
+      }
+      save_account_state_v7: {
         Args: {
           p_complete_onboarding?: boolean
           p_expected_revision: number

@@ -21,6 +21,7 @@ import { Avatar } from "@/components/avatar";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { GameCover } from "@/components/game-cover";
 import { OnboardingGamePicker } from "@/components/onboarding-game-picker";
+import { PlayStylePicker } from "@/components/play-style-picker";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { trackProductEvent } from "@/lib/product-events.client";
@@ -28,6 +29,10 @@ import { useCatalogGames } from "@/modules/catalog/use-catalog-games";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
 import { mergeMechanicRanking } from "@/modules/onboarding/mechanics";
+import {
+  legacyPlayStyleFor,
+  normalizeProfilePlayStyles,
+} from "@/modules/profiles/play-styles";
 import {
   LEGACY_ONBOARDING_STEP_KEY,
   onboardingStepKey,
@@ -188,6 +193,17 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
     value: DemoProfile[Key],
   ) {
     setDraft((current) => ({ ...current, [key]: value }));
+    setError(null);
+  }
+
+  function updatePlayStyles(
+    value: ReturnType<typeof normalizeProfilePlayStyles>,
+  ) {
+    setDraft((current) => ({
+      ...current,
+      playStyles: value,
+      playStyle: legacyPlayStyleFor(value),
+    }));
     setError(null);
   }
 
@@ -534,41 +550,11 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                     ))}
                   </div>
                 </fieldset>
-                <fieldset>
-                  <legend className="font-black">
-                    {m.onboarding.playStyleLabel}
-                  </legend>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                    {(
-                      [
-                        ["unspecified", m.onboarding.playStyleUnspecified],
-                        ["casual", m.onboarding.playStyleCasual],
-                        ["competitive", m.onboarding.playStyleCompetitive],
-                        ["cooperative", m.onboarding.playStyleCooperative],
-                        ["mixed", m.onboarding.playStyleMixed],
-                      ] as const
-                    ).map(([value, label]) => (
-                      <label
-                        key={value}
-                        className={cn(
-                          "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
-                          draft.playStyle === value
-                            ? "border-brand bg-brand-soft text-brand-ink"
-                            : "border-line bg-canvas",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="play-style"
-                          checked={draft.playStyle === value}
-                          onChange={() => update("playStyle", value)}
-                          className="accent-brand size-4"
-                        />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <PlayStylePicker
+                  locale={locale}
+                  value={normalizeProfilePlayStyles(draft)}
+                  onChange={updatePlayStyles}
+                />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="grid gap-2 text-sm font-bold">
                     {m.onboarding.playerCountLabel}
@@ -802,6 +788,32 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                   <p className="text-muted mt-4 leading-7 text-pretty">
                     {draft.bio}
                   </p>
+                  {draft.showPlayStyles ? (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {normalizeProfilePlayStyles(draft).map((style, index) => (
+                        <span
+                          key={style}
+                          className="bg-accent-soft text-ink inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black"
+                        >
+                          <span className="bg-accent grid size-5 place-items-center rounded-full text-white">
+                            {index + 1}
+                          </span>
+                          {
+                            {
+                              casual: m.onboarding.playStyleCasual,
+                              competitive: m.onboarding.playStyleCompetitive,
+                              cooperative: m.onboarding.playStyleCooperative,
+                              strategic: m.onboarding.playStyleStrategic,
+                              social: m.onboarding.playStyleSocial,
+                              solo: m.onboarding.playStyleSolo,
+                              thematic: m.onboarding.playStyleThematic,
+                              party: m.onboarding.playStyleParty,
+                            }[style]
+                          }
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {selectedGames.slice(0, 5).map((id) => {
                       const game = selectedCatalog.get(id);
@@ -857,6 +869,19 @@ export function OnboardingClient({ locale }: { locale: Locale }) {
                         {m.common.visibility.public}
                       </option>
                     </select>
+                  </label>
+                  <label className="bg-surface flex cursor-pointer items-start gap-3 rounded-2xl p-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={draft.showPlayStyles ?? false}
+                      onChange={(event) =>
+                        update("showPlayStyles", event.target.checked)
+                      }
+                      className="accent-brand mt-1 size-4"
+                    />
+                    <span className="font-bold">
+                      {m.profile.showPlayStyles}
+                    </span>
                   </label>
                   <div className="bg-brand-soft text-brand-ink flex items-start gap-2 rounded-2xl p-3 text-sm leading-6">
                     <ShieldCheck

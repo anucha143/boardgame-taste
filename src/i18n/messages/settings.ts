@@ -19,6 +19,7 @@ const en = {
   favoriteVisibility: "Favorite games",
   wantToPlayVisibility: "Want to play",
   interestsVisibility: "Play preferences and interests",
+  playStylesVisibility: "Top 3 play styles",
   libraryVisibility: "Pinned, favorite, and want-to-play games",
   recentPlayVisibility: "Recent plays",
   privacyPreview: "Preview public profile",
