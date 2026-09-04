@@ -146,6 +146,8 @@ select extensions.is(
 
 reset role;
 set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.role', 'anon', true);
 select extensions.ok(
   not (public.get_public_profile_v6('style_player'::extensions.citext) ? 'playStyles'),
   'an anonymous visitor cannot see hidden play styles'
