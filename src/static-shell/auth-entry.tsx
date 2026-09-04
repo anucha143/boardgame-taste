@@ -19,14 +19,15 @@ const intent: AuthIntent =
 const query = new URLSearchParams(window.location.search);
 const next = safeAuthNext(locale, query.get("next"));
 const messages = getMessages(locale);
+const error = query.get("error");
 const initialError =
-  query.get("error") === "invalid_or_expired"
+  error === "invalid_or_expired"
     ? query.get("provider")
       ? messages.auth.oauthError
       : messages.auth.linkExpired
-    : query.get("error") === "consent_required"
+    : error === "consent_required"
       ? messages.auth.consentRequired
-      : query.get("error") === "oauth_failed"
+      : error === "oauth_failed"
         ? messages.auth.oauthError
         : undefined;
 
