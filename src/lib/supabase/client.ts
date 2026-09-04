@@ -17,6 +17,9 @@ export function createClient() {
       persistSession: true,
       detectSessionInUrl: false,
       flowType: "pkce",
+      experimental: {
+        appendPkceFlowIdToRedirects: true,
+      },
     },
   });
 }

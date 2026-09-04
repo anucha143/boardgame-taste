@@ -36,6 +36,9 @@ describe("Supabase browser client", () => {
           persistSession: true,
           detectSessionInUrl: false,
           flowType: "pkce",
+          experimental: {
+            appendPkceFlowIdToRedirects: true,
+          },
         },
       },
     );

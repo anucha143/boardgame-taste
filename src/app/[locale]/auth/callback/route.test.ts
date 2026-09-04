@@ -160,6 +160,21 @@ describe("GET /[locale]/auth/callback", () => {
     );
   });
 
+  it("reports an OAuth code exchange failure as a connected-account error", async () => {
+    mocks.exchangeCodeForSession.mockResolvedValue({
+      error: new Error("pkce verifier mismatch"),
+    });
+
+    const response = await GET(
+      request("code=expired&intent=sign-up&provider=google"),
+      context(),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      "https://boardgametaste.example/en/auth/sign-up?error=oauth_failed&provider=google",
+    );
+  });
+
   it("requires the second factor then re-enters account-status routing", async () => {
     mocks.assurance.mockResolvedValue({
       data: { currentLevel: "aal1", nextLevel: "aal2" },
