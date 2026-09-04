@@ -21,7 +21,9 @@ const next = safeAuthNext(locale, query.get("next"));
 const messages = getMessages(locale);
 const initialError =
   query.get("error") === "invalid_or_expired"
-    ? messages.auth.linkExpired
+    ? query.get("provider")
+      ? messages.auth.oauthError
+      : messages.auth.linkExpired
     : query.get("error") === "consent_required"
       ? messages.auth.consentRequired
       : query.get("error") === "oauth_failed"

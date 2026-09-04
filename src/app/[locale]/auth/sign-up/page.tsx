@@ -23,7 +23,7 @@ export default async function SignUpPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; provider?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -53,8 +53,14 @@ export default async function SignUpPage({
         next={next}
         initialError={
           query.error === "invalid_or_expired"
-            ? getMessages(locale).auth.linkExpired
-            : undefined
+            ? query.provider
+              ? getMessages(locale).auth.oauthError
+              : getMessages(locale).auth.linkExpired
+            : query.error === "consent_required"
+              ? getMessages(locale).auth.consentRequired
+              : query.error === "oauth_failed"
+                ? getMessages(locale).auth.oauthError
+                : undefined
         }
       />
     </AuthLayout>

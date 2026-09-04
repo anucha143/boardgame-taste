@@ -59,6 +59,9 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
           : null;
       const next = safeAuthNext(locale, query.get("next"));
       const intent = query.get("intent") === "sign-up" ? "sign-up" : "sign-in";
+      const verificationFailure = safeProvider
+        ? "oauth_failed"
+        : "invalid_or_expired";
 
       if (query.has("error")) {
         window.location.replace(
@@ -88,7 +91,7 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
 
       if (verificationError) {
         window.location.replace(
-          callbackFailureUrl(locale, query, "invalid_or_expired"),
+          callbackFailureUrl(locale, query, verificationFailure),
         );
         return;
       }
@@ -118,7 +121,7 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
         const accessToken = session.data.session?.access_token;
         if (!accessToken) {
           window.location.replace(
-            callbackFailureUrl(locale, query, "invalid_or_expired"),
+            callbackFailureUrl(locale, query, verificationFailure),
           );
           return;
         }
@@ -163,7 +166,7 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
         if (!result.ok || typeof payload?.accountStatus !== "string") {
           await supabase.auth.signOut();
           window.location.replace(
-            callbackFailureUrl(locale, query, "invalid_or_expired"),
+            callbackFailureUrl(locale, query, verificationFailure),
           );
           return;
         }
@@ -189,7 +192,7 @@ export function AuthCallbackClient({ locale }: { locale: Locale }) {
       if (profile.accountStatus !== "active") {
         await supabase.auth.signOut();
         window.location.replace(
-          callbackFailureUrl(locale, query, "invalid_or_expired"),
+          callbackFailureUrl(locale, query, verificationFailure),
         );
         return;
       }

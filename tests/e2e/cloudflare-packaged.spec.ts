@@ -66,3 +66,39 @@ test("packaged auth keeps password guidance in account creation", async ({
     page.getByRole("checkbox", { name: /I agree to and acknowledge/i }),
   ).toBeVisible();
 });
+
+test("packaged OAuth correlates its callback and shows provider-specific errors", async ({
+  page,
+}) => {
+  let callbackHref = "";
+  await page.route(
+    "https://boardgametaste-ci.supabase.co/auth/v1/authorize**",
+    async (route) => {
+      const authorizeUrl = new URL(route.request().url());
+      const redirectTo = authorizeUrl.searchParams.get("redirect_to");
+      callbackHref = redirectTo ?? "";
+      await route.abort();
+    },
+  );
+
+  await page.goto("/en/auth/sign-in/");
+  await page.getByRole("button", { name: "Google" }).click();
+  await expect
+    .poll(() =>
+      callbackHref
+        ? new URL(callbackHref).searchParams.get("sb_flow_id")
+        : null,
+    )
+    .toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  const callbackUrl = new URL(callbackHref);
+  expect(callbackUrl.pathname).toBe("/en/auth/callback");
+  expect(callbackUrl.searchParams.get("provider")).toBe("google");
+
+  await page.goto("/en/auth/sign-up/?error=invalid_or_expired&provider=google");
+  await expect(
+    page.getByText(
+      "That connected-account sign-in is unavailable right now. Try another method.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("This sign-in link has expired.")).toHaveCount(0);
+});

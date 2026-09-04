@@ -77,7 +77,10 @@ export async function GET(
   }
 
   if (verificationError) {
-    errorPage.searchParams.set("error", "invalid_or_expired");
+    errorPage.searchParams.set(
+      "error",
+      provider ? "oauth_failed" : "invalid_or_expired",
+    );
     if (provider) errorPage.searchParams.set("provider", provider);
     if (safeNext) errorPage.searchParams.set("next", safeNext);
     return routeClient.applyTo(NextResponse.redirect(errorPage));
