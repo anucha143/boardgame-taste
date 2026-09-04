@@ -1,4 +1,5 @@
 import { catalogText } from "@/modules/catalog/catalog-text";
+import { ProfilePlayStyleSchema } from "@/modules/account/state";
 import { cache } from "react";
 import { z } from "zod";
 
@@ -44,9 +45,7 @@ const PublicProfileRpcSchema = z
     avatarPath: z.string().nullable().optional(),
     visibility: z.enum(["public", "unlisted", "private"]),
     openToInvites: z.boolean().optional(),
-    playStyle: z
-      .enum(["unspecified", "casual", "competitive", "cooperative", "mixed"])
-      .optional(),
+    playStyles: z.array(ProfilePlayStyleSchema).max(3).optional(),
     area: z.string().optional(),
     contactLinks: z
       .array(
@@ -69,6 +68,19 @@ const PublicProfileRpcSchema = z
       .strict()
       .optional(),
     preferences: PreferenceSchema.optional(),
+    ownedCollectionVisible: z.boolean().optional(),
+    ownedGames: z
+      .array(
+        z
+          .object({
+            bggId: z.coerce.number().int().positive(),
+            name: z.string(),
+            yearPublished: z.coerce.number().int().nullable(),
+            thumbnailUrl: z.string().nullable().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
     games: z.array(
       z
         .object({
@@ -118,9 +130,7 @@ export function mapPublicProfileRpc(
       displayName: profile.displayName,
       bio: profile.bio,
       visibility,
-      ...(profile.playStyle && profile.playStyle !== "unspecified"
-        ? { playStyle: profile.playStyle }
-        : {}),
+      ...(profile.playStyles?.length ? { playStyles: profile.playStyles } : {}),
       ...(preferences
         ? {
             preferredPlayers: [
@@ -172,7 +182,7 @@ export const loadPublicProfile = cache(
       const assurance = await getFreshAuthenticatorAssurance(client.auth);
       if (requiresMfa(assurance)) return null;
     }
-    const { data, error } = await client.rpc("get_public_profile_v3", {
+    const { data, error } = await client.rpc("get_public_profile_v6", {
       p_username: normalized,
     });
     if (error) {

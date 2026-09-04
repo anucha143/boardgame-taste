@@ -30,6 +30,7 @@ type ProfileRow = {
   time_zone: string;
   experience_level: string;
   play_style: string;
+  play_styles: string[];
   open_to_invites: boolean;
   profile_visibility: string;
   contact_links: unknown;
@@ -38,6 +39,7 @@ type ProfileRow = {
 type PrivacyRow = {
   area_visibility: string;
   interests_visibility: string;
+  play_styles_visibility: string;
   library_visibility: string;
   recent_plays_visibility: string;
   contact_visibility: string;
@@ -223,10 +225,12 @@ async function loadAccountStateDirectOnce(
       timeZone: runtimeTimeZone(profile.time_zone),
       experience: profile.experience_level,
       playStyle: profile.play_style,
+      playStyles: profile.play_styles,
       openToInvites: profile.open_to_invites,
       visibility: profile.profile_visibility,
       showArea: privacy.area_visibility !== "private",
       showInterests: privacy.interests_visibility !== "private",
+      showPlayStyles: privacy.play_styles_visibility !== "private",
       showLibrary: privacy.library_visibility !== "private",
       showRecentPlays: privacy.recent_plays_visibility !== "private",
       showContactLinks: privacy.contact_visibility !== "private",

@@ -38,6 +38,7 @@ function accountResults(): Record<string, Result> {
         time_zone: "Pacific/Honolulu",
         experience_level: "intermediate",
         play_style: "cooperative",
+        play_styles: ["cooperative", "social", "strategic"],
         open_to_invites: true,
         profile_visibility: "public",
         contact_links: {
@@ -50,6 +51,7 @@ function accountResults(): Record<string, Result> {
       data: {
         area_visibility: "members",
         interests_visibility: "members",
+        play_styles_visibility: "public",
         library_visibility: "members",
         recent_plays_visibility: "members",
         contact_visibility: "members",

@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { BggRateLimitedError } from "./errors";
+import { BggInvalidResponseError, BggRateLimitedError } from "./errors";
 import {
   calculateHydrationRetryAt,
   CATALOG_HYDRATION_BATCH_SIZE,
@@ -132,6 +132,52 @@ describe("catalog hydration queue", () => {
       expect.objectContaining({ status: "succeeded" }),
       expect.objectContaining({ status: "succeeded" }),
     ]);
+  });
+
+  it("isolates an invalid sparse game without failing valid games in its batch", async () => {
+    const jobs = [
+      job({ external_key: "239637" }),
+      job({ id: crypto.randomUUID(), external_key: "242302" }),
+      job({ id: crypto.randomUUID(), external_key: "38453" }),
+    ];
+    const { admin, updates } = adminWithJobs(jobs);
+    const service = {
+      hydrateGames: vi.fn().mockImplementation(async (requests) => {
+        const ids = requests.map(({ bggId }: { bggId: number }) => bggId);
+        if (ids.includes(239637)) {
+          return {
+            games: [],
+            freshIds: new Set<number>(),
+            refreshedIds: new Set<number>(),
+            staleFallbackIds: new Set<number>(),
+            missingIds: new Set(ids),
+            loadError: new BggInvalidResponseError(),
+          };
+        }
+        return {
+          games: ids.map((bggId: number) => ({ bggId })),
+          freshIds: new Set<number>(),
+          refreshedIds: new Set(ids),
+          staleFallbackIds: new Set<number>(),
+          missingIds: new Set<number>(),
+        };
+      }),
+    };
+
+    await expect(
+      processCatalogHydrationQueue({
+        admin: admin as never,
+        service: service as never,
+        workerId: "test-worker",
+      }),
+    ).resolves.toMatchObject({ claimed: 3, succeeded: 2, failed: 1 });
+    expect(service.hydrateGames).toHaveBeenCalledTimes(5);
+    expect(
+      updates.filter((update) => update.status === "succeeded"),
+    ).toHaveLength(2);
+    expect(updates.filter((update) => update.status === "failed")).toHaveLength(
+      1,
+    );
   });
 
   it("keeps retryable upstream telemetry and schedules jittered backoff", async () => {

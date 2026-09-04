@@ -65,6 +65,16 @@ export interface ContactLink {
   url: string;
 }
 
+export type ProfilePlayStyle =
+  | "casual"
+  | "competitive"
+  | "cooperative"
+  | "strategic"
+  | "social"
+  | "solo"
+  | "thematic"
+  | "party";
+
 export interface DemoProfile {
   displayName: string;
   username: string;
@@ -73,10 +83,12 @@ export interface DemoProfile {
   timeZone: string;
   experience: "unspecified" | "beginner" | "intermediate" | "experienced";
   playStyle: "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
+  playStyles?: ProfilePlayStyle[];
   openToInvites: boolean;
   visibility: "public" | "unlisted" | "private";
   showArea: boolean;
   showInterests: boolean;
+  showPlayStyles?: boolean;
   showLibrary: boolean;
   showRecentPlays: boolean;
   showContactLinks: boolean;

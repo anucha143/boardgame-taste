@@ -99,6 +99,29 @@ describe("GET /api/catalog/games/[bggId]", () => {
     );
   });
 
+  it("treats an epoch placeholder as pending detail instead of stale game data", async () => {
+    mocks.getCachedGame.mockResolvedValue({
+      data: { bggId: 910000001, primaryName: "New catalog game" },
+      cache: "expired",
+      fetchedAt: "1970-01-01T00:00:00.000Z",
+    });
+
+    const response = await GET(request(), {
+      params: Promise.resolve({ bggId: "910000001" }),
+    });
+
+    expect(response.status).toBe(202);
+    await expect(response.json()).resolves.toMatchObject({
+      status: "hydrating",
+      data: { bggId: 910000001 },
+    });
+    await vi.waitFor(() =>
+      expect(mocks.fulfillCatalogHydrationDemand).toHaveBeenCalledWith(
+        expect.objectContaining({ bggIds: [910000001] }),
+      ),
+    );
+  });
+
   it("serves stale detail immediately while scheduling revalidation", async () => {
     mocks.getCachedGame.mockResolvedValue({
       data: { bggId: 910000001, primaryName: "Cached game" },

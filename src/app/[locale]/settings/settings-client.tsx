@@ -21,6 +21,7 @@ import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { BlockedProfiles } from "@/components/blocked-profiles";
 import { MfaSettings } from "@/components/mfa-settings";
+import { PlayStylePicker } from "@/components/play-style-picker";
 import { TaxonomyPreferencePicker } from "@/components/taxonomy-preference-picker";
 import { edgeApiFetch } from "@/lib/edge-api.client";
 import { createClient } from "@/lib/supabase/client";
@@ -28,6 +29,10 @@ import { cn } from "@/lib/utils";
 import { signOutToLocalizedLanding } from "@/modules/auth/sign-out.client";
 import { useDemoStore } from "@/modules/demo/store";
 import type { DemoProfile } from "@/modules/demo/types";
+import {
+  legacyPlayStyleFor,
+  normalizeProfilePlayStyles,
+} from "@/modules/profiles/play-styles";
 
 export type SettingsSection = "profile" | "preferences" | "privacy" | "account";
 const DELETE_CONFIRMATION = "DELETE";
@@ -109,6 +114,17 @@ export function SettingsClient({
     value: DemoProfile[Key],
   ) {
     setDraft((current) => ({ ...current, [key]: value }));
+    setSavedSection(null);
+  }
+
+  function updatePlayStyles(
+    value: ReturnType<typeof normalizeProfilePlayStyles>,
+  ) {
+    setDraft((current) => ({
+      ...current,
+      playStyles: value,
+      playStyle: legacyPlayStyleFor(value),
+    }));
     setSavedSection(null);
   }
 
@@ -402,42 +418,13 @@ export function SettingsClient({
                 ))}
               </div>
             </fieldset>
-            <fieldset className="mt-6">
-              <legend className="font-black">
-                {m.onboarding.playStyleLabel}
-              </legend>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-                {(
-                  [
-                    ["unspecified", m.onboarding.playStyleUnspecified],
-                    ["casual", m.onboarding.playStyleCasual],
-                    ["competitive", m.onboarding.playStyleCompetitive],
-                    ["cooperative", m.onboarding.playStyleCooperative],
-                    ["mixed", m.onboarding.playStyleMixed],
-                  ] as const
-                ).map(([value, label]) => (
-                  <label
-                    key={value}
-                    className={cn(
-                      "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 font-bold",
-                      draft.playStyle === value
-                        ? "border-brand bg-brand-soft text-brand-ink"
-                        : "border-line bg-canvas",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="play-style"
-                      value={value}
-                      checked={draft.playStyle === value}
-                      onChange={() => update("playStyle", value)}
-                      className="accent-brand size-4"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <div className="mt-6">
+              <PlayStylePicker
+                locale={locale}
+                value={normalizeProfilePlayStyles(draft)}
+                onChange={updatePlayStyles}
+              />
+            </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <fieldset>
                 <legend className="font-black">
@@ -654,6 +641,24 @@ export function SettingsClient({
                 <span>
                   <strong className="block">
                     {settingsMessages.recentPlayVisibility}
+                  </strong>
+                  <span className="text-muted mt-1 block text-sm leading-6">
+                    {m.legal.publicDataWarning}
+                  </span>
+                </span>
+              </label>
+              <label className="bg-canvas flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+                <input
+                  type="checkbox"
+                  checked={draft.showPlayStyles ?? false}
+                  onChange={(event) =>
+                    update("showPlayStyles", event.target.checked)
+                  }
+                  className="accent-brand mt-1 size-4"
+                />
+                <span>
+                  <strong className="block">
+                    {settingsMessages.playStylesVisibility}
                   </strong>
                   <span className="text-muted mt-1 block text-sm leading-6">
                     {m.legal.publicDataWarning}

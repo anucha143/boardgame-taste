@@ -582,6 +582,60 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
+  it("hydrates catalog rows that only contain an epoch placeholder", async () => {
+    const paths: string[] = [];
+    const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      paths.push(url.pathname);
+      if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
+        return Response.json(true);
+      }
+      if (url.pathname.endsWith("/rest/v1/games")) {
+        return Response.json([
+          { source_fetched_at: "1970-01-01T00:00:00.000Z" },
+        ]);
+      }
+      if (url.pathname.endsWith("/rest/v1/bgg_catalog_snapshots")) {
+        return Response.json([{ id: "00000000-0000-4000-8000-000000000001" }]);
+      }
+      if (url.pathname.endsWith("/rest/v1/bgg_catalog_items")) {
+        return Response.json([
+          {
+            bgg_id: 239637,
+            primary_name: "Space",
+            game_rank: null,
+            average_rating: 5.7,
+            source_fetched_at: "2026-09-03T00:00:00.000Z",
+          },
+        ]);
+      }
+      if (url.pathname.endsWith("/rpc/enqueue_bgg_detail_hydration")) {
+        return Response.json(1);
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal("fetch", supabaseFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/catalog/games/239637", {
+        headers: { "cf-connecting-ip": "203.0.113.10" },
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+        RATE_LIMIT_SECRET: "rate-limit-secret",
+      }),
+    );
+
+    expect(response.status).toBe(202);
+    expect(response.headers.get("retry-after")).toBe("2");
+    await expect(response.json()).resolves.toMatchObject({
+      status: "hydrating",
+      data: { bggId: 239637, primaryName: "Space" },
+    });
+    expect(paths).toContain("/rest/v1/rpc/enqueue_bgg_detail_hydration");
+  });
+
   it("browses hydrated rated base games and searches the full title index", async () => {
     const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
@@ -689,7 +743,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     const supabaseFetch = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = new URL(String(input));
-        expect(url.pathname).toBe("/rest/v1/rpc/get_public_profile_v5");
+        expect(url.pathname).toBe("/rest/v1/rpc/get_public_profile_v6");
         const headers = new Headers(init?.headers);
         expect(headers.get("apikey")).toBe("sb_publishable_test");
         expect(headers.get("authorization")).toBeNull();
@@ -778,7 +832,7 @@ function publicProfileProjection() {
     avatarPath: null,
     visibility: "public",
     openToInvites: true,
-    playStyle: "mixed",
+    playStyles: ["social", "strategic", "cooperative"],
     contactLinks: [],
     publicStats: {
       totalSessions: 12,

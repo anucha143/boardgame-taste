@@ -10,7 +10,7 @@ const privateOwnerProjection = {
   bio: "",
   visibility: "private",
   openToInvites: false,
-  playStyle: "mixed",
+  playStyles: ["social", "strategic"],
   area: "",
   contactLinks: [],
   preferences: {
@@ -23,6 +23,15 @@ const privateOwnerProjection = {
     favoriteMechanics: ["Tile Placement"],
     favoriteCategories: ["Puzzle"],
   },
+  ownedCollectionVisible: true,
+  ownedGames: [
+    {
+      bggId: 13,
+      name: "CATAN",
+      yearPublished: 1995,
+      thumbnailUrl: "https://example.com/catan.jpg",
+    },
+  ],
   games: [],
   recentPlays: [],
 };
@@ -33,9 +42,12 @@ describe("mapPublicProfileRpc", () => {
 
     expect(mapped?.profile.visibility).toBe("private");
     expect(mapped?.profile.username).toBe("shincham");
+    expect(mapped?.profile.playStyles).toEqual(["social", "strategic"]);
     expect(mapped?.profile).not.toHaveProperty("area");
     expect(mapped?.profile).not.toHaveProperty("openToInvites");
     expect(mapped?.profile).not.toHaveProperty("contactLinks");
+    expect(mapped?.profile).not.toHaveProperty("ownedGames");
+    expect(mapped?.profile).not.toHaveProperty("ownedCollectionVisible");
   });
 
   it("rejects malformed RPC output", () => {

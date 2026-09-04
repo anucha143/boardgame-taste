@@ -1,5 +1,11 @@
 import { getDemoGame } from "@/modules/demo/data";
-import type { DemoPlay, DemoProfile, LibraryEntry } from "@/modules/demo/types";
+import type {
+  DemoPlay,
+  DemoProfile,
+  LibraryEntry,
+  ProfilePlayStyle,
+} from "@/modules/demo/types";
+import { normalizeProfilePlayStyles } from "@/modules/profiles/play-styles";
 
 export interface PublicGameSummary {
   bggId: number;
@@ -34,8 +40,7 @@ export interface PublicProfileProjection {
    * that the current viewer owns the profile.
    */
   visibility: "public" | "unlisted" | "private";
-  playStyle?:
-    "unspecified" | "casual" | "competitive" | "cooperative" | "mixed";
+  playStyles?: ProfilePlayStyle[];
   preferredPlayers?: [number, number];
   preferredDuration?: [number, number];
   favoriteMechanics: string[];
@@ -101,15 +106,14 @@ export function projectPublicProfile(
   const durationRecordedPlays = plays.filter(
     (play) => play.durationMinutes !== undefined,
   );
+  const playStyles = normalizeProfilePlayStyles(profile);
 
   return {
     username: profile.username,
     displayName: profile.displayName,
     bio: profile.bio,
     visibility: profile.visibility,
-    ...(profile.showInterests && profile.playStyle !== "unspecified"
-      ? { playStyle: profile.playStyle }
-      : {}),
+    ...(profile.showPlayStyles && playStyles.length > 0 ? { playStyles } : {}),
     ...(profile.showInterests
       ? {
           preferredPlayers: profile.preferredPlayers,

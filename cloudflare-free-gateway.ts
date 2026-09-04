@@ -1,5 +1,6 @@
 import { catalogText } from "./src/modules/catalog/catalog-text";
 import { catalogCoverResponse } from "./src/modules/catalog/cover-image";
+import { isCatalogPlaceholderFetchedAt } from "./src/modules/catalog/catalog-placeholder";
 import {
   isPermanentConfirmation,
   permanentRetryId,
@@ -1257,7 +1258,7 @@ async function handleThinCatalogGame(
     if (!gameResponse.ok) throw new Error("CATALOG_UNAVAILABLE");
     const rows = (await gameResponse.json()) as CachedGameRow[];
     const row = rows[0];
-    if (row) {
+    if (row && !isCatalogPlaceholderFetchedAt(row.source_fetched_at)) {
       const now = Date.now();
       const cache =
         now <= Date.parse(row.fresh_until)
@@ -2238,17 +2239,26 @@ function mapPublicProfileProjection(input: unknown) {
     Number.isFinite(Number(minimum)) && Number.isFinite(Number(maximum))
       ? ([Number(minimum), Number(maximum)] as [number, number])
       : undefined;
-  const playStyle =
-    typeof profile.playStyle === "string" &&
-    new Set([
-      "unspecified",
-      "casual",
-      "competitive",
-      "cooperative",
-      "mixed",
-    ]).has(profile.playStyle)
-      ? profile.playStyle
-      : undefined;
+  const allowedPlayStyles = new Set([
+    "casual",
+    "competitive",
+    "cooperative",
+    "strategic",
+    "social",
+    "solo",
+    "thematic",
+    "party",
+  ]);
+  const playStyles = Array.isArray(profile.playStyles)
+    ? [
+        ...new Set(
+          profile.playStyles.filter(
+            (style): style is string =>
+              typeof style === "string" && allowedPlayStyles.has(style),
+          ),
+        ),
+      ].slice(0, 3)
+    : [];
   const publicStats =
     profile.publicStats &&
     typeof profile.publicStats === "object" &&
@@ -2271,7 +2281,7 @@ function mapPublicProfileProjection(input: unknown) {
       displayName: profile.displayName,
       bio: profile.bio,
       visibility: profile.visibility,
-      ...(playStyle ? { playStyle } : {}),
+      ...(playStyles.length > 0 ? { playStyles } : {}),
       ...(preferences
         ? {
             preferredPlayers: numericPair(
@@ -2330,10 +2340,10 @@ async function handleThinPublicProfile(
       ? await supabaseUserRequest(
           env,
           auth.token,
-          "/rest/v1/rpc/get_public_profile_v5",
+          "/rest/v1/rpc/get_public_profile_v6",
           { method: "POST", body: JSON.stringify({ p_username: username }) },
         )
-      : await supabasePublicRequest(env, "/rest/v1/rpc/get_public_profile_v5", {
+      : await supabasePublicRequest(env, "/rest/v1/rpc/get_public_profile_v6", {
           method: "POST",
           body: JSON.stringify({ p_username: username }),
         });

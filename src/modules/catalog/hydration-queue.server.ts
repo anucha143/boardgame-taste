@@ -189,22 +189,49 @@ async function processGameDetailBatch({
   }
   if (validJobs.length === 0) return;
 
-  try {
-    const hydration = await service.hydrateGames(
-      validJobs.map((job) => ({ bggId: Number(job.external_key) })),
-    );
-    for (const job of validJobs) {
-      const bggId = Number(job.external_key);
-      const completed =
-        hydration.freshIds.has(bggId) || hydration.refreshedIds.has(bggId);
-      const error = completed
-        ? null
-        : (hydration.loadError ?? new BggGameNotFoundError());
-      await settleJob(admin, workerId, job, error, result, now, random);
-    }
-  } catch (error) {
-    for (const job of validJobs) {
-      await settleJob(admin, workerId, job, error, result, now, random);
+  await hydrateJobSubset(validJobs);
+
+  async function hydrateJobSubset(subset: SyncJob[]): Promise<void> {
+    try {
+      const hydration = await service.hydrateGames(
+        subset.map((job) => ({ bggId: Number(job.external_key) })),
+      );
+      const completed = subset.filter((job) => {
+        const bggId = Number(job.external_key);
+        return (
+          hydration.freshIds.has(bggId) || hydration.refreshedIds.has(bggId)
+        );
+      });
+      const incomplete = subset.filter((job) => !completed.includes(job));
+      for (const job of completed) {
+        await settleJob(admin, workerId, job, null, result, now, random);
+      }
+      const loadCode = getCatalogErrorTelemetry(hydration.loadError).code;
+      if (
+        incomplete.length > 1 &&
+        (loadCode === "BGG_RESPONSE_INVALID" ||
+          loadCode === "BGG_RESPONSE_TOO_LARGE")
+      ) {
+        const middle = Math.ceil(incomplete.length / 2);
+        await hydrateJobSubset(incomplete.slice(0, middle));
+        await hydrateJobSubset(incomplete.slice(middle));
+        return;
+      }
+      for (const job of incomplete) {
+        await settleJob(
+          admin,
+          workerId,
+          job,
+          hydration.loadError ?? new BggGameNotFoundError(),
+          result,
+          now,
+          random,
+        );
+      }
+    } catch (error) {
+      for (const job of subset) {
+        await settleJob(admin, workerId, job, error, result, now, random);
+      }
     }
   }
 }
