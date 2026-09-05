@@ -845,7 +845,7 @@ async function fetchLiveBggCovers(env: FreeGatewayEnv, bggIds: number[]) {
       accept: "application/xml, text/xml;q=0.9",
       authorization: `Bearer ${env.BGG_APPLICATION_TOKEN}`,
     },
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(6_000),
   });
   const declaredSize = Number(response.headers.get("content-length") ?? 0);
@@ -859,7 +859,15 @@ async function fetchLiveBggCovers(env: FreeGatewayEnv, bggIds: number[]) {
   if (new TextEncoder().encode(xml).byteLength > maxBggThingResponseBytes) {
     throw new Error("BGG_COVER_UNAVAILABLE");
   }
-  return parseLiveBggCovers(xml, requestedIds);
+  const covers = parseLiveBggCovers(xml, requestedIds);
+  if (covers.size === 0) {
+    console.warn("catalog.live_cover_fetch_empty", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      bytes: xml.length,
+    });
+  }
+  return covers;
 }
 
 async function persistLiveBggCovers(
@@ -1078,19 +1086,24 @@ async function handleThinCatalogDiscovery(
             .slice(0, liveCoverBatchSize)
             .map((row) => Number(row.bgg_id))
         : [];
-    const covers =
-      Boolean(env.BGG_APPLICATION_TOKEN) &&
-      liveCoverIds.length > 0 &&
-      (await consumeThinRateLimit(
+    let covers = new Map<number, LiveBggCover>();
+    if (env.BGG_APPLICATION_TOKEN && liveCoverIds.length > 0) {
+      const allowed = await consumeThinRateLimit(
         request,
         env,
         "catalog-live-covers",
         20,
-      ).catch(() => false))
-        ? await fetchLiveBggCovers(env, liveCoverIds).catch(
-            () => new Map<number, LiveBggCover>(),
-          )
-        : new Map<number, LiveBggCover>();
+      ).catch(() => false);
+      if (allowed) {
+        try {
+          covers = await fetchLiveBggCovers(env, liveCoverIds);
+        } catch (error) {
+          console.warn("catalog.live_cover_fetch_failed", {
+            reason: error instanceof Error ? error.message : "UNKNOWN_ERROR",
+          });
+        }
+      }
+    }
     for (const row of visibleRows) {
       const cover = covers.get(Number(row.bgg_id));
       if (!cover) continue;

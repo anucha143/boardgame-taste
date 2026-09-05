@@ -592,6 +592,7 @@ describe("Cloudflare Free static/dynamic gateway", () => {
         if (url.origin === "https://boardgamegeek.com") {
           expect(url.pathname).toBe("/xmlapi2/thing");
           expect(url.searchParams.get("id")).toBe("230802,999999");
+          expect(init?.redirect).toBe("manual");
           expect(new Headers(init?.headers).get("authorization")).toBe(
             "Bearer bgg-test-token",
           );
