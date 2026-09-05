@@ -31,7 +31,7 @@ const en = {
   dangerZone: "Danger zone",
   deleteAccountTitle: "Delete account",
   deleteAccountDescription:
-    "Permanently delete your sign-in account, profile, games, plays, and uploaded images now. This cannot be undone. There is no 30-day recovery period.",
+    "Delete your account, profile, saved games, plays, and uploaded images permanently. This cannot be undone.",
   deleteAccountAction: "Delete my account",
   deleteAccountConfirm: "Type {confirmation} to confirm account deletion.",
   reauthenticate: "Confirm your identity to continue.",

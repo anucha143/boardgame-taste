@@ -582,6 +582,130 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
+  it("loads missing search covers from BGG immediately and stores trusted image URLs", async () => {
+    const background: Promise<unknown>[] = [];
+    const inserts: unknown[] = [];
+    const updates: Array<Record<string, unknown>> = [];
+    const networkFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (url.origin === "https://boardgamegeek.com") {
+          expect(url.pathname).toBe("/xmlapi2/thing");
+          expect(url.searchParams.get("id")).toBe("230802,999999");
+          expect(init?.redirect).toBe("manual");
+          expect(new Headers(init?.headers).get("authorization")).toBe(
+            "Bearer bgg-test-token",
+          );
+          return new Response(
+            `<items>
+              <item type="boardgame" id="230802">
+                <thumbnail>https://cf.geekdo-images.com/azul-thumb.jpg</thumbnail>
+                <image>https://cf.geekdo-images.com/azul.jpg</image>
+              </item>
+              <item type="boardgame" id="999999">
+                <thumbnail>https://images.example/unsafe.jpg</thumbnail>
+                <image>https://cf.geekdo-images.com.evil.example/unsafe.jpg</image>
+              </item>
+            </items>`,
+            { headers: { "content-type": "text/xml" } },
+          );
+        }
+        if (url.pathname.endsWith("/rpc/consume_api_rate_limit")) {
+          return Response.json(true);
+        }
+        if (url.pathname.endsWith("/bgg_catalog_snapshots")) {
+          return Response.json([
+            {
+              id: "00000000-0000-4000-8000-000000000001",
+              status: "active",
+              activated_at: "2026-08-25T00:00:00.000Z",
+              source_fetched_at: "2026-08-24T00:00:00.000Z",
+            },
+          ]);
+        }
+        if (url.pathname.endsWith("/rpc/discover_bgg_catalog")) {
+          return Response.json([
+            discoveryRow(230802, "Azul", 1),
+            discoveryRow(999999, "Unsafe image", 2),
+          ]);
+        }
+        if (url.pathname.endsWith("/rpc/enqueue_bgg_detail_hydration")) {
+          return Response.json(2);
+        }
+        if (url.pathname.endsWith("/games") && init?.method === "POST") {
+          expect(url.searchParams.get("on_conflict")).toBe("bgg_id");
+          expect(new Headers(init.headers).get("prefer")).toBe(
+            "resolution=ignore-duplicates,return=minimal",
+          );
+          inserts.push(JSON.parse(String(init.body)));
+          return new Response(null, { status: 201 });
+        }
+        if (url.pathname.endsWith("/games") && init?.method === "PATCH") {
+          updates.push(
+            JSON.parse(String(init.body)) as Record<string, unknown>,
+          );
+          return new Response(null, { status: 204 });
+        }
+        return new Response(null, { status: 404 });
+      },
+    );
+    vi.stubGlobal("fetch", networkFetch);
+
+    const response = await createFreeGateway().fetch(
+      new Request("https://static.example/api/catalog/search?q=az", {
+        headers: { "cf-connecting-ip": "203.0.113.10" },
+      }),
+      env({
+        SUPABASE_URL: "https://preview.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "service-role-secret",
+        RATE_LIMIT_SECRET: "rate-limit-secret",
+        CATALOG_DISCOVERY_CURSOR_SECRET: "cursor-secret",
+        BGG_APPLICATION_TOKEN: "bgg-test-token",
+      }),
+      {
+        waitUntil(promise) {
+          background.push(promise);
+        },
+      } as ExecutionContext,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    await expect(response.json()).resolves.toMatchObject({
+      data: {
+        games: [
+          {
+            bggId: 230802,
+            thumbnailUrl: "https://cf.geekdo-images.com/azul-thumb.jpg",
+            imageUrl: "https://cf.geekdo-images.com/azul.jpg",
+          },
+          { bggId: 999999, thumbnailUrl: null, imageUrl: null },
+        ],
+      },
+    });
+    await Promise.all(background);
+    expect(inserts).toEqual([
+      [
+        {
+          bgg_id: 230802,
+          game_type: "boardgame",
+          primary_name: "Azul",
+          thumbnail_url: "https://cf.geekdo-images.com/azul-thumb.jpg",
+          image_url: "https://cf.geekdo-images.com/azul.jpg",
+          source_fetched_at: "1970-01-01T00:00:00.000Z",
+          fresh_until: "1970-01-01T00:00:00.000Z",
+          stale_until: "1970-01-01T00:00:00.000Z",
+        },
+      ],
+    ]);
+    expect(updates).toEqual([
+      {
+        thumbnail_url: "https://cf.geekdo-images.com/azul-thumb.jpg",
+        image_url: "https://cf.geekdo-images.com/azul.jpg",
+      },
+    ]);
+  });
+
   it("hydrates catalog rows that only contain an epoch placeholder", async () => {
     const paths: string[] = [];
     const supabaseFetch = vi.fn(async (input: RequestInfo | URL) => {

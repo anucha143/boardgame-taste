@@ -92,6 +92,9 @@ const catalogSorts = new Set<CatalogSort>([
 ]);
 const cursorTtlSeconds = 15 * 60;
 const cursorDomain = "boardgame-taste:catalog-discovery:v2";
+const bggThingEndpoint = "https://boardgamegeek.com/xmlapi2/thing";
+const liveCoverBatchSize = 18;
+const maxBggThingResponseBytes = 2 * 1024 * 1024;
 const oauthConsentDomain = "boardgametaste-oauth-consent:v1";
 const oauthConsentTtlMs = 15 * 60 * 1_000;
 const oauthProviders = new Set(["google", "facebook", "x"]);
@@ -784,6 +787,142 @@ async function enqueueThinHydration(env: FreeGatewayEnv, bggIds: number[]) {
   });
 }
 
+type LiveBggCover = {
+  bggId: number;
+  thumbnailUrl: string | null;
+  imageUrl: string | null;
+};
+
+function trustedBggImageUrl(value: string | undefined) {
+  if (!value) return null;
+  const decoded = value
+    .trim()
+    .replaceAll("&amp;", "&")
+    .replaceAll("&#38;", "&");
+  try {
+    const url = new URL(decoded);
+    return url.protocol === "https:" &&
+      url.hostname === "cf.geekdo-images.com" &&
+      !url.username &&
+      !url.password &&
+      !url.port
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function bggElementText(xml: string, tag: "thumbnail" | "image") {
+  return new RegExp(`<${tag}>([^<]{1,2048})<\\/${tag}>`, "i").exec(xml)?.[1];
+}
+
+function parseLiveBggCovers(xml: string, requestedIds: Set<number>) {
+  const covers = new Map<number, LiveBggCover>();
+  for (const match of xml.matchAll(/<item\b([^>]*)>([\s\S]*?)<\/item>/gi)) {
+    const id = Number(/\bid=["'](\d+)["']/i.exec(match[1])?.[1]);
+    if (!Number.isInteger(id) || !requestedIds.has(id)) continue;
+    const thumbnailUrl = trustedBggImageUrl(
+      bggElementText(match[2], "thumbnail"),
+    );
+    const imageUrl = trustedBggImageUrl(bggElementText(match[2], "image"));
+    if (thumbnailUrl || imageUrl) {
+      covers.set(id, { bggId: id, thumbnailUrl, imageUrl });
+    }
+  }
+  return covers;
+}
+
+async function fetchLiveBggCovers(env: FreeGatewayEnv, bggIds: number[]) {
+  if (!env.BGG_APPLICATION_TOKEN || bggIds.length === 0) {
+    return new Map<number, LiveBggCover>();
+  }
+  const requestedIds = new Set(bggIds.slice(0, liveCoverBatchSize));
+  const url = new URL(bggThingEndpoint);
+  url.searchParams.set("id", [...requestedIds].join(","));
+  const response = await fetch(url, {
+    headers: {
+      accept: "application/xml, text/xml;q=0.9",
+      authorization: `Bearer ${env.BGG_APPLICATION_TOKEN}`,
+    },
+    redirect: "manual",
+    signal: AbortSignal.timeout(6_000),
+  });
+  const declaredSize = Number(response.headers.get("content-length") ?? 0);
+  if (
+    !response.ok ||
+    (declaredSize > 0 && declaredSize > maxBggThingResponseBytes)
+  ) {
+    throw new Error("BGG_COVER_UNAVAILABLE");
+  }
+  const xml = await response.text();
+  if (new TextEncoder().encode(xml).byteLength > maxBggThingResponseBytes) {
+    throw new Error("BGG_COVER_UNAVAILABLE");
+  }
+  const covers = parseLiveBggCovers(xml, requestedIds);
+  if (covers.size === 0) {
+    console.warn("catalog.live_cover_fetch_empty", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      bytes: xml.length,
+    });
+  }
+  return covers;
+}
+
+async function persistLiveBggCovers(
+  env: FreeGatewayEnv,
+  covers: Map<number, LiveBggCover>,
+  rows: DiscoveryRow[],
+) {
+  const placeholderAt = "1970-01-01T00:00:00.000Z";
+  const coverRows = rows.flatMap((row) => {
+    const cover = covers.get(Number(row.bgg_id));
+    if (!cover) return [];
+    return [
+      {
+        bgg_id: cover.bggId,
+        game_type:
+          row.game_type === "boardgameexpansion"
+            ? "boardgameexpansion"
+            : "boardgame",
+        primary_name: catalogText(row.primary_name),
+        thumbnail_url: cover.thumbnailUrl,
+        image_url: cover.imageUrl,
+        source_fetched_at: placeholderAt,
+        fresh_until: placeholderAt,
+        stale_until: placeholderAt,
+      },
+    ];
+  });
+  if (coverRows.length === 0) return;
+  await supabaseRequest(env, restPath("games", { on_conflict: "bgg_id" }), {
+    method: "POST",
+    headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify(coverRows),
+  }).catch(() => undefined);
+  await Promise.allSettled(
+    coverRows.map((cover) =>
+      supabaseRequest(
+        env,
+        restPath("games", {
+          bgg_id: `eq.${cover.bgg_id}`,
+        }),
+        {
+          method: "PATCH",
+          headers: { prefer: "return=minimal" },
+          body: JSON.stringify({
+            ...(cover.thumbnail_url
+              ? { thumbnail_url: cover.thumbnail_url }
+              : {}),
+            ...(cover.image_url ? { image_url: cover.image_url } : {}),
+          }),
+        },
+      ),
+    ),
+  );
+}
+
 async function handleThinCatalogDiscovery(
   request: Request,
   env: FreeGatewayEnv,
@@ -940,11 +1079,51 @@ async function handleThinCatalogDiscovery(
           .filter((row) => !row.detail_available)
           .slice(0, 12)
           .map((row) => Number(row.bgg_id));
+    const liveCoverIds =
+      !cursor && parsed.q.length >= 2
+        ? visibleRows
+            .filter((row) => !row.image_url && !row.thumbnail_url)
+            .slice(0, liveCoverBatchSize)
+            .map((row) => Number(row.bgg_id))
+        : [];
+    let covers = new Map<number, LiveBggCover>();
+    if (env.BGG_APPLICATION_TOKEN && liveCoverIds.length > 0) {
+      const allowed = await consumeThinRateLimit(
+        request,
+        env,
+        "catalog-live-covers",
+        20,
+      ).catch(() => false);
+      if (allowed) {
+        try {
+          covers = await fetchLiveBggCovers(env, liveCoverIds);
+        } catch (error) {
+          console.warn("catalog.live_cover_fetch_failed", {
+            reason: error instanceof Error ? error.message : "UNKNOWN_ERROR",
+          });
+        }
+      }
+    }
+    for (const row of visibleRows) {
+      const cover = covers.get(Number(row.bgg_id));
+      if (!cover) continue;
+      row.thumbnail_url = cover.thumbnailUrl ?? row.thumbnail_url;
+      row.image_url = cover.imageUrl ?? row.image_url;
+    }
     const hydration = enqueueThinHydration(env, hydrationIds).catch(
       () => undefined,
     );
-    if (context) context.waitUntil(hydration);
-    else await hydration;
+    const coverPersistence = persistLiveBggCovers(
+      env,
+      covers,
+      visibleRows,
+    ).catch(() => undefined);
+    if (context) {
+      context.waitUntil(hydration);
+      context.waitUntil(coverPersistence);
+    } else {
+      await Promise.all([hydration, coverPersistence]);
+    }
     const body = {
       items: visibleRows.map(mapDiscoveryRow),
       pageInfo: { nextCursor, hasNextPage },
@@ -975,9 +1154,10 @@ async function handleThinCatalogDiscovery(
       requestId,
     };
     return thinJson(body, 200, requestId, {
-      "cache-control": cursor
-        ? "private, no-store"
-        : "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      "cache-control":
+        cursor || parsed.q
+          ? "private, no-store"
+          : "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
     });
   } catch {
     return thinJson(
@@ -1105,7 +1285,7 @@ async function handleThinCatalogProjection(
     discovery.requestId,
     {
       "cache-control":
-        "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        response.headers.get("cache-control") ?? "private, no-store",
     },
   );
 }
