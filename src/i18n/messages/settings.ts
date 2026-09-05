@@ -31,7 +31,7 @@ const en = {
   dangerZone: "Danger zone",
   deleteAccountTitle: "Delete account",
   deleteAccountDescription:
-    "Delete your account, profile, saved games, plays, and uploaded images permanently. This action cannot be undone.",
+    "Delete your account, profile, saved games, plays, and uploaded images permanently. This cannot be undone.",
   deleteAccountAction: "Delete my account",
   deleteAccountConfirm: "Type {confirmation} to confirm account deletion.",
   reauthenticate: "Confirm your identity to continue.",
