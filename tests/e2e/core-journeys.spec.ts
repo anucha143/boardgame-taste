@@ -215,7 +215,7 @@ test.describe("core member journeys", () => {
       page.getByRole("heading", { name: "Refreshed snapshot game" }),
     ).toBeVisible();
     await expect(
-      page.getByText(/results were refreshed from the latest snapshot/i),
+      page.getByText(/the game list changed while you were browsing/i),
     ).toBeVisible();
     expect(firstPageRequests).toBe(2);
   });
@@ -256,7 +256,7 @@ test.describe("core member journeys", () => {
       page.getByRole("heading", { name: "Restored first-page game" }),
     ).toBeVisible();
     await expect(
-      page.getByText(/results were refreshed from the latest snapshot/i),
+      page.getByText(/the game list changed while you were browsing/i),
     ).toBeVisible();
     expect(new URL(page.url()).searchParams.get("page")).toBeNull();
     expect(firstPageRequests).toBe(2);
