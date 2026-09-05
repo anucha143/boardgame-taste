@@ -55,9 +55,9 @@ export function getLegalDocuments() {
             "Account information includes email and sign-in identifiers. Profile information includes display name, preferences, and visibility choices. Activity information includes your game library, play history, and feedback you choose to provide.",
           ],
           bullets: [
-            "Logs exclude tokens, private notes, and full contact details.",
+            "Diagnostic records do not include passwords, private notes, or full contact details.",
             "BGG source data stays separate from user-created information.",
-            "Analytics records a minimal event set without private content.",
+            "We use limited activity information to improve reliability without recording private content.",
           ],
         },
         {
@@ -81,13 +81,13 @@ export function getLegalDocuments() {
         {
           title: "Retention and your rights",
           paragraphs: [
-            "You can download, correct, or permanently delete your account. Confirmation starts immediate removal of your sign-in account, profile, games, plays, and uploaded images, with no recovery period. Failed removal is retried while the profile stays hidden. Limited safety records may be retained with account references removed. Backups expire on their retention cycle.",
+            "You can download or correct your information, or permanently delete your account. Permanent deletion removes your sign-in account, profile, saved games, plays, and uploaded images. Limited safety records may be kept without information that identifies your account, and backups expire on their normal retention cycle.",
           ],
         },
         {
           title: "Providers and contact",
           paragraphs: [
-            "The service uses hosting, database, and error-monitoring providers only where needed. Before public beta, the operator will publish a monitored privacy contact and the applicable operator details.",
+            "We use service providers only where needed to run BoardgameTaste, store information securely, and identify errors. Privacy questions can be sent through the support channel listed on BoardgameTaste.",
           ],
         },
       ],
@@ -125,7 +125,7 @@ export function getLegalDocuments() {
         {
           title: "BoardGameGeek",
           paragraphs: [
-            "Game names, publication years, images, player counts, times, mechanics, categories, and BGG ratings may come from the BoardGameGeek XML API2. We show Powered by BGG and link to the original game page. BoardgameTaste is not affiliated with, endorsed by, or sponsored by BoardGameGeek.",
+            "Game names, publication years, images, player counts, times, mechanics, categories, and ratings may come from BoardGameGeek. We show Powered by BGG and link to the original game page. BoardgameTaste is not affiliated with, endorsed by, or sponsored by BoardGameGeek.",
           ],
         },
         {
@@ -135,9 +135,9 @@ export function getLegalDocuments() {
           ],
         },
         {
-          title: "Freshness and fallback",
+          title: "When game information is unavailable",
           paragraphs: [
-            "Game metadata is cached to reduce requests and keep previously viewed pages useful during a BGG outage. The interface indicates stale data. Your own library and play history continue to work without BGG.",
+            "Previously loaded game information may remain available if BoardGameGeek cannot be reached. BoardgameTaste shows when that information may be out of date, while your saved games and play history remain available.",
           ],
         },
       ],

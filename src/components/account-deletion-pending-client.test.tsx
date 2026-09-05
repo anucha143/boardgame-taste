@@ -58,12 +58,12 @@ describe("AccountDeletionPendingClient", () => {
     );
   });
 
-  it("replaces the blank settings state with a recoverable account notice", async () => {
+  it("replaces the blank settings state with an account deletion notice", async () => {
     render(<AccountDeletionPendingClient locale="en" />);
 
     expect(
       screen.getByRole("heading", {
-        name: "Your account is scheduled for deletion",
+        name: "Account deletion in progress",
       }),
     ).toBeInTheDocument();
     await waitFor(() =>
@@ -72,9 +72,9 @@ describe("AccountDeletionPendingClient", () => {
       ).toBeEnabled(),
     );
     expect(
-      screen.getByText(/a second account cannot be created with it/i),
+      screen.getByText(/cannot create another account with this email/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/permanently deleted after/i)).toBeInTheDocument();
+    expect(screen.getByText(/expected to finish after/i)).toBeInTheDocument();
     expect(mocks.edgeApiFetch).toHaveBeenCalledWith("/api/me/account", {
       cache: "no-store",
     });
@@ -114,9 +114,7 @@ describe("AccountDeletionPendingClient", () => {
         Response.json({ status: "pending" }, { status: 202 }),
       );
     render(<AccountDeletionPendingClient locale="en" />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Retry permanent deletion" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(mocks.edgeApiFetch).toHaveBeenCalledTimes(2));
     expect(JSON.parse(mocks.edgeApiFetch.mock.calls[1]![1].body)).toEqual({
       mode: "retry-permanent",
@@ -131,7 +129,7 @@ describe("AccountDeletionPendingClient", () => {
     );
   });
 
-  it("fails closed when the server says the recovery window ended", async () => {
+  it("disables restoration after account deletion has started", async () => {
     mocks.edgeApiFetch.mockResolvedValue(
       Response.json({
         accountStatus: "deleting",
@@ -148,10 +146,13 @@ describe("AccountDeletionPendingClient", () => {
     render(<AccountDeletionPendingClient locale="en" />);
 
     await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Restore my account" }),
-      ).toBeDisabled(),
+      expect(mocks.edgeApiFetch).toHaveBeenCalledWith("/api/me/account", {
+        cache: "no-store",
+      }),
     );
+    expect(
+      screen.getByRole("button", { name: "Restore my account" }),
+    ).toBeDisabled();
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /could not restore this account/i,
     );

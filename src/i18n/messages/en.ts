@@ -342,7 +342,7 @@ export const en = {
     findYourFitEyebrow: "Start with your table",
     findYourFitTitle: "What kind of game fits tonight?",
     findYourFitDescription:
-      "Search the full BoardGameGeek title snapshot, then narrow results by table fit. Metadata filters currently cover games with hydrated details.",
+      "Search by title, then narrow the results by player count, time, complexity, category, or mechanic.",
     label: "Game title",
     placeholder: "Try Azul, Cascadia, or Wingspan",
     initialTitle: "What would you like to play?",
@@ -352,22 +352,22 @@ export const en = {
     trendingDescription:
       "Start with a current favorite, then filter by the style that sounds fun.",
     browseCategories: "Browse popular game categories",
-    indexedEyebrow: "Indexed from BoardGameGeek",
+    indexedEyebrow: "Ready to browse",
     indexedDescription:
-      "This is the current BoardgameTaste browse index—not the full BoardGameGeek catalog. It grows as refreshes, discovery picks, and selected title-search details are saved.",
+      "Browse games with complete information, or search by title to find more games from BoardGameGeek.",
     indexExpanding:
-      "The browse index is growing in the background. Filters use the indexed games shown here; title search can return additional live BGG matches.",
-    indexedCountOne: "1 indexed game",
-    indexedCountOther: "{count} indexed games",
-    titleMatches: "Live title matches from BoardGameGeek",
+      "More games are being added. Search by title if the game you want is not here yet.",
+    indexedCountOne: "1 game available",
+    indexedCountOther: "{count} games available",
+    titleMatches: "Title matches from BoardGameGeek",
     titleSearchDescription:
-      "Showing up to 50 live BoardGameGeek title matches. The first 12 may be saved or refreshed in the browse index; the full 50 are not automatically added to its total.",
+      "Showing the closest BoardGameGeek matches for your search.",
     titleCountOne: "1 title match",
     titleCountOther: "{count} title matches",
-    indexUnavailableTitle: "The game index is temporarily unavailable",
+    indexUnavailableTitle: "Game browsing is temporarily unavailable",
     indexUnavailableDescription:
       "Title search may still work. Your personal games and play history are safe.",
-    noFilteredGamesTitle: "No indexed games fit every filter yet",
+    noFilteredGamesTitle: "No games fit every filter yet",
     allCategories: "All styles",
     noCategoryGames:
       "No trending games match this style right now. Try another category.",
@@ -392,12 +392,12 @@ export const en = {
     sortName: "Name",
     sortYearNewest: "Newest year",
     sortComplexity: "Complexity: light to heavy",
-    catalogEyebrow: "Full catalog snapshot",
+    catalogEyebrow: "Explore all games",
     catalogDescription:
-      "Browse the lightweight BoardGameGeek catalog. Some results have not yet been enriched with complete BoardgameTaste details.",
+      "Browse games from BoardGameGeek. More information appears as each game loads.",
     catalogCountUnknown: "Catalog games",
-    catalogOnly: "Catalog only",
-    detailsLoading: "Details loading",
+    catalogOnly: "More information coming soon",
+    detailsLoading: "Loading information",
     layoutLabel: "Result layout",
     layoutCards: "Cards",
     layoutList: "List",
@@ -413,12 +413,12 @@ export const en = {
     loadingMore: "Loading more games…",
     loadMoreError: "More games could not be loaded.",
     snapshotRefreshed:
-      "The catalog page changed while you were browsing, so results were refreshed from the latest snapshot.",
+      "The game list changed while you were browsing, so we refreshed your results.",
     addGame: "Add game",
     chooseStatus: "Choose a status for {game}",
     slowTitle: "This is taking longer than usual",
     slowDescription:
-      "The catalog query is still running. You can keep using your saved games while it finishes.",
+      "We are still looking for games. You can keep using your saved games while the search finishes.",
     cachedNotice: "Showing saved results. Game information may not be current.",
     cachedUpdated: "Saved data last refreshed {date}.",
     unavailableTitle: "Game search is temporarily unavailable",
@@ -429,12 +429,12 @@ export const en = {
   },
   game: {
     backToResults: "Back to results",
-    hydrationPending: "Loading game details from BoardGameGeekâ€¦",
+    hydrationPending: "Loading game details from BoardGameGeek…",
     hydrationDelayed:
       "The title is ready, but full details are taking longer than usual. You can keep browsing or add this game now.",
     hydrationPartial:
-      "This game is available from the local title index. Its cover, player count, play time, description, categories, and mechanics will appear after background hydration finishes.",
-    catalogEntry: "Catalog entry",
+      "We found this game, but some information is still loading. You can add it now or return shortly for the cover and full details.",
+    catalogEntry: "Game information",
     bggRank: "BGG rank #{rank}",
     detailsTitle: "About this game",
     players: "{min}–{max} players",
