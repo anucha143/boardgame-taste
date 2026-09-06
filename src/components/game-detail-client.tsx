@@ -235,6 +235,9 @@ function PendingDetail({
               })}
             </span>
           )}
+          <div className="mt-6 lg:hidden">
+            <GameAside locale={locale} gameId={game.bggId} />
+          </div>
           <section className="border-line mt-9 border-t pt-8">
             <h2 className="text-2xl font-black tracking-[-0.03em]">
               {m.game.detailsTitle}
@@ -247,7 +250,9 @@ function PendingDetail({
             <BggAttribution locale={locale} bggId={game.bggId} />
           </div>
         </div>
-        <GameAside locale={locale} gameId={game.bggId} />
+        <div className="hidden lg:block">
+          <GameAside locale={locale} gameId={game.bggId} />
+        </div>
       </div>
     </main>
   );
@@ -328,6 +333,9 @@ function ReadyDetail({ locale, view }: { locale: Locale; view: ReadyGame }) {
               </span>
             )}
           </div>
+          <div className="mt-6 lg:hidden">
+            <GameAside locale={locale} gameId={game.bggId} />
+          </div>
           <section className="border-line mt-9 border-t pt-8">
             <h2 className="text-2xl font-black tracking-[-0.03em]">
               {m.game.detailsTitle}
@@ -367,7 +375,9 @@ function ReadyDetail({ locale, view }: { locale: Locale; view: ReadyGame }) {
             <BggAttribution locale={locale} bggId={game.bggId} />
           </div>
         </div>
-        <GameAside locale={locale} gameId={game.bggId} />
+        <div className="hidden lg:block">
+          <GameAside locale={locale} gameId={game.bggId} />
+        </div>
       </div>
     </main>
   );

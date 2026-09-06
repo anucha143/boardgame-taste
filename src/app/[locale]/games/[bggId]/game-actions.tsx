@@ -39,23 +39,33 @@ export function GameActions({
 
   return (
     <aside className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
-      <h2 className="text-lg font-black">{m.game.statusTitle}</h2>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <StatusButton locale={locale} gameId={gameId} status="wantToPlay" />
-        <StatusButton locale={locale} gameId={gameId} status="favorite" />
-        <StatusButton locale={locale} gameId={gameId} status="played" />
-        <StatusButton locale={locale} gameId={gameId} status="owned" />
+      <h2 className="text-xl font-black">{m.game.statusTitle}</h2>
+      <p className="text-muted mt-2 text-sm leading-6">{m.game.statusHelp}</p>
+      <div
+        className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-1"
+        role="group"
+        aria-label={m.game.statusChoices}
+      >
+        {(
+          [
+            "favorite",
+            "wantToPlay",
+            "played",
+            "owned",
+            "wantToBuy",
+            "learning",
+            "disliked",
+          ] as const
+        ).map((status) => (
+          <StatusButton
+            key={status}
+            locale={locale}
+            gameId={gameId}
+            status={status}
+            className="w-full justify-start text-left"
+          />
+        ))}
       </div>
-      <details className="border-line bg-canvas mt-3 rounded-2xl border px-3 py-2">
-        <summary className="text-muted focus-visible:outline-brand min-h-11 cursor-pointer content-center text-sm font-bold focus-visible:outline-3">
-          {m.game.moreStatuses}
-        </summary>
-        <div className="flex flex-wrap gap-2 pt-1 pb-2">
-          <StatusButton locale={locale} gameId={gameId} status="wantToBuy" />
-          <StatusButton locale={locale} gameId={gameId} status="learning" />
-          <StatusButton locale={locale} gameId={gameId} status="disliked" />
-        </div>
-      </details>
       <fieldset className="border-line mt-6 border-t pt-5">
         <legend className="text-ink flex items-center gap-2 text-sm font-bold">
           <Star aria-hidden="true" className="text-accent size-4" />

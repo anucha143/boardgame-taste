@@ -587,11 +587,9 @@ test.describe("real Supabase member journey", () => {
       ).toBe(200);
 
       await page.goto(`${APP_ORIGIN}/en/games/266192`);
-      await page
-        .getByRole("button", { name: "I own this", exact: true })
-        .click();
+      await page.getByRole("button", { name: "I own it", exact: true }).click();
       await expect(
-        page.getByRole("button", { name: "I own this", exact: true }),
+        page.getByRole("button", { name: "I own it", exact: true }),
       ).toHaveAttribute("aria-pressed", "true");
       await expect
         .poll(async () => {
@@ -640,8 +638,10 @@ test.describe("real Supabase member journey", () => {
       await page.goto(`${APP_ORIGIN}/en/games/${GAME_ID}`);
       await page.getByRole("button", { name: "Favorite" }).click();
       await page.getByRole("button", { name: "8 / 10" }).click();
-      await page.getByLabel("Private note").fill("owner-only strategy note");
-      await page.getByLabel("Pinned to profile").check();
+      await page
+        .getByRole("textbox", { name: "Private note" })
+        .fill("owner-only strategy note");
+      await page.getByRole("checkbox", { name: "Pinned to profile" }).check();
 
       await expect
         .poll(

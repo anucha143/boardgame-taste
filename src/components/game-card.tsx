@@ -2,8 +2,8 @@ import { Clock3, UsersRound } from "lucide-react";
 import Link from "next/link";
 
 import { GameCover } from "@/components/game-cover";
+import { GameStatusPicker } from "@/components/game-status-picker";
 import { ComplexityBadge } from "@/components/complexity-badge";
-import { StatusButton } from "@/components/status-button";
 import { formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 interface GameCardGame {
@@ -111,8 +111,8 @@ export function GameCard({
             </p>
           )}
         </div>
-        <div className="col-span-2 flex items-center justify-end sm:col-span-1">
-          <StatusButton locale={locale} gameId={game.bggId} />
+        <div className="col-span-2 sm:col-span-1 sm:w-64">
+          <GameStatusPicker locale={locale} gameId={game.bggId} />
         </div>
       </article>
     );
@@ -166,7 +166,7 @@ export function GameCard({
           </p>
         )}
         <div className="mt-4">
-          <StatusButton locale={locale} gameId={game.bggId} />
+          <GameStatusPicker locale={locale} gameId={game.bggId} />
         </div>
       </div>
     </article>

@@ -29,12 +29,14 @@ export function StatusButton({
   gameId,
   status = "wantToPlay",
   compact = false,
+  className,
   onToggle,
 }: {
   locale: Locale;
   gameId: number;
   status?: GameStatus;
   compact?: boolean;
+  className?: string;
   onToggle?: (active: boolean) => void;
 }) {
   const m = getMessages(locale);
@@ -67,6 +69,7 @@ export function StatusButton({
         active
           ? "border-brand bg-brand-soft text-brand-ink"
           : "border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft",
+        className,
       )}
     >
       <Icon
