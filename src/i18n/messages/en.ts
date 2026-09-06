@@ -454,10 +454,8 @@ export const en = {
     statusHelp:
       "Choose every status that applies. These choices organize your Saved games and can be changed anytime.",
     statusChoices: "Choose game statuses",
-    currentStatuses: "Current game statuses",
     saveGame: "Save game",
     editStatuses: "Edit statuses",
-    viewGame: "View game",
     statusFavorite: "Favorite",
     statusWantToPlay: "Want to play",
     statusPlayed: "Played",

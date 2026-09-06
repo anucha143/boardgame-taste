@@ -128,8 +128,8 @@
     "hash": "ab203056e62b3b87d3815f09edb60e45"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\build-cloudflare-static-clients.mjs": {
-    "mtime": 1788146418.6927135,
-    "hash": "8d9e7724d0c8258290a770c8fe9735dc"
+    "mtime": 1788692899.8941054,
+    "hash": "535879773ddae46510850053bacadf15"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\scripts\\build-cloudflare-static-shell.mjs": {
     "mtime": 1788003959.7322016,
@@ -696,8 +696,8 @@
     "hash": "207b3d073cf002714cc77e349ece9889"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-card.tsx": {
-    "mtime": 1788689999.4383981,
-    "hash": "657efea3670f361dc8ab2ade31b775ff"
+    "mtime": 1788692671.5312965,
+    "hash": "d34daca2d1adda55f7e1d26ef2b0cdfb"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-cover.test.tsx": {
     "mtime": 1788146418.7063332,
@@ -712,8 +712,8 @@
     "hash": "6a9119902c3c3cbeaf3bae6b1cae9717"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-status-picker.tsx": {
-    "mtime": 1788690278.6344967,
-    "hash": "fbbb927ed6cd79e5042706b663c13050"
+    "mtime": 1788692671.5323405,
+    "hash": "e5190435d2c909bb63fef71b2ffc1e60"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-view-tracker.tsx": {
     "mtime": 1783890228.8678365,
@@ -888,8 +888,8 @@
     "hash": "ccb5c03b2cc1c03a14c6e10e0236331a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\en.ts": {
-    "mtime": 1788690443.962652,
-    "hash": "5acdabc79609a93d9bd0dd45f111106b"
+    "mtime": 1788692671.5333362,
+    "hash": "0f5e3caf676e51cbe3a3b139edfe4e4f"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\mfa.ts": {
     "mtime": 1788454338.8843696,

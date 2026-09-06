@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown, Tags } from "lucide-react";
 import { useState } from "react";
 
 import { StatusButton } from "@/components/status-button";
@@ -32,60 +31,25 @@ export function GameStatusPicker({
   const { library } = useDemoStore();
   const [open, setOpen] = useState(false);
   const entry = library.find((item) => item.gameId === gameId);
-  const labels: Record<GameStatus, string> = {
-    favorite: m.game.statusFavorite,
-    wantToPlay: m.game.statusWantToPlay,
-    played: m.game.statusPlayed,
-    owned: m.game.statusOwned,
-    wantToBuy: m.game.statusWantToBuy,
-    learning: m.game.statusLearning,
-    disliked: m.game.statusNotInterested,
-  };
-  const activeStatuses = statusOrder.filter((status) =>
-    entry?.statuses.includes(status),
-  );
+  const activeCount = entry?.statuses.length ?? 0;
 
   return (
     <div className={cn("min-w-0", className)}>
-      {activeStatuses.length > 0 && (
-        <div
-          className="mb-2 flex flex-wrap gap-1.5"
-          aria-label={m.game.currentStatuses}
-        >
-          {activeStatuses.slice(0, 3).map((status) => (
-            <span
-              key={status}
-              className="bg-brand-soft text-brand-ink rounded-full px-2.5 py-1 text-xs font-bold"
-            >
-              {labels[status]}
-            </span>
-          ))}
-          {activeStatuses.length > 3 && (
-            <span className="bg-surface-strong text-muted rounded-full px-2.5 py-1 text-xs font-bold">
-              +{activeStatuses.length - 3}
-            </span>
-          )}
-        </div>
-      )}
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         className="border-line bg-canvas hover:border-brand hover:bg-brand-soft focus-visible:outline-brand flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
       >
-        <Tags aria-hidden="true" className="text-brand size-4" />
         <span className="flex-1 text-left">
-          {activeStatuses.length > 0 ? m.game.editStatuses : m.game.saveGame}
+          {activeCount > 0 ? m.game.editStatuses : m.game.saveGame}
         </span>
-        {activeStatuses.length > 0 && (
+        {activeCount > 0 && (
           <span className="bg-brand-soft text-brand-ink grid min-w-6 place-items-center rounded-full px-1.5 py-0.5 text-xs">
-            {activeStatuses.length}
+            {activeCount}
           </span>
         )}
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-4 transition-transform", open && "rotate-180")}
-        />
+        <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       {open && (
         <div className="border-line bg-canvas mt-2 rounded-2xl border p-3 shadow-sm">

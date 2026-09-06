@@ -1,16 +1,16 @@
 # Graph Report - Boardgame  (2026-09-06)
 
 ## Corpus Check
-- 415 files · ~720,931 words
+- 415 files · ~720,770 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1728 nodes · 3562 edges · 76 communities detected
+- 1728 nodes · 3562 edges · 77 communities detected
 - Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 419 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `92ccd3ed`
+- Built from commit: `329f6a1f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -79,8 +79,8 @@
 - [[_COMMUNITY_Community 61|Community 61]]
 - [[_COMMUNITY_Community 62|Community 62]]
 - [[_COMMUNITY_Community 63|Community 63]]
+- [[_COMMUNITY_Community 64|Community 64]]
 - [[_COMMUNITY_Community 65|Community 65]]
-- [[_COMMUNITY_Community 66|Community 66]]
 - [[_COMMUNITY_Community 67|Community 67]]
 - [[_COMMUNITY_Community 68|Community 68]]
 - [[_COMMUNITY_Community 69|Community 69]]
@@ -88,9 +88,10 @@
 - [[_COMMUNITY_Community 71|Community 71]]
 - [[_COMMUNITY_Community 72|Community 72]]
 - [[_COMMUNITY_Community 73|Community 73]]
-- [[_COMMUNITY_Community 75|Community 75]]
+- [[_COMMUNITY_Community 74|Community 74]]
 - [[_COMMUNITY_Community 76|Community 76]]
 - [[_COMMUNITY_Community 77|Community 77]]
+- [[_COMMUNITY_Community 78|Community 78]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `useDemoStore()` - 59 edges
@@ -116,7 +117,7 @@
 - `handleThinAccountDeletion()` --calls--> `isPermanentConfirmation()`  [INFERRED]
   cloudflare-free-gateway.ts → src/modules/account/purge.ts
 
-## Communities (169 total, 23 thin omitted)
+## Communities (170 total, 21 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -183,32 +184,32 @@ Cohesion: 0.13
 Nodes (13): POST(), request(), isProviderAvailable(), POST(), safeNext(), request(), POST(), safeNext() (+5 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.13
-Nodes (12): POST(), POST(), POST(), response(), consumeRateLimit(), isSameOriginMutation(), POST(), GET() (+4 more)
-
-### Community 18 - "Community 18"
 Cohesion: 0.23
 Nodes (25): addSample(), assertLocalDatabaseUrl(), beginFreshRateLimitWindow(), collectDeepRpcLatency(), collectWarmLatencySamples(), deepRpcLatencySummary(), enforceLatencyThresholds(), latencySummary() (+17 more)
 
+### Community 18 - "Community 18"
+Cohesion: 0.11
+Nodes (13): AppStaticShell(), MemberStaticPlaceholder(), generateMetadata(), LibraryPage(), NotFound(), ModerationPage(), generateMetadata(), NewPlayPage() (+5 more)
+
 ### Community 19 - "Community 19"
+Cohesion: 0.11
+Nodes (8): AuthCallbackClient(), OfflineStatus(), Providers(), SkipLink(), DemoProvider(), generateMetadata(), generateStaticParams(), LocaleLayout()
+
+### Community 20 - "Community 20"
 Cohesion: 0.2
 Nodes (14): appendText(), boundedInteger(), boundedText(), enumValue(), parseCatalogDiscoveryUrlState(), toCatalogDiscoveryRequestSearchParams(), toCatalogDiscoveryUrlSearchParams(), BggAttribution() (+6 more)
 
-### Community 20 - "Community 20"
-Cohesion: 0.16
-Nodes (14): GET(), scheduleDetailHydration(), request(), isCatalogPlaceholderFetchedAt(), BggGameNotFoundError, getCatalogErrorTelemetry(), calculateHydrationRetryAt(), enqueueCatalogDetailHydration() (+6 more)
-
 ### Community 21 - "Community 21"
-Cohesion: 0.12
-Nodes (8): AuthCallbackClient(), OfflineStatus(), Providers(), SkipLink(), DemoProvider(), generateMetadata(), generateStaticParams(), LocaleLayout()
+Cohesion: 0.14
+Nodes (9): POST(), POST(), POST(), response(), consumeRateLimit(), isSameOriginMutation(), POST(), POST() (+1 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.11
-Nodes (7): isActive(), MotionReveal(), ProtectedSessionBoundary(), toggle(), clamp(), cn(), getInitials()
+Cohesion: 0.17
+Nodes (14): GET(), POST(), avatarPath(), DELETE(), errorResponse(), GET(), POST(), signedAvatarUrl() (+6 more)
 
 ### Community 23 - "Community 23"
 Cohesion: 0.11
-Nodes (10): AuthCallbackStaticShell(), AuthLayout(), isPhase3PresentationEnabled(), generateMetadata(), getMfaMessages(), generateMetadata(), MfaPage(), MfaStaticShell() (+2 more)
+Nodes (7): isActive(), MotionReveal(), ProtectedSessionBoundary(), toggle(), clamp(), cn(), getInitials()
 
 ### Community 24 - "Community 24"
 Cohesion: 0.12
@@ -216,55 +217,55 @@ Nodes (9): Brand(), SiteHeader(), generateMetadata(), OnboardingPage(), ReportPa
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
-Nodes (8): fixture(), BggAcceptedPendingError, BggConfigurationError, BggHttpError, BggMalformedXmlError, BggResponseTooLargeError, BggTimeoutError, BggUnsafeXmlError
-
-### Community 26 - "Community 26"
-Cohesion: 0.13
-Nodes (11): MemberStaticPlaceholder(), generateMetadata(), HomePage(), ModerationPage(), generateMetadata(), NewPlayPage(), generateMetadata(), PlaysPage() (+3 more)
-
-### Community 27 - "Community 27"
-Cohesion: 0.16
 Nodes (11): boundedInteger(), ConcurrencyGate, defaultSleep(), discardResponse(), normalizedRandom(), parseBaseUrl(), parseRetryAfter(), readResponseText() (+3 more)
 
+### Community 26 - "Community 26"
+Cohesion: 0.15
+Nodes (9): fixture(), BggAcceptedPendingError, BggMalformedXmlError, BggRateLimitedError, BggResponseTooLargeError, BggTimeoutError, BggUnsafeXmlError, adminWithJobs() (+1 more)
+
+### Community 27 - "Community 27"
+Cohesion: 0.12
+Nodes (10): AuthCallbackStaticShell(), AuthLayout(), isPhase3PresentationEnabled(), generateMetadata(), getMfaMessages(), generateMetadata(), MfaPage(), MfaStaticShell() (+2 more)
+
 ### Community 28 - "Community 28"
-Cohesion: 0.16
-Nodes (6): BggFixtureAdapter, normalizeFixtureSearchKey(), BggProductionAdapter, BggFixtureNotFoundError, CatalogInputError, parseCatalogInput()
-
-### Community 29 - "Community 29"
-Cohesion: 0.22
-Nodes (12): avatarPath(), DELETE(), errorResponse(), GET(), POST(), signedAvatarUrl(), GET(), GET() (+4 more)
-
-### Community 30 - "Community 30"
-Cohesion: 0.16
-Nodes (7): AppStaticShell(), GuidelinesPage(), getLegalDocuments(), SourcesPage(), NotFound(), PrivacyPage(), TermsPage()
-
-### Community 31 - "Community 31"
 Cohesion: 0.14
 Nodes (8): generateMetadata(), parseBggId(), scheduleDetailHydration(), getComplexityBand(), CatalogHydrationRefresh(), ComplexityBadge(), GameViewTracker(), useRouter()
 
-### Community 32 - "Community 32"
+### Community 29 - "Community 29"
 Cohesion: 0.28
 Nodes (17): activate(), assertActiveCount(), assertLocalDatabase(), cleanupSnapshots(), databaseUrl(), insertSnapshot(), itemsForBase(), itemsForCandidateA() (+9 more)
 
-### Community 33 - "Community 33"
-Cohesion: 0.2
-Nodes (11): checked(), isPermanentConfirmation(), permanentRetryId(), purgeAccount(), sweepAccountStorage(), userPrefix(), DELETE(), GET() (+3 more)
-
-### Community 34 - "Community 34"
+### Community 30 - "Community 30"
 Cohesion: 0.16
 Nodes (8): getDemoGame(), projectPublicProfile(), deriveTasteSignalWeights(), normalize(), overlapValues(), rangesOverlap(), rankRecommendations(), weightedOverlap()
 
-### Community 35 - "Community 35"
+### Community 31 - "Community 31"
+Cohesion: 0.16
+Nodes (4): BggFixtureAdapter, normalizeFixtureSearchKey(), BggXmlMapper, BggFixtureNotFoundError
+
+### Community 32 - "Community 32"
 Cohesion: 0.29
 Nodes (13): asArray(), attribute(), integerValue(), isObject(), numberValue(), optionalObject(), requiredPositiveInteger(), requireObject() (+5 more)
 
-### Community 36 - "Community 36"
+### Community 33 - "Community 33"
 Cohesion: 0.23
 Nodes (12): adjustPhoto(), canvasToWebp(), choosePreset(), clearPreview(), handleDrop(), prepareAvatar(), remove(), selectPhoto() (+4 more)
 
-### Community 37 - "Community 37"
+### Community 34 - "Community 34"
+Cohesion: 0.2
+Nodes (7): GET(), scheduleDetailHydration(), request(), isCatalogPlaceholderFetchedAt(), CatalogError, getCatalogErrorTelemetry(), GET()
+
+### Community 35 - "Community 35"
 Cohesion: 0.17
 Nodes (5): GET(), DemoCatalogSource, syntheticTaxonomyId(), toSummary(), getCatalogService()
+
+### Community 36 - "Community 36"
+Cohesion: 0.28
+Nodes (9): checked(), isPermanentConfirmation(), permanentRetryId(), purgeAccount(), sweepAccountStorage(), userPrefix(), DELETE(), GET() (+1 more)
+
+### Community 37 - "Community 37"
+Cohesion: 0.21
+Nodes (5): GuidelinesPage(), getLegalDocuments(), SourcesPage(), PrivacyPage(), TermsPage()
 
 ### Community 38 - "Community 38"
 Cohesion: 0.23
@@ -276,7 +277,7 @@ Nodes (3): CatalogService, load(), write()
 
 ### Community 40 - "Community 40"
 Cohesion: 0.22
-Nodes (8): EditPlayPage(), generateMetadata(), getMessages(), generateMetadata(), LibraryPage(), generateMetadata(), SignInPage(), SignInForm()
+Nodes (8): EditPlayPage(), generateMetadata(), getMessages(), generateMetadata(), PlaysPage(), generateMetadata(), SignInPage(), SignInForm()
 
 ### Community 41 - "Community 41"
 Cohesion: 0.4
@@ -292,57 +293,69 @@ Nodes (6): PublicProfileClient(), getSettingsMessages(), generateMetadata(), Set
 
 ### Community 45 - "Community 45"
 Cohesion: 0.3
-Nodes (6): getMessage(), isLocale(), resolveLocale(), translate(), generateMetadata(), ProfilePage()
+Nodes (6): generateMetadata(), HomePage(), getMessage(), isLocale(), resolveLocale(), translate()
+
+### Community 46 - "Community 46"
+Cohesion: 0.3
+Nodes (3): BggProductionAdapter, CatalogInputError, parseCatalogInput()
 
 ### Community 47 - "Community 47"
 Cohesion: 0.42
+Nodes (8): BggGameNotFoundError, calculateHydrationRetryAt(), enqueueCatalogDetailHydration(), fulfillCatalogHydrationDemand(), isValidBggId(), processCatalogHydrationQueue(), processGameDetailBatch(), settleJob()
+
+### Community 49 - "Community 49"
+Cohesion: 0.42
 Nodes (5): callbackUrl(), json(), POST(), safeNext(), request()
 
-### Community 48 - "Community 48"
+### Community 50 - "Community 50"
 Cohesion: 0.31
 Nodes (3): createReportReference(), secureRandom(), POST()
 
-### Community 49 - "Community 49"
+### Community 51 - "Community 51"
 Cohesion: 0.47
 Nodes (5): patchHistory(), subscribe(), useLocationHref(), usePathname(), useSearchParams()
 
-### Community 52 - "Community 52"
+### Community 53 - "Community 53"
 Cohesion: 0.43
 Nodes (6): cleanupE2EModerationArtifacts(), createCompletedUser(), localEnvironment(), readAccount(), signInExistingUser(), waitForMagicLink()
 
-### Community 53 - "Community 53"
+### Community 54 - "Community 54"
 Cohesion: 0.67
 Nodes (5): context(), DELETE(), GET(), mutate(), POST()
 
-### Community 54 - "Community 54"
+### Community 55 - "Community 55"
 Cohesion: 0.43
 Nodes (5): accountState(), jsonResponse(), PreferenceSaveHarness(), renderHydratedStore(), StoreHarness()
 
-### Community 55 - "Community 55"
+### Community 56 - "Community 56"
 Cohesion: 0.4
 Nodes (3): DiscoverPage(), generateMetadata(), safeTaxonomy()
 
-### Community 57 - "Community 57"
+### Community 58 - "Community 58"
 Cohesion: 0.8
 Nodes (3): createTimeoutSignal(), readJson(), requestJson()
 
 ### Community 59 - "Community 59"
+Cohesion: 0.8
+Nodes (3): GET(), moderatorContext(), PATCH()
+
+### Community 61 - "Community 61"
 Cohesion: 0.6
 Nodes (3): hostedEnv(), loadEnvironment(), replaceManagedEnv()
 
 ## Knowledge Gaps
 - **126 isolated node(s):** `DOMException`, `CompileError`, `RuntimeError`, `Global`, `Instance` (+121 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `fetch()` connect `Community 0` to `Community 1`, `Community 3`, `Community 36`, `Community 5`, `Community 38`, `Community 39`, `Community 7`, `Community 11`, `Community 13`, `Community 16`, `Community 18`, `Community 57`?**
+- **Why does `fetch()` connect `Community 0` to `Community 1`, `Community 33`, `Community 3`, `Community 5`, `Community 38`, `Community 39`, `Community 7`, `Community 11`, `Community 13`, `Community 16`, `Community 17`, `Community 58`?**
   _High betweenness centrality (0.101) - this node is a cross-community bridge._
-- **Why does `assertServerOnly()` connect `Community 7` to `Community 1`, `Community 66`, `Community 4`, `Community 11`, `Community 12`, `Community 20`, `Community 25`, `Community 27`?**
+- **Why does `assertServerOnly()` connect `Community 7` to `Community 1`, `Community 67`, `Community 4`, `Community 11`, `Community 12`, `Community 47`, `Community 25`?**
   _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Why does `getMessages()` connect `Community 40` to `Community 3`, `Community 44`, `Community 45`, `Community 13`, `Community 15`, `Community 50`, `Community 19`, `Community 23`, `Community 21`, `Community 55`, `Community 24`, `Community 26`, `Community 30`?**
+- **Why does `getMessages()` connect `Community 40` to `Community 3`, `Community 44`, `Community 45`, `Community 13`, `Community 15`, `Community 18`, `Community 19`, `Community 52`, `Community 20`, `Community 56`, `Community 24`, `Community 27`?**
   _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `useDemoStore()` (e.g. with `ProfileClient()` and `AccountMenu()`) actually correct?**
   _`useDemoStore()` has 11 INFERRED edges - model-reasoned connections that need verification._

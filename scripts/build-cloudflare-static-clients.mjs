@@ -29,6 +29,7 @@ export async function buildCloudflareStaticClients({ projectRoot }) {
     platform: "browser",
     format: "iife",
     target: ["es2022"],
+    charset: "utf8",
     jsx: "automatic",
     legalComments: "none",
     define: {
