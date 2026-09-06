@@ -1,9 +1,9 @@
-import { Clock3, UsersRound } from "lucide-react";
+import { ArrowRight, Clock3, UsersRound } from "lucide-react";
 import Link from "next/link";
 
 import { GameCover } from "@/components/game-cover";
+import { GameStatusPicker } from "@/components/game-status-picker";
 import { ComplexityBadge } from "@/components/complexity-badge";
-import { StatusButton } from "@/components/status-button";
 import { formatNumber } from "@/i18n/format";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 interface GameCardGame {
@@ -111,8 +111,16 @@ export function GameCard({
             </p>
           )}
         </div>
-        <div className="col-span-2 flex items-center justify-end sm:col-span-1">
-          <StatusButton locale={locale} gameId={game.bggId} />
+        <div className="col-span-2 grid gap-2 sm:col-span-1 sm:w-64">
+          <Link
+            href={detailsHref}
+            prefetch={game.detailAvailable === false ? false : undefined}
+            className="border-line bg-canvas hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+          >
+            {m.game.viewGame}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+          <GameStatusPicker locale={locale} gameId={game.bggId} />
         </div>
       </article>
     );
@@ -165,8 +173,16 @@ export function GameCard({
             {game.categories.slice(0, 2).join(" · ")}
           </p>
         )}
-        <div className="mt-4">
-          <StatusButton locale={locale} gameId={game.bggId} />
+        <div className="mt-4 grid gap-2">
+          <Link
+            href={detailsHref}
+            prefetch={game.detailAvailable === false ? false : undefined}
+            className="border-line bg-canvas hover:border-brand hover:bg-brand-soft focus-visible:outline-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+          >
+            {m.game.viewGame}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+          <GameStatusPicker locale={locale} gameId={game.bggId} />
         </div>
       </div>
     </article>

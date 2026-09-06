@@ -587,11 +587,9 @@ test.describe("real Supabase member journey", () => {
       ).toBe(200);
 
       await page.goto(`${APP_ORIGIN}/en/games/266192`);
-      await page
-        .getByRole("button", { name: "I own this", exact: true })
-        .click();
+      await page.getByRole("button", { name: "I own it", exact: true }).click();
       await expect(
-        page.getByRole("button", { name: "I own this", exact: true }),
+        page.getByRole("button", { name: "I own it", exact: true }),
       ).toHaveAttribute("aria-pressed", "true");
       await expect
         .poll(async () => {

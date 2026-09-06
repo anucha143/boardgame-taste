@@ -1,6 +1,6 @@
 {
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\cloudflare-free-gateway.ts": {
-    "mtime": 1788600663.3592737,
+    "mtime": 1788628595.0943394,
     "hash": "0d0defbd9ad51fface591389eab42952"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\cloudflare-worker.ts": {
@@ -48,7 +48,7 @@
     "hash": "792a6bcbe04396974b60b2851fc47c8b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\worker-configuration.free-gateway.d.ts": {
-    "mtime": 1788598495.2182717,
+    "mtime": 1788628595.1287198,
     "hash": "04ec55468e46f19fa05eb8ff2b14f726"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\output\\releases\\account-recovery-20260903\\hosted-smoke.mjs": {
@@ -480,12 +480,12 @@
     "hash": "a4ad257ec150a30ee8342a3805ddb454"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\[locale]\\games\\[bggId]\\game-actions.tsx": {
-    "mtime": 1787631954.7083054,
-    "hash": "40a6d373fe770781af24653092bfd497"
+    "mtime": 1788690205.6600475,
+    "hash": "64c5bb3111b0ea9b86096700d8a62fcc"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\[locale]\\games\\[bggId]\\page.tsx": {
-    "mtime": 1788045833.991068,
-    "hash": "b866216b6114b967b2cb79dd595303cc"
+    "mtime": 1788690181.659624,
+    "hash": "d16dbec23caae62ff341675c21b94848"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\[locale]\\home\\home-client.tsx": {
     "mtime": 1787631954.7108226,
@@ -496,8 +496,8 @@
     "hash": "cbd31f67263e51e9d344868080058620"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\[locale]\\library\\library-client.tsx": {
-    "mtime": 1787631954.7138705,
-    "hash": "67383563d0a4e92a246a647121ad939a"
+    "mtime": 1788690278.8235018,
+    "hash": "53f93ea82515b3d459aa15c06e460a45"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\app\\[locale]\\library\\page.tsx": {
     "mtime": 1787645666.17706,
@@ -608,7 +608,7 @@
     "hash": "0268346e74561b7ae4b83ab9fe015231"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-deletion-pending-client.test.tsx": {
-    "mtime": 1788598684.4956243,
+    "mtime": 1788628595.1201935,
     "hash": "6761f21f4cb7ccf8ae0da45a1b0c3c60"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-deletion-pending-client.tsx": {
@@ -616,8 +616,8 @@
     "hash": "64eec7129fad1139c72b8200d38e5284"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-menu.test.tsx": {
-    "mtime": 1788046241.426597,
-    "hash": "72a30b270d93d1be2db83f2ed29f2169"
+    "mtime": 1788690278.8799026,
+    "hash": "df080f7a872fd5243976184bcd72992e"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\account-menu.tsx": {
     "mtime": 1788046085.90655,
@@ -696,8 +696,8 @@
     "hash": "207b3d073cf002714cc77e349ece9889"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-card.tsx": {
-    "mtime": 1787631954.7877321,
-    "hash": "84b43a60bbfbe861734edd72f473b652"
+    "mtime": 1788689999.4383981,
+    "hash": "657efea3670f361dc8ab2ade31b775ff"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-cover.test.tsx": {
     "mtime": 1788146418.7063332,
@@ -708,8 +708,12 @@
     "hash": "3a81b9cbfb870dae0ed2bea0faddb0f5"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-detail-client.tsx": {
-    "mtime": 1787888130.979776,
-    "hash": "dc0122a55b5d9373851870a1836fdc08"
+    "mtime": 1788690141.5904255,
+    "hash": "6a9119902c3c3cbeaf3bae6b1cae9717"
+  },
+  "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-status-picker.tsx": {
+    "mtime": 1788690278.6344967,
+    "hash": "fbbb927ed6cd79e5042706b663c13050"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\game-view-tracker.tsx": {
     "mtime": 1783890228.8678365,
@@ -828,8 +832,8 @@
     "hash": "82e14d32de0cd41412d164bdc54b5523"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\share-profile.tsx": {
-    "mtime": 1788454338.8808677,
-    "hash": "8acfec270f9eae4a9e553314daad1dbf"
+    "mtime": 1788690443.9639063,
+    "hash": "407fde67803be6c17252af98cc1352d4"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\site-header.tsx": {
     "mtime": 1788028199.3925953,
@@ -844,15 +848,15 @@
     "hash": "6079c9828b20936958a6d07300165f99"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\status-button.tsx": {
-    "mtime": 1786299476.5115142,
-    "hash": "ba680c8ccd7438edf15fa127cf22c10f"
+    "mtime": 1788689999.4355872,
+    "hash": "e708640289cdcb5e83a65c2f58c7c682"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\components\\taxonomy-preference-picker.tsx": {
     "mtime": 1785301506.1177864,
     "hash": "1000edf022734290c31b10fd2e5f8a3b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\content\\legal.ts": {
-    "mtime": 1788598476.2311113,
+    "mtime": 1788628595.1211987,
     "hash": "ec4961ce4704d4e6fa973fac26ef9c4a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\config.ts": {
@@ -876,7 +880,7 @@
     "hash": "bbca1896dac2d8411f24df2df7b6c57b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\account-deletion.ts": {
-    "mtime": 1788598343.791964,
+    "mtime": 1788628595.1221986,
     "hash": "ea5395a8ddf8e3090cd1699362978860"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\avatar.ts": {
@@ -884,15 +888,15 @@
     "hash": "ccb5c03b2cc1c03a14c6e10e0236331a"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\en.ts": {
-    "mtime": 1788598476.2300637,
-    "hash": "ae05eeafa2244d1639296e30a8ae6dcc"
+    "mtime": 1788690443.962652,
+    "hash": "5acdabc79609a93d9bd0dd45f111106b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\mfa.ts": {
     "mtime": 1788454338.8843696,
     "hash": "676df8d6d75b52f007e59cc07c089ffc"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\i18n\\messages\\settings.ts": {
-    "mtime": 1788599991.590711,
+    "mtime": 1788628595.1237087,
     "hash": "0900d6f6d479343eb23b405917522f49"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\src\\lib\\edge-api.client.test.ts": {
@@ -1612,7 +1616,7 @@
     "hash": "b91e11b5b5f24a9d3a891801b2a87069"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\cloudflare-free-gateway.test.ts": {
-    "mtime": 1788600672.132399,
+    "mtime": 1788628595.1237087,
     "hash": "f8ce6133536d74a2789d0a9205013dd4"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\cloudflare-permanent-account.test.ts": {
@@ -1624,8 +1628,8 @@
     "hash": "d7ea856e9a41b2c90326e2e653966885"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\e2e\\core-journeys.spec.ts": {
-    "mtime": 1788627779.1372108,
-    "hash": "59cd7dfc23ad8addbe43886b42390386"
+    "mtime": 1788690462.076807,
+    "hash": "1dfc52dff2b7c46a0309c6589048384d"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\e2e\\keyboard.spec.ts": {
     "mtime": 1784087689.7510664,
@@ -1648,8 +1652,8 @@
     "hash": "5139e8e4976717bf3996979b484774a2"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\e2e\\supabase-mode.spec.ts": {
-    "mtime": 1788531510.2045474,
-    "hash": "db960147d949a0239e4cc20e7dfdceb9"
+    "mtime": 1788690279.0215714,
+    "hash": "7f0f13274152672a7700f2a103c83d0e"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\tests\\integration\\catalog-lifecycle-concurrency.test.mjs": {
     "mtime": 1787631954.852102,
@@ -1812,8 +1816,8 @@
     "hash": "60db895b52618624a67c3ad2e790437b"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\playwright-report\\index.html": {
-    "mtime": 1788627947.0581713,
-    "hash": "b774ee9270e51150f9c179f69d0f9856"
+    "mtime": 1788690612.879523,
+    "hash": "1b29ea7f08d67d67ae1290689c9a6b9f"
   },
   "C:\\Users\\anuch\\OneDrive\\\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\\Codex\\Project\\Boardgame\\supabase\\README.md": {
     "mtime": 1783886783.8852558,

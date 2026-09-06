@@ -136,6 +136,21 @@ export async function generateMetadata({
   }
 }
 
+function GameAside({ locale, gameId }: { locale: Locale; gameId: number }) {
+  const m = getMessages(locale);
+  return (
+    <div className="lg:sticky lg:top-24">
+      <GameActions locale={locale} gameId={gameId} />
+      <Link
+        href={`${localizedPath(locale, "/plays/new")}?game=${gameId}` as never}
+        className="bg-ink text-canvas hover:bg-brand-hover focus-visible:outline-brand mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+      >
+        {m.game.logPlay}
+      </Link>
+    </div>
+  );
+}
+
 export default async function GameDetailPage({
   params,
 }: {
@@ -244,6 +259,10 @@ export default async function GameDetailPage({
               )}
             </div>
 
+            <div className="mt-6 lg:hidden">
+              <GameAside locale={locale} gameId={game.bggId} />
+            </div>
+
             <section className="border-line mt-9 border-t pt-8">
               <h2 className="text-2xl font-black tracking-[-0.03em]">
                 {m.game.detailsTitle}
@@ -299,16 +318,8 @@ export default async function GameDetailPage({
             </div>
           </div>
 
-          <div className="lg:sticky lg:top-24">
-            <GameActions locale={locale} gameId={game.bggId} />
-            <Link
-              href={
-                `${localizedPath(locale, "/plays/new")}?game=${game.bggId}` as never
-              }
-              className="bg-ink text-canvas hover:bg-brand-hover focus-visible:outline-brand mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
-            >
-              {m.game.logPlay}
-            </Link>
+          <div className="hidden lg:block">
+            <GameAside locale={locale} gameId={game.bggId} />
           </div>
         </div>
       </main>
@@ -377,6 +388,10 @@ function PendingGameDetailPage({
               </div>
             )}
 
+            <div className="mt-6 lg:hidden">
+              <GameAside locale={locale} gameId={game.bggId} />
+            </div>
+
             <section className="border-line mt-9 border-t pt-8">
               <h2 className="text-2xl font-black tracking-[-0.03em]">
                 {m.game.detailsTitle}
@@ -394,16 +409,8 @@ function PendingGameDetailPage({
             </div>
           </div>
 
-          <div className="lg:sticky lg:top-24">
-            <GameActions locale={locale} gameId={game.bggId} />
-            <Link
-              href={
-                `${localizedPath(locale, "/plays/new")}?game=${game.bggId}` as never
-              }
-              className="bg-ink text-canvas hover:bg-brand-hover focus-visible:outline-brand mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
-            >
-              {m.game.logPlay}
-            </Link>
+          <div className="hidden lg:block">
+            <GameAside locale={locale} gameId={game.bggId} />
           </div>
         </div>
       </main>

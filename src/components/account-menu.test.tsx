@@ -47,10 +47,9 @@ describe("AccountMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "My profile" }),
     ).toHaveAttribute("href", "/en/profile");
-    expect(screen.getByRole("menuitem", { name: "My games" })).toHaveAttribute(
-      "href",
-      "/en/library",
-    );
+    expect(
+      screen.getByRole("menuitem", { name: "Saved games" }),
+    ).toHaveAttribute("href", "/en/library");
     expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute(
       "href",
       "/en/settings",

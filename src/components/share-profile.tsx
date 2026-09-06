@@ -204,7 +204,7 @@ export function ShareProfile({
                 {own
                   ? "Add " +
                     (kind === "favorite" ? "favorite" : "owned") +
-                    " games in My games to create this card."
+                    " games in Saved games to create this card."
                   : "No favorite games are shared on this profile yet."}
               </p>
             ) : ready ? (

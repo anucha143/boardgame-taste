@@ -33,13 +33,84 @@ test.describe("core member journeys", () => {
     await expect(
       page.getByRole("link", { name: "View original on BoardGameGeek" }),
     ).toHaveAttribute("href", "https://boardgamegeek.com");
-    await result.getByRole("button", { name: /Want to play/ }).click();
+    await result
+      .getByRole("button", { name: /Save game|Edit statuses/ })
+      .click();
+    await result
+      .getByRole("button", { name: "Want to play", exact: true })
+      .click();
     await expect(
-      result.getByRole("button", { name: /Want to play/ }),
+      result.getByRole("button", { name: "Want to play", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("/en/library");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Saved games" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("A status appears here after you use it."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /All saved/ })).toBeVisible();
+    const libraryControls = page.getByTestId("library-controls");
+    await expect(
+      libraryControls.getByRole("button", { name: /^Want to buy/ }),
+    ).toHaveCount(0);
+    await expect(
+      libraryControls.getByRole("button", { name: /^Learning/ }),
+    ).toHaveCount(0);
+    await expect(
+      libraryControls.getByRole("button", { name: /^Not for me/ }),
+    ).toHaveCount(0);
+    expect(
+      await libraryControls.evaluate((element) => {
+        return element.scrollWidth <= element.clientWidth + 1;
+      }),
+    ).toBe(true);
     await expect(page.getByText("Azul", { exact: true }).first()).toBeVisible();
+    const savedGame = page
+      .getByRole("article")
+      .filter({ hasText: "Azul" })
+      .first();
+    await expect(
+      savedGame.getByRole("button", { name: "Edit statuses" }),
+    ).toBeVisible();
+  });
+
+  test("game details show every saved-game status where people can find it", async ({
+    isMobile,
+    page,
+  }) => {
+    await page.goto("/en/games/230802");
+
+    const statusGroup = page.getByRole("group", {
+      name: "Choose game statuses",
+    });
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Save this game" }),
+    ).toBeVisible();
+    for (const label of [
+      "Favorite",
+      "Want to play",
+      "Played",
+      "I own it",
+      "Want to buy",
+      "Learning",
+      "Not for me",
+    ]) {
+      await expect(
+        statusGroup.getByRole("button", { name: label, exact: true }),
+      ).toBeVisible();
+    }
+
+    if (isMobile) {
+      const statusBox = await statusGroup.boundingBox();
+      const aboutBox = await page
+        .getByRole("heading", { level: 2, name: "About this game" })
+        .boundingBox();
+      expect(statusBox).not.toBeNull();
+      expect(aboutBox).not.toBeNull();
+      expect(statusBox!.y).toBeLessThan(aboutBox!.y);
+    }
   });
 
   test("discover persists filters and layouts without refetching catalog data", async ({
