@@ -1734,6 +1734,10 @@ export type Database = {
           year_published: number
         }[]
       }
+      enqueue_bgg_catalog_backfill: {
+        Args: { p_limit?: number }
+        Returns: number
+      }
       enqueue_bgg_detail_hydration: {
         Args: { p_bgg_ids: number[]; p_priority: number; p_source: string }
         Returns: number
