@@ -2,7 +2,7 @@ name: Catalog cover hydration
 
 on:
   schedule:
-    - cron: "43 * * * *"
+    - cron: "43 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,9 @@ jobs:
   hydrate:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.PRODUCTION_MAINTENANCE_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # Four runs/day at seven minutes maximum: <=868 scheduled minutes/31 days.
+    # Shared account quotas and manual runs are additional; no AI API is used.
+    timeout-minutes: 7
     environment: production
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

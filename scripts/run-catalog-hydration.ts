@@ -3,6 +3,10 @@ import { BggProductionAdapter } from "../src/modules/catalog/bgg-production-adap
 import { SupabaseCatalogCache } from "../src/modules/catalog/supabase-cache.server";
 import { CatalogService } from "../src/modules/catalog/service";
 import { processCatalogHydrationQueue } from "../src/modules/catalog/hydration-queue.server";
+import {
+  CATALOG_RUN_BUDGET_MS,
+  runBudgetedHydration,
+} from "./catalog-hydration-budget";
 
 const admin = createAdminClient();
 if (!admin || !process.env.BGG_APPLICATION_TOKEN)
@@ -15,7 +19,6 @@ const service = new CatalogService(
   }),
   new SupabaseCatalogCache(admin),
 );
-const started = Date.now();
 const totals = {
   claimed: 0,
   succeeded: 0,
@@ -31,20 +34,19 @@ const deadline = setTimeout(() => {
     JSON.stringify({ catalogHydration: totals, deadlineReached: true }),
   );
   process.exit(0);
-}, 45000);
-// At most 48 queued details and 45 seconds per invocation. Uses existing
-// service-owned leases/backoff; never touches accounts or runs deletion jobs.
-for (let batch = 0; batch < 4 && Date.now() - started < 45000; batch++) {
-  const result = await processCatalogHydrationQueue({
-    admin,
-    service,
-    workerId: "covers-" + crypto.randomUUID(),
-    detailOnly: true,
-  });
-  for (const key of Object.keys(totals) as Array<keyof typeof totals>)
-    totals[key] += result[key];
-  if (!result.claimed || result.retryable || result.statusUpdateFailures) break;
-}
-console.log(JSON.stringify({ catalogHydration: totals }));
+}, CATALOG_RUN_BUDGET_MS);
+// Bounded, paced background ingestion; SQL skips already fetched details.
+// No AI calls, account processing or unbounded retries.
+const stopReason = await runBudgetedHydration({
+  totals,
+  processBatch: () =>
+    processCatalogHydrationQueue({
+      admin,
+      service,
+      workerId: "covers-" + crypto.randomUUID(),
+      detailOnly: true,
+    }),
+});
+console.log(JSON.stringify({ catalogHydration: totals, stopReason }));
 clearTimeout(deadline);
 if (totals.statusUpdateFailures) process.exitCode = 1;
