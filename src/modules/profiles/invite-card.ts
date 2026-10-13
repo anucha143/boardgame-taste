@@ -9,6 +9,7 @@ export interface InviteGame {
 }
 export interface InviteCard {
   kind: InviteKind;
+  message?: string;
   displayName: string;
   username: string;
   avatarUrl?: string;
@@ -52,7 +53,7 @@ async function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function renderInviteCard(card: InviteCard): Promise<Blob> {
-  const games = card.games.slice(0, 6);
+  const games = card.games.slice(0, 9);
   const copy = inviteCopy[card.kind];
   const [avatar, covers, qr] = await Promise.all([
     card.avatarUrl ? loadImage(card.avatarUrl) : null,
@@ -113,24 +114,31 @@ export async function renderInviteCard(card: InviteCard): Promise<Blob> {
   ) {
     ctx.font = `700 ${size}px Arial, sans-serif`;
     ctx.fillStyle = ink;
+    function drawLine(content: string, baseline: number, truncated = false) {
+      let fitted = content.trim();
+      if (truncated || ctx.measureText(fitted).width > width) {
+        while (fitted && ctx.measureText(fitted + "…").width > width) {
+          fitted = fitted.slice(0, -1).trimEnd();
+        }
+        fitted += "…";
+      }
+      ctx.fillText(fitted, x, baseline);
+    }
     let line = "",
       row = 0;
-    for (const char of catalogText(value).replace(/\s+/g, " ")) {
-      if (ctx.measureText(line + char).width > width) {
+    for (const word of catalogText(value).trim().split(/\s+/)) {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width > width && line) {
         if (row === maxLines - 1) {
-          ctx.fillText(
-            line.slice(0, -1).trimEnd() + "…",
-            x,
-            y + row * (size + 7),
-          );
+          drawLine(line, y + row * (size + 7), true);
           return;
         }
-        ctx.fillText(line.trim(), x, y + row * (size + 7));
-        line = char;
+        drawLine(line, y + row * (size + 7));
+        line = word;
         row++;
-      } else line += char;
+      } else line = next;
     }
-    ctx.fillText(line.trim(), x, y + row * (size + 7));
+    drawLine(line, y + row * (size + 7));
   }
   ctx.fillStyle = cream;
   ctx.fillRect(0, 0, 1080, 1350);
@@ -160,17 +168,26 @@ export async function renderInviteCard(card: InviteCard): Promise<Blob> {
   } else text(card.displayName.slice(0, 1).toUpperCase(), 99, 196, 44, green);
   lines(card.displayName, 188, 174, 826, 37, 1);
   text(`@${card.username}`, 188, 211, 24, "#5c7165", 500);
-  text(copy.headline, 64, 300, 56);
-  text(copy.invitation, 64, 365, 49, green);
+  text(
+    card.kind === "favorite"
+      ? "My Favorite Board Games"
+      : "My Board Games",
+    64,
+    292,
+    46,
+  );
+  if (card.message) lines(card.message.slice(0, 140), 64, 338, 952, 27, 2);
   const columns = games.length === 1 ? 1 : games.length <= 4 ? 2 : 3;
   const rows = Math.max(1, Math.ceil(games.length / columns));
-  const tileHeight = (632 - (rows - 1) * 20) / rows;
-  const coverHeight = tileHeight - 90;
+  const gridTop = card.message ? 400 : 330;
+  const tileHeight = (1150 - gridTop - (rows - 1) * 20) / rows;
+  const titleSpace = rows === 3 ? 76 : 90;
+  const coverHeight = tileHeight - titleSpace;
   const gap = 20,
     width = (952 - gap * (columns - 1)) / columns;
   games.forEach((game, i) => {
     const x = 64 + (i % columns) * (width + gap),
-      y = 408 + Math.floor(i / columns) * (tileHeight + 20);
+      y = gridTop + Math.floor(i / columns) * (tileHeight + 20);
     box(x, y, width, tileHeight, "#ffffff");
     box(x + 10, y + 10, width - 20, coverHeight, "#e6ece3", 12);
     const cover = covers[i];
@@ -191,21 +208,18 @@ export async function renderInviteCard(card: InviteCard): Promise<Blob> {
     } else {
       text("LET’S PLAY", x + 22, y + 10 + coverHeight / 2, 23, green);
     }
-    lines(game.title, x + 16, y + coverHeight + 40, width - 32, 24);
+    lines(
+      game.title,
+      x + 16,
+      y + coverHeight + 30,
+      width - 32,
+      rows === 3 ? 19 : 24,
+    );
   });
-  box(40, 1086, 1000, 224, ink, 24);
-  text("Your next game night starts here.", 64, 1150, 31, cream);
-  text(
-    "Reply to this post and let’s pick a game.",
-    64,
-    1192,
-    25,
-    "#d4e6d9",
-    500,
-  );
-  text("Good games. Good company.", 64, 1255, 22, "#aacaaf", 500);
+  text("BoardgameTaste", 64, 1250, 24, green);
   if (qr) {
-    ctx.drawImage(qr, 826, 1102, 192, 192);
+    text("Scan to view my profile", 540, 1250, 22, ink, 500);
+    ctx.drawImage(qr, 872, 1180, 144, 144);
   }
   return new Promise((resolve, reject) =>
     canvas.toBlob(
