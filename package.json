@@ -40,7 +40,15 @@
     "supabase:reset": "supabase db reset",
     "db:lint": "supabase db lint --local --level warning",
     "db:test": "supabase test db",
-    "db:types": "node scripts/generate-database-types.mjs"
+    "db:types": "node scripts/generate-database-types.mjs",
+    "db:doctor": "node scripts/supabase-workflow.mjs doctor",
+    "db:remote": "node scripts/supabase-workflow.mjs",
+    "db:new": "supabase migration new",
+    "db:apply:local": "supabase migration up --local",
+    "db:check": "npm run db:lint && npm run db:test && npm run db:types",
+    "cf:free:build:production": "node scripts/supabase-workflow.mjs build production",
+    "test:db-workflow": "node --test scripts/supabase-workflow.test.mjs",
+    "test:edge-seo": "node --test scripts/public-page.test.mjs scripts/catalog-sitemap.test.mjs scripts/public-gateway.test.mjs"
   },
   "keywords": [
     "board-games",
@@ -85,6 +93,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.10",
     "jsdom": "^29.1.1",
+    "miniflare": "5.20260825.0-alpha",
     "pg": "^8.22.0",
     "prettier": "^3.9.5",
     "prettier-plugin-tailwindcss": "^0.8.0",

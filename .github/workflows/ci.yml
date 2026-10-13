@@ -57,6 +57,8 @@ jobs:
           cache: npm
       - run: npm install --global npm@11.13.0 --no-audit --no-fund
       - run: npm ci
+      - run: npm run test:db-workflow
+      - run: npm run test:edge-seo
       - run: npm run test:cloudflare-static
       - run: npx vitest run tests/cloudflare-free-gateway.test.ts
       - run: npm run cf:free:dry-run

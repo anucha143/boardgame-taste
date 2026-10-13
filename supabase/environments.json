@@ -1,0 +1,12 @@
+{
+  "production": {
+    "projectRef": "zdmoirbonaweohfihgxh",
+    "name": "BoardgameTaste",
+    "siteUrl": "https://boardgametaste-free.anucha143.workers.dev",
+    "phase3PresentationEnabled": true
+  },
+  "preview": {
+    "projectRef": "ekbpakytwwgnnxapkmnr",
+    "name": "BoardgameTaste-Preview"
+  }
+}

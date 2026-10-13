@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(28);
+select extensions.plan(31);
 
 set local role service_role;
 
@@ -518,6 +518,18 @@ select extensions.throws_ok(
   'anonymous clients cannot invoke the server-only discovery function'
 );
 reset role;
+
+
+select extensions.is(
+  (select count(*) from public.discover_bgg_catalog('50000000-0000-4000-8000-000000000005', p_sort => 'rating-ranked') where game_rank is null),
+  0::bigint, 'ranked rating excludes unranked games');
+select extensions.is(
+  (select result_count from public.discover_bgg_catalog('50000000-0000-4000-8000-000000000005', p_sort => 'rating-ranked', p_limit => 1)),
+  7::bigint, 'ranked rating count reflects filtering before pagination');
+select extensions.is(
+  (select count(*) from public.discover_bgg_catalog('50000000-0000-4000-8000-000000000005', p_sort => 'rating-ranked',
+    p_after_bgg_id => 900001001, p_after_rating => 8.5, p_after_rank => 1, p_after_name => 'azul')),
+  6::bigint, 'ranked rating cursor visits remaining ranked entries');
 
 select * from extensions.finish();
 rollback;

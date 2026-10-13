@@ -1,41 +1,17 @@
 #!/usr/bin/env node
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { projectRoot, runCli } from "./supabase-workflow.mjs";
 
-import { execFileSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
-
-const isWindows = process.platform === "win32";
-const localBinary = resolve(
-  "node_modules",
-  ".bin",
-  isWindows ? "supabase.cmd" : "supabase",
-);
-if (!existsSync(localBinary)) {
+const generated = runCli(["gen", "types", "--lang", "typescript", "--local"], {
+  capture: true,
+});
+if (!/export type Database\s*=/.test(generated))
   throw new Error(
-    `project-local Supabase CLI not found at ${localBinary}; run npm ci first`,
+    "CLI did not return database types; existing types were preserved.",
   );
-}
-
-const command = isWindows ? process.env.ComSpec ?? "cmd.exe" : localBinary;
-const commandArgs = isWindows
-  ? [
-      "/d",
-      "/s",
-      "/c",
-      `${relative(process.cwd(), localBinary)} gen types typescript --local`,
-    ]
-  : ["gen", "types", "typescript", "--local"];
-const generated = execFileSync(
-  command,
-  commandArgs,
-  {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "inherit"],
-  },
-);
-
 writeFileSync(
-  resolve("src/types/database.generated.ts"),
+  resolve(projectRoot, "src/types/database.generated.ts"),
   generated.replace(/\r\n/gu, "\n").replace(/\n+$/u, "\n"),
   "utf8",
 );

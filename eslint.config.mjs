@@ -12,6 +12,7 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "output/**",
+    ".artifacts/**",
     "boardgametaste/**",
     ".open-next/**",
     ".cloudflare-static-clients/**",

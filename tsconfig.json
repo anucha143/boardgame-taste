@@ -13,7 +13,11 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [{ "name": "next" }],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "paths": {
       "@/*": ["./src/*"]
     },
@@ -34,6 +38,8 @@
     "tests/cloudflare-free-gateway.test.ts",
     "tests/cloudflare-permanent-account.test.ts",
     "worker-configuration.free-gateway.d.ts",
-    "worker-configuration.d.ts"
+    "worker-configuration.d.ts",
+    "src/edge/**",
+    ".artifacts"
   ]
 }
