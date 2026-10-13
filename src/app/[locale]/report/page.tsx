@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MemberStaticPlaceholder } from "@/components/member-static-placeholder";
@@ -5,6 +6,8 @@ import { SiteHeader } from "@/components/site-header";
 import { isLocale } from "@/i18n";
 
 import { ReportPageClient } from "./report-page-client";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ReportPage({
   params,

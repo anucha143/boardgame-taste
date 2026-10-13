@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -15,7 +16,14 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const projection = await loadPublicProfile(username);
   if (!projection) return {};
+  const metadata = publicPageMetadata({
+    locale,
+    path: `/u/${encodeURIComponent(projection.username)}`,
+    title: `${projection.displayName} (@${projection.username})`,
+    description: projection.bio,
+  });
   return {
+    ...metadata,
     title: `${projection.displayName} (@${projection.username})`,
     description: projection.bio,
     robots: {
@@ -23,6 +31,7 @@ export async function generateMetadata({
       follow: projection.visibility === "public",
     },
     openGraph: {
+      ...metadata.openGraph,
       title: `${projection.displayName} · BoardgameTaste`,
       description: projection.bio,
       type: "profile",

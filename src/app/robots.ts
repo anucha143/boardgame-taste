@@ -1,21 +1,16 @@
 import type { MetadataRoute } from "next";
+import { siteOrigin } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/api/",
-          "/en/home",
-          "/en/settings",
-          "/en/profile",
-          "/en/moderation",
-        ],
+        // Public API responses are needed to render the Cloudflare catalog/profile pages.
+        allow: ["/", "/api/catalog/", "/api/profiles/"],
+        disallow: ["/api/"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: `${siteOrigin()}/sitemap.xml`,
   };
 }

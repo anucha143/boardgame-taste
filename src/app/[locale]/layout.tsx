@@ -9,6 +9,7 @@ import { OfflineStatus } from "@/components/offline-status";
 import { Providers } from "@/components/providers";
 import { SkipLink } from "@/components/skip-link";
 import { env } from "@/lib/env";
+import { siteOrigin } from "@/lib/seo";
 import {
   getMessages,
   getTextDirection,
@@ -36,16 +37,15 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const messages = getMessages(locale);
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(siteOrigin()),
     title: {
       default: `${messages.brand.productName} — ${messages.brand.tagline}`,
       template: `%s · ${messages.brand.productName}`,
     },
     description: messages.landing.metaDescription,
     applicationName: messages.brand.productName,
-    alternates: {
-      canonical: "/en",
-      languages: { en: "/en" },
+    verification: {
+      google: "lhy5sEfJ-KJ8v0Lu20wuqxF0R9RxbMyusQ_P_k4_7_U",
     },
     robots: { index: true, follow: true },
   };

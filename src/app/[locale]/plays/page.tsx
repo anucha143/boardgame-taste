@@ -18,7 +18,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale)
-    ? { title: getMessages(locale).play.historyTitle }
+    ? {
+        title: getMessages(locale).play.historyTitle,
+        robots: { index: false, follow: false },
+      }
     : {};
 }
 

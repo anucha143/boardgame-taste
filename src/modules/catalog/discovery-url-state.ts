@@ -27,7 +27,7 @@ export interface CatalogDiscoveryUrlState {
 
 export const DEFAULT_CATALOG_DISCOVERY_URL_STATE: CatalogDiscoveryUrlState = {
   q: "",
-  sort: "relevance",
+  sort: "rank",
   players: null,
   maxMinutes: null,
   complexity: null,
@@ -44,6 +44,7 @@ const SORTS = new Set<CatalogDiscoverySort>([
   "relevance",
   "rank",
   "rating",
+  "rating-ranked",
   "name",
   "year",
   "complexity",
@@ -66,7 +67,12 @@ export function parseCatalogDiscoveryUrlState(
 ): CatalogDiscoveryUrlState {
   return {
     q: boundedText(params.get("q"), 100) ?? "",
-    sort: enumValue(params.get("sort"), SORTS) ?? "relevance",
+    sort:
+      (boundedText(params.get("q"), 100)?.length ?? 0) >= 2
+        ? (enumValue(params.get("sort"), SORTS) ?? "relevance")
+        : enumValue(params.get("sort"), SORTS) === "relevance"
+          ? "rank"
+          : (enumValue(params.get("sort"), SORTS) ?? "rank"),
     players: boundedInteger(params.get("players"), 1, 20),
     maxMinutes: boundedInteger(params.get("maxMinutes"), 1, 1440),
     complexity: enumValue(params.get("complexity"), COMPLEXITIES),
@@ -85,7 +91,7 @@ export function toCatalogDiscoveryUrlSearchParams(
 ): URLSearchParams {
   const params = new URLSearchParams();
   appendText(params, "q", state.q);
-  if (state.sort !== "relevance") params.set("sort", state.sort);
+  params.set("sort", state.sort);
   if (state.players !== null) params.set("players", String(state.players));
   if (state.maxMinutes !== null) {
     params.set("maxMinutes", String(state.maxMinutes));

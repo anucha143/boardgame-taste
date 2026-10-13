@@ -16,21 +16,44 @@ export async function POST(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   if (!isSameOriginMutation(request)) {
     return NextResponse.json(
-      { error: { code: "REPORT_ORIGIN_REJECTED", message: "Request origin was rejected." }, requestId },
-      { status: 403, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+      {
+        error: {
+          code: "REPORT_ORIGIN_REJECTED",
+          message: "Request origin was rejected.",
+        },
+        requestId,
+      },
+      {
+        status: 403,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
     );
   }
   let allowed = false;
   try {
-    allowed = await consumeRateLimit(request, "profile-report", 5, 60 * 60 * 1_000);
+    allowed = await consumeRateLimit(
+      request,
+      "profile-report",
+      5,
+      60 * 60 * 1_000,
+    );
   } catch (error) {
     logger.error("moderation.report.rate_limit_failed", {
       requestId,
       error: error instanceof Error ? error.message : "unknown",
     });
     return NextResponse.json(
-      { error: { code: "REPORT_UNAVAILABLE", message: "Reporting is temporarily unavailable." }, requestId },
-      { status: 503, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+      {
+        error: {
+          code: "REPORT_UNAVAILABLE",
+          message: "Reporting is temporarily unavailable.",
+        },
+        requestId,
+      },
+      {
+        status: 503,
+        headers: { "cache-control": "no-store", "x-request-id": requestId },
+      },
     );
   }
   if (!allowed) {
@@ -67,7 +90,10 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       {
-        error: { code: "REPORT_INPUT_INVALID", message: "Check the report fields." },
+        error: {
+          code: "REPORT_INPUT_INVALID",
+          message: "Check the report fields.",
+        },
         requestId,
       },
       { status: 400, headers: { "x-request-id": requestId } },
@@ -79,7 +105,9 @@ export async function POST(request: NextRequest) {
   if (admin) {
     const target = await admin
       .from("profiles")
-      .select("user_id,username,display_name,bio,profile_visibility,account_status")
+      .select(
+        "user_id,username,display_name,bio,profile_visibility,account_status",
+      )
       .eq("username", parsed.data.username)
       .eq("account_status", "active")
       .in("profile_visibility", ["public", "unlisted"])
@@ -90,18 +118,51 @@ export async function POST(request: NextRequest) {
         error: target.error.message,
       });
       return NextResponse.json(
-        { error: { code: "REPORT_UNAVAILABLE", message: "Reporting is temporarily unavailable." }, requestId },
-        { status: 503, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+        {
+          error: {
+            code: "REPORT_UNAVAILABLE",
+            message: "Reporting is temporarily unavailable.",
+          },
+          requestId,
+        },
+        {
+          status: 503,
+          headers: { "cache-control": "no-store", "x-request-id": requestId },
+        },
       );
     }
     if (!target.data) {
       return NextResponse.json(
-        { error: { code: "PROFILE_NOT_FOUND", message: "The profile was not found." }, requestId },
-        { status: 404, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+        {
+          error: {
+            code: "PROFILE_NOT_FOUND",
+            message: "The profile was not found.",
+          },
+          requestId,
+        },
+        {
+          status: 404,
+          headers: { "cache-control": "no-store", "x-request-id": requestId },
+        },
       );
     }
 
     const auth = await getAuthenticatedUser();
+    if (auth?.user.id === target.data.user_id) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "REPORT_SELF_NOT_ALLOWED",
+            message: "You cannot report your own profile.",
+          },
+          requestId,
+        },
+        {
+          status: 400,
+          headers: { "cache-control": "no-store", "x-request-id": requestId },
+        },
+      );
+    }
     let persisted = false;
     for (let attempt = 0; attempt < 3 && !persisted; attempt += 1) {
       if (attempt > 0) reference = createReportReference();
@@ -130,8 +191,17 @@ export async function POST(request: NextRequest) {
     }
     if (!persisted) {
       return NextResponse.json(
-        { error: { code: "REPORT_UNAVAILABLE", message: "Reporting is temporarily unavailable." }, requestId },
-        { status: 503, headers: { "cache-control": "no-store", "x-request-id": requestId } },
+        {
+          error: {
+            code: "REPORT_UNAVAILABLE",
+            message: "Reporting is temporarily unavailable.",
+          },
+          requestId,
+        },
+        {
+          status: 503,
+          headers: { "cache-control": "no-store", "x-request-id": requestId },
+        },
       );
     }
   }

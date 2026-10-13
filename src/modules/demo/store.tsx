@@ -23,6 +23,11 @@ import {
 } from "@/modules/auth/mfa";
 import type { Database } from "@/types/database.generated";
 
+import {
+  changeLibraryStatus,
+  undoLibraryStatus,
+  type StatusChange,
+} from "./status-change";
 import { INITIAL_LIBRARY, INITIAL_PLAYS, INITIAL_PROFILE } from "./data";
 import type { DemoPlay, DemoProfile, GameStatus, LibraryEntry } from "./types";
 
@@ -41,6 +46,7 @@ interface DemoStore extends AccountState {
     gameId: number,
     patch: Partial<Omit<LibraryEntry, "gameId" | "addedAt" | "updatedAt">>,
   ) => void;
+  savePin: (gameId: number, pinned: boolean) => Promise<void>;
   setPinPosition: (gameId: number, position: number) => void;
   addPlay: (play: Omit<DemoPlay, "id">) => Promise<DemoPlay>;
   updatePlay: (
@@ -49,6 +55,7 @@ interface DemoStore extends AccountState {
   ) => Promise<DemoPlay>;
   deletePlay: (playId: string) => void;
   updateProfile: (patch: Partial<DemoProfile>) => void;
+  saveProfile: (patch: Partial<DemoProfile>) => Promise<void>;
   completeOnboarding: (
     profile: DemoProfile,
     favoriteGameIds: number[],
@@ -228,6 +235,10 @@ export function DemoProvider({
   const [accountId, setAccountId] = useState<string | null>(
     dataMode === "fixture" ? "fixture" : null,
   );
+  const [undoChange, setUndoChange] = useState<
+    (StatusChange & { epoch: number }) | null
+  >(null);
+  const [undoMessage, setUndoMessage] = useState("");
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
   const [syncNonce, setSyncNonce] = useState(0);
   const lastSyncedRef = useRef("");
@@ -252,6 +263,8 @@ export function DemoProvider({
     setAuthenticated(false);
     setAccountId(null);
     setSyncStatus("idle");
+    setUndoChange(null);
+    setUndoMessage("");
   }, []);
 
   useEffect(() => {
@@ -487,46 +500,45 @@ export function DemoProvider({
   const toggleStatus = useCallback(
     (gameId: number, status: GameStatus) => {
       if (!canMutate()) return;
-      if (dataMode === "supabase" && authenticated) {
+      if (dataMode === "supabase" && authenticated)
         trackProductEvent("library_status_changed", { gameId, status });
-      }
-      setState((current) => {
-        const now = new Date().toISOString();
-        const existing = current.library.find(
-          (entry) => entry.gameId === gameId,
-        );
-        if (!existing) {
-          return {
-            ...current,
-            library: [
-              { gameId, statuses: [status], addedAt: now, updatedAt: now },
-              ...current.library,
-            ],
-          };
-        }
-
-        const hasStatus = existing.statuses.includes(status);
-        const statuses = hasStatus
-          ? existing.statuses.filter((item) => item !== status)
-          : [...existing.statuses, status];
-        const library = current.library
-          .map((entry) =>
-            entry.gameId === gameId
-              ? { ...entry, statuses, updatedAt: now }
-              : entry,
-          )
-          .filter(
-            (entry) =>
-              entry.statuses.length > 0 ||
-              entry.note ||
-              entry.personalRating ||
-              entry.pinned,
-          );
-        return { ...current, library };
-      });
+      const current = stateRef.current;
+      const result = changeLibraryStatus(
+        current.library,
+        gameId,
+        status,
+        new Date().toISOString(),
+      );
+      const next = { ...current, library: result.library };
+      stateRef.current = next;
+      setState(next);
+      setUndoChange({ ...result.change, epoch: conflictEpochRef.current });
+      setUndoMessage("");
     },
     [authenticated, canMutate, dataMode],
   );
+
+  function undoLastStatus() {
+    if (!undoChange || !canMutate()) return;
+    const current = stateRef.current;
+    const library =
+      undoChange.epoch === conflictEpochRef.current
+        ? undoLibraryStatus(
+            current.library,
+            undoChange,
+            new Date().toISOString(),
+          )
+        : null;
+    setUndoChange(null);
+    if (!library) {
+      setUndoMessage("This game changed again. Your latest changes were kept.");
+      return;
+    }
+    const next = { ...current, library };
+    stateRef.current = next;
+    setState(next);
+    setUndoMessage("Status change undone.");
+  }
 
   const updateLibraryEntry = useCallback(
     (
@@ -591,6 +603,80 @@ export function DemoProvider({
       });
     },
     [canMutate],
+  );
+
+  const savePin = useCallback(
+    async (gameId: number, pinned: boolean) => {
+      if (!canMutate()) throw new AccountSyncError("AUTH_REQUIRED");
+      const current = stateRef.current;
+      const existing = current.library.find((entry) => entry.gameId === gameId);
+      if (!existing) throw new Error("Save this game to your library first.");
+      if (Boolean(existing.pinned) === pinned) return;
+      const pins = current.library.filter((entry) => entry.pinned);
+      if (pinned && pins.length >= 6)
+        throw new Error("You can pin up to six games.");
+      const now = new Date().toISOString();
+      const nextState = {
+        ...current,
+        library: current.library.map((entry) =>
+          entry.gameId === gameId
+            ? {
+                ...entry,
+                pinned,
+                pinPosition: pinned
+                  ? Math.max(0, ...pins.map((pin) => pin.pinPosition ?? 0)) + 1
+                  : undefined,
+                updatedAt: now,
+              }
+            : entry,
+        ),
+      };
+      const positions = new Map(
+        nextState.library
+          .filter((entry) => entry.pinned)
+          .sort((a, b) => (a.pinPosition ?? 99) - (b.pinPosition ?? 99))
+          .map((entry, index) => [entry.gameId, index + 1]),
+      );
+      nextState.library = nextState.library.map((entry) =>
+        entry.pinned
+          ? {
+              ...entry,
+              pinPosition: positions.get(entry.gameId),
+              updatedAt:
+                entry.pinPosition !== positions.get(entry.gameId)
+                  ? now
+                  : entry.updatedAt,
+            }
+          : entry,
+      );
+      // Persist through the existing revision-checked queue before publishing the pin.
+      const epoch = conflictEpochRef.current;
+      if (dataMode === "fixture")
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      else await enqueueRemoteSave(nextState);
+      if (epoch !== conflictEpochRef.current)
+        throw new AccountSyncError("ACCOUNT_CONFLICT");
+      const latest = stateRef.current;
+      const savedEntries = new Map(
+        nextState.library.map((entry) => [entry.gameId, entry]),
+      );
+      const next = {
+        ...latest,
+        library: latest.library.map((entry) =>
+          savedEntries.has(entry.gameId)
+            ? {
+                ...entry,
+                pinned: savedEntries.get(entry.gameId)!.pinned,
+                pinPosition: savedEntries.get(entry.gameId)!.pinPosition,
+                updatedAt: savedEntries.get(entry.gameId)!.updatedAt,
+              }
+            : entry,
+        ),
+      };
+      stateRef.current = next;
+      setState(next);
+    },
+    [canMutate, dataMode, enqueueRemoteSave],
   );
 
   const setPinPosition = useCallback(
@@ -763,6 +849,30 @@ export function DemoProvider({
     [canMutate],
   );
 
+  // Resolve only after this exact snapshot is persisted, not after another sync.
+  const saveProfile = useCallback(
+    async (patch: Partial<DemoProfile>) => {
+      if (!canMutate()) throw new AccountSyncError("AUTH_REQUIRED");
+      const nextState = {
+        ...stateRef.current,
+        profile: { ...stateRef.current.profile, ...patch },
+      };
+      const serialized = JSON.stringify(nextState);
+      directSaveSerializedRef.current = serialized;
+      stateRef.current = nextState;
+      setState(nextState);
+      try {
+        if (dataMode === "fixture")
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        else await enqueueRemoteSave(nextState);
+      } finally {
+        if (directSaveSerializedRef.current === serialized)
+          directSaveSerializedRef.current = null;
+      }
+    },
+    [canMutate, dataMode, enqueueRemoteSave],
+  );
+
   const completeOnboarding = useCallback(
     async (
       profile: DemoProfile,
@@ -883,11 +993,13 @@ export function DemoProvider({
       syncStatus,
       toggleStatus,
       updateLibraryEntry,
+      savePin,
       setPinPosition,
       addPlay,
       updatePlay,
       deletePlay,
       updateProfile,
+      saveProfile,
       completeOnboarding,
       hideRecommendation,
       restoreRecommendation,
@@ -912,10 +1024,12 @@ export function DemoProvider({
       state,
       syncStatus,
       toggleStatus,
+      savePin,
       setPinPosition,
       updateLibraryEntry,
       updatePlay,
       updateProfile,
+      saveProfile,
     ],
   );
 
@@ -925,6 +1039,39 @@ export function DemoProvider({
   return (
     <DemoStoreContext.Provider value={value}>
       {hideProtectedChildren ? null : children}
+      {!hideProtectedChildren &&
+        authenticated &&
+        (undoChange || undoMessage) && (
+          <aside
+            role="status"
+            aria-label="Library change"
+            className="border-line bg-surface text-ink fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 z-40 flex flex-wrap items-center gap-3 rounded-2xl border p-3 shadow-lg sm:left-auto sm:max-w-md lg:bottom-5"
+          >
+            <span className="text-sm font-bold">
+              {undoChange ? "Game status changed" : undoMessage}
+            </span>
+            {undoChange && (
+              <button
+                type="button"
+                onClick={undoLastStatus}
+                className="text-brand min-h-11 px-3 font-bold underline"
+              >
+                Undo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setUndoChange(null);
+                setUndoMessage("");
+              }}
+              className="text-muted min-h-11 px-3 text-sm"
+              aria-label="Dismiss status message"
+            >
+              Dismiss
+            </button>
+          </aside>
+        )}
     </DemoStoreContext.Provider>
   );
 }

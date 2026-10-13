@@ -16,7 +16,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getMessages(locale).play.editTitle } : {};
+  return isLocale(locale)
+    ? {
+        title: getMessages(locale).play.editTitle,
+        robots: { index: false, follow: false },
+      }
+    : {};
 }
 
 export default async function EditPlayPage({

@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   BookHeart,
@@ -28,15 +29,18 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const messages = getMessages(locale);
-  if (!isPhase3PresentationEnabled()) {
-    return {
-      title: `${legacyLandingCopy.metaTitle} · ${messages.brand.productName}`,
-      description: legacyLandingCopy.metaDescription,
-    };
-  }
+  const copy = isPhase3PresentationEnabled()
+    ? messages.landing
+    : legacyLandingCopy;
   return {
-    title: `${messages.landing.metaTitle} · ${messages.brand.productName}`,
-    description: messages.landing.metaDescription,
+    ...publicPageMetadata({
+      locale,
+      path: "",
+      title: copy.metaTitle,
+      description: copy.metaDescription,
+    }),
+    // The locale layout template does not apply to a page in the same segment.
+    title: { absolute: `${copy.metaTitle} · ${messages.brand.productName}` },
   };
 }
 

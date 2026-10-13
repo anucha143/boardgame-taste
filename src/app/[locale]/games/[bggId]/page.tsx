@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { ArrowLeft, Clock3, Star, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -127,10 +128,12 @@ export async function generateMetadata({
         : view.game.primaryName;
     const description =
       view.status === "ready" ? view.result.data.description : undefined;
-    return {
+    return publicPageMetadata({
+      locale,
+      path: `/games/${bggId}`,
       title,
       description: description ?? undefined,
-    };
+    });
   } catch {
     return {};
   }

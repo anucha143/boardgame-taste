@@ -8,6 +8,23 @@ import {
 } from "./discovery-url-state";
 
 describe("catalog discovery URL state", () => {
+  it("uses rank without a query and relevance with a query", () => {
+    expect(parseCatalogDiscoveryUrlState(new URLSearchParams()).sort).toBe(
+      "rank",
+    );
+    expect(
+      parseCatalogDiscoveryUrlState(new URLSearchParams("sort=relevance")).sort,
+    ).toBe("rank");
+    expect(
+      parseCatalogDiscoveryUrlState(new URLSearchParams("q=azul")).sort,
+    ).toBe("relevance");
+    const ranked = parseCatalogDiscoveryUrlState(
+      new URLSearchParams("sort=rating-ranked"),
+    );
+    expect(toCatalogDiscoveryRequestSearchParams(ranked).get("sort")).toBe(
+      "rating-ranked",
+    );
+  });
   it("uses backward-compatible defaults for missing or invalid values", () => {
     const params = new URLSearchParams({
       sort: "popular",

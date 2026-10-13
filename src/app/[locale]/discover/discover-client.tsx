@@ -13,9 +13,11 @@ import {
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { CategoryBrowser } from "@/components/category-browser";
 import { BggAttribution } from "@/components/bgg-attribution";
 import { CatalogFreshness } from "@/components/catalog-freshness";
 import { getMessages, type Locale } from "@/i18n";
+import { catalogText } from "@/modules/catalog/catalog-text";
 import { trackProductEvent } from "@/lib/product-events.client";
 import type {
   CatalogDiscoveryItem,
@@ -325,15 +327,18 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
   const queryPending =
     queryInput.trim() !== urlState.q &&
     (queryInput.trim().length === 0 || queryInput.trim().length >= 2);
+  const partialCoverage = result?.coverage === "hydrated-subset";
   const countMessage =
     result?.resultCount === null || result?.resultCount === undefined
       ? m.search.catalogCountUnknown
       : result.resultCount === 1
-        ? m.search.resultCountOne
-        : m.search.resultCountOther.replace(
-            "{count}",
-            String(result.resultCount),
-          );
+        ? partialCoverage
+          ? m.search.partialResultCountOne
+          : m.search.resultCountOne
+        : (partialCoverage
+            ? m.search.partialResultCountOther
+            : m.search.resultCountOther
+          ).replace("{count}", String(result.resultCount));
 
   function clearFilters() {
     replaceUrlState({
@@ -555,7 +560,9 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
               }
               options={[
                 ["any", "Any category"],
-                ...categoryOptions.map((option) => [option, option] as const),
+                ...categoryOptions.map(
+                  (option) => [option, catalogText(option)] as const,
+                ),
               ]}
             />
             <FilterSelect
@@ -566,7 +573,9 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
               }
               options={[
                 ["any", "Any mechanic"],
-                ...mechanicOptions.map((option) => [option, option] as const),
+                ...mechanicOptions.map(
+                  (option) => [option, catalogText(option)] as const,
+                ),
               ]}
             />
             <FilterSelect
@@ -578,8 +587,11 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
                 })
               }
               options={[
-                ["relevance", m.search.sortRelevance],
+                ...(isSearching
+                  ? [["relevance", m.search.sortRelevance] as const]
+                  : []),
                 ["rank", m.search.sortRank],
+                ["rating-ranked", "BGG user average: ranked games only"],
                 ["rating", m.search.sortRating],
                 ["name", m.search.sortName],
                 ["year", m.search.sortYearNewest],
@@ -589,32 +601,97 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
           </div>
         </div>
 
+        {activeFilterCount > 0 && (
+          <div
+            aria-label="Active filters"
+            className="mt-4 flex flex-wrap gap-2"
+          >
+            {(
+              [
+                ["players", "Players", urlState.players],
+                ["maxMinutes", "Up to minutes", urlState.maxMinutes],
+                ["complexity", "Complexity", urlState.complexity],
+                ["category", "Category", urlState.category],
+                ["mechanic", "Mechanic", urlState.mechanic],
+                [
+                  "type",
+                  "Game type",
+                  urlState.type === "boardgame"
+                    ? "Base games"
+                    : urlState.type === "boardgameexpansion"
+                      ? "Expansions"
+                      : null,
+                ],
+              ] as const
+            ).map(
+              ([key, label, value]) =>
+                value !== null && (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => replaceUrlState({ [key]: null })}
+                    aria-label={`Remove ${label} filter`}
+                    className="border-brand/20 bg-brand-soft text-brand-ink hover:bg-surface focus-visible:outline-brand inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 text-sm focus-visible:outline-3 focus-visible:outline-offset-2"
+                  >
+                    <span className="min-w-0 break-words">
+                      <span className="font-semibold">{label}:</span>{" "}
+                      {catalogText(String(value))}
+                    </span>
+                    <span aria-hidden="true" className="text-lg">
+                      &times;
+                    </span>
+                  </button>
+                ),
+            )}
+          </div>
+        )}
+
+        {(urlState.sort === "rating" || urlState.sort === "rating-ranked") && (
+          <p className="text-muted mt-3 text-sm" role="note">
+            User averages are different from BGG rank. Games with few votes can
+            have very high averages.
+            {urlState.sort === "rating-ranked" &&
+              " Showing only games with a BGG rank."}
+          </p>
+        )}
         {featuredCategories.length > 0 && (
           <div className="mt-5">
             <p className="text-muted text-xs font-black tracking-[0.08em] uppercase">
               {m.search.browseCategories}
             </p>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-              {featuredCategories.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={urlState.category === category}
-                  onClick={() =>
-                    replaceUrlState({
-                      category:
-                        urlState.category === category ? null : category,
-                    })
-                  }
-                  className={`focus-visible:outline-brand min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-bold focus-visible:outline-3 ${
-                    urlState.category === category
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-canvas text-muted hover:border-brand hover:text-ink"
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[
+                ...new Set([
+                  ...(urlState.category ? [urlState.category] : []),
+                  ...featuredCategories,
+                ]),
+              ]
+                .slice(0, 6)
+                .map((category) => (
+                  <button
+                    key={catalogText(category)}
+                    type="button"
+                    aria-pressed={urlState.category === category}
+                    onClick={() =>
+                      replaceUrlState({
+                        category:
+                          urlState.category === category ? null : category,
+                      })
+                    }
+                    className={`focus-visible:outline-brand min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-bold focus-visible:outline-3 ${
+                      urlState.category === category
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-canvas text-muted hover:border-brand hover:text-ink"
+                    }`}
+                  >
+                    {catalogText(category)}
+                  </button>
+                ))}
+              <CategoryBrowser
+                options={categoryOptions}
+                selected={urlState.category}
+                onChange={(category) => replaceUrlState({ category })}
+              />
             </div>
           </div>
         )}
@@ -640,7 +717,9 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
               <div>
                 <p className="text-brand inline-flex items-center gap-2 text-sm font-black">
                   <Database aria-hidden="true" className="size-4" />
-                  {m.search.catalogEyebrow}
+                  {partialCoverage
+                    ? m.search.partialCatalogEyebrow
+                    : m.search.catalogEyebrow}
                 </p>
                 <h2 className="mt-1 text-2xl font-black tracking-[-0.035em]">
                   <span role="status" aria-live="polite" aria-atomic="true">
@@ -657,6 +736,15 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
                 onChange={changeLayout}
               />
             </div>
+
+            {partialCoverage && (
+              <p
+                className="border-warning-strong/30 bg-warning-soft text-warning-ink mb-4 rounded-2xl border px-4 py-3 text-sm leading-6"
+                role="note"
+              >
+                {m.search.partialCoverageNotice}
+              </p>
+            )}
 
             {snapshotRefreshed && (
               <p
@@ -714,15 +802,19 @@ export function DiscoverClient({ locale }: { locale: Locale }) {
             ) : (
               <div className="border-line bg-surface rounded-3xl border px-5 py-14 text-center">
                 <h2 className="text-2xl font-black tracking-[-0.03em]">
-                  {isSearching
-                    ? m.search.noResultsTitle.replace(
-                        "{query}",
-                        urlState.q.trim(),
-                      )
-                    : m.search.noFilteredGamesTitle}
+                  {partialCoverage
+                    ? m.search.partialEmptyTitle
+                    : isSearching
+                      ? m.search.noResultsTitle.replace(
+                          "{query}",
+                          urlState.q.trim(),
+                        )
+                      : m.search.noFilteredGamesTitle}
                 </h2>
                 <p className="text-muted mx-auto mt-2 max-w-lg leading-7 text-pretty">
-                  {m.search.noResultsDescription}
+                  {partialCoverage
+                    ? m.search.partialEmptyDescription
+                    : m.search.noResultsDescription}
                 </p>
                 {activeFilterCount > 0 && (
                   <button

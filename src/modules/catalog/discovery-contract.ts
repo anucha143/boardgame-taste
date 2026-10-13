@@ -7,6 +7,7 @@ export const CatalogDiscoverySortSchema = z.enum([
   "relevance",
   "rank",
   "rating",
+  "rating-ranked",
   "name",
   "year",
   "complexity",

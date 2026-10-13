@@ -15,7 +15,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getMessages(locale).library.title } : {};
+  return isLocale(locale)
+    ? {
+        title: getMessages(locale).library.title,
+        robots: { index: false, follow: false },
+      }
+    : {};
 }
 
 export default async function LibraryPage({

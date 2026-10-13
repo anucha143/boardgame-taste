@@ -12,18 +12,22 @@ import { useDemoStore } from "@/modules/demo/store";
 export function ProfileSafetyActions({
   locale,
   username,
+  ownerOnly = false,
 }: {
   locale: Locale;
   username: string;
+  ownerOnly?: boolean;
 }) {
   const m = getMessages(locale);
-  const { dataMode, authenticated, hydrated } = useDemoStore();
+  const { dataMode, authenticated, hydrated, profile } = useDemoStore();
+  const own =
+    authenticated && profile.username.toLowerCase() === username.toLowerCase();
   const [blocked, setBlocked] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (dataMode !== "supabase" || !hydrated || !authenticated) return;
+    if (own || dataMode !== "supabase" || !hydrated || !authenticated) return;
     const controller = new AbortController();
     void edgeApiFetch(`/api/profiles/${encodeURIComponent(username)}/block`, {
       headers: { accept: "application/json" },
@@ -36,9 +40,10 @@ export function ProfileSafetyActions({
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [authenticated, dataMode, hydrated, username]);
+  }, [authenticated, dataMode, hydrated, username, own]);
 
   async function setBlock(next: boolean) {
+    if (own || !hydrated) return;
     if (dataMode === "supabase" && !authenticated) {
       const nextPath = `${window.location.pathname}${window.location.search}`;
       window.location.assign(
@@ -66,8 +71,28 @@ export function ProfileSafetyActions({
     }
   }
 
+  if (!hydrated || (ownerOnly && !own)) return null;
+  if (own)
+    return (
+      <div className="bg-brand-soft flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-4">
+        <p className="text-sm font-bold">This is your profile</p>
+        <Link
+          href={localizedPath(locale, "/settings?section=profile")}
+          className="text-brand min-h-11 content-center font-bold underline"
+        >
+          Edit profile
+        </Link>
+        <Link
+          href={localizedPath(locale, "/settings?section=privacy")}
+          className="text-brand min-h-11 content-center font-bold underline"
+        >
+          Privacy settings
+        </Link>
+      </div>
+    );
+
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Link
         href={
           `${localizedPath(locale, "/report")}?profile=${encodeURIComponent(username)}` as never

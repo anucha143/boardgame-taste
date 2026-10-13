@@ -77,6 +77,10 @@ export function SettingsClient({
   const settingsMessages = getSettingsMessages(locale);
   const router = useRouter();
   const store = useDemoStore();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [savedProfile, setSavedProfile] = useState(store.profile);
+  const saveAttempt = useRef(0);
   const [draft, setDraft] = useState<DemoProfile>(store.profile);
   const [section, setSection] = useState<SettingsSection>(initialSection);
   const [savedSection, setSavedSection] = useState<SettingsSection | null>(
@@ -91,16 +95,74 @@ export function SettingsClient({
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const hydratedDraft = useRef(false);
+  const [draftAccount, setDraftAccount] = useState(store.accountId);
   const hasUnsavedChanges =
-    draftReady && JSON.stringify(draft) !== JSON.stringify(store.profile);
+    draftReady && JSON.stringify(draft) !== JSON.stringify(savedProfile);
 
   useEffect(() => {
-    if (store.hydrated && !hydratedDraft.current) {
+    if (
+      store.hydrated &&
+      (!hydratedDraft.current || draftAccount !== store.accountId)
+    ) {
       hydratedDraft.current = true;
+      setDraftAccount(store.accountId);
+      setSaving(false);
+      setSaveError("");
+      setSavedSection(null);
       setDraft(store.profile);
+      setSavedProfile(store.profile);
       setDraftReady(true);
     }
-  }, [store.hydrated, store.profile]);
+  }, [store.hydrated, store.profile, store.accountId, draftAccount]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges && !saving) return;
+    const unload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const navigate = (event: MouseEvent) => {
+      const link = (event.target as Element)?.closest?.("a[href]");
+      if (
+        !link ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0 ||
+        link.getAttribute("target") === "_blank" ||
+        link.hasAttribute("download")
+      )
+        return;
+      const url = new URL(link.getAttribute("href")!, window.location.href);
+      if (
+        url.pathname === window.location.pathname &&
+        url.search === window.location.search
+      )
+        return;
+      if (
+        !window.confirm(
+          "Your changes have not been saved yet. Leave this page?",
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, [hasUnsavedChanges, saving]);
+  useEffect(
+    () => () => {
+      saveAttempt.current += 1;
+    },
+    [store.accountId],
+  );
 
   const sections: Array<{ key: SettingsSection; label: string }> = [
     { key: "profile", label: settingsMessages.profile },
@@ -128,10 +190,35 @@ export function SettingsClient({
     setSavedSection(null);
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    store.updateProfile(draft);
-    setSavedSection(section);
+    if (saving) return;
+    const attempt = ++saveAttempt.current;
+    const submitted = draft;
+    setSaving(true);
+    setSaveError("");
+    setSavedSection(null);
+    try {
+      // Send edited fields only, preserving independent avatar/account updates.
+      const patch = Object.fromEntries(
+        Object.entries(submitted).filter(
+          ([key, value]) =>
+            JSON.stringify(value) !==
+            JSON.stringify(savedProfile[key as keyof DemoProfile]),
+        ),
+      ) as Partial<DemoProfile>;
+      await store.saveProfile(patch);
+      if (attempt !== saveAttempt.current) return;
+      setSavedProfile(submitted);
+      setSavedSection(section);
+    } catch {
+      if (attempt === saveAttempt.current)
+        setSaveError(
+          "Your changes have not been confirmed. Please try saving again. If another session changed this profile, reload before editing again.",
+        );
+    } finally {
+      if (attempt === saveAttempt.current) setSaving(false);
+    }
   }
 
   async function exportData() {
@@ -262,7 +349,7 @@ export function SettingsClient({
     await signOutToLocalizedLanding({ locale, signOut: store.signOut });
   }
 
-  if (!draftReady) {
+  if (!draftReady || draftAccount !== store.accountId) {
     return (
       <div
         role="status"
@@ -300,8 +387,8 @@ export function SettingsClient({
         ))}
       </nav>
 
-      <form onSubmit={save} className="min-w-0">
-        {savedSection === section && (
+      <form onSubmit={(event) => void save(event)} className="min-w-0">
+        {savedSection === section && !hasUnsavedChanges && !saving && (
           <div
             role="status"
             className="border-brand/20 bg-brand-soft text-brand-ink mb-4 flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold"
@@ -311,6 +398,22 @@ export function SettingsClient({
           </div>
         )}
 
+        {(hasUnsavedChanges || saving) && (
+          <p
+            role="status"
+            className="bg-accent-soft mb-4 rounded-xl p-3 text-sm font-bold"
+          >
+            {saving ? "Saving your changes..." : "You have unsaved changes"}
+          </p>
+        )}
+        {saveError && (
+          <p
+            role="alert"
+            className="bg-danger-soft text-danger mb-4 rounded-xl p-3 text-sm"
+          >
+            {saveError}
+          </p>
+        )}
         {section === "profile" && (
           <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs sm:p-7">
             <h2 className="text-2xl font-black tracking-[-0.035em]">
@@ -866,6 +969,7 @@ export function SettingsClient({
           <div className="border-line bg-surface/95 shadow-card sticky bottom-[calc(5.2rem+env(safe-area-inset-bottom))] mt-4 flex justify-end rounded-2xl border p-3 backdrop-blur-sm lg:bottom-4">
             <button
               type="submit"
+              disabled={saving}
               className="bg-brand hover:bg-brand-hover focus-visible:outline-brand inline-flex min-h-11 items-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2"
             >
               <Save aria-hidden="true" className="size-4" />

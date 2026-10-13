@@ -7,7 +7,6 @@ import {
   KeyRound,
   LoaderCircle,
   LogIn,
-  MessageCircle,
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
@@ -518,15 +517,10 @@ export function EmailAuthForm({
           <span>{m.auth.oauthTitle}</span>
           <span className="bg-line h-px flex-1" />
         </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-2 gap-3">
           {(
             [
               { provider: "google", label: m.auth.google, icon: Globe2 },
-              {
-                provider: "facebook",
-                label: m.auth.facebook,
-                icon: MessageCircle,
-              },
               { provider: "x", label: m.auth.x, icon: AtSign },
             ] as const
           ).map(({ provider, label, icon: Icon }) => (

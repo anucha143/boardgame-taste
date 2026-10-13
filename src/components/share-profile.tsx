@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Check, Copy, Download, LoaderCircle, Share2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getMessages, type Locale } from "@/i18n";
 import { trackProductEvent } from "@/lib/product-events.client";
 import { useDemoStore } from "@/modules/demo/store";
@@ -25,10 +25,18 @@ export function ShareProfile({
   profile: PublicProfileProjection;
 }) {
   const m = getMessages(locale);
+  const invitationId = useId();
   const store = useDemoStore();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<InviteKind>("favorite");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<false | "link" | "message">(false);
+  const [message, setMessage] = useState("");
+  const [selection, setSelection] = useState<{
+    key: string;
+    ids: number[];
+  } | null>(null);
+  const [gameQuery, setGameQuery] = useState("");
+  const [choiceLimit, setChoiceLimit] = useState(24);
   const [downloadError, setDownloadError] = useState("");
   const [preview, setPreview] = useState<{
     key: string;
@@ -36,20 +44,38 @@ export function ShareProfile({
     blob: Blob;
   } | null>(null);
   const own =
-    store.authenticated && store.profile.username === profile.username;
+    store.authenticated &&
+    store.profile.username.toLowerCase() === profile.username.toLowerCase();
   const publicFavorites = profile.games.filter((game) =>
     game.statuses?.includes("favorite"),
   );
-  const ids = own
+  const eligibleIds = own
     ? store.library
         .filter((entry) => entry.statuses.includes(kind))
         .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
-        .slice(0, 6)
         .map((entry) => entry.gameId)
-    : publicFavorites.slice(0, 6).map((game) => game.bggId);
-  const games = useCatalogGames(open ? ids : []);
+    : publicFavorites.map((game) => game.bggId);
+  const selectionKey = `${store.accountId ?? "guest"}:${profile.username}:${own ? kind : "public"}`;
+  const ids =
+    selection?.key === selectionKey
+      ? selection.ids.filter((id) => eligibleIds.includes(id)).slice(0, 9)
+      : eligibleIds.slice(0, 9);
+  const loadedChoices = eligibleIds.slice(0, choiceLimit);
+  const games = useCatalogGames(
+    open ? [...new Set([...ids, ...loadedChoices])] : [],
+  );
+  const choices = loadedChoices.filter((id) =>
+    (
+      games.get(id)?.title ??
+      profile.games.find((game) => game.bggId === id)?.title ??
+      `Game #${id}`
+    )
+      .toLowerCase()
+      .includes(gameQuery.toLowerCase()),
+  );
   const card: InviteCard = {
     kind: own ? kind : "favorite",
+    message: message.trim() || undefined,
     displayName: profile.displayName,
     username: profile.username,
     avatarUrl: profile.avatarUrl,
@@ -67,6 +93,7 @@ export function ShareProfile({
       };
     }),
   };
+  const shareMessage = card.message || inviteCopy[card.kind].invitation;
   const cardKey = JSON.stringify(card);
   useEffect(() => {
     if (!open || !ids.length) return;
@@ -98,11 +125,14 @@ export function ShareProfile({
     if (store.dataMode === "supabase" && store.authenticated)
       trackProductEvent("profile_shared", { method });
   }
-  async function copy() {
+  async function copy(includeMessage = false) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(
+        includeMessage ? `${shareMessage}\n${url}` : url,
+      );
       trackShare("copy");
-      setCopied(true);
+      setCopied(includeMessage ? "message" : "link");
+      setDownloadError("");
     } catch {
       setDownloadError(
         "Copying is unavailable. Select and copy the profile link below.",
@@ -114,11 +144,11 @@ export function ShareProfile({
       if (navigator.share) {
         await navigator.share({
           title: profile.displayName,
-          text: inviteCopy[card.kind].invitation,
+          text: shareMessage,
           url,
         });
         trackShare("native");
-      } else await copy();
+      } else await copy(true);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError"))
         setDownloadError(
@@ -186,6 +216,7 @@ export function ShareProfile({
                     onClick={() => {
                       if (value === kind) return;
                       setKind(value);
+                      setCopied(false);
                       setPreview(null);
                       setDownloadError("");
                     }}
@@ -199,13 +230,101 @@ export function ShareProfile({
                 ))}
               </div>
             )}
+            {eligibleIds.length > 0 && (
+              <details className="border-line mt-4 rounded-xl border p-3">
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">
+                  Choose games - {ids.length}/9 selected
+                </summary>
+                <input
+                  type="search"
+                  aria-label="Find a game for your card"
+                  placeholder="Find a game"
+                  value={gameQuery}
+                  onChange={(event) => setGameQuery(event.target.value)}
+                  className="border-line bg-canvas min-h-11 w-full rounded-lg border px-3 text-sm"
+                />
+                <div className="mt-2 max-h-52 overflow-y-auto">
+                  {choices.map((id) => (
+                    <label
+                      key={id}
+                      className="flex min-h-11 items-center gap-3 text-sm"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={ids.includes(id)}
+                        disabled={!ids.includes(id) && ids.length >= 9}
+                        onChange={() => {
+                          setSelection({
+                            key: selectionKey,
+                            ids: ids.includes(id)
+                              ? ids.filter((value) => value !== id)
+                              : [...ids, id],
+                          });
+                          setCopied(false);
+                        }}
+                      />
+                      {games.get(id)?.title ??
+                        profile.games.find((game) => game.bggId === id)
+                          ?.title ??
+                        `Game #${id}`}
+                    </label>
+                  ))}
+                </div>
+                {choiceLimit < eligibleIds.length && (
+                  <button
+                    type="button"
+                    className="text-brand min-h-11 px-2 text-sm font-bold underline"
+                    onClick={() => setChoiceLimit((value) => value + 24)}
+                  >
+                    Load more games ({Math.min(choiceLimit, eligibleIds.length)}
+                    /{eligibleIds.length})
+                  </button>
+                )}
+                <p className="text-muted text-xs">
+                  Search checks the game names loaded above.
+                </p>
+                {!choices.length && (
+                  <p role="status" className="text-muted py-3 text-sm">
+                    No games match your search.
+                  </p>
+                )}
+                <p className="text-muted mt-2 text-xs">
+                  Choose up to six. Uncheck one to make room for another.
+                </p>
+              </details>
+            )}
+            <label className="mt-4 grid gap-2 text-sm font-bold">
+              Your invitation (optional)
+              <textarea
+                aria-label="Your invitation (optional)"
+                rows={3}
+                maxLength={140}
+                value={message}
+                placeholder={inviteCopy[card.kind].invitation}
+                onChange={(event) => {
+                  setMessage(event.target.value.slice(0, 140));
+                  setCopied(false);
+                }}
+                aria-describedby={invitationId}
+                className="border-line bg-canvas focus:border-brand focus:ring-brand/20 rounded-xl border p-3 font-normal outline-none focus:ring-2"
+              />
+              <span
+                id={invitationId}
+                className="text-muted text-xs font-normal"
+              >
+                Appears on your card and in the shared message. {message.length}
+                /140
+              </span>
+            </label>
             {ids.length === 0 ? (
               <p role="status" className="text-muted py-12 text-center">
-                {own
-                  ? "Add " +
-                    (kind === "favorite" ? "favorite" : "owned") +
-                    " games in Saved games to create this card."
-                  : "No favorite games are shared on this profile yet."}
+                {eligibleIds.length > 0
+                  ? "Select at least one game above to create your card."
+                  : own
+                    ? "Add " +
+                      (kind === "favorite" ? "favorite" : "owned") +
+                      " games in Saved games to create this card."
+                    : "No favorite games are shared on this profile yet."}
               </p>
             ) : ready ? (
               // This is the exact PNG that will be downloaded.
@@ -229,7 +348,7 @@ export function ShareProfile({
               </p>
             )}
             <p className="text-muted mt-3 text-xs leading-5">
-              Up to 6 games appear on each card. Only the games in this preview
+              Up to 9 games appear on each card. Only the games in this preview
               are included.{" "}
               {card.privateProfile
                 ? "Your profile is private, so this image has no profile link or QR code."
@@ -252,12 +371,14 @@ export function ShareProfile({
                     onClick={() => void copy()}
                     className="border-line inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold"
                   >
-                    {copied ? (
+                    {copied === "link" ? (
                       <Check className="size-4" />
                     ) : (
                       <Copy className="size-4" />
                     )}
-                    {copied ? m.profile.linkCopied : m.profile.copyLink}
+                    {copied === "link"
+                      ? m.profile.linkCopied
+                      : m.profile.copyLink}
                   </button>
                   <button
                     type="button"
@@ -267,9 +388,29 @@ export function ShareProfile({
                     {m.profile.nativeShare}
                   </button>
                 </div>
-                <p className="text-muted mt-3 text-center text-xs break-all">
-                  {url}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => void copy(true)}
+                  className="border-line mt-2 min-h-11 w-full rounded-xl border px-3 text-sm font-bold"
+                >
+                  {copied === "message"
+                    ? "Invitation copied"
+                    : "Copy invitation + link"}
+                </button>
+                <input
+                  aria-label="Profile link"
+                  readOnly
+                  value={url}
+                  onFocus={(event) => event.target.select()}
+                  className="text-muted border-line mt-3 min-h-11 w-full rounded-lg border px-3 text-xs"
+                />
+                {copied && (
+                  <p role="status" className="text-brand mt-2 text-sm">
+                    {copied === "message"
+                      ? "Invitation and link copied."
+                      : "Profile link copied."}
+                  </p>
+                )}
               </>
             )}
             {downloadError && (

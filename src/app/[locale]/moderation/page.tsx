@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MemberShell } from "@/components/member-shell";
@@ -8,6 +9,8 @@ import { env } from "@/lib/env";
 import { requireProtectedPage } from "@/lib/supabase/protected-access.server";
 
 import { ModerationClient } from "./moderation-client";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ModerationPage({
   params,

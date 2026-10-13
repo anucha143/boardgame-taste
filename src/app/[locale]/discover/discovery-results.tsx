@@ -149,12 +149,13 @@ function DiscoveryTable({
                 </TableCell>
                 <TableCell>
                   {item.minPlaytimeMinutes !== null &&
-                  item.maxPlaytimeMinutes !== null
+                  item.maxPlaytimeMinutes !== null &&
+                  item.maxPlaytimeMinutes > 0
                     ? `${item.minPlaytimeMinutes}–${item.maxPlaytimeMinutes} min`
                     : "—"}
                 </TableCell>
                 <TableCell>
-                  {item.complexityWeight === null
+                  {item.complexityWeight === null || item.complexityWeight <= 0
                     ? "—"
                     : formatNumber(item.complexityWeight, locale, {
                         maximumFractionDigits: 2,
@@ -200,7 +201,9 @@ function toCardGame(item: CatalogDiscoveryItem) {
     ...(item.minPlayers !== null && item.maxPlayers !== null
       ? { players: [item.minPlayers, item.maxPlayers] as const }
       : {}),
-    ...(item.minPlaytimeMinutes !== null && item.maxPlaytimeMinutes !== null
+    ...(item.minPlaytimeMinutes !== null &&
+    item.maxPlaytimeMinutes !== null &&
+    item.maxPlaytimeMinutes > 0
       ? {
           playtime: [item.minPlaytimeMinutes, item.maxPlaytimeMinutes] as const,
         }

@@ -24,6 +24,7 @@ export function ComplexityBadge({
   locale: Locale;
   compact?: boolean;
 }) {
+  if (!Number.isFinite(value) || value <= 0) return null;
   const band = getComplexityBand(value);
   const formatted = formatNumber(value, locale, {
     minimumFractionDigits: 1,

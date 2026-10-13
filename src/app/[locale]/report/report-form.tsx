@@ -3,7 +3,10 @@
 import { CheckCircle2, Flag, Send } from "lucide-react";
 import { FormEvent, useState } from "react";
 
-import { getMessages, type Locale } from "@/i18n";
+import { edgeApiFetch } from "@/lib/edge-api.client";
+import { useDemoStore } from "@/modules/demo/store";
+import Link from "next/link";
+import { getMessages, localizedPath, type Locale } from "@/i18n";
 
 type Reason =
   | "harassment"
@@ -22,6 +25,10 @@ export function ReportForm({
   username: string;
 }) {
   const m = getMessages(locale);
+  const store = useDemoStore();
+  const own =
+    store.authenticated &&
+    store.profile.username.toLowerCase() === username.toLowerCase();
   const [reason, setReason] = useState<Reason | "">("");
   const [details, setDetails] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +47,7 @@ export function ReportForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (own || !store.hydrated) return;
     if (!reason) {
       setError(m.common.validation.required);
       return;
@@ -47,7 +55,9 @@ export function ReportForm({
     setSubmitting(true);
     setError("");
     try {
-      const response = await fetch("/api/reports", {
+      const response = await (
+        store.dataMode === "supabase" ? edgeApiFetch : fetch
+      )("/api/reports", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ username, reason, details }),
@@ -58,9 +68,11 @@ export function ReportForm({
       };
       if (!response.ok) {
         setError(
-          response.status === 429
-            ? m.moderation.rateLimited
-            : m.common.states.error,
+          result.error?.code === "REPORT_SELF_NOT_ALLOWED"
+            ? "You cannot report your own profile."
+            : response.status === 429
+              ? m.moderation.rateLimited
+              : m.common.states.error,
         );
         return;
       }
@@ -72,22 +84,40 @@ export function ReportForm({
     }
   }
 
+  if (!store.hydrated) return <p role="status">{m.common.states.loading}</p>;
+  if (own)
+    return (
+      <div className="grid gap-4">
+        <h1 className="text-2xl font-black">This is your profile</h1>
+        <p className="text-muted">
+          You cannot report your own profile. You can edit your information or
+          change what other people can see in Settings.
+        </p>
+        <Link
+          href={localizedPath(locale, "/settings?section=privacy")}
+          className="text-brand min-h-11 content-center font-bold underline"
+        >
+          Open privacy settings
+        </Link>
+      </div>
+    );
+
   if (reference !== null) {
     return (
       <div className="text-center" role="status">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-brand-soft text-brand">
+        <span className="bg-brand-soft text-brand mx-auto grid size-14 place-items-center rounded-full">
           <CheckCircle2 aria-hidden="true" className="size-7" />
         </span>
         <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
           {m.moderation.reportSuccessTitle}
         </h1>
-        <p className="mt-3 text-pretty leading-7 text-muted">
+        <p className="text-muted mt-3 leading-7 text-pretty">
           {m.moderation.reportSuccessDescription.replace(
             "{reference}",
             reference,
           )}
         </p>
-        <p className="mt-4 rounded-xl bg-surface-strong px-4 py-3 font-mono font-bold tracking-wide text-ink">
+        <p className="bg-surface-strong text-ink mt-4 rounded-xl px-4 py-3 font-mono font-bold tracking-wide">
           {reference}
         </p>
       </div>
@@ -96,16 +126,16 @@ export function ReportForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <span className="grid size-12 place-items-center rounded-2xl bg-danger-soft text-danger">
+      <span className="bg-danger-soft text-danger grid size-12 place-items-center rounded-2xl">
         <Flag aria-hidden="true" className="size-5" />
       </span>
       <h1 className="mt-5 text-3xl font-black tracking-[-0.045em]">
         {m.moderation.reportTitle}
       </h1>
-      <p className="mt-2 text-pretty leading-7 text-muted">
+      <p className="text-muted mt-2 leading-7 text-pretty">
         {m.moderation.reportDescription}
       </p>
-      <p className="mt-3 rounded-xl bg-surface-strong px-3 py-2 text-sm font-bold text-muted">
+      <p className="bg-surface-strong text-muted mt-3 rounded-xl px-3 py-2 text-sm font-bold">
         @{username}
       </p>
       <fieldset className="mt-6">
@@ -114,7 +144,7 @@ export function ReportForm({
           {reasons.map(([value, label]) => (
             <label
               key={value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-canvas px-3 font-semibold has-checked:border-brand has-checked:bg-brand-soft"
+              className="border-line bg-canvas has-checked:border-brand has-checked:bg-brand-soft flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 font-semibold"
             >
               <input
                 type="radio"
@@ -125,7 +155,7 @@ export function ReportForm({
                   setReason(value);
                   setError("");
                 }}
-                className="size-4 accent-brand"
+                className="accent-brand size-4"
               />
               {label}
             </label>
@@ -139,21 +169,24 @@ export function ReportForm({
           maxLength={2000}
           value={details}
           onChange={(event) => setDetails(event.target.value)}
-          className="resize-y rounded-xl border border-strong bg-canvas p-3 outline-none focus:border-brand focus:ring-3 focus:ring-brand/18"
+          className="border-strong bg-canvas focus:border-brand focus:ring-brand/18 resize-y rounded-xl border p-3 outline-none focus:ring-3"
         />
-        <span className="text-right font-normal tabular-nums text-muted">
+        <span className="text-muted text-right font-normal tabular-nums">
           {details.length}/2000
         </span>
       </label>
       {error && (
-        <p role="alert" className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
+        <p
+          role="alert"
+          className="bg-danger-soft text-danger mt-3 rounded-xl px-3 py-2 text-sm font-semibold"
+        >
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={submitting}
-        className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 font-bold text-white hover:bg-brand-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+        className="bg-brand hover:bg-brand-hover focus-visible:outline-brand mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-60"
       >
         <Send aria-hidden="true" className="size-4" />
         {submitting ? m.common.states.saving : m.moderation.submitReport}

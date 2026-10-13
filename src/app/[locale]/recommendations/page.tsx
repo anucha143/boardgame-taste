@@ -16,7 +16,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale)
-    ? { title: getMessages(locale).recommendations.title }
+    ? {
+        title: getMessages(locale).recommendations.title,
+        robots: { index: false, follow: false },
+      }
     : {};
 }
 

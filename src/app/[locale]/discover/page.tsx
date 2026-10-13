@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -15,7 +16,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getMessages(locale).search.title };
+  const copy = getMessages(locale).search;
+  return publicPageMetadata({
+    locale,
+    path: "/discover",
+    title: copy.title,
+    description: copy.description,
+  });
 }
 
 export default async function DiscoverPage({

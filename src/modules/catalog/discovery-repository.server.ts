@@ -545,7 +545,7 @@ function compareRows(
       a.bggId - b.bggId
     );
   }
-  if (sort === "rating") {
+  if (sort === "rating" || sort === "rating-ranked") {
     return (
       b.ratingKey - a.ratingKey ||
       a.rankKey - b.rankKey ||
@@ -613,7 +613,7 @@ function isAfter(
       false,
     );
   }
-  if (sort === "rating") {
+  if (sort === "rating" || sort === "rating-ranked") {
     return comparePositions(
       candidate.ratingKey,
       cursor.ratingKey,

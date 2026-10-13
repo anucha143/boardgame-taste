@@ -85,8 +85,8 @@ export function HomeClient({ locale }: { locale: Locale }) {
       id="main-content"
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-11 lg:px-8"
     >
-      <MotionReveal>
-        <section className="bg-ink text-canvas relative isolate overflow-hidden rounded-[2.25rem] px-5 py-7 shadow-xl sm:px-8 sm:py-9 lg:grid lg:min-h-[25rem] lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8 lg:px-10">
+      <MotionReveal className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <section className="bg-ink text-canvas relative isolate overflow-hidden rounded-[2.25rem] px-5 py-7 shadow-xl sm:px-8 sm:py-9 lg:grid lg:min-h-[25rem] lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-8 lg:px-10">
           <span
             aria-hidden="true"
             className="bg-brand/50 absolute -top-36 -left-20 -z-10 size-96 rounded-full blur-3xl"
@@ -100,7 +100,7 @@ export function HomeClient({ locale }: { locale: Locale }) {
               <Sparkles aria-hidden="true" className="size-4" />
               {m.dashboard.greeting.replace("{name}", profile.displayName)}
             </p>
-            <h1 className="mt-4 max-w-2xl text-4xl leading-[0.98] font-black tracking-[-0.06em] text-balance sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 max-w-2xl text-4xl leading-[0.98] font-black tracking-[-0.06em] text-balance sm:text-5xl">
               Your game taste, all in one place.
             </h1>
             <p className="text-canvas/72 mt-5 max-w-xl text-base leading-7 text-pretty sm:text-lg">
@@ -135,11 +135,11 @@ export function HomeClient({ locale }: { locale: Locale }) {
                   <Link
                     key={game.bggId}
                     href={localizedPath(locale, `/games/${game.bggId}`)}
-                    className={`focus-visible:outline-accent-soft motion-safe:hover:scale-105 absolute top-1/2 left-1/2 block w-[44%] max-w-48 -translate-x-1/2 -translate-y-1/2 rounded-[1.1rem] motion-safe:transition-transform hover:z-20 focus-visible:z-20 focus-visible:outline-3 ${
+                    className={`focus-visible:outline-accent-soft absolute top-1/2 left-1/2 block w-[44%] max-w-48 -translate-x-1/2 -translate-y-1/2 rounded-[1.1rem] hover:z-20 focus-visible:z-20 focus-visible:outline-3 motion-safe:transition-transform motion-safe:hover:scale-105 ${
                       index === 0
-                        ? "z-10 -ml-24 -rotate-8"
+                        ? "z-10 -ml-16 -rotate-8"
                         : index === 2
-                          ? "ml-24 rotate-8"
+                          ? "ml-16 rotate-8"
                           : "z-20 -mt-4"
                     }`}
                     aria-label={`${m.common.actions.view}: ${game.title}`}
@@ -171,6 +171,46 @@ export function HomeClient({ locale }: { locale: Locale }) {
             )}
           </div>
         </section>
+        <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <section className="bg-accent-soft border-line flex flex-col items-start rounded-[2rem] border p-6">
+            <span className="bg-surface/70 mb-5 grid size-12 place-items-center rounded-2xl">
+              <Dices aria-hidden="true" className="size-6" />
+            </span>
+            <p className="text-xs font-black tracking-widest uppercase">
+              Make room for a game
+            </p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight">
+              What hits the table tonight?
+            </h2>
+            <p className="mt-3 text-sm leading-6">
+              Choose for your group, narrow down your saved games, and keep a
+              shortlist for tonight.
+            </p>
+            <Link
+              href={localizedPath(locale, "/library#tonight")}
+              className="bg-ink text-canvas focus-visible:outline-brand mt-5 inline-flex min-h-12 items-center rounded-xl px-4 font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
+            >
+              Choose tonight&apos;s game
+            </Link>
+          </section>
+          <section className="border-line bg-surface flex flex-col justify-center rounded-[2rem] border p-6">
+            <p className="text-brand text-xs font-black tracking-widest uppercase">
+              Your collection
+            </p>
+            <p className="mt-2 text-4xl font-black tabular-nums">
+              {formatNumber(library.length, locale)}{" "}
+              <span className="text-muted text-sm font-semibold">
+                saved games
+              </span>
+            </p>
+            <Link
+              href={localizedPath(locale, "/library")}
+              className="text-brand focus-visible:outline-brand mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4 focus-visible:outline-3"
+            >
+              Visit your shelf
+            </Link>
+          </section>
+        </aside>
       </MotionReveal>
 
       <MotionStagger className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

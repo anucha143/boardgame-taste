@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { BggAttribution } from "@/components/bgg-attribution";
 import { GameCover } from "@/components/game-cover";
+import { ProfileEmptyShelf, SharedTaste } from "@/components/profile-extras";
 import { ProfileSafetyActions } from "@/components/profile-safety-actions";
 import { ShareProfile } from "@/components/share-profile";
 import { formatDate, formatDuration, formatNumber } from "@/i18n/format";
@@ -67,7 +68,7 @@ export function ProfileView({
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <header className="border-line bg-surface shadow-card overflow-hidden rounded-[2.25rem] border">
-          <div className="bg-ink relative h-36 overflow-hidden sm:h-48">
+          <div className="bg-ink relative h-56 overflow-hidden sm:h-64">
             <span
               aria-hidden="true"
               className="bg-brand/45 absolute -top-28 left-[10%] size-80 rounded-full blur-3xl"
@@ -85,7 +86,7 @@ export function ProfileView({
             </div>
             <div
               aria-hidden="true"
-              className="absolute right-5 -bottom-16 hidden items-end gap-3 sm:flex"
+              className="absolute right-6 bottom-7 flex items-end -space-x-5 sm:right-12 sm:bottom-6 sm:-space-x-8"
             >
               {profile.games.slice(0, 3).map((game, index) => (
                 <GameCover
@@ -95,8 +96,12 @@ export function ProfileView({
                     year: game.year,
                     thumbnailUrl: game.thumbnailUrl,
                   }}
-                  className={`w-28 border-white/20 shadow-2xl ${
-                    index === 0 ? "-rotate-6" : index === 2 ? "rotate-6" : ""
+                  className={`w-20 border-white/30 shadow-2xl sm:w-32 ${
+                    index === 0
+                      ? "-rotate-12"
+                      : index === 2
+                        ? "rotate-12"
+                        : "relative z-10 -translate-y-3"
                   }`}
                 />
               ))}
@@ -161,73 +166,99 @@ export function ProfileView({
           </div>
         </header>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_18rem]">
+        <SharedTaste profile={profile} />
+        <div
+          className={
+            profile.games.length || profile.recentPlays.length
+              ? "mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]"
+              : "mt-6 grid gap-6"
+          }
+        >
           <div>
-            <section>
-              <div className="flex items-center gap-3">
-                <span className="bg-accent-soft text-accent grid size-10 place-items-center rounded-xl">
-                  <Trophy aria-hidden="true" className="size-5" />
-                </span>
-                <div>
-                  <p className="text-muted text-xs font-black tracking-[0.13em] uppercase">
-                    Taste shelf
-                  </p>
-                  <h2 className="text-2xl font-black tracking-[-0.035em]">
-                    {m.profile.pinnedGames}
-                  </h2>
-                </div>
-              </div>
+            {[
+              {
+                title: m.profile.pinnedGames,
+                games: profile.games.filter((game) => game.pinned),
+              },
+              {
+                title: "Shared games",
+                games: profile.games.filter((game) => !game.pinned),
+              },
+            ].map((shelf) =>
+              shelf.title === "Shared games" && !shelf.games.length ? null : (
+                <section key={shelf.title} className="mb-8">
+                  <div className="flex items-center gap-3">
+                    <span className="bg-accent-soft text-accent grid size-10 place-items-center rounded-xl">
+                      <Trophy aria-hidden="true" className="size-5" />
+                    </span>
+                    <div>
+                      <p className="text-muted text-xs font-black tracking-[0.13em] uppercase">
+                        Taste shelf
+                      </p>
+                      <h2 className="text-2xl font-black tracking-[-0.035em]">
+                        {shelf.title}
+                      </h2>
+                    </div>
+                  </div>
 
-              {profile.games.length > 0 ? (
-                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {profile.games.slice(0, 6).map((summary, index) => {
-                    const fallback = getDemoGame(summary.bggId);
-                    return (
-                      <article
-                        key={summary.bggId}
-                        className="group border-line bg-surface hover:shadow-card relative rounded-3xl border p-2.5 shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 motion-reduce:transform-none"
-                      >
-                        <span className="bg-ink text-canvas absolute top-4 left-4 z-10 grid size-8 place-items-center rounded-full text-xs font-black shadow-md">
-                          {index + 1}
-                        </span>
-                        <Link
-                          href={localizedPath(
-                            locale,
-                            `/games/${summary.bggId}`,
-                          )}
-                          className="focus-visible:outline-brand block rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-2"
-                          aria-label={`${m.common.actions.view}: ${summary.title}`}
-                        >
-                          <GameCover
-                            game={{
-                              title: summary.title,
-                              year: summary.year,
-                              thumbnailUrl: summary.thumbnailUrl,
-                              ...(fallback
-                                ? {
-                                    players: fallback.players,
-                                    cover: fallback.cover,
-                                  }
-                                : {}),
-                            }}
-                          />
-                        </Link>
-                        <h3 className="mt-3 truncate px-1 text-lg font-black">
-                          {summary.title}
-                        </h3>
-                        <p className="text-muted px-1 pb-1 text-xs font-semibold">
-                          {summary.year ?? "BoardGameGeek"}
-                        </p>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="bg-surface-strong text-muted mt-4 rounded-2xl p-4">
-                  {m.profile.noFavorites}
-                </p>
-              )}
-            </section>
+                  {shelf.games.length > 0 ? (
+                    <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                      {shelf.games.map((summary, index) => {
+                        const fallback = getDemoGame(summary.bggId);
+                        return (
+                          <article
+                            key={summary.bggId}
+                            className={`group border-line bg-surface hover:shadow-card relative rounded-3xl border p-2.5 shadow-xs motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-1 ${index === 0 && summary.pinned ? "bg-brand-soft/30 col-span-2 sm:row-span-2" : ""}`}
+                          >
+                            <span className="bg-ink text-canvas absolute top-4 left-4 z-10 grid size-8 place-items-center rounded-full text-xs font-black shadow-md">
+                              {index + 1}
+                            </span>
+                            {index === 0 && summary.pinned && (
+                              <p className="text-brand mb-3 pt-2 pl-12 text-xs font-black tracking-widest uppercase">
+                                Shelf spotlight
+                              </p>
+                            )}
+                            <Link
+                              href={localizedPath(
+                                locale,
+                                `/games/${summary.bggId}`,
+                              )}
+                              className="focus-visible:outline-brand block rounded-[1.1rem] focus-visible:outline-3 focus-visible:outline-offset-2"
+                              aria-label={`${m.common.actions.view}: ${summary.title}`}
+                            >
+                              <GameCover
+                                game={{
+                                  title: summary.title,
+                                  year: summary.year,
+                                  thumbnailUrl: summary.thumbnailUrl,
+                                  ...(fallback
+                                    ? {
+                                        players: fallback.players,
+                                        cover: fallback.cover,
+                                      }
+                                    : {}),
+                                }}
+                              />
+                            </Link>
+                            <h3 className="mt-3 truncate px-1 text-lg font-black">
+                              {summary.title}
+                            </h3>
+                            <p className="text-muted px-1 pb-1 text-xs font-semibold">
+                              {summary.year ?? "BoardGameGeek"}
+                            </p>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <ProfileEmptyShelf
+                      locale={locale}
+                      username={profile.username}
+                    />
+                  )}
+                </section>
+              ),
+            )}
 
             {profile.recentPlays.length > 0 && (
               <section className="mt-10">
@@ -259,7 +290,13 @@ export function ProfileView({
             )}
           </div>
 
-          <aside className="grid content-start gap-5">
+          <aside
+            className={
+              profile.games.length || profile.recentPlays.length
+                ? "grid content-start items-start gap-5"
+                : "grid content-start items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            }
+          >
             {profile.playStyles && profile.playStyles.length > 0 && (
               <section className="border-line bg-surface rounded-3xl border p-5 shadow-xs">
                 <div className="flex items-center gap-2">
@@ -365,16 +402,16 @@ export function ProfileView({
                 </div>
               </div>
             </section>
-
-            <BggAttribution locale={locale} compact />
-            {profile.visibility !== "private" && (
-              <ProfileSafetyActions
-                locale={locale}
-                username={profile.username}
-              />
-            )}
           </aside>
         </div>
+        <footer className="border-line mt-6 flex flex-col items-start justify-between gap-4 border-t pt-5 sm:flex-row">
+          <BggAttribution locale={locale} compact />
+          <ProfileSafetyActions
+            locale={locale}
+            username={profile.username}
+            ownerOnly={profile.visibility === "private"}
+          />
+        </footer>
       </div>
     </div>
   );

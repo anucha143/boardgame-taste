@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DeletePlayDialog } from "@/components/delete-play-dialog";
+import { EmptyShelfArt } from "@/components/empty-shelf-art";
 import { GameCover } from "@/components/game-cover";
 import { StatCard } from "@/components/stat-card";
 import { formatDate, formatDuration, formatNumber } from "@/i18n/format";
@@ -28,6 +29,9 @@ export function HistoryClient({ locale }: { locale: Locale }) {
   const [visibleCount, setVisibleCount] = useState(20);
   const catalog = useCatalogGames(plays.map((play) => play.gameId));
   const statistics = calculatePlayStatistics(plays, catalog);
+  const orderedPlays = [...plays].sort(
+    (a, b) => b.playedOn.localeCompare(a.playedOn) || a.id.localeCompare(b.id),
+  );
 
   return (
     <>
@@ -81,14 +85,16 @@ export function HistoryClient({ locale }: { locale: Locale }) {
       )}
 
       {plays.length > 0 ? (
-        <div className="mt-8 grid gap-3">
-          {plays.slice(0, visibleCount).map((play) => {
-            const game = catalog.get(play.gameId);
-            if (!game) return null;
+        <div className="border-brand/20 relative mt-8 grid gap-4 border-l-2 pl-4 sm:pl-7">
+          {orderedPlays.slice(0, visibleCount).map((play) => {
+            const game = catalog.get(play.gameId) ?? {
+              bggId: play.gameId,
+              title: `Game #${play.gameId}`,
+            };
             return (
               <article
                 key={play.id}
-                className="border-line bg-surface grid grid-cols-[4.5rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:p-4"
+                className="before:bg-brand before:border-canvas border-line bg-surface relative grid grid-cols-[4.5rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs before:absolute before:top-6 before:-left-[1.45rem] before:size-3 before:rounded-full before:border-2 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:p-4 sm:before:-left-[2.2rem]"
               >
                 <Link
                   href={localizedPath(locale, `/games/${game.bggId}`)}
@@ -101,9 +107,12 @@ export function HistoryClient({ locale }: { locale: Locale }) {
                   <h2 className="truncate text-lg font-black sm:text-xl">
                     {game.title}
                   </h2>
-                  <p className="text-muted mt-0.5 text-sm font-semibold">
+                  <time
+                    dateTime={play.playedOn}
+                    className="text-brand mt-0.5 block text-sm font-semibold"
+                  >
                     {formatDate(play.playedOn, locale)}
-                  </p>
+                  </time>
                   <div className="text-muted mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {play.durationMinutes && (
                       <span>
@@ -111,9 +120,7 @@ export function HistoryClient({ locale }: { locale: Locale }) {
                       </span>
                     )}
                     {play.playerCount && (
-                      <span>
-                        {play.playerCount} players
-                      </span>
+                      <span>{play.playerCount} players</span>
                     )}
                     {play.result && (
                       <span className="truncate">{play.result}</span>
@@ -150,7 +157,8 @@ export function HistoryClient({ locale }: { locale: Locale }) {
           )}
         </div>
       ) : (
-        <div className="border-strong bg-surface/50 mt-8 rounded-3xl border border-dashed px-5 py-14 text-center">
+        <div className="border-strong bg-surface/50 mt-8 rounded-3xl border border-dashed px-5 py-7 text-center">
+          <EmptyShelfArt />
           <h2 className="text-2xl font-black">{m.play.emptyTitle}</h2>
           <p className="text-muted mx-auto mt-2 max-w-md leading-7">
             {m.play.emptyDescription}

@@ -19,6 +19,19 @@ afterEach(() => {
 });
 
 describe("Cloudflare Free static/dynamic gateway", () => {
+  it("permanently redirects the homepage to the landing page, preserving query parameters", async () => {
+    const bindings = env();
+    const response = await createFreeGateway().fetch(
+      new Request("https://example.com/?utm_source=search"),
+      bindings,
+    );
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(
+      "https://example.com/en?utm_source=search",
+    );
+    expect(bindings.ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
   it("keeps the dynamic allowlist explicit", () => {
     expect(isDynamicGatewayPath("/api/health")).toBe(true);
     expect(isDynamicGatewayPath("/_next/static/chunks/app.js")).toBe(true);
@@ -582,6 +595,83 @@ describe("Cloudflare Free static/dynamic gateway", () => {
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
+  it("reuses public results while retaining rate limits and fresh request IDs", async () => {
+    const entries = new Map<string, Response>();
+    vi.stubGlobal("caches", {
+      open: async () => ({
+        match: async (key: Request) => entries.get(key.url)?.clone(),
+        put: async (key: Request, value: Response) => {
+          entries.set(key.url, value.clone());
+        },
+      }),
+    });
+    let allow = true;
+    let searches = 0;
+    let limits = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = new URL(String(input)).pathname;
+        if (path.endsWith("/consume_api_rate_limit")) {
+          limits++;
+          return Response.json(allow);
+        }
+        if (path.endsWith("/bgg_catalog_snapshots"))
+          return Response.json([
+            {
+              id: "00000000-0000-4000-8000-000000000001",
+              status: "active",
+              activated_at: "2026-08-25T00:00:00.000Z",
+              source_fetched_at: "2026-08-24T00:00:00.000Z",
+            },
+          ]);
+        if (path.endsWith("/discover_bgg_catalog")) {
+          searches++;
+          return Response.json([
+            { ...discoveryRow(230802, "Azul", 1), detail_available: true },
+          ]);
+        }
+        return new Response(null, { status: 404 });
+      }),
+    );
+    const bindings = env({
+      SUPABASE_URL: "https://preview.supabase.co",
+      SUPABASE_SERVICE_ROLE_KEY: "service",
+      RATE_LIMIT_SECRET: "limit",
+      CATALOG_DISCOVERY_CURSOR_SECRET: "cursor",
+    });
+    const fetchPage = (id: string, extra = {}) =>
+      createFreeGateway().fetch(
+        new Request(
+          "https://static.example/api/catalog/discover?q=Azul&limit=1",
+          {
+            headers: { "x-request-id": id, ...extra },
+          },
+        ),
+        bindings,
+      );
+    expect((await fetchPage("first")).headers.get("x-catalog-cache")).toBe(
+      "MISS",
+    );
+    const hit = await fetchPage("second");
+    expect(hit.headers.get("x-catalog-cache")).toBe("HIT");
+    expect(await hit.json()).toMatchObject({
+      requestId: "second",
+      items: [{ primaryName: "Azul" }],
+    });
+    expect(searches).toBe(1);
+    expect(limits).toBe(2);
+    expect(
+      (await fetchPage("member", { cookie: "session=private" })).headers.get(
+        "x-catalog-cache",
+      ),
+    ).toBe("BYPASS");
+    expect(searches).toBe(2);
+    allow = false;
+    expect((await fetchPage("blocked")).status).toBe(429);
+    expect(searches).toBe(2);
+  });
+
   it("loads missing search covers from BGG immediately and stores trusted image URLs", async () => {
     const background: Promise<unknown>[] = [];
     const inserts: unknown[] = [];
@@ -1017,3 +1107,22 @@ function discoveryRow(bggId: number, name: string, rank: number) {
     complexity_key: 2.1,
   };
 }
+
+it.each([true, false])("rejects self reports before inserting, including stale AAL (%s)", async (aal) => {
+  const request = vi.fn(async (input: RequestInfo | URL) => {
+    const path = new URL(String(input)).pathname;
+    if (path.endsWith("/rpc/consume_api_rate_limit")) return Response.json(true);
+    if (path.endsWith("/auth/v1/user")) return Response.json({ id: "owner-id" });
+    if (path.endsWith("/rpc/has_sufficient_aal")) return Response.json(aal);
+    if (path.endsWith("/rest/v1/profiles")) return Response.json([{ user_id: "owner-id", username: "owner" }]);
+    return new Response(null, { status: 500 });
+  });
+  vi.stubGlobal("fetch", request);
+  const response = await createFreeGateway().fetch(new Request("https://static.example/api/reports", {
+    method: "POST", headers: { origin: "https://static.example", authorization: "Bearer test-token", "content-type": "application/json" },
+    body: JSON.stringify({ username: "owner", reason: "spam", details: "" }),
+  }), env({ SUPABASE_URL: "https://preview.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "test-key", RATE_LIMIT_SECRET: "test-limit" }));
+  expect(response.status).toBe(400);
+  expect(await response.json()).toMatchObject({ error: { code: "REPORT_SELF_NOT_ALLOWED" } });
+  expect(request.mock.calls.some(([input]) => String(input).includes("/rest/v1/profile_reports"))).toBe(false);
+});

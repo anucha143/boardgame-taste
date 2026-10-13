@@ -37,7 +37,15 @@ const DiscoveryCursorSchema = z
         complexityKey: z.number().finite(),
       })
       .strict(),
-    sort: z.enum(["relevance", "rank", "rating", "name", "year", "complexity"]),
+    sort: z.enum([
+      "relevance",
+      "rank",
+      "rating",
+      "rating-ranked",
+      "name",
+      "year",
+      "complexity",
+    ]),
   })
   .strict()
   .superRefine((value, context) => {

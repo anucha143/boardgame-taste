@@ -17,6 +17,7 @@ import { GameCover } from "@/components/game-cover";
 import { GameViewTracker } from "@/components/game-view-tracker";
 import { getMessages, localizedPath, type Locale } from "@/i18n";
 import { formatNumber } from "@/i18n/format";
+import { useClientPageMetadata } from "@/lib/client-page-metadata";
 import type { CatalogGameDetail } from "@/modules/catalog/dto";
 import { GameActions } from "@/app/[locale]/games/[bggId]/game-actions";
 
@@ -116,6 +117,21 @@ export function GameDetailClient({
       if (timer) clearTimeout(timer);
     };
   }, [bggId]);
+
+  useClientPageMetadata({
+    path: `/${locale}/games/${bggId}`,
+    title:
+      state.status === "ready" || state.status === "pending"
+        ? state.game.primaryName
+        : state.status === "not-found"
+          ? getMessages(locale).common.states.empty
+          : undefined,
+    description:
+      state.status === "ready"
+        ? (state.game.description ?? undefined)
+        : undefined,
+    index: state.status !== "not-found",
+  });
 
   if (state.status === "loading") {
     return (

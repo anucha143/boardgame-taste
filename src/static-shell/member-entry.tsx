@@ -28,6 +28,8 @@ import { PublicProfileClient } from "@/components/public-profile-client";
 import { SiteHeader } from "@/components/site-header";
 import { getMessages, isLocale, localizedPath, type Locale } from "@/i18n";
 
+import { useClientPageMetadata } from "@/lib/client-page-metadata";
+
 const rootElement = document.getElementById("member-static-root");
 if (!rootElement) throw new Error("Member static root was not found.");
 
@@ -99,6 +101,16 @@ function requestedSettingsSection(): SettingsSection {
 }
 
 function MemberRoute({ locale }: { locale: Locale }) {
+  useClientPageMetadata({
+    path: window.location.pathname,
+    title:
+      route === "not-found"
+        ? messages.common.states.empty
+        : route === "play-edit"
+          ? messages.play.editTitle
+          : undefined,
+    index: false,
+  });
   if (route === "not-found") {
     return (
       <main

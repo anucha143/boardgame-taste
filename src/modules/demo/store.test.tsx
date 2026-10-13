@@ -52,8 +52,10 @@ function StoreHarness() {
     profile,
     signOut,
     updatePlay,
+    saveProfile,
   } = useDemoStore();
   const [error, setError] = useState("");
+  const [profileSave, setProfileSave] = useState("idle");
 
   return (
     <>
@@ -66,6 +68,18 @@ function StoreHarness() {
           .join("|")}
       </output>
       <output data-testid="save-error">{error}</output>
+      <output data-testid="profile-save">{profileSave}</output>
+      <button
+        type="button"
+        onClick={() => {
+          setProfileSave("pending");
+          void saveProfile({ displayName: "Saved name" })
+            .then(() => setProfileSave("confirmed"))
+            .catch(() => setProfileSave("failed"));
+        }}
+      >
+        Save profile test
+      </button>
       <button
         type="button"
         onClick={() => {
@@ -93,6 +107,31 @@ function StoreHarness() {
         onClick={() => void signOut().catch(() => undefined)}
       >
         Sign out test
+      </button>
+    </>
+  );
+}
+
+function PinHarness() {
+  const { library, savePin, hydrated } = useDemoStore();
+  const [result, setResult] = useState("idle");
+  return (
+    <>
+      <output data-testid="hydrated">{String(hydrated)}</output>
+      <output data-testid="pins">{JSON.stringify(library)}</output>
+      <output data-testid="pin-result">{result}</output>
+      <button
+        onClick={() => {
+          setResult("pending");
+          void savePin(
+            230802,
+            !library.find((entry) => entry.gameId === 230802)?.pinned,
+          )
+            .then(() => setResult("saved"))
+            .catch(() => setResult("failed"));
+        }}
+      >
+        Toggle pin
       </button>
     </>
   );
@@ -183,6 +222,152 @@ describe("DemoProvider direct RLS account saves", () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("confirms pins only after persistence and preserves Owned when unpinning", async () => {
+    const entry = {
+      gameId: 230802,
+      statuses: ["owned"],
+      addedAt: "2026-09-01T00:00:00.000Z",
+      updatedAt: "2026-09-01T00:00:00.000Z",
+    };
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        library: [entry as AccountState["library"][number]],
+      }),
+      revision: 1,
+    });
+    let finish!: (value: unknown) => void;
+    mocks.rpc.mockImplementation((name) =>
+      name === "save_account_state_v7"
+        ? new Promise((resolve) => {
+            finish = resolve;
+          })
+        : Promise.resolve({ data: true, error: null }),
+    );
+    render(
+      <DemoProvider dataMode="supabase">
+        <PinHarness />
+      </DemoProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("hydrated")).toHaveTextContent("true"),
+    );
+    await userEvent.click(screen.getByText("Toggle pin"));
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(screen.getByTestId("pin-result")).toHaveTextContent("pending");
+    expect(screen.getByTestId("pins")).not.toHaveTextContent('"pinned":true');
+    await act(async () => finish({ data: 2, error: null }));
+    expect(screen.getByTestId("pins")).toHaveTextContent('"pinned":true');
+    expect(screen.getByTestId("pins")).toHaveTextContent('"owned"');
+    mocks.rpc.mockResolvedValue({ data: 3, error: null });
+    await userEvent.click(screen.getByText("Toggle pin"));
+    await waitFor(() =>
+      expect(screen.getByTestId("pins")).toHaveTextContent('"pinned":false'),
+    );
+    expect(screen.getByTestId("pins")).toHaveTextContent('"owned"');
+    expect(screen.getByTestId("pins")).not.toHaveTextContent('"favorite"');
+  });
+
+  it("rejects a seventh pin without changing saved statuses", async () => {
+    const library: AccountState["library"] = [1, 2, 3, 4, 5, 6, 230802].map(
+      (gameId, index) => ({
+        gameId,
+        statuses: ["owned"],
+        pinned: index < 6,
+        pinPosition: index < 6 ? index + 1 : undefined,
+        addedAt: "2026-09-01T00:00:00.000Z",
+        updatedAt: "2026-09-01T00:00:00.000Z",
+      }),
+    );
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({ library }),
+      revision: 1,
+    });
+    render(
+      <DemoProvider dataMode="supabase">
+        <PinHarness />
+      </DemoProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("hydrated")).toHaveTextContent("true"),
+    );
+    await userEvent.click(screen.getByText("Toggle pin"));
+    await waitFor(() =>
+      expect(screen.getByTestId("pin-result")).toHaveTextContent("failed"),
+    );
+    expect(JSON.parse(screen.getByTestId("pins").textContent!)).toEqual(
+      library.map((entry) => JSON.parse(JSON.stringify(entry))),
+    );
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not publish a pin when the server rejects saving", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState({
+        library: [
+          {
+            gameId: 230802,
+            statuses: ["favorite"],
+            addedAt: "2026-09-01T00:00:00.000Z",
+            updatedAt: "2026-09-01T00:00:00.000Z",
+          },
+        ],
+      }),
+      revision: 1,
+    });
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: "XX000" } });
+    render(
+      <DemoProvider dataMode="supabase">
+        <PinHarness />
+      </DemoProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("hydrated")).toHaveTextContent("true"),
+    );
+    await userEvent.click(screen.getByText("Toggle pin"));
+    await waitFor(() =>
+      expect(screen.getByTestId("pin-result")).toHaveTextContent("failed"),
+    );
+    expect(screen.getByTestId("pins")).not.toHaveTextContent('"pinned":true');
+    expect(screen.getByTestId("pins")).toHaveTextContent('"favorite"');
+  });
+
+  it("waits for the exact profile save RPC before confirming", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState(),
+      revision: 1,
+    });
+    let finish!: (value: unknown) => void;
+    mocks.rpc.mockImplementation((name) =>
+      name === "save_account_state_v7"
+        ? new Promise((resolve) => {
+            finish = resolve;
+          })
+        : Promise.resolve({ data: true, error: null }),
+    );
+    await renderHydratedStore();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Save profile test" }),
+    );
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(screen.getByTestId("profile-save")).toHaveTextContent("pending");
+    await act(async () => finish({ data: 2, error: null }));
+    expect(screen.getByTestId("profile-save")).toHaveTextContent("confirmed");
+  });
+  it("rejects a failed profile save instead of confirming optimistic state", async () => {
+    mocks.loadAccountStateDirect.mockResolvedValue({
+      state: accountState(),
+      revision: 1,
+    });
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: "500" } });
+    await renderHydratedStore();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Save profile test" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("profile-save")).toHaveTextContent("failed"),
+    );
   });
 
   it("retains the loaded account when saving immediately after hydration", async () => {

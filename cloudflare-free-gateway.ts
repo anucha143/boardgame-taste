@@ -1,4 +1,11 @@
 import { catalogText } from "./src/modules/catalog/catalog-text";
+import {
+  catalogCacheKey,
+  readCatalogCache,
+  writeCatalogCache,
+} from "./src/edge/catalog-response-cache";
+import { publicPageResponse } from "./src/edge/public-page";
+import { catalogSitemap } from "./src/edge/sitemap";
 import { catalogCoverResponse } from "./src/modules/catalog/cover-image";
 import { isCatalogPlaceholderFetchedAt } from "./src/modules/catalog/catalog-placeholder";
 import {
@@ -14,7 +21,13 @@ const dynamicPathPatterns = [
 ];
 
 type CatalogSort =
-  "relevance" | "rank" | "rating" | "name" | "year" | "complexity";
+  | "relevance"
+  | "rank"
+  | "rating"
+  | "rating-ranked"
+  | "name"
+  | "year"
+  | "complexity";
 
 type CatalogRequest = {
   q: string;
@@ -86,6 +99,7 @@ const catalogSorts = new Set<CatalogSort>([
   "relevance",
   "rank",
   "rating",
+  "rating-ranked",
   "name",
   "year",
   "complexity",
@@ -978,6 +992,17 @@ async function handleThinCatalogDiscovery(
         { "retry-after": "60" },
       );
     }
+    // Keep the existing per-client limiter on hits as well as misses.
+    const cacheKey = await catalogCacheKey(
+      request,
+      parsed,
+      `${env.SUPABASE_URL}:${env.CATALOG_DISCOVERY_CURSOR_SECRET}`,
+    );
+    const cached = await readCatalogCache(cacheKey);
+    if (cached)
+      return thinJson({ ...cached, requestId }, 200, requestId, {
+        "x-catalog-cache": "HIT",
+      });
     const queryFingerprint = await fingerprint(parsed);
     const cursor = parsed.cursor
       ? await decodeCursor(parsed.cursor, env.CATALOG_DISCOVERY_CURSOR_SECRET)
@@ -1153,7 +1178,14 @@ async function handleThinCatalogDiscovery(
       },
       requestId,
     };
+    // Pending hydration needs a fresh read so newly fetched details appear.
+    if (cacheKey && hydrationIds.length === 0) {
+      const write = writeCatalogCache(cacheKey, body);
+      if (context) context.waitUntil(write);
+      else await write;
+    }
     return thinJson(body, 200, requestId, {
+      "x-catalog-cache": cacheKey ? "MISS" : "BYPASS",
       "cache-control":
         cursor || parsed.q
           ? "private, no-store"
@@ -2772,6 +2804,9 @@ async function handleThinReport(request: Request, env: FreeGatewayEnv) {
     return thinJson({ error: { code: "PROFILE_NOT_FOUND" } }, 404, requestId);
   }
   const optionalAuth = await authenticatedUser(request, env).catch(() => null);
+  if (optionalAuth?.userId === target.user_id) {
+    return thinJson({ error: { code: "REPORT_SELF_NOT_ALLOWED", message: "You cannot report your own profile." } }, 400, requestId);
+  }
   let reference = "";
   let persisted = false;
   for (let attempt = 0; attempt < 3 && !persisted; attempt += 1) {
@@ -3492,6 +3527,60 @@ export function createFreeGateway() {
       context?: ExecutionContext,
     ): Promise<Response> {
       const publicUrl = new URL(request.url);
+
+      if (
+        (publicUrl.pathname === "/sitemap.xml" ||
+          publicUrl.pathname.startsWith("/sitemaps/")) &&
+        (request.method === "GET" || request.method === "HEAD")
+      ) {
+        return catalogSitemap(
+          request,
+          env.PUBLIC_SITE_URL || publicUrl.origin,
+          (path) => supabaseRequest(env, path),
+          (assetRequest) => env.ASSETS.fetch(assetRequest),
+        );
+      }
+
+      // The root asset is also the SPA fallback for dynamic pages. Send actual
+      // homepage visits to the public landing page before assets handle them.
+      if (publicUrl.pathname === "/") {
+        publicUrl.pathname = "/en";
+        return Response.redirect(publicUrl.href, 308);
+      }
+
+      const publicPage = /^\/en\/(games|u)\/([^/]+)\/?$/.exec(
+        publicUrl.pathname,
+      );
+      if (
+        publicPage &&
+        (request.method === "GET" || request.method === "HEAD")
+      ) {
+        // Never embed session-specific data in initial HTML. The browser still
+        // obtains its authenticated view using the existing API after loading.
+        const anonymous = new Request(request.url, {
+          headers: {
+            ...(request.headers.get("cf-connecting-ip")
+              ? { "cf-connecting-ip": request.headers.get("cf-connecting-ip")! }
+              : {}),
+          },
+        });
+        const api =
+          publicPage[1] === "games"
+            ? await handleThinCatalogGame(
+                anonymous,
+                env,
+                context,
+                publicPage[2],
+              )
+            : await handleThinPublicProfile(anonymous, env, publicPage[2]);
+        return publicPageResponse(
+          request,
+          env.PUBLIC_SITE_URL || publicUrl.origin,
+          await env.ASSETS.fetch(new Request(request.url)),
+          api,
+          publicPage[1] === "games" ? "game" : "profile",
+        );
+      }
 
       if (publicUrl.pathname === "/__edge/health") {
         return Response.json(

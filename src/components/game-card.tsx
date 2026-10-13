@@ -1,3 +1,4 @@
+import { catalogText } from "@/modules/catalog/catalog-text";
 import { Clock3, UsersRound } from "lucide-react";
 import Link from "next/link";
 
@@ -37,7 +38,7 @@ export function GameCard({
 
   if (layout === "list") {
     return (
-      <article className="border-line bg-surface grid grid-cols-[5.25rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5 sm:p-4">
+      <article className="hover:border-brand/40 focus-within:border-brand/40 border-line bg-surface grid grid-cols-[5.25rem_1fr] gap-4 rounded-2xl border p-3 shadow-xs motion-safe:transition-colors sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5 sm:p-4">
         <Link
           href={detailsHref}
           prefetch={game.detailAvailable === false ? false : undefined}
@@ -71,14 +72,14 @@ export function GameCard({
                 {game.players[0]}–{game.players[1]}
               </span>
             )}
-            {game.playtime && (
+            {game.playtime && game.playtime[1] > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Clock3 aria-hidden="true" className="size-4" />
                 {game.playtime[0]}–{game.playtime[1]} min
               </span>
             )}
             {game.bggRating != null && (
-              <span>
+              <span className="bg-accent-soft text-ink rounded-lg px-2 py-0.5 font-black tabular-nums">
                 BGG{" "}
                 {formatNumber(game.bggRating, locale, {
                   maximumFractionDigits: 1,
@@ -97,10 +98,10 @@ export function GameCard({
             <div className="mt-2 flex flex-wrap gap-1.5">
               {game.categories.slice(0, 3).map((category) => (
                 <span
-                  key={category}
+                  key={catalogText(category)}
                   className="bg-brand-soft text-brand-ink rounded-full px-2.5 py-1 text-xs font-bold"
                 >
-                  {category}
+                  {catalogText(category)}
                 </span>
               ))}
             </div>
@@ -119,7 +120,7 @@ export function GameCard({
   }
 
   return (
-    <article className="group border-line bg-surface hover:shadow-card rounded-3xl border p-3 shadow-xs transition-[transform,box-shadow] hover:-translate-y-1 motion-reduce:transform-none">
+    <article className="group border-line bg-surface hover:shadow-card rounded-3xl border p-3 shadow-xs motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-1">
       <Link
         href={detailsHref}
         prefetch={game.detailAvailable === false ? false : undefined}
@@ -147,18 +148,26 @@ export function GameCard({
           </Link>
         </h3>
         {(game.players || game.playtime) && (
-          <div className="text-muted mt-2 flex items-center gap-3 text-xs font-semibold">
+          <div className="text-muted mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
             {game.players && (
               <span>
                 {game.players[0]}–{game.players[1]} players
               </span>
             )}
-            {game.playtime && (
+            {game.playtime && game.playtime[1] > 0 && (
               <span>
                 {game.playtime[0]}–{game.playtime[1]} min
               </span>
             )}
           </div>
+        )}
+        {game.bggRating != null && (
+          <p className="text-ink bg-accent-soft mt-3 inline-flex rounded-lg px-2 py-1 text-xs font-black tabular-nums">
+            BGG{" "}
+            {formatNumber(game.bggRating, locale, {
+              maximumFractionDigits: 1,
+            })}
+          </p>
         )}
         {game.categories && game.categories.length > 0 && (
           <p className="text-muted mt-2 truncate text-xs font-semibold">
